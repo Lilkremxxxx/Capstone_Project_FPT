@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+*.env
+.venv
+
+# Node
+node_modules/
+dist/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# .env.example is NOT ignored — it should be committed as a template
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Data — prevent large xlsx/csv from being committed
+data/
+
+# Private business planning and financial models
+business_planning/
+
+# To Do List
+ToDoList.txt
+
+# Remotion
+RemotionMarketing/
+
+# Agents
+.agents
+.agent/
+AGENTS.md
+.cursor/
+PRODUCTION_CONSTRAINTS.md
+.antigravitycli
+donganhcapital_theme_rules.md
+Context.md
+CLAUDE.md
+.claude
+skills-lock.json
+
+#Reference model
+xgb_model.ipynb
+
+# Everything Claude Code (ECC) / Gemini CLI
+.gemini/
+.codex/
+.opencode/
+.mcp.json
+
+# Project documentation
+docs/
+BCD_MODEL_NOTES.md
+implementation_plan.md
+EMAIL_SETUP.md
+LTR_MODEL_PLAN.md
+NEWS_FEATURE_PLAN.md
+REPORTS_SETUP.md
+
+# Log files
+*.log
+job-logs.txt
+temp/
+
+# Cloudflare Worker
+cloudflare/
