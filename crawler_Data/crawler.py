@@ -49,3 +49,11 @@ def get_ticker_sector(ticker):
         if ticker in t_list:
             return s
     return "Khác"
+
+def load_stock_universe():
+    stock_file = os.path.join(CRAWLER_DIR, "stock_list.txt")
+    if os.path.exists(stock_file):
+        with open(stock_file, "r", encoding="utf-8-sig") as f:
+            raw = f.read().strip()
+            return list(dict.fromkeys([t.strip().upper() for t in raw.split(",") if t.strip()]))
+    return DEFAULT_VN30_TICKERS
