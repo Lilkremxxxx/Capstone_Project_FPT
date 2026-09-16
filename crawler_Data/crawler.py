@@ -208,3 +208,11 @@ def save_or_upsert_sqlite(db_path, table_name, records, pkey_cols):
     sql = f'INSERT OR REPLACE INTO "{table_name}" ({", ".join([f"{k}" for k in keys])}) VALUES ({", ".join(["?"]*len(keys))});'
     cur.executemany(sql, [[r.get(k) for k in keys] for r in records])
     conn.commit(); conn.close()
+
+def sync_to_postgres():
+    sync_script = os.path.join(CRAWLER_DIR, "sync_to_postgres.py")
+    if os.path.exists(sync_script):
+        try:
+            subprocess.run([sys.executable, sync_script], capture_output=True, text=True, timeout=60)
+        except Exception:
+            pass
