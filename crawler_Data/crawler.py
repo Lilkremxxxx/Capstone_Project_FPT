@@ -179,3 +179,20 @@ def crawl_stock_metadata(tickers):
             "first_trading_date": "2010-01-01"
         })
     return records
+
+def save_or_upsert_csv(file_path, new_records, key_cols):
+    if not new_records: return
+    if not os.path.exists(file_path):
+        with open(file_path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=new_records[0].keys())
+            w.writeheader(); w.writerows(new_records)
+        return
+    existing = {}
+    with open(file_path, "r", encoding="utf-8") as f:
+        r = csv.DictReader(f); fnames = r.fieldnames
+        for row in r: existing[tuple(row[c] for c in key_cols)] = row
+    for row in new_records:
+        existing[tuple(str(row[c]) for c in key_cols)] = {c: str(row.get(c, "")) for c in (fnames or row.keys())}
+    with open(file_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fnames)
+        w.writeheader(); w.writerows(existing.values())
