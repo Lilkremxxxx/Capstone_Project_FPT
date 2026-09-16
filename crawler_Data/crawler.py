@@ -196,3 +196,15 @@ def save_or_upsert_csv(file_path, new_records, key_cols):
     with open(file_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fnames)
         w.writeheader(); w.writerows(existing.values())
+
+def save_or_upsert_sqlite(db_path, table_name, records, pkey_cols):
+    if not records: return
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    sample = records[0]; keys = list(sample.keys())
+    col_defs = [f'"{k}" ' + ("INTEGER" if isinstance(sample[k], int) else ("REAL" if isinstance(sample[k], float) else "TEXT")) for k in keys]
+    pkeys = f', PRIMARY KEY ({", ".join([f"{c}" for c in pkey_cols])})' if pkey_cols else ""
+    cur.execute(f'CREATE TABLE IF NOT EXISTS "{table_name}" ({", ".join(col_defs)}{pkeys});')
+    sql = f'INSERT OR REPLACE INTO "{table_name}" ({", ".join([f"{k}" for k in keys])}) VALUES ({", ".join(["?"]*len(keys))});'
+    cur.executemany(sql, [[r.get(k) for k in keys] for r in records])
+    conn.commit(); conn.close()
