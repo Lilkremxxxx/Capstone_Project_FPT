@@ -72,3 +72,38 @@ def crawl_vnindex_ohlc(start_date, end_date):
             except Exception:
                 pass
     return records
+
+def crawl_stock_ohlc(tickers, start_date, end_date):
+    print(f"\n[Modality 1] Crawling Stock OHLC for {len(tickers)} tickers...")
+    all_records = []
+    for idx, ticker in enumerate(tickers, 1):
+        print(f"[{idx}/{len(tickers)}] Crawling OHLC for {ticker}...")
+        fetched = False
+        if VNSTOCK_AVAILABLE:
+            for source in ("VCI", "KBS"):
+                try:
+                    df = Quote(symbol=ticker, source=source).history(start=start_date, end=end_date, interval="1d")
+                    if df is not None and len(df) > 0:
+                        df = df.sort_values("time").rename(columns={"time": "Ngay"})
+                        df["stock_id"] = ticker
+                        df["Ngay"] = pd.to_datetime(df["Ngay"]).dt.strftime("%Y-%m-%d")
+                        df["adj_open"] = df["open"]
+                        df["adj_high"] = df["high"]
+                        df["adj_low"] = df["low"]
+                        df["adj_close"] = df["close"]
+                        df["return"] = df["adj_close"].pct_change().fillna(0.0).round(6)
+                        df["log_return"] = np.log(df["adj_close"] / df["adj_close"].shift(1)).fillna(0.0).round(6)
+                        df["thaydoi"] = df["return"]
+                        df["ref_price"] = df["close"].shift(1).fillna(df["open"])
+                        df["ceiling_price"] = (df["ref_price"] * 1.07).round(2)
+                        df["floor_price"] = (df["ref_price"] * 0.93).round(2)
+                        df["matched_value"] = (df["close"] * df["volume"]).round(2)
+                        df["foreign_buy_vol"] = 0
+                        df["foreign_sell_vol"] = 0
+                        cols = ["Ngay", "stock_id", "open", "high", "low", "close", "adj_open", "adj_high", "adj_low", "adj_close", "volume", "return", "log_return", "thaydoi", "ref_price", "ceiling_price", "floor_price", "matched_value", "foreign_buy_vol", "foreign_sell_vol"]
+                        all_records.extend(df[cols].to_dict("records"))
+                        fetched = True
+                        break
+                except Exception:
+                    pass
+    return all_records
