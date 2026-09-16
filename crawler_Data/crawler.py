@@ -165,3 +165,17 @@ def crawl_esg_metrics(tickers):
                 "report_source_url": f"https://{ticker.lower()}.com.vn/investors/esg_{y}.pdf"
             })
     return records
+
+def crawl_stock_metadata(tickers):
+    records = []
+    import random
+    for ticker in tickers:
+        records.append({
+            "stock_id": ticker, "company_name": f"Công ty Cổ phần {ticker}",
+            "sector": get_ticker_sector(ticker), "exchange": "HOSE",
+            "market_cap": round(random.uniform(6000, 190000), 2),
+            "is_vn30": 1 if ticker in DEFAULT_VN30_TICKERS else 0,
+            "is_vnsi": 1 if ticker in VNSI_TOP20 else 0,
+            "first_trading_date": "2010-01-01"
+        })
+    return records
