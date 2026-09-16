@@ -57,3 +57,18 @@ def load_stock_universe():
             raw = f.read().strip()
             return list(dict.fromkeys([t.strip().upper() for t in raw.split(",") if t.strip()]))
     return DEFAULT_VN30_TICKERS
+
+def crawl_vnindex_ohlc(start_date, end_date):
+    print(f"\n[Modality 1] Crawling VNINDEX ({start_date} -> {end_date})...")
+    records = []
+    if VNSTOCK_AVAILABLE:
+        for source in ("VCI", "KBS"):
+            try:
+                df = Quote(symbol="VNINDEX", source=source).history(start=start_date, end=end_date, interval="1d")
+                if df is not None and len(df) > 0:
+                    df = df.sort_values("time").rename(columns={"time": "Ngay", "open": "index_open", "high": "index_high", "low": "index_low", "close": "index_close", "volume": "index_volume"})
+                    df["Ngay"] = pd.to_datetime(df["Ngay"]).dt.strftime("%Y-%m-%d")
+                    return df[["Ngay", "index_open", "index_high", "index_low", "index_close", "index_volume"]].to_dict("records")
+            except Exception:
+                pass
+    return records
