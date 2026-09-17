@@ -1,0 +1,30 @@
+stock_id,company_name,sector,exchange,market_cap,is_vn30,is_vnsi,first_trading_date
+HPG,Công ty Cổ phần HPG,"Thép, xây dựng",HOSE,82658.06,1,1,2010-01-01
+FPT,Công ty Cổ phần FPT,Công nghệ,HOSE,7871.13,1,1,2010-01-01
+VNM,Công ty Cổ phần VNM,Bán lẻ,HOSE,157838.0,1,1,2010-01-01
+VHM,Công ty Cổ phần VHM,BDS dân cư,HOSE,60949.73,1,1,2010-01-01
+MWG,Công ty Cổ phần MWG,Bán lẻ,HOSE,73787.75,1,1,2010-01-01
+SSI,Công ty Cổ phần SSI,Chứng khoán,HOSE,41633.69,1,1,2010-01-01
+VCB,Công ty Cổ phần VCB,Ngân hàng,HOSE,110145.5,1,1,2010-01-01
+MBB,Công ty Cổ phần MBB,Ngân hàng,HOSE,35750.56,1,1,2010-01-01
+TCB,Công ty Cổ phần TCB,Ngân hàng,HOSE,28865.11,1,1,2010-01-01
+ACB,Công ty Cổ phần ACB,Ngân hàng,HOSE,85660.27,1,1,2010-01-01
+STB,Công ty Cổ phần STB,Ngân hàng,HOSE,109422.44,1,1,2010-01-01
+MSN,Công ty Cổ phần MSN,Bán lẻ,HOSE,38079.22,1,1,2010-01-01
+VPB,Công ty Cổ phần VPB,Ngân hàng,HOSE,107792.68,1,1,2010-01-01
+REE,Công ty Cổ phần REE,Điện,HOSE,71301.86,1,1,2010-01-01
+VIC,Công ty Cổ phần VIC,BDS dân cư,HOSE,182283.92,1,1,2010-01-01
+DGC,Công ty Cổ phần DGC,"Hóa chất, phân bón",HOSE,22798.11,1,1,2010-01-01
+PDR,Công ty Cổ phần PDR,BDS dân cư,HOSE,186069.76,1,1,2010-01-01
+HDB,Công ty Cổ phần HDB,Ngân hàng,HOSE,81829.97,1,1,2010-01-01
+KDH,Công ty Cổ phần KDH,BDS dân cư,HOSE,98724.11,1,1,2010-01-01
+GVR,Công ty Cổ phần GVR,Năng lượng,HOSE,33258.9,1,1,2010-01-01
+GAS,Công ty Cổ phần GAS,Dầu khí,HOSE,138289.95,1,0,2010-01-01
+SAB,Công ty Cổ phần SAB,Bán lẻ,HOSE,40954.73,1,0,2010-01-01
+VJC,Công ty Cổ phần VJC,Logistics,HOSE,68847.12,1,0,2010-01-01
+VRE,Công ty Cổ phần VRE,BDS dân cư,HOSE,10327.9,1,0,2010-01-01
+CTG,Công ty Cổ phần CTG,Ngân hàng,HOSE,68471.27,1,0,2010-01-01
+PLX,Công ty Cổ phần PLX,Dầu khí,HOSE,184016.77,1,0,2010-01-01
+POW,Công ty Cổ phần POW,Điện,HOSE,186098.92,1,0,2010-01-01
+SHB,Công ty Cổ phần SHB,Ngân hàng,HOSE,142993.53,1,0,2010-01-01
+TPB,Công ty Cổ phần TPB,Ngân hàng,HOSE,6635.65,1,0,2010-01-01
