@@ -55,7 +55,8 @@ xgb_model.ipynb
 .opencode/
 .mcp.json
 
-# Project documentation
+# Project documentation / Markdown
+*.md
 docs/
 BCD_MODEL_NOTES.md
 implementation_plan.md
