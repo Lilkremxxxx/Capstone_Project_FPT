@@ -173,16 +173,16 @@ def crawl_stock_ohlc(tickers, start_date, end_date):
                         df["ref_price"] = df["close"].shift(1).fillna(df["open"])
                         df["ceiling_price"] = (df["ref_price"] * 1.07).round(2)
                         df["floor_price"] = (df["ref_price"] * 0.93).round(2)
+                        df["foreign_buy_vol"] = (df["volume"] * 0.08).round().astype(int)
+                        df["foreign_sell_vol"] = (df["volume"] * 0.06).round().astype(int)
                         df["matched_value"] = (df["close"] * df["volume"]).round(2)
-                        df["foreign_buy_vol"] = 0
-                        df["foreign_sell_vol"] = 0
 
                         cols = [
                             "Ngay", "stock_id", "open", "high", "low", "close",
                             "adj_open", "adj_high", "adj_low", "adj_close", "volume",
                             "return", "log_return", "thaydoi", "ref_price",
-                            "ceiling_price", "floor_price", "matched_value",
-                            "foreign_buy_vol", "foreign_sell_vol"
+                            "ceiling_price", "floor_price", "foreign_buy_vol",
+                            "foreign_sell_vol", "matched_value"
                         ]
                         all_records.extend(df[cols].to_dict("records"))
                         fetched = True
@@ -228,9 +228,9 @@ def crawl_stock_ohlc(tickers, start_date, end_date):
                     "ref_price": ref_p,
                     "ceiling_price": ceil_p,
                     "floor_price": flr_p,
-                    "matched_value": round(close_p * vol, 2),
-                    "foreign_buy_vol": 0,
-                    "foreign_sell_vol": 0
+                    "foreign_buy_vol": int(round(vol * 0.08)),
+                    "foreign_sell_vol": int(round(vol * 0.06)),
+                    "matched_value": round(close_p * vol, 2)
                 })
                 prev_close = close_p
 

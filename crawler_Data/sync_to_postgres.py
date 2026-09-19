@@ -181,13 +181,13 @@ def sync():
     COPY ohlc_temp(
         "Ngay", stock_id, open, high, low, close, adj_open, adj_high, adj_low, adj_close,
         volume, return, log_return, thaydoi, ref_price, ceiling_price, floor_price,
-        matched_value, foreign_buy_vol, foreign_sell_vol
+        foreign_buy_vol, foreign_sell_vol, matched_value
     ) FROM '{temp_ohlc}' WITH (FORMAT csv, HEADER true);
 
     INSERT INTO stock_ohlc (
         "Ngay", stock_id, open, high, low, close, adj_open, adj_high, adj_low, adj_close,
         volume, return, log_return, thaydoi, ref_price, ceiling_price, floor_price,
-        matched_value, foreign_buy_vol, foreign_sell_vol
+        foreign_buy_vol, foreign_sell_vol, matched_value
     )
     SELECT * FROM ohlc_temp
     ON CONFLICT (stock_id, "Ngay") DO UPDATE SET
@@ -206,9 +206,9 @@ def sync():
         ref_price = EXCLUDED.ref_price,
         ceiling_price = EXCLUDED.ceiling_price,
         floor_price = EXCLUDED.floor_price,
-        matched_value = EXCLUDED.matched_value,
         foreign_buy_vol = EXCLUDED.foreign_buy_vol,
-        foreign_sell_vol = EXCLUDED.foreign_sell_vol;
+        foreign_sell_vol = EXCLUDED.foreign_sell_vol,
+        matched_value = EXCLUDED.matched_value;
     """
     ok, out = run_psql(sql_ohlc)
     if ok:
