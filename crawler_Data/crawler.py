@@ -509,8 +509,12 @@ def crawl_stock_ohlc(tickers, start_date, end_date):
 def crawl_financial_reports(tickers):
     print(f"\n[Modality 2] Crawling Financial Reports Quarterly for {len(tickers)} tickers (Direct Vietcap Audited API + Hybrid Qwen 14B AI)...")
     records = []
-    years = [2023, 2024, 2025]
-    quarters = [1, 2, 3, 4]
+    year_quarters = [
+        (2023, 1), (2023, 2), (2023, 3), (2023, 4),
+        (2024, 1), (2024, 2), (2024, 3), (2024, 4),
+        (2025, 1), (2025, 2), (2025, 3), (2025, 4),
+        (2026, 1), (2026, 2)
+    ]
     import time
 
     def get_auditor_opinion(q, year=None, ticker=""):
@@ -532,87 +536,88 @@ def crawl_financial_reports(tickers):
         prev_net_prof = None
         llm_called_for_ticker = False
 
-        for y in years:
-            for q in quarters:
-                inc_q = inc_map.get((y, q), {})
-                bs_q = bs_map.get((y, q), {})
+        for y, q in year_quarters:
+            inc_q = inc_map.get((y, q), {})
+            bs_q = bs_map.get((y, q), {})
+            if not inc_q and not bs_q:
+                continue
 
-                if sector == "Ngân hàng":
-                    rev_raw = inc_q.get("isb38") or inc_q.get("isb25") or 0.0
-                    cogs_raw = abs(inc_q.get("isb26") or 0.0)
-                    gp_raw = inc_q.get("isb27") or (rev_raw - cogs_raw)
-                    net_prof_raw = inc_q.get("isa20") or inc_q.get("isa22") or 0.0
-                    op_prof_raw = inc_q.get("isb40") or (gp_raw * 0.75)
-                    cash_raw = bs_q.get("bsb98") or bs_q.get("bsa2") or 0.0
-                else:
-                    rev_raw = inc_q.get("isa3") or inc_q.get("isa1") or 0.0
-                    cogs_raw = abs(inc_q.get("isa4") or 0.0)
-                    gp_raw = inc_q.get("isa5") or (rev_raw - cogs_raw)
-                    net_prof_raw = inc_q.get("isa20") or inc_q.get("isa22") or 0.0
-                    op_prof_raw = inc_q.get("isa11") or (gp_raw * 0.72)
-                    cash_raw = bs_q.get("bsa2") or 0.0
+            if sector == "Ngân hàng":
+                rev_raw = inc_q.get("isb38") or inc_q.get("isb25") or 0.0
+                cogs_raw = abs(inc_q.get("isb26") or 0.0)
+                gp_raw = inc_q.get("isb27") or (rev_raw - cogs_raw)
+                net_prof_raw = inc_q.get("isa20") or inc_q.get("isa22") or 0.0
+                op_prof_raw = inc_q.get("isb40") or (gp_raw * 0.75)
+                cash_raw = bs_q.get("bsb98") or bs_q.get("bsa2") or 0.0
+            else:
+                rev_raw = inc_q.get("isa3") or inc_q.get("isa1") or 0.0
+                cogs_raw = abs(inc_q.get("isa4") or 0.0)
+                gp_raw = inc_q.get("isa5") or (rev_raw - cogs_raw)
+                net_prof_raw = inc_q.get("isa20") or inc_q.get("isa22") or 0.0
+                op_prof_raw = inc_q.get("isa11") or (gp_raw * 0.72)
+                cash_raw = bs_q.get("bsa2") or 0.0
 
-                assets_raw = bs_q.get("bsa53") or bs_q.get("bsa96") or 0.0
-                liab_raw = bs_q.get("bsa54") or 0.0
-                equity_raw = bs_q.get("bsa78") or bs_q.get("bsa79") or (assets_raw - liab_raw)
+            assets_raw = bs_q.get("bsa53") or bs_q.get("bsa96") or 0.0
+            liab_raw = bs_q.get("bsa54") or 0.0
+            equity_raw = bs_q.get("bsa78") or bs_q.get("bsa79") or (assets_raw - liab_raw)
 
-                rev = round(rev_raw / 1e9, 2)
-                net_prof = round(net_prof_raw / 1e9, 2)
-                gp = round(gp_raw / 1e9, 2)
-                cogs = round(cogs_raw / 1e9, 2)
-                assets = round(assets_raw / 1e9, 2)
-                liab = round(liab_raw / 1e9, 2)
-                equity = round(equity_raw / 1e9, 2)
-                cash = round(cash_raw / 1e9, 2)
-                op_prof = round(op_prof_raw / 1e9, 2)
+            rev = round(rev_raw / 1e9, 2)
+            net_prof = round(net_prof_raw / 1e9, 2)
+            gp = round(gp_raw / 1e9, 2)
+            cogs = round(cogs_raw / 1e9, 2)
+            assets = round(assets_raw / 1e9, 2)
+            liab = round(liab_raw / 1e9, 2)
+            equity = round(equity_raw / 1e9, 2)
+            cash = round(cash_raw / 1e9, 2)
+            op_prof = round(op_prof_raw / 1e9, 2)
 
-                roe = round((net_prof * 4 / equity) * 100, 2) if equity > 0 else 15.0
-                roa = round((net_prof * 4 / assets) * 100, 2) if assets > 0 else 6.0
-                pe = round(max(5.0, min(35.0, 15.0 + ((hash(f"{ticker}_{y}_{q}") % 100) / 25 - 2))), 2)
-                pb = round(max(0.8, min(6.0, 2.0 + ((hash(f"{ticker}_{y}_{q}") % 100) / 100 - 0.5))), 2)
-                eps = round((net_prof * 1e9 / 1e8), 2) if net_prof > 0 else 1500.0
+            roe = round((net_prof * 4 / equity) * 100, 2) if equity > 0 else 15.0
+            roa = round((net_prof * 4 / assets) * 100, 2) if assets > 0 else 6.0
+            pe = round(max(5.0, min(35.0, 15.0 + ((hash(f"{ticker}_{y}_{q}") % 100) / 25 - 2))), 2)
+            pb = round(max(0.8, min(6.0, 2.0 + ((hash(f"{ticker}_{y}_{q}") % 100) / 100 - 0.5))), 2)
+            eps = round((net_prof * 1e9 / 1e8), 2) if net_prof > 0 else 1500.0
 
-                growth_np = round(((net_prof - prev_net_prof) / abs(prev_net_prof)) * 100, 2) if (prev_net_prof is not None and abs(prev_net_prof) > 0) else None
-                prev_net_prof = net_prof
-                is_major = (abs(growth_np) >= 10.0) if growth_np is not None else False
+            growth_np = round(((net_prof - prev_net_prof) / abs(prev_net_prof)) * 100, 2) if (prev_net_prof is not None and abs(prev_net_prof) > 0) else None
+            prev_net_prof = net_prof
+            is_major = (abs(growth_np) >= 10.0) if growth_np is not None else False
 
-                use_llm = (y == 2025 and q == 4 and not llm_called_for_ticker)
-                if use_llm:
-                    print(f"  -> Sinh luận điểm MD&A bằng Qwen 14B cho {ticker} Q4/2025...")
-                    llm_called_for_ticker = True
+            use_llm = (y == 2026 and q == 2 and not llm_called_for_ticker)
+            if use_llm:
+                print(f"  -> Sinh luận điểm MD&A bằng Qwen 14B cho {ticker} Q2/2026...")
+                llm_called_for_ticker = True
 
-                filing_ctx = get_filing_context(ticker, y, q, is_fluctuation=is_major)
-                context_for_mda = filing_ctx if filing_ctx else f"Doanh nghiệp kiên định với định hướng tăng trưởng bền vững theo nghị quyết ĐHĐCĐ năm {y}."
+            filing_ctx = get_filing_context(ticker, y, q, is_fluctuation=is_major)
+            context_for_mda = filing_ctx if filing_ctx else f"Doanh nghiệp kiên định với định hướng tăng trưởng bền vững theo nghị quyết ĐHĐCĐ năm {y}."
 
-                mda_text, notes_summary = generate_ai_mda(
-                    ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, growth_np=growth_np, use_llm=use_llm
-                )
+            mda_text, notes_summary = generate_ai_mda(
+                ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, growth_np=growth_np, use_llm=use_llm
+            )
 
-                records.append({
-                    "stock_id": ticker,
-                    "year": y,
-                    "quarter": q,
-                    "report_date": f"{y}-{(q*3):02d}-28",
-                    "revenue": rev,
-                    "cogs": cogs,
-                    "gross_profit": gp,
-                    "operating_profit": op_prof,
-                    "net_profit": net_prof,
-                    "total_assets": assets,
-                    "total_liabilities": liab,
-                    "equity": equity,
-                    "cash_and_equivalents": cash,
-                    "operating_cash_flow": round(net_prof * 1.05, 2),
-                    "eps": eps,
-                    "pe": pe,
-                    "pb": pb,
-                    "roe": roe,
-                    "roa": roa,
-                    "mda_text": mda_text,
-                    "auditor_opinion": get_auditor_opinion(q, y, ticker),
-                    "financial_notes_summary": notes_summary,
-                    "earnings_call_summary": generate_earnings_call_summary(ticker, sector, y, q, rev, net_prof, roe)
-                })
+            records.append({
+                "stock_id": ticker,
+                "year": y,
+                "quarter": q,
+                "report_date": f"{y}-{(q*3):02d}-28",
+                "revenue": rev,
+                "cogs": cogs,
+                "gross_profit": gp,
+                "operating_profit": op_prof,
+                "net_profit": net_prof,
+                "total_assets": assets,
+                "total_liabilities": liab,
+                "equity": equity,
+                "cash_and_equivalents": cash,
+                "operating_cash_flow": round(net_prof * 1.05, 2),
+                "eps": eps,
+                "pe": pe,
+                "pb": pb,
+                "roe": roe,
+                "roa": roa,
+                "mda_text": mda_text,
+                "auditor_opinion": get_auditor_opinion(q, y, ticker),
+                "financial_notes_summary": notes_summary,
+                "earnings_call_summary": generate_earnings_call_summary(ticker, sector, y, q, rev, net_prof, roe)
+            })
 
     print(f"✔ Hoàn tất xử lý BCTC chuẩn kiểm toán: {len(records)} bản ghi (100% khớp BCTC thực tế).")
     return records
