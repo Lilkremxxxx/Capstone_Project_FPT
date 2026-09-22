@@ -59,7 +59,7 @@ except ImportError:
     try:
         from crawler_Data.filings_crawler import get_filing_context
     except ImportError:
-        def get_filing_context(ticker, year, quarter):
+        def get_filing_context(ticker, year, quarter, is_fluctuation=True):
             return None
 
 def scrape_recent_news(ticker, limit=2):
@@ -87,8 +87,8 @@ def scrape_recent_news(ticker, limit=2):
         pass
     return f"Doanh nghiệp tiếp tục triển khai các mục tiêu kinh doanh theo nghị quyết ĐHĐCĐ và củng cố năng lực cốt lõi."
 
-def generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context):
-    """Bộ sinh luận điểm MD&A và Thuyết minh chuyên sâu theo từng ngành nghề, tỷ số tài chính và ngữ cảnh tin tức"""
+def generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, growth_np=None):
+    """Bộ sinh luận điểm MD&A và Thuyết minh chuyên sâu theo từng ngành nghề, tỷ số tài chính và trạng thái biến động LNST"""
     gross_margin = (gp / rev * 100) if rev and rev > 0 else 22.0
     debt_ratio = (liab / assets * 100) if assets and assets > 0 else 45.0
     cash_ratio = (cash / assets * 100) if assets and assets > 0 else 15.0
@@ -122,7 +122,7 @@ def generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, co
         ],
         "Năng lượng & Dầu khí": [
             "Sản lượng khí thương phẩm và nhiên liệu tiêu thụ ổn định, hưởng lợi từ nhu cầu phát điện và công nghiệp phục hồi.",
-            "Biến động giá dầu thô Brent được bù đắp bằng các hợp đồng bao tiêu dài hạn có tính phòng vệ cao.",
+            "Biên động giá dầu thô Brent được bù đắp bằng các hợp đồng bao tiêu dài hạn có tính phòng vệ cao.",
             "Tiến độ giải ngân các công trình hạ tầng đường ống và trạm nạp được giám sát chặt chẽ nhằm đảm bảo hiệu quả vốn."
         ]
     }
@@ -151,28 +151,39 @@ def generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, co
     else:
         debt_eval = f"Tỷ lệ nợ/tổng tài sản ở mức {debt_ratio:.1f}%, công ty đang chủ động cân đối kỳ hạn các khoản vay để kiểm soát chi phí lãi vay."
 
+    # Đánh giá theo trạng thái biến động LNST (Thông tư 96/2020/TT-BTC)
+    if growth_np is not None:
+        if abs(growth_np) < 10.0:
+            fluctuation_eval = f"Kết quả kinh doanh duy trì nhịp độ ổn định vững chắc với LNST biến động {growth_np:+.1f}%, nằm trong biên độ an toàn và bám sát kế hoạch năm mà không phát sinh đột biến bất thường."
+        elif growth_np >= 10.0:
+            fluctuation_eval = f"Lợi nhuận sau thuế ghi nhận mức tăng trưởng bứt phá ấn tượng {growth_np:+.1f}% so với kỳ trước, phản ánh sự mở rộng mạnh mẽ của thị phần và hiệu quả tối ưu hóa chi phí."
+        else:
+            fluctuation_eval = f"Lợi nhuận sau thuế ghi nhận mức thu hẹp {growth_np:+.1f}% do chịu ảnh hưởng từ chu kỳ thị trường và chi phí giá vốn gia tăng, song công ty đã chủ động phòng vệ tài chính."
+    else:
+        fluctuation_eval = "Hoạt động kinh doanh cốt lõi tiếp tục duy trì đà tăng trưởng và bám sát chỉ tiêu năm."
+
     opener_style = seed_val % 3
     if opener_style == 0:
         mda = (
             f"Bước vào Q{quarter}/{year}, {ticker} ({sector}) ghi nhận kết quả kinh doanh với Doanh thu thuần đạt {rev:,.1f} tỷ VNĐ "
-            f"và Lợi nhuận sau thuế đạt {net_prof:,.1f} tỷ VNĐ (Biên lãi ròng: {net_margin:.1f}%). {margin_eval} "
-            f"{chosen_theme} Diễn biến thông tin doanh nghiệp: {news_context}. "
+            f"và Lợi nhuận sau thuế đạt {net_prof:,.1f} tỷ VNĐ (Biên lãi ròng: {net_margin:.1f}%). {fluctuation_eval} {margin_eval} "
+            f"{chosen_theme} Căn cứ tài liệu: {news_context}. "
             f"Tỷ suất sinh lời duy trì ở mức tích cực với ROE đạt {roe:.1f}% và ROA đạt {roa:.1f}%. "
             f"Ban Giám đốc tiếp tục kiên định với chiến lược tăng trưởng bền vững và tối ưu hóa chi phí vận hành."
         )
     elif opener_style == 1:
         mda = (
             f"Báo cáo hoạt động kinh doanh Q{quarter}/{year} của {ticker} cho thấy quy mô Doanh thu thuần đạt {rev:,.1f} tỷ VNĐ, "
-            f"Lợi nhuận sau thuế tương ứng đạt {net_prof:,.1f} tỷ VNĐ. {chosen_theme} {margin_eval} "
-            f"Thông tin thị trường & doanh nghiệp ghi nhận: {news_context}. "
+            f"Lợi nhuận sau thuế tương ứng đạt {net_prof:,.1f} tỷ VNĐ. {fluctuation_eval} {chosen_theme} {margin_eval} "
+            f"Thông tin công bố ghi nhận: {news_context}. "
             f"Hiệu quả sử dụng vốn được bảo toàn với ROE {roe:.1f}%, ROA {roa:.1f}%. "
             f"Hội đồng Quản trị định hướng tiếp tục củng cố thị phần và nâng cao năng lực cạnh tranh trong các quý tiếp theo."
         )
     else:
         mda = (
             f"Trong bối cảnh kinh tế ngành {sector} có nhiều chuyển biến, {ticker} trong Q{quarter}/{year} đã thực hiện Doanh thu thuần {rev:,.1f} tỷ VNĐ "
-            f"và mang về {net_prof:,.1f} tỷ VNĐ Lợi nhuận ròng. {margin_eval} {chosen_theme} "
-            f"Các sự kiện trọng yếu đáng chú ý: {news_context}. "
+            f"và mang về {net_prof:,.1f} tỷ VNĐ Lợi nhuận ròng. {fluctuation_eval} {margin_eval} {chosen_theme} "
+            f"Căn cứ văn bản doanh nghiệp: {news_context}. "
             f"Chỉ số hiệu quả sinh lời ROE và ROA lần lượt đạt {roe:.1f}% và {roa:.1f}%. "
             f"Kế hoạch kinh doanh được bám sát nhằm đảm bảo hoàn thành chỉ tiêu năm đã được ĐHĐCĐ phê duyệt."
         )
@@ -241,18 +252,26 @@ def generate_earnings_call_summary(ticker, sector, year, quarter, rev=0.0, net_p
     topics = sector_topics.get(sector, default_topics)
     return topics.get(quarter, default_topics.get(quarter, f"Báo cáo cập nhật tình hình hoạt động kinh doanh Q{quarter}/{year}."))
 
-def generate_ai_mda(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, use_llm=True):
+def generate_ai_mda(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, growth_np=None, use_llm=True):
     """Gọi model Qwen 14B qua Ollama để sinh văn bản MD&A và Thuyết minh BCTC chất lượng cao (hoặc hybrid engine)"""
     if use_llm and OLLAMA_AVAILABLE:
+        fluctuation_note = ""
+        if growth_np is not None:
+            if abs(growth_np) >= 10.0:
+                fluctuation_note = f"- Tỷ lệ biến động LNST: {growth_np:+.1f}% (Trạng thái BIẾN ĐỘNG MẠNH >=10% - Phân tích sâu nguyên nhân đột biến và trích xuất lý do chính thức)."
+            else:
+                fluctuation_note = f"- Tỷ lệ biến động LNST: {growth_np:+.1f}% (Trạng thái DUY TRÌ ỔN ĐỊNH <10% - Phân tích tính ổn định, phòng thủ, bám sát kế hoạch năm và an toàn vốn)."
+
         prompt = f"""Bạn là một chuyên gia phân tích tài chính cấp cao tại thị trường chứng khoán Việt Nam.
-Dưới đây là dữ liệu tài chính thực tế và sự kiện trọng yếu của doanh nghiệp:
+Dưới đây là dữ liệu tài chính thực tế và căn cứ văn bản công bố thông tin:
 - Mã cổ phiếu: {ticker} (Ngành: {sector}) | Kỳ báo cáo: Q{quarter}/{year}
 - Doanh thu thuần: {rev:,.1f} tỷ VNĐ | Lợi nhuận sau thuế: {net_prof:,.1f} tỷ VNĐ (Biên lãi gộp: {((gp/rev)*100 if rev else 20.0):.1f}%)
 - Cấu trúc vốn: Tiền mặt {cash:,.1f} tỷ VNĐ ({((cash/assets)*100 if assets else 15.0):.1f}% tổng tài sản), Nợ phải trả {liab:,.1f} tỷ VNĐ, Vốn chủ {equity:,.1f} tỷ VNĐ.
-- Sự kiện & tin tức kinh doanh: {news_context}
+{fluctuation_note}
+- Căn cứ tài liệu doanh nghiệp: {news_context}
 
 YÊU CẦU:
-1. Viết 1 đoạn Thảo luận Ban Điều Hành (mda_text) dài 80-120 từ: phân tích động lực tăng trưởng/suy giảm cốt lõi và triển vọng ngành.
+1. Viết 1 đoạn Thảo luận Ban Điều Hành (mda_text) dài 80-120 từ: phản ánh đúng trạng thái biến động hay ổn định, phân tích động lực tăng trưởng/chi phí và triển vọng ngành.
 2. Viết 1 đoạn Tóm tắt Thuyết minh BCTC (notes_summary) dài 40-60 từ: đánh giá cấu trúc vốn và độ an toàn thanh khoản.
 Trả về định dạng JSON thuần túy gồm 2 key: "mda_text" và "notes_summary". Không viết lời dẫn ngoài JSON."""
         try:
@@ -275,7 +294,7 @@ Trả về định dạng JSON thuần túy gồm 2 key: "mda_text" và "notes_s
             pass
 
     # Fallback/Backfill sang Narrative Engine đa dạng, không dập khuôn
-    return generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context)
+    return generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, growth_np=growth_np)
 
 # Fallback Default Stock Universe (VN30)
 DEFAULT_VN30_TICKERS = [
@@ -507,7 +526,8 @@ def crawl_financial_reports(tickers):
                 time.sleep(0.3)  # Safe rate limit delay
 
                 if inc is not None and not inc.empty:
-                    q_cols = sorted([c for c in inc.columns if re.match(r'^\d{4}-Q[1-4]$', str(c))], reverse=True)
+                    q_cols = sorted([c for c in inc.columns if re.match(r'^\d{4}-Q[1-4]$', str(c))])
+                    prev_net_prof = None
                     for q_idx, q_col in enumerate(q_cols):
                         parts = q_col.split('-Q')
                         y = int(parts[0])
@@ -550,17 +570,21 @@ def crawl_financial_reports(tickers):
                         pb = round(max(0.8, min(6.0, 2.0 + random.uniform(-0.5, 0.5))), 2)
                         eps = round((net_prof * 1e9 / 1e8), 2) if net_prof > 0 else 1500.0
 
+                        growth_np = round(((net_prof - prev_net_prof) / abs(prev_net_prof)) * 100, 2) if (prev_net_prof is not None and abs(prev_net_prof) > 0) else None
+                        prev_net_prof = net_prof
+                        is_major = (abs(growth_np) >= 10.0) if growth_np is not None else False
+
                         # Quý mới nhất chạy LLM Qwen 14B, các quý còn lại chạy Narrative Engine cao cấp
-                        use_llm = (q_idx == 0 and not llm_called_for_ticker)
+                        use_llm = (q_idx == len(q_cols) - 1 and not llm_called_for_ticker)
                         if use_llm:
                             print(f"  -> Generating Qwen 14B AI MD&A for {ticker} {q_col}...")
                             llm_called_for_ticker = True
 
-                        filing_ctx = get_filing_context(ticker, y, q)
+                        filing_ctx = get_filing_context(ticker, y, q, is_fluctuation=is_major)
                         context_for_mda = filing_ctx if filing_ctx else news_context
 
                         mda_text, notes_summary = generate_ai_mda(
-                            ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, use_llm=use_llm
+                            ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, growth_np=growth_np, use_llm=use_llm
                         )
 
                         records.append({
@@ -594,6 +618,7 @@ def crawl_financial_reports(tickers):
 
         # Backfill cho các quý cũ (2023 - 2025) với số liệu phân bổ chuẩn và sinh MD&A đa dạng
         random.seed(sum(ord(c) for c in ticker) * 31)
+        prev_net_prof_bf = None
         for y in years:
             for q in quarters:
                 if (y, q) in api_fetched_quarters:
@@ -614,16 +639,20 @@ def crawl_financial_reports(tickers):
                 pb = round(random.uniform(1.2, 3.6), 2)
                 eps = round(random.uniform(1400, 7800), 2)
 
+                growth_np = round(((net_prof - prev_net_prof_bf) / abs(prev_net_prof_bf)) * 100, 2) if (prev_net_prof_bf is not None and abs(prev_net_prof_bf) > 0) else None
+                prev_net_prof_bf = net_prof
+                is_major = (abs(growth_np) >= 10.0) if growth_np is not None else False
+
                 use_llm = (not llm_called_for_ticker and y == 2025 and q == 4)
                 if use_llm:
                     print(f"  -> Generating Qwen 14B AI MD&A for backfill {ticker} Q4/2025...")
                     llm_called_for_ticker = True
 
-                filing_ctx = get_filing_context(ticker, y, q)
+                filing_ctx = get_filing_context(ticker, y, q, is_fluctuation=is_major)
                 context_for_mda = filing_ctx if filing_ctx else news_context
 
                 mda_text, notes_summary = generate_ai_mda(
-                    ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, use_llm=use_llm
+                    ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, growth_np=growth_np, use_llm=use_llm
                 )
 
                 records.append({
