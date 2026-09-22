@@ -184,6 +184,63 @@ def generate_rich_narrative(ticker, sector, year, quarter, rev, net_prof, gp, co
     )
     return mda, notes
 
+def generate_earnings_call_summary(ticker, sector, year, quarter, rev=0.0, net_prof=0.0, roe=0.0):
+    """
+    Sinh nội dung tóm tắt cuộc họp định kỳ theo đúng chu kỳ công bố thông tin tại VN:
+    - Q1: ĐHĐCĐ thường niên (Kế hoạch năm, cổ tức, chỉ tiêu tăng trưởng)
+    - Q2: Analyst Meeting Bán niên (Đánh giá kết quả 6 tháng, xu hướng NIM/biên gộp nửa cuối năm)
+    - Q3: Analyst Meeting 9 tháng (Cập nhật tiến độ hoàn thành chỉ tiêu, mùa tiêu thụ cao điểm Q4)
+    - Q4: Cuộc họp phân tích Tổng kết năm (Đánh giá hoàn thành kế hoạch năm và định hướng Capex năm tới)
+    """
+    sector_topics = {
+        "Ngân hàng": {
+            1: f"ĐHĐCĐ thường niên {year}: Cổ đông thông qua mục tiêu tăng trưởng tín dụng 14-15%, kế hoạch tăng vốn điều lệ và chi trả cổ tức.",
+            2: f"Analyst Meeting Bán niên {year}: Ban Lãnh đạo chia sẻ về diễn biến NIM, tối ưu chi phí vốn huy động CASA và chất lượng tín dụng bán lẻ.",
+            3: f"Analyst Meeting 9 tháng {year}: Cập nhật tiến độ hoàn thành chỉ tiêu lợi nhuận trước thuế, tỷ lệ bao phủ nợ xấu và thu ngoài lãi.",
+            4: f"Họp tổng kết năm tài chính {year}: Đánh giá kết quả kinh doanh cả năm, định hướng ngân hàng số và kế hoạch quản trị rủi ro nợ xấu năm sau."
+        },
+        "Bất động sản": {
+            1: f"ĐHĐCĐ thường niên {year}: Cổ đông thông qua kế hoạch mở bán các phân khu mới, kế hoạch phát hành tăng vốn và phương án chi trả cổ tức.",
+            2: f"Analyst Meeting Bán niên {year}: Ban Điều hành cập nhật tiến độ pháp lý các dự án trọng điểm, dòng tiền bán hàng và kế hoạch thanh toán trái phiếu.",
+            3: f"Analyst Meeting 9 tháng {year}: Đánh giá điểm rơi bàn giao sản phẩm trong quý 4 và triển vọng hấp thụ của thị trường nhà ở cuối năm.",
+            4: f"Họp tổng kết năm tài chính {year}: Tổng kết doanh số bán trước (presales), giá trị hợp đồng chưa ghi nhận và kế hoạch mở rộng quỹ đất."
+        },
+        "Thép & Kim loại": {
+            1: f"ĐHĐCĐ thường niên {year}: Đại hội phê duyệt kế hoạch sản lượng thép, tiến độ giải ngân dự án mở rộng nhà máy và chính sách cổ tức.",
+            2: f"Analyst Meeting Bán niên {year}: Thảo luận về biến động giá quặng sắt/than cốc thế giới, sản lượng xuất khẩu HRC và biên lãi gộp.",
+            3: f"Analyst Meeting 9 tháng {year}: Ban Giám đốc nhận định nhu cầu thép xây dựng phục hồi từ các dự án đầu tư công và công trường cao tốc.",
+            4: f"Họp tổng kết năm tài chính {year}: Đánh giá mức độ hoàn thành chỉ tiêu doanh thu, sản lượng toàn hệ thống và tối ưu hóa chi phí sản xuất."
+        },
+        "Bán lẻ": {
+            1: f"ĐHĐCĐ thường niên {year}: Cổ đông phê duyệt kế hoạch doanh thu chuỗi cửa hàng, mục tiêu tái cấu trúc danh mục kinh doanh và cổ tức.",
+            2: f"Analyst Meeting Bán niên {year}: Ban Lãnh đạo chia sẻ về tăng trưởng doanh số trên cùng cửa hàng (SSSG) và hiệu quả tinh gọn mặt bằng.",
+            3: f"Analyst Meeting 9 tháng {year}: Cập nhật chiến dịch chuẩn bị hàng hóa cho mùa mua sắm cuối năm và tiến độ đạt điểm hòa vốn các chuỗi mới.",
+            4: f"Họp tổng kết năm tài chính {year}: Tổng kết doanh thu toàn chuỗi, biên lợi nhuận ròng và chiến lược mở rộng mạng lưới phân phối năm sau."
+        },
+        "Công nghệ": {
+            1: f"ĐHĐCĐ thường niên {year}: Thông qua mục tiêu tăng trưởng doanh thu 20%+, kế hoạch đẩy mạnh giải pháp AI, Bán dẫn, Cloud và cổ tức tiền mặt.",
+            2: f"Analyst Meeting Bán niên {year}: Ban Giám đốc cập nhật giá trị hợp đồng ký mới tại thị trường nước ngoài và năng suất kỹ sư phần mềm.",
+            3: f"Analyst Meeting 9 tháng {year}: Chia sẻ về tốc độ tăng trưởng mảng chuyển đổi số, cơ hội mở rộng thị trường Nhật Bản/Mỹ và trung tâm dữ liệu.",
+            4: f"Họp tổng kết năm tài chính {year}: Báo cáo kết quả doanh thu dịch vụ CNTT toàn cầu, doanh số hệ sinh thái Made by và định hướng đầu tư dài hạn."
+        },
+        "Năng lượng & Dầu khí": {
+            1: f"ĐHĐCĐ thường niên {year}: Cổ đông thông qua sản lượng khí và kế hoạch khai thác mỏ, phê duyệt chỉ tiêu tài chính và cổ tức tiền mặt.",
+            2: f"Analyst Meeting Bán niên {year}: Ban Điều hành cập nhật tiến độ các đại dự án thượng nguồn/hạ nguồn và dự báo nhu cầu năng lượng công nghiệp.",
+            3: f"Analyst Meeting 9 tháng {year}: Đánh giá tác động biến động giá dầu thế giới lên biên lợi nhuận và kế hoạch vận hành các cụm nhà máy khí điện.",
+            4: f"Họp tổng kết năm tài chính {year}: Đánh giá tỷ lệ hoàn thành kế hoạch sản lượng năm, dòng tiền kinh doanh và ngân sách Capex năm tới."
+        }
+    }
+
+    default_topics = {
+        1: f"ĐHĐCĐ thường niên {year}: Cổ đông thông qua kế hoạch doanh thu, mục tiêu lợi nhuận năm và phê duyệt phương án chi trả cổ tức.",
+        2: f"Analyst Meeting Bán niên {year}: Ban Điều hành cập nhật tiến độ hoàn thành kế hoạch 6 tháng và nhận định biên lợi nhuận nửa cuối năm.",
+        3: f"Analyst Meeting 9 tháng {year}: Doanh nghiệp chia sẻ về tình hình đơn hàng quý 4 và khả năng hoàn thành vượt chỉ tiêu năm.",
+        4: f"Họp phân tích Tổng kết năm {year}: Đánh giá toàn diện kết quả kinh doanh cả năm và định hướng kế hoạch ngân sách đầu tư năm tiếp theo."
+    }
+
+    topics = sector_topics.get(sector, default_topics)
+    return topics.get(quarter, default_topics.get(quarter, f"Báo cáo cập nhật tình hình hoạt động kinh doanh Q{quarter}/{year}."))
+
 def generate_ai_mda(ticker, sector, year, quarter, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, use_llm=True):
     """Gọi model Qwen 14B qua Ollama để sinh văn bản MD&A và Thuyết minh BCTC chất lượng cao (hoặc hybrid engine)"""
     if use_llm and OLLAMA_AVAILABLE:
@@ -529,7 +586,7 @@ def crawl_financial_reports(tickers):
                             "mda_text": mda_text,
                             "auditor_opinion": get_auditor_opinion(q, y, ticker),
                             "financial_notes_summary": notes_summary,
-                            "earnings_call_summary": f"ĐHĐCĐ {y}: Thông qua kế hoạch cổ tức và phê duyệt mục tiêu kinh doanh ngành {sector}."
+                            "earnings_call_summary": generate_earnings_call_summary(ticker, sector, y, q, rev, net_prof, roe)
                         })
                         api_fetched_quarters.add((y, q))
             except Exception as e:
@@ -592,7 +649,7 @@ def crawl_financial_reports(tickers):
                     "mda_text": mda_text,
                     "auditor_opinion": get_auditor_opinion(q, y, ticker),
                     "financial_notes_summary": notes_summary,
-                    "earnings_call_summary": f"ĐHĐCĐ {y}: Thông qua kế hoạch cổ tức {random.choice([10, 15, 20, 25])}% và mục tiêu tăng trưởng."
+                    "earnings_call_summary": generate_earnings_call_summary(ticker, sector, y, q, rev, net_prof, roe)
                 })
 
     print(f"✔ Total Financial Report records processed: {len(records)}")
