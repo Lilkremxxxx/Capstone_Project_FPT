@@ -63,23 +63,8 @@ def sync():
     if ok:
         print("✔ VN Stocks successfully inserted/updated in stocks table!")
 
-    # 2. Backfill existing US stocks in stocks table so market_cap & first_trading_date are not NULL
-    print("2. Backfilling US stocks market_cap and first_trading_date...")
-    sql_us_stocks = """
-    WITH stats AS (
-        SELECT stock_id, MIN("Ngay") as fdate, MAX(close * volume) as max_val
-        FROM stock_ohlc
-        GROUP BY stock_id
-    )
-    UPDATE stocks s
-    SET first_trading_date = COALESCE(s.first_trading_date, st.fdate, '2018-01-01'::date),
-        market_cap = COALESCE(s.market_cap, ROUND((COALESCE(st.max_val, 100000000.0) * 15.0)::numeric, 2))
-    FROM stats st
-    WHERE s.stock_id = st.stock_id AND (s.market_cap IS NULL OR s.first_trading_date IS NULL);
-    """
-    ok, out = run_psql(sql_us_stocks)
-    if ok:
-        print("✔ US Stocks metadata backfilled!")
+    # 2. Ensure only Vietnamese stocks in stocks table
+    run_psql("DELETE FROM stocks WHERE exchange IN ('NYSE', 'NASDAQ');")
 
     # 3. Populate financial_reports_quarterly
     print("3. Populating financial_reports_quarterly in PostgreSQL...")
