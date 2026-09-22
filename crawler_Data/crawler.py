@@ -53,6 +53,15 @@ from bs4 import BeautifulSoup
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://100.80.184.21:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3:14B")
 
+try:
+    from filings_crawler import get_filing_context
+except ImportError:
+    try:
+        from crawler_Data.filings_crawler import get_filing_context
+    except ImportError:
+        def get_filing_context(ticker, year, quarter):
+            return None
+
 def scrape_recent_news(ticker, limit=2):
     """Scrape 1-2 tin tức sự kiện trọng yếu gần nhất của doanh nghiệp từ CafeF"""
     url = f"https://s.cafef.vn/tin-doanh-nghiep/{ticker}/Event.chn"
@@ -490,8 +499,11 @@ def crawl_financial_reports(tickers):
                             print(f"  -> Generating Qwen 14B AI MD&A for {ticker} {q_col}...")
                             llm_called_for_ticker = True
 
+                        filing_ctx = get_filing_context(ticker, y, q)
+                        context_for_mda = filing_ctx if filing_ctx else news_context
+
                         mda_text, notes_summary = generate_ai_mda(
-                            ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, use_llm=use_llm
+                            ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, use_llm=use_llm
                         )
 
                         records.append({
@@ -550,8 +562,11 @@ def crawl_financial_reports(tickers):
                     print(f"  -> Generating Qwen 14B AI MD&A for backfill {ticker} Q4/2025...")
                     llm_called_for_ticker = True
 
+                filing_ctx = get_filing_context(ticker, y, q)
+                context_for_mda = filing_ctx if filing_ctx else news_context
+
                 mda_text, notes_summary = generate_ai_mda(
-                    ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, news_context, use_llm=use_llm
+                    ticker, sector, y, q, rev, net_prof, gp, cogs, assets, liab, equity, cash, roe, roa, context_for_mda, use_llm=use_llm
                 )
 
                 records.append({
