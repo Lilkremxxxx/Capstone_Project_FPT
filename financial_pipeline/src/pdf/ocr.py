@@ -1,21 +1,40 @@
 # -*- coding: utf-8 -*-
-"""Pluggable OCR architecture supporting local PaddleOCR, Tesseract, and optional Gemini Vision."""
+"""Pluggable OCR architecture supporting local PaddleOCR, Tesseract, and Gemini Vision with multi-level fallback."""
 
 from abc import ABC, abstractmethod
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 import io
+import os
+import time
 from PIL import Image
+from dotenv import load_dotenv
+
 from ..utils.logging import setup_logger
 
 logger = setup_logger("ocr_engine")
 
+# Auto-load .env file if available
+load_dotenv()
+
 class BaseOcrEngine(ABC):
     """Abstract OCR adapter interface."""
+
+    @property
+    @abstractmethod
+    def name(self) -> str:
+        """Name of the OCR engine."""
+        pass
+
+    @abstractmethod
+    def is_available(self) -> bool:
+        """Checks if dependencies and configuration for this engine are present."""
+        pass
 
     @abstractmethod
     def ocr_page_image(self, image: Image.Image) -> str:
         """Extracts text from a single PIL image."""
         pass
+
 
 class PaddleOcrEngine(BaseOcrEngine):
     """Local offline OCR engine with Vietnamese language model (ppocr_vi)."""
@@ -24,6 +43,22 @@ class PaddleOcrEngine(BaseOcrEngine):
         self.lang = lang
         self.use_gpu = use_gpu
         self._engine = None
+        self._checked = False
+
+    @property
+    def name(self) -> str:
+        return "paddleocr"
+
+    def is_available(self) -> bool:
+        if not self._checked:
+            try:
+                import paddleocr
+                self._checked = True
+                return True
+            except ImportError:
+                self._checked = True
+                return False
+        return self._engine is not False
 
     def _init_engine(self):
         if self._engine is None:
@@ -31,71 +66,233 @@ class PaddleOcrEngine(BaseOcrEngine):
                 from paddleocr import PaddleOCR
                 self._engine = PaddleOCR(use_angle_cls=True, lang=self.lang, show_log=False)
                 logger.info("Initialized local PaddleOCR engine successfully.")
-            except ImportError:
-                logger.warning("PaddleOCR not installed in environment. Falling back to basic extractor.")
+            except Exception as e:
+                logger.warning(f"PaddleOCR initialization failed: {e}")
                 self._engine = False
 
     def ocr_page_image(self, image: Image.Image) -> str:
+        if not self.is_available():
+            return ""
+
         self._init_engine()
         if not self._engine:
             return ""
 
-        import numpy as np
-        img_np = np.array(image.convert("RGB"))
-        result = self._engine.ocr(img_np, cls=True)
-        if not result or not result[0]:
+        try:
+            import numpy as np
+            img_np = np.array(image.convert("RGB"))
+            result = self._engine.ocr(img_np, cls=True)
+            if not result or not result[0]:
+                return ""
+
+            lines = [line[1][0] for line in result[0] if line and len(line) > 1]
+            return "\n".join(lines)
+        except Exception as e:
+            logger.error(f"PaddleOCR extraction failed on page: {e}")
             return ""
 
-        lines = [line[1][0] for line in result[0] if line and len(line) > 1]
-        return "\n".join(lines)
 
-class GeminiMultimodalOcrEngine(BaseOcrEngine):
-    """Optional cloud-based OCR using Gemini multimodal capabilities."""
+class TesseractOcrEngine(BaseOcrEngine):
+    """Local Tesseract OCR engine fallback."""
 
-    def __init__(self, api_key: Optional[str] = None, model_name: str = "gemini-2.5-flash"):
-        self.api_key = api_key
-        self.model_name = model_name
-        self._client = None
+    def __init__(self, lang: str = "vie+eng"):
+        self.lang = lang
 
-    def _init_client(self):
-        if self._client is None and self.api_key:
-            try:
-                from google import genai
-                self._client = genai.Client(api_key=self.api_key)
-            except ImportError:
-                self._client = False
+    @property
+    def name(self) -> str:
+        return "tesseract"
+
+    def is_available(self) -> bool:
+        try:
+            import pytesseract
+            import shutil
+            return shutil.which("tesseract") is not None
+        except ImportError:
+            return False
 
     def ocr_page_image(self, image: Image.Image) -> str:
-        self._init_client()
-        if not self._client:
+        if not self.is_available():
+            return ""
+        try:
+            import pytesseract
+            return pytesseract.image_to_string(image, lang=self.lang).strip()
+        except Exception as e:
+            logger.error(f"Tesseract OCR error: {e}")
             return ""
 
+
+class GeminiMultimodalOcrEngine(BaseOcrEngine):
+    """Cloud-based Vision OCR using Gemini multimodal models with key rotation."""
+
+    def __init__(
+        self,
+        api_keys: Optional[List[str]] = None,
+        model_name: Optional[str] = None,
+        prompt: Optional[str] = None
+    ):
+        keys: List[str] = []
+        if api_keys:
+            keys.extend(api_keys)
+        
+        env_keys = os.environ.get("GEMINI_API_KEYS", "")
+        if env_keys:
+            keys.extend([k.strip() for k in env_keys.split(",") if k.strip()])
+            
+        single_key = os.environ.get("GEMINI_API_KEY", "")
+        if single_key and single_key not in keys:
+            keys.append(single_key.strip())
+
+        self.api_keys = keys
+        self._current_key_idx = 0
+        self.model_name = model_name or os.environ.get("GEMINI_OCR_MODEL", "gemini-2.0-flash")
+        self.prompt = prompt or (
+            "Bạn là chuyên gia số hóa báo cáo tài chính Việt Nam. "
+            "Hãy trích xuất toàn bộ văn bản và bảng biểu trong hình ảnh trang báo cáo tài chính này. "
+            "Yêu cầu:\n"
+            "1. Giữ nguyên định dạng bảng biểu dưới dạng Markdown table.\n"
+            "2. Giữ nguyên mọi chữ số, đơn vị tiền tệ (triệu đồng, tỷ đồng, VND), mã số chỉ tiêu, ngày tháng.\n"
+            "3. Không tự ý tóm tắt, không thêm lời bình."
+        )
+        self._clients: Dict[str, Any] = {}
+
+    @property
+    def name(self) -> str:
+        return "gemini_vision"
+
+    def is_available(self) -> bool:
+        """Check if google-genai is installed and at least one API key is present."""
+        if not self.api_keys:
+            return False
         try:
-            buf = io.BytesIO()
-            image.save(buf, format="JPEG", quality=85)
-            prompt = "Trích xuất toàn bộ văn bản và bảng biểu của trang báo cáo tài chính này sang dạng text hoặc markdown sạch:"
-            response = self._client.models.generate_content(
-                model=self.model_name,
-                contents=[prompt, image]
-            )
-            return response.text or ""
-        except Exception as e:
-            logger.error(f"Gemini OCR error: {e}")
+            import google.genai
+            return True
+        except ImportError:
+            return False
+
+    def _get_client(self, api_key: str):
+        if api_key not in self._clients:
+            from google import genai
+            self._clients[api_key] = genai.Client(api_key=api_key)
+        return self._clients[api_key]
+
+    def ocr_page_image(self, image: Image.Image) -> str:
+        if not self.is_available():
+            logger.debug("Gemini OCR skipped: No API key or google-genai not installed.")
             return ""
+
+        from google.genai import types
+
+        buf = io.BytesIO()
+        image.save(buf, format="JPEG", quality=85)
+        img_bytes = buf.getvalue()
+
+        attempts = 0
+        max_attempts = len(self.api_keys)
+
+        while attempts < max_attempts:
+            active_key = self.api_keys[self._current_key_idx]
+            try:
+                client = self._get_client(active_key)
+                part = types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg")
+                
+                logger.info(f"Dispatching page image to Gemini Vision OCR ({self.model_name})...")
+                start_t = time.time()
+                response = client.models.generate_content(
+                    model=self.model_name,
+                    contents=[self.prompt, part]
+                )
+                dur = time.time() - start_t
+                text = (response.text or "").strip()
+                logger.info(f"Gemini OCR completed in {dur:.2f}s ({len(text)} chars extracted).")
+                return text
+
+            except Exception as e:
+                err_str = str(e).lower()
+                logger.warning(f"Gemini OCR error with key index {self._current_key_idx}: {e}")
+                
+                if "429" in err_str or "resource_exhausted" in err_str or "quota" in err_str:
+                    logger.warning("Gemini API quota/rate limit encountered. Rotating to next key if available...")
+                    self._current_key_idx = (self._current_key_idx + 1) % len(self.api_keys)
+                    attempts += 1
+                else:
+                    break
+
+        return ""
+
 
 class DummyOcrEngine(BaseOcrEngine):
-    """Fallback engine when no OCR dependency is installed."""
+    """Fallback engine when no OCR dependency or key is available."""
+
+    @property
+    def name(self) -> str:
+        return "dummy"
+
+    def is_available(self) -> bool:
+        return True
+
     def ocr_page_image(self, image: Image.Image) -> str:
         return ""
 
+
+class ChainedFallbackOcrEngine(BaseOcrEngine):
+    """Executes a chain of OCR engines in order of priority until valid text is extracted.
+    
+    Default fallback sequence:
+    1. Local PaddleOCR (Fast & offline if installed and GPU/CPU capable)
+    2. Cloud Gemini Vision (Highly accurate on complex Vietnamese tables)
+    3. Tesseract OCR (Alternative local engine)
+    4. Dummy Engine (Graceful non-blocking degradation)
+    """
+
+    def __init__(self, engines: List[BaseOcrEngine]):
+        self.engines = engines
+
+    @property
+    def name(self) -> str:
+        engine_names = " -> ".join([e.name for e in self.engines])
+        return f"ChainedFallback({engine_names})"
+
+    def is_available(self) -> bool:
+        return any(e.is_available() for e in self.engines)
+
+    def ocr_page_image(self, image: Image.Image) -> str:
+        for engine in self.engines:
+            if not engine.is_available():
+                logger.debug(f"OCR engine [{engine.name}] is not available. Trying next in chain...")
+                continue
+
+            try:
+                logger.info(f"Attempting OCR using engine: [{engine.name}]")
+                extracted = engine.ocr_page_image(image).strip()
+                if extracted:
+                    logger.info(f"Successfully extracted {len(extracted)} chars using [{engine.name}].")
+                    return extracted
+                else:
+                    logger.warning(f"Engine [{engine.name}] returned empty text. Falling back...")
+            except Exception as e:
+                logger.warning(f"Engine [{engine.name}] encountered error: {e}. Falling back...")
+
+        logger.warning("All OCR engines in fallback chain were exhausted. Returning empty text.")
+        return ""
+
+
 class OcrEngineFactory:
-    """Factory to instantiate configured OCR engine."""
+    """Factory to instantiate individual or chained OCR engines."""
 
     @staticmethod
-    def create(engine_name: str = "paddleocr", **kwargs) -> BaseOcrEngine:
+    def create(engine_name: str = "fallback_chain", **kwargs) -> BaseOcrEngine:
         e = engine_name.lower().strip()
-        if e == "paddleocr":
+        if e in {"fallback_chain", "chain", "auto"}:
+            return ChainedFallbackOcrEngine([
+                PaddleOcrEngine(**kwargs.get("paddle_args", {})),
+                GeminiMultimodalOcrEngine(**kwargs.get("gemini_args", {})),
+                TesseractOcrEngine(),
+                DummyOcrEngine()
+            ])
+        elif e == "paddleocr":
             return PaddleOcrEngine(**kwargs)
-        elif e in {"gemini", "google"}:
+        elif e in {"gemini", "google", "gemini_vision"}:
             return GeminiMultimodalOcrEngine(**kwargs)
+        elif e == "tesseract":
+            return TesseractOcrEngine(**kwargs)
         return DummyOcrEngine()

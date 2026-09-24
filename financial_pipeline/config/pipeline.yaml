@@ -44,6 +44,15 @@ pdf:
 
 ocr:
   enabled: true
-  engine: "paddleocr"  # paddleocr, tesseract, gemini
+  engine: "fallback_chain"  # fallback_chain, paddleocr, gemini, tesseract
+  fallback_sequence:
+    - "paddleocr"
+    - "gemini"
+    - "tesseract"
+    - "dummy"
   min_chars_per_page: 50
   confidence_threshold: 0.6
+  gemini:
+    model: "gemini-2.0-flash"  # or gemini-2.5-flash
+    env_keys_var: "GEMINI_API_KEYS"  # comma-separated keys for automatic rotation
+    env_key_var: "GEMINI_API_KEY"

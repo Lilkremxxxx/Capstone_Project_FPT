@@ -42,8 +42,8 @@ class QuarterlyFinancialPipeline:
         self.writer = DatasetWriter(base_data_dir="data")
         self.classifier = PdfClassifier()
         
-        # Initialize OCR engine
-        ocr_engine = OcrEngineFactory.create("paddleocr")
+        # Initialize OCR engine with fallback chain: PaddleOCR -> Gemini Vision -> Tesseract -> Dummy
+        ocr_engine = OcrEngineFactory.create("fallback_chain")
         self.extractor = HybridPdfExtractor(ocr_engine=ocr_engine)
         self.section_detector = SectionDetector()
 
