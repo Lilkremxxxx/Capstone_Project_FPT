@@ -25,6 +25,7 @@ dist/
 data/
 financial_pipeline/data/
 zafkielzz_stock_data/
+stock_data_v2/
 
 # Private business planning and financial models
 business_planning/
