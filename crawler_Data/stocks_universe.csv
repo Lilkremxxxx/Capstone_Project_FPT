@@ -1,7 +1,7 @@
 stock_id,company_name,industry_name,exchange,market_cap,is_vn30,is_vnsi,first_trading_date
 AAA,Công ty Cổ phần Nhựa An Phát Xanh,Hóa chất,HOSE,100.0,0,0,2015-01-01
 ABB,Ngân hàng Thương mại Cổ phần An Bình,Ngân hàng,UPCOM,100.0,0,0,2015-01-01
-ACB,Ngân hàng Thương mại Cổ phần Á Châu,Ngân hàng,HOSE,224.0,1,1,2015-01-01
+ACB,Công ty Cổ phần ACB,,HOSE,85660.27,1,1,2010-01-01
 ACG,Công ty Cổ phần Gỗ An Cường,Tài nguyên Cơ bản,HOSE,312.0,0,0,2015-01-01
 ACV,Tổng Công ty Cảng Hàng không Việt Nam - CTCP,Hàng & Dịch vụ Công nghiệp,UPCOM,397.0,0,0,2015-01-01
 AGR,Công ty Cổ phần Chứng khoán AGRIBANK,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
@@ -25,7 +25,7 @@ CRE,Công ty Cổ phần Bất động sản Thế Kỷ,Bất động sản,HOSE
 CRV,Công ty Cổ phần Tập đoàn Bất động sản CRV,Bất động sản,HOSE,100.0,0,0,2015-01-01
 CSV,Công ty Cổ phần Hóa chất Cơ bản miền Nam,Hóa chất,HOSE,100.0,0,0,2015-01-01
 CTD,Công ty Cổ phần Xây dựng Coteccons,Xây dựng và Vật liệu,HOSE,100.0,0,0,2015-01-01
-CTG,Ngân hàng Thương mại Cổ phần Công thương Việt Nam,Ngân hàng,HOSE,310.0,1,1,2015-01-01
+CTG,Công ty Cổ phần CTG,,HOSE,68471.27,1,0,2010-01-01
 CTR,Tổng Công ty Cổ phần Công trình Viettel,Xây dựng và Vật liệu,HOSE,722.0,0,0,2015-01-01
 CTS,Công ty Cổ phần Chứng khoán Vietinbank,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
 DBC,Công ty Cổ phần Tập đoàn Dabaco Việt Nam,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
@@ -34,7 +34,7 @@ DCL,Công ty Cổ phần Dược phẩm Cửu Long,Y tế,HOSE,100.0,0,0,2015-01
 DCM,Công ty Cổ phần - Tổng Công ty Phân bón Dầu Khí Cà Mau,Hóa chất,HOSE,337.0,0,0,2015-01-01
 DCV,Công ty Cổ phần Quản Lý Quỹ đầu tư Dragon Capital Việt Nam,Dịch vụ tài chính,UPCOM,100.0,0,0,2015-01-01
 DDV,Công ty Cổ phần DAP - Vinachem,Hóa chất,UPCOM,100.0,0,0,2015-01-01
-DGC,Công ty Cổ phần Tập đoàn Hóa chất Đức Giang,Hóa chất,HOSE,353.5,1,1,2015-01-01
+DGC,Công ty Cổ phần DGC,,HOSE,22798.11,1,1,2010-01-01
 DGW,Công ty Cổ phần Thế Giới Số,Bán lẻ,HOSE,450.0,0,0,2015-01-01
 DHC,Công ty Cổ phần Đông Hải Bến Tre,Tài nguyên Cơ bản,HOSE,364.0,0,0,2015-01-01
 DHG,Công ty Cổ phần Dược Hậu Giang,Y tế,HOSE,100.0,0,0,2015-01-01
@@ -57,20 +57,20 @@ EIB,Ngân hàng Thương mại Cổ phần Xuất nhập khẩu Việt Nam,Ngân
 EVF,Công ty Tài chính Tổng hợp Cổ phần Điện Lực,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
 F88,Công ty Cổ phần Đầu tư F88,Dịch vụ tài chính,UPCOM,590.0,0,0,2015-01-01
 FOX,Công ty Cổ phần Viễn thông FPT,Viễn thông,UPCOM,100.0,0,0,2015-01-01
-FPT,Công ty Cổ phần FPT,Công nghệ Thông tin,HOSE,664.0,1,1,2015-01-01
+FPT,Công ty Cổ phần FPT,,HOSE,7871.13,1,1,2010-01-01
 FRT,Công ty Cổ phần Bán lẻ Kỹ thuật số FPT,Bán lẻ,HOSE,1301.0,0,0,2015-01-01
 FTS,Công ty Cổ phần Chứng khoán FPT,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
-GAS,Tổng Công ty Khí Việt Nam - Công ty Cổ phần,"Điện, nước & xăng dầu khí đốt",HOSE,861.01,1,1,2015-01-01
+GAS,Công ty Cổ phần GAS,,HOSE,138289.95,1,0,2010-01-01
 GEE,Công ty Cổ phần Điện lực Gelex,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
 GEG,Công ty Cổ phần Điện Gia Lai,"Điện, nước & xăng dầu khí đốt",HOSE,100.0,0,0,2015-01-01
 GEL,Công ty Cổ phần Hạ tầng GELEX,Xây dựng và Vật liệu,HOSE,100.0,0,0,2015-01-01
 GEX,Công ty Cổ phần Tập đoàn Gelex,Hàng & Dịch vụ Công nghiệp,HOSE,236.5,0,0,2015-01-01
 GMD,Công ty Cổ phần Tập đoàn Gemadept,Hàng & Dịch vụ Công nghiệp,HOSE,770.0,0,0,2015-01-01
-GVR,Tập đoàn Công nghiệp Cao su Việt Nam - Công ty Cổ phần,Hóa chất,HOSE,322.0,1,1,2015-01-01
+GVR,Công ty Cổ phần GVR,,HOSE,33258.9,1,1,2010-01-01
 HAG,Công ty Cổ phần Hoàng Anh Gia Lai,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
 HAH,Công ty Cổ phần Vận tải và Xếp dỡ Hải An,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
 HCM,Công ty Cổ phần Chứng khoán Thành phố Hồ Chí Minh,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
-HDB,Ngân hàng Thương mại Cổ phần Phát Triển Thành phố Hồ Chí Minh,Ngân hàng,HOSE,276.0,1,1,2015-01-01
+HDB,Công ty Cổ phần HDB,,HOSE,81829.97,1,1,2010-01-01
 HDC,Công ty Cổ phần Phát triển Nhà Bà Rịa Vũng Tàu,Bất động sản,HOSE,114.5,0,0,2015-01-01
 HDG,Công ty Cổ phần Tập đoàn Hà Đô,"Điện, nước & xăng dầu khí đốt",HOSE,160.0,0,0,2015-01-01
 HHS,Công ty Cổ phần Đầu tư Dịch vụ Hoàng Huy,Ô tô và phụ tùng,HOSE,100.0,0,0,2015-01-01
@@ -79,7 +79,7 @@ HNA,Công ty Cổ phần Thủy điện Hủa Na,"Điện, nước & xăng dầu
 HND,Công ty Cổ phần Nhiệt điện Hải Phòng,"Điện, nước & xăng dầu khí đốt",UPCOM,100.0,0,0,2015-01-01
 HNG,Công ty Cổ phần Nông nghiệp Quốc tế Hoàng Anh Gia Lai,Thực phẩm và đồ uống,UPCOM,100.0,0,0,2015-01-01
 HPA,Công ty Cổ phần Phát triển Nông nghiệp Hoà Phát,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
-HPG,Công ty Cổ phần Tập đoàn Hòa Phát,Tài nguyên Cơ bản,HOSE,211.0,1,1,2015-01-01
+HPG,Công ty Cổ phần HPG,,HOSE,82658.06,1,1,2010-01-01
 HSG,Công ty Cổ phần Tập đoàn Hoa Sen,Tài nguyên Cơ bản,HOSE,101.0,0,0,2015-01-01
 HT1,Công ty Cổ phần Xi măng VICEM Hà Tiên,Xây dựng và Vật liệu,HOSE,100.0,0,0,2015-01-01
 HUT,Công ty Cổ phần Tasco,Ô tô và phụ tùng,HNX,100.0,0,0,2015-01-01
@@ -91,7 +91,7 @@ IMP,Công ty Cổ phần Dược phẩm Imexpharm,Y tế,HOSE,100.0,0,0,2015-01-
 IPA,Công ty Cổ phần Tập đoàn Đầu tư I.P.A,Hàng & Dịch vụ Công nghiệp,HNX,100.0,0,0,2015-01-01
 KBC,Tổng Công ty Phát triển Đô thị Kinh Bắc - CTCP,Bất động sản,HOSE,260.0,0,0,2015-01-01
 KDC,Công ty Cổ phần Tập đoàn KIDO,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
-KDH,Công ty Cổ phần Đầu tư và Kinh doanh nhà Khang Điền,Bất động sản,HOSE,158.5,1,1,2015-01-01
+KDH,Công ty Cổ phần KDH,,HOSE,98724.11,1,1,2010-01-01
 KLB,Ngân hàng Thương mại Cổ phần Kiên Long,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 KOS,Công ty Cổ phần KOSY,Bất động sản,HOSE,100.0,0,0,2015-01-01
 KSF,Công ty Cổ phần Tập đoàn Sunshine,Bất động sản,HNX,100.0,0,0,2015-01-01
@@ -99,7 +99,7 @@ KSV,Tổng Công ty Khoáng sản TKV - Công ty Cổ phần,Tài nguyên Cơ b�
 LGC,Công ty Cổ phần Đầu tư Cầu đường CII,Xây dựng và Vật liệu,HOSE,100.0,0,0,2015-01-01
 LPB,Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam,Ngân hàng,HOSE,461.0,0,0,2015-01-01
 LSG,Công ty Cổ phần Bất động sản Sài Gòn Vi na,Bất động sản,UPCOM,100.0,0,0,2015-01-01
-MBB,Ngân hàng Thương mại Cổ phần Quân đội,Ngân hàng,HOSE,202.0,1,1,2015-01-01
+MBB,Công ty Cổ phần MBB,,HOSE,35750.56,1,1,2010-01-01
 MBS,Công ty Cổ phần Chứng khoán MB,Dịch vụ tài chính,HNX,100.0,0,0,2015-01-01
 MCH,Công ty Cổ phần Hàng Tiêu Dùng MaSan,Thực phẩm và đồ uống,HOSE,1430.0,0,0,2015-01-01
 MIG,Tổng Công ty Cổ phần Bảo hiểm Quân đội,Bảo hiểm,HOSE,100.0,0,0,2015-01-01
@@ -107,10 +107,10 @@ MML,Công ty Cổ phần Masan MEATLife,Thực phẩm và đồ uống,UPCOM,100
 MPC,Công ty Cổ phần Tập đoàn Thủy sản Minh Phú,Thực phẩm và đồ uống,UPCOM,100.0,0,0,2015-01-01
 MSB,Ngân hàng Thương mại Cổ phần Hàng Hải Việt Nam,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 MSH,Công ty Cổ phần May Sông Hồng,Hàng cá nhân & Gia dụng,HOSE,100.0,0,0,2015-01-01
-MSN,Công ty Cổ phần Tập đoàn Masan,Thực phẩm và đồ uống,HOSE,677.0,1,1,2015-01-01
+MSN,Công ty Cổ phần MSN,,HOSE,38079.22,1,1,2010-01-01
 MSR,Công ty Cổ phần Masan High-Tech Materials,Tài nguyên Cơ bản,UPCOM,100.0,0,0,2015-01-01
 MVN,Tổng Công ty Hàng hải Việt Nam - CTCP,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
-MWG,Công ty Cổ phần Đầu tư Thế Giới Di Động,Bán lẻ,HOSE,717.0,1,1,2015-01-01
+MWG,Công ty Cổ phần MWG,,HOSE,73787.75,1,1,2010-01-01
 NAB,Ngân hàng Thương mại Cổ phần Nam Á,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 NKG,Công ty Cổ phần Thép Nam Kim,Tài nguyên Cơ bản,HOSE,99.8,0,0,2015-01-01
 NLG,Công ty Cổ phần Đầu tư Nam Long,Bất động sản,HOSE,241.0,0,0,2015-01-01
@@ -126,15 +126,15 @@ PAN,Công ty Cổ phần Tập đoàn PAN,Thực phẩm và đồ uống,HOSE,10
 PAP,Công ty Cổ phần Dầu khí đầu tư khai thác Cảng Phước An,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
 PC1,Công ty Cổ phần Tập đoàn PC1,Xây dựng và Vật liệu,HOSE,201.5,0,0,2015-01-01
 PDN,Công ty Cổ phần Cảng Đồng Nai,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
-PDR,Công ty Cổ phần Phát triển Bất động sản Phát Đạt,Bất động sản,HOSE,100.0,1,1,2015-01-01
+PDR,Công ty Cổ phần PDR,,HOSE,186069.76,1,1,2010-01-01
 PET,Tổng Công ty Cổ phần Dịch vụ Tổng hợp Dầu khí,Bán lẻ,HOSE,100.0,0,0,2015-01-01
 PGB,Ngân hàng Thương mại Cổ phần Thịnh vượng và Phát triển,Ngân hàng,UPCOM,100.0,0,0,2015-01-01
 PGV,Tổng Công ty Phát điện 3 - Công ty Cổ phần,"Điện, nước & xăng dầu khí đốt",HOSE,100.0,0,0,2015-01-01
 PHP,Công ty Cổ phần Cảng Hải Phòng,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
 PHR,Công ty Cổ phần Cao su Phước Hòa,Hóa chất,HOSE,317.0,0,0,2015-01-01
-PLX,Tập đoàn Xăng dầu Việt Nam,Dầu khí,HOSE,368.5,1,1,2015-01-01
+PLX,Công ty Cổ phần PLX,,HOSE,184016.77,1,0,2010-01-01
 PNJ,Công ty Cổ phần Vàng bạc Đá quý Phú Nhuận,Hàng cá nhân & Gia dụng,HOSE,369.0,0,0,2015-01-01
-POW,Tổng Công ty Điện lực Dầu khí Việt Nam - CTCP,"Điện, nước & xăng dầu khí đốt",HOSE,125.5,1,1,2015-01-01
+POW,Công ty Cổ phần POW,,HOSE,186098.92,1,0,2010-01-01
 PPC,Công ty Cổ phần Nhiệt điện Phả Lại,"Điện, nước & xăng dầu khí đốt",HOSE,88.2,0,0,2015-01-01
 PRT,Tổng Công ty Sản xuất - Xuất nhập khẩu Bình Dương - Công ty cổ phần,Bất động sản,UPCOM,100.0,0,0,2015-01-01
 PTB,Công ty Cổ phần Phú Tài,Tài nguyên Cơ bản,HOSE,289.5,0,0,2015-01-01
@@ -146,9 +146,9 @@ PVT,Tổng Công ty Cổ phần Vận tải Dầu khí,Hàng & Dịch vụ Công
 QCG,Công ty Cổ phần Quốc Cường Gia Lai,Bất động sản,HOSE,100.0,0,0,2015-01-01
 QNS,Công ty Cổ phần Đường Quảng Ngãi,Thực phẩm và đồ uống,UPCOM,496.0,0,0,2015-01-01
 QTP,Công ty Cổ phần Nhiệt điện Quảng Ninh,"Điện, nước & xăng dầu khí đốt",UPCOM,110.0,0,0,2015-01-01
-REE,Công ty Cổ phần Cơ điện Lạnh,"Điện, nước & xăng dầu khí đốt",HOSE,467.0,1,1,2015-01-01
+REE,Công ty Cổ phần REE,,HOSE,71301.86,1,1,2010-01-01
 RGG,Công ty Cổ phần Regal Group,Bất động sản,UPCOM,100.0,0,0,2015-01-01
-SAB,Tổng Công ty Cổ phần Bia - Rượu - Nước Giải khát Sài Gòn,Thực phẩm và đồ uống,HOSE,438.5,1,1,2015-01-01
+SAB,Công ty Cổ phần SAB,,HOSE,40954.73,1,0,2010-01-01
 SAS,Công ty Cổ phần Dịch vụ Hàng không Sân bay Tân Sơn Nhất,Bán lẻ,UPCOM,100.0,0,0,2015-01-01
 SBH,Công ty Cổ phần Thủy điện Sông Ba Hạ,"Điện, nước & xăng dầu khí đốt",UPCOM,100.0,0,0,2015-01-01
 SBT,Công ty Cổ phần Thành Thành Công - Biên Hòa,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
@@ -157,7 +157,7 @@ SCS,Công ty Cổ phần Dịch vụ Hàng hóa Sài Gòn,Du lịch và Giải t
 SEA,Tổng Công ty Thủy sản Việt Nam - Công ty Cổ phần,Thực phẩm và đồ uống,UPCOM,100.0,0,0,2015-01-01
 SGB,Ngân hàng Thương mại Cổ phần Sài Gòn Công thương,Ngân hàng,UPCOM,100.0,0,0,2015-01-01
 SGP,Công ty Cổ phần Cảng Sài Gòn,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
-SHB,Ngân hàng Thương mại Cổ phần Sài Gòn – Hà Nội,Ngân hàng,HOSE,100.0,1,1,2015-01-01
+SHB,Công ty Cổ phần SHB,,HOSE,142993.53,1,0,2010-01-01
 SHP,Công ty Cổ phần Thủy điện Miền Nam,"Điện, nước & xăng dầu khí đốt",HOSE,100.0,0,0,2015-01-01
 SHS,Công ty Cổ phần Chứng khoán Sài Gòn - Hà Nội,Dịch vụ tài chính,HNX,100.0,0,0,2015-01-01
 SIP,Công ty Cổ phần Đầu tư Sài Gòn VRG,Bất động sản,HOSE,495.0,0,0,2015-01-01
@@ -166,13 +166,13 @@ SJS,Công ty Cổ phần SJ Group,Bất động sản,HOSE,100.0,0,0,2015-01-01
 SNZ,Tổng Công ty Cổ phần Phát triển Khu Công nghiệp,Xây dựng và Vật liệu,UPCOM,100.0,0,0,2015-01-01
 SSB,Ngân hàng Thương mại Cổ phần Đông Nam Á,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 SSH,Công ty Cổ phần Phát triển Sunshine Homes,Bất động sản,UPCOM,100.0,0,0,2015-01-01
-SSI,Công ty Cổ phần Chứng khoán SSI,Dịch vụ tài chính,HOSE,209.0,1,1,2015-01-01
-STB,Ngân hàng Thương mại Cổ phần Sài Gòn Tài Lộc,Ngân hàng,HOSE,767.0,1,1,2015-01-01
+SSI,Công ty Cổ phần SSI,,HOSE,41633.69,1,1,2010-01-01
+STB,Công ty Cổ phần STB,,HOSE,109422.44,1,1,2010-01-01
 STG,Công ty Cổ phần Kho Vận Miền Nam,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
 SZC,Công ty Cổ phần Sonadezi Châu Đức,Bất động sản,HOSE,177.0,0,0,2015-01-01
 TAL,Công Ty Cổ Phần Đầu Tư Bất Động Sản Taseco,Bất động sản,HOSE,100.0,0,0,2015-01-01
 TBD,Tổng công ty Thiết bị điện Đông Anh - Công ty Cổ phần,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
-TCB,Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam,Ngân hàng,HOSE,322.5,1,1,2015-01-01
+TCB,Công ty Cổ phần TCB,,HOSE,28865.11,1,1,2010-01-01
 TCH,Công ty Cổ phần Đầu tư Dịch vụ Tài chính Hoàng Huy,Bất động sản,HOSE,100.0,0,0,2015-01-01
 TCX,Công ty Cổ phần Chứng khoán Kỹ Thương,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
 TDM,Công ty Cổ phần Nước Thủ Dầu Một,"Điện, nước & xăng dầu khí đốt",HOSE,591.0,0,0,2015-01-01
@@ -184,13 +184,13 @@ TMP,Công ty Cổ phần Thủy điện Thác Mơ,"Điện, nước & xăng dầ
 TMS,Công ty Cổ phần Transimex,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
 TNG,Công ty Cổ phần Đầu tư và Thương mại TNG,Hàng cá nhân & Gia dụng,HNX,100.0,0,0,2015-01-01
 TOS,Công ty Cổ phần Dịch vụ biển Tân Cảng,Dầu khí,UPCOM,100.0,0,0,2015-01-01
-TPB,Ngân hàng Thương mại Cổ phần Tiên Phong,Ngân hàng,HOSE,140.0,1,1,2015-01-01
+TPB,Công ty Cổ phần TPB,,HOSE,6635.65,1,0,2010-01-01
 TVN,Tổng Công ty Thép Việt Nam - Công ty Cổ phần,Tài nguyên Cơ bản,UPCOM,100.0,0,0,2015-01-01
 TVS,Công ty Cổ phần Chứng khoán Thiên Việt,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
 VAB,Ngân hàng Thương mại Cổ phần Việt Á,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 VBB,Ngân hàng Thương mại Cổ phần Việt Nam Thương Tín,Ngân hàng,HOSE,100.0,0,0,2015-01-01
 VC3,Công ty Cổ phần Tập đoàn Nam Mê Kông,Bất động sản,HNX,100.0,0,0,2015-01-01
-VCB,Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam,Ngân hàng,HOSE,589.0,1,1,2015-01-01
+VCB,Công ty Cổ phần VCB,,HOSE,110145.5,1,1,2010-01-01
 VCF,Công ty Cổ phần VinaCafé Biên Hòa,Thực phẩm và đồ uống,HOSE,100.0,0,0,2015-01-01
 VCG,Tổng Công ty Cổ phần Xuất nhập khẩu và Xây dựng Việt Nam,Xây dựng và Vật liệu,HOSE,100.0,0,0,2015-01-01
 VCI,Công ty Cổ phần Chứng khoán Vietcap,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
@@ -205,21 +205,21 @@ VGI,Tổng Công ty Cổ phần Đầu tư Quốc tế Viettel,Viễn thông,UPC
 VGR,Công ty Cổ phần Cảng xanh VIP,Hàng & Dịch vụ Công nghiệp,UPCOM,100.0,0,0,2015-01-01
 VGT,Tập đoàn Dệt May Việt Nam,Hàng cá nhân & Gia dụng,UPCOM,100.0,0,0,2015-01-01
 VHC,Công ty Cổ phần Vĩnh Hoàn,Thực phẩm và đồ uống,HOSE,502.0,0,0,2015-01-01
-VHM,Công ty Cổ phần Vinhomes,Bất động sản,HOSE,681.0,1,1,2015-01-01
+VHM,Công ty Cổ phần VHM,,HOSE,60949.73,1,1,2010-01-01
 VIB,Ngân hàng Thương mại Cổ phần Quốc tế Việt Nam,Ngân hàng,HOSE,133.5,0,0,2015-01-01
-VIC,Tập đoàn Vingroup - Công ty CP,Bất động sản,HOSE,2350.0,1,1,2015-01-01
+VIC,Công ty Cổ phần VIC,,HOSE,182283.92,1,1,2010-01-01
 VIF,Tổng Công ty Lâm nghiệp Việt Nam - Công ty Cổ phần,Tài nguyên Cơ bản,HNX,100.0,0,0,2015-01-01
 VIX,Công ty Cổ phần Chứng khoán VIX,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
-VJC,Công ty Cổ phần Hàng không Vietjet,Du lịch và Giải trí,HOSE,1380.0,1,1,2015-01-01
+VJC,Công ty Cổ phần VJC,,HOSE,68847.12,1,0,2010-01-01
 VND,Công ty Cổ phần Chứng khoán VNDIRECT,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
-VNM,Công ty Cổ phần Sữa Việt Nam,Thực phẩm và đồ uống,HOSE,603.0,1,1,2015-01-01
+VNM,Công ty Cổ phần VNM,,HOSE,157838.0,1,1,2010-01-01
 VNR,Tổng Công ty Cổ phần Tái bảo hiểm Quốc gia Việt Nam,Bảo hiểm,HNX,100.0,0,0,2015-01-01
 VNZ,Công ty Cổ phần Tập đoàn VNG,Truyền thông,UPCOM,100.0,0,0,2015-01-01
-VPB,Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng,Ngân hàng,HOSE,284.5,1,1,2015-01-01
+VPB,Công ty Cổ phần VPB,,HOSE,107792.68,1,1,2010-01-01
 VPI,Công ty Cổ phần Phát triển Bất động sản Văn Phú,Bất động sản,HOSE,100.0,0,0,2015-01-01
 VPL,Công ty Cổ phần Vinpearl,Du lịch và Giải trí,HOSE,100.0,0,0,2015-01-01
 VPX,Công ty Cổ phần Chứng khoán VPBank,Dịch vụ tài chính,HOSE,100.0,0,0,2015-01-01
-VRE,Công ty Cổ phần Vincom Retail,Bất động sản,HOSE,247.5,1,1,2015-01-01
+VRE,Công ty Cổ phần VRE,,HOSE,10327.9,1,0,2010-01-01
 VSC,Công ty Cổ phần Container Việt Nam,Hàng & Dịch vụ Công nghiệp,HOSE,100.0,0,0,2015-01-01
 VSF,Tổng Công ty Lương thực Miền Nam - Công ty Cổ phần,Thực phẩm và đồ uống,UPCOM,100.0,0,0,2015-01-01
 VSH,Công ty Cổ phần Thủy điện Vĩnh Sơn - Sông Hinh,"Điện, nước & xăng dầu khí đốt",HOSE,100.0,0,0,2015-01-01

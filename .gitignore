@@ -23,6 +23,8 @@ dist/
 
 # Data — prevent large xlsx/csv from being committed
 data/
+financial_pipeline/data/
+zafkielzz_stock_data/
 
 # Private business planning and financial models
 business_planning/
@@ -57,6 +59,8 @@ xgb_model.ipynb
 
 # Project documentation / Markdown
 *.md
+!DEPLOYMENT_GUIDE.md
+!financial_pipeline/README.md
 docs/
 BCD_MODEL_NOTES.md
 implementation_plan.md
