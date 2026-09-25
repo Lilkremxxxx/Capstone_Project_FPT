@@ -1,0 +1,36 @@
+{
+  "project": "AI Capstone Project - Part 2 Universe for Parallel Machine",
+  "description": "Danh mục 17 mã cổ phiếu phân bổ cho Máy 2 chạy song song",
+  "total_symbols": 17,
+  "symbols_list": [
+    "POW", "PVD", "DGC", "DCM", "DPM", "GMD", "HAH", "VJC", "SSI", "VND",
+    "VCI", "NVL", "HAG", "BVH", "SBT", "CII", "ITA"
+  ],
+  "categories": {
+    "energy_oil_gas": {
+      "name": "Năng lượng & Dầu khí",
+      "count": 2,
+      "symbols": ["POW", "PVD"]
+    },
+    "chemicals_fertilizers": {
+      "name": "Hóa chất & Phân bón",
+      "count": 3,
+      "symbols": ["DGC", "DCM", "DPM"]
+    },
+    "logistics_transport": {
+      "name": "Vận tải biển & Hàng không",
+      "count": 3,
+      "symbols": ["GMD", "HAH", "VJC"]
+    },
+    "securities_financial": {
+      "name": "Chứng khoán & Tài chính",
+      "count": 4,
+      "symbols": ["SSI", "VND", "VCI", "BVH"]
+    },
+    "other_diversified": {
+      "name": "Đa ngành & Nhóm khác",
+      "count": 5,
+      "symbols": ["NVL", "HAG", "SBT", "CII", "ITA"]
+    }
+  }
+}

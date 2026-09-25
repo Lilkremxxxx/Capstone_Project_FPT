@@ -1,0 +1,36 @@
+{
+  "project": "AI Capstone Project - Part 1 Universe for Current Machine",
+  "description": "Danh mục 17 mã cổ phiếu phân bổ cho Máy 1 (Máy hiện tại đang chạy)",
+  "total_symbols": 17,
+  "symbols_list": [
+    "VRE", "KDH", "PDR", "DXG", "KBC", "HPG", "HSG", "NKG", "FPT", "MWG",
+    "FRT", "PNJ", "VNM", "MSN", "SAB", "GAS", "PLX"
+  ],
+  "categories": {
+    "real_estate": {
+      "name": "Bất động sản & Xây dựng",
+      "count": 5,
+      "symbols": ["VRE", "KDH", "PDR", "DXG", "KBC"]
+    },
+    "materials_steel": {
+      "name": "Thép & Vật liệu cơ bản",
+      "count": 3,
+      "symbols": ["HPG", "HSG", "NKG"]
+    },
+    "technology_retail": {
+      "name": "Công nghệ & Bán lẻ",
+      "count": 4,
+      "symbols": ["FPT", "MWG", "FRT", "PNJ"]
+    },
+    "consumer_goods": {
+      "name": "Hàng tiêu dùng & Thực phẩm",
+      "count": 3,
+      "symbols": ["VNM", "MSN", "SAB"]
+    },
+    "energy_oil_gas": {
+      "name": "Năng lượng & Dầu khí",
+      "count": 2,
+      "symbols": ["GAS", "PLX"]
+    }
+  }
+}
