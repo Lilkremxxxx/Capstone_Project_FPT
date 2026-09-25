@@ -283,6 +283,79 @@ class GeminiMultimodalOcrEngine(BaseOcrEngine):
         return ""
 
 
+class QwenVlOcrEngine(BaseOcrEngine):
+    """Local offline Vision OCR using Qwen2.5-VL / Qwen3-VL via Ollama."""
+
+    def __init__(
+        self,
+        host: Optional[str] = None,
+        model: Optional[str] = None,
+        prompt: Optional[str] = None,
+        timeout: int = 120
+    ):
+        raw_host = host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+        if not raw_host.startswith("http://") and not raw_host.startswith("https://"):
+            raw_host = f"http://{raw_host}"
+        raw_host = raw_host.replace("0.0.0.0", "127.0.0.1")
+        self.host = raw_host
+        self.model = model or os.environ.get("QWEN_VL_MODEL", "qwen2.5vl:7b")
+        self.prompt = prompt or "Trích xuất nguyên văn toàn bộ nội dung và bảng biểu trong hình ảnh này thành văn bản Markdown table."
+        self.timeout = timeout
+        self._available = None
+
+    @property
+    def name(self) -> str:
+        return f"QwenVL({self.model})"
+
+    def is_available(self) -> bool:
+        if self._available is None:
+            try:
+                import requests
+                r = requests.get(f"{self.host.rstrip('/')}/api/tags", timeout=3)
+                if r.status_code == 200:
+                    models = [m.get("name") for m in r.json().get("models", [])]
+                    self._available = any(self.model in m for m in models)
+                else:
+                    self._available = False
+            except Exception:
+                self._available = False
+        return bool(self._available)
+
+    def ocr_page_image(self, image: Image.Image) -> str:
+        if not self.is_available():
+            return ""
+        try:
+            import base64
+            import requests
+            buf = io.BytesIO()
+            image.save(buf, format="JPEG", quality=85)
+            img_b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+
+            payload = {
+                "model": self.model,
+                "prompt": self.prompt,
+                "images": [img_b64],
+                "stream": False,
+                "options": {
+                    "num_predict": 1500,
+                    "temperature": 0.1
+                }
+            }
+            endpoint = f"{self.host.rstrip('/')}/api/generate"
+            r = requests.post(endpoint, json=payload, timeout=self.timeout)
+            if r.status_code == 200:
+                res_json = r.json()
+                text = res_json.get("response", "").strip()
+                if not text and res_json.get("thinking"):
+                    th = res_json.get("thinking")
+                    table_lines = [l for l in th.split("\n") if "|" in l or "BÁO CÁO" in l.upper()]
+                    text = "\n".join(table_lines) if table_lines else th
+                return text
+        except Exception as e:
+            logger.error(f"Qwen-VL OCR error on page: {e}")
+        return ""
+
+
 class DummyOcrEngine(BaseOcrEngine):
     """Fallback engine when no OCR dependency or key is available."""
 
@@ -298,14 +371,7 @@ class DummyOcrEngine(BaseOcrEngine):
 
 
 class ChainedFallbackOcrEngine(BaseOcrEngine):
-    """Executes a chain of OCR engines in order of priority until valid text is extracted.
-    
-    Default fallback sequence:
-    1. Local PaddleOCR (Fast & offline if installed and GPU/CPU capable)
-    2. Cloud Gemini Vision (Highly accurate on complex Vietnamese tables)
-    3. Tesseract OCR (Alternative local engine)
-    4. Dummy Engine (Graceful non-blocking degradation)
-    """
+    """Executes a chain of OCR engines in order of priority until valid text is extracted."""
 
     def __init__(self, engines: List[BaseOcrEngine]):
         self.engines = engines
@@ -347,6 +413,9 @@ class OcrEngineFactory:
         e = engine_name.lower().strip()
         if e in {"fallback_chain", "chain", "auto"}:
             engines = []
+            qwen_engine = QwenVlOcrEngine(**kwargs.get("qwen_args", {}))
+            if qwen_engine.is_available():
+                engines.append(qwen_engine)
             easyocr_engine = EasyOcrEngine(**kwargs.get("easyocr_args", {}))
             if easyocr_engine.is_available():
                 engines.append(easyocr_engine)
@@ -358,6 +427,8 @@ class OcrEngineFactory:
                 DummyOcrEngine()
             ])
             return ChainedFallbackOcrEngine(engines)
+        elif e in {"qwen_vl", "qwenvl", "qwen2.5vl", "qwen", "vlm"}:
+            return QwenVlOcrEngine(**kwargs)
         elif e in {"easyocr", "gpu"}:
             return EasyOcrEngine(**kwargs)
         elif e == "paddleocr":
