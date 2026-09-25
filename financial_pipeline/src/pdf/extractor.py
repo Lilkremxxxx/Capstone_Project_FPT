@@ -71,14 +71,27 @@ class HybridPdfExtractor:
 
             if needs_ocr and self.ocr_engine and self.ocr_engine.is_available():
                 logger.info(f"Page {pno} lacks sufficient text ({len(native_text)} chars). Triggering OCR engine [{self.ocr_engine.name}]...")
-                ocr_dpi = int(os.environ.get("OCR_DPI", "160"))
+                ocr_dpi = int(os.environ.get("OCR_DPI", "140"))
                 try:
-                    pix = page.get_pixmap(dpi=ocr_dpi)
+                    # Dynamic auto-orientation detection in < 2ms
+                    from .orientation import PageOrientationManager
+                    probe_pix = page.get_pixmap(dpi=50)
+                    needed_rot = PageOrientationManager.detect_landscape_rotation(probe_pix, page_no=pno)
+                    del probe_pix
+
+                    if needed_rot != 0:
+                        logger.info(f"Page {pno} is landscape rotated. Applying auto-rotation {needed_rot}° before OCR.")
+                        matrix = pymupdf.Matrix(needed_rot)
+                        pix = page.get_pixmap(dpi=ocr_dpi, matrix=matrix)
+                    else:
+                        pix = page.get_pixmap(dpi=ocr_dpi)
+
                     img = Image.open(io.BytesIO(pix.tobytes("png")))
                     # Enhance contrast slightly to resolve fine Vietnamese diacritics
                     enhancer = ImageEnhance.Contrast(img)
                     enhanced_img = enhancer.enhance(1.2)
                     ocr_text = self.ocr_engine.ocr_page_image(enhanced_img).strip()
+                    del pix
                 except Exception as e:
                     logger.warning(f"OCR failed on page {pno}: {e}")
                     ocr_text = ""

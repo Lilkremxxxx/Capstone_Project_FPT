@@ -33,51 +33,119 @@ class TableValueParser:
             return None
 
     @classmethod
+    def extract_row_triplet(cls, line_str: str) -> Optional[Tuple[str, str, float]]:
+        """Extracts (code, label, amount) triplet from a single markdown table line."""
+        if not line_str.startswith("|") or not line_str.endswith("|"):
+            return None
+
+        cells = [c.strip() for c in line_str.split("|")[1:-1]]
+        if len(cells) < 3:
+            return None
+
+        code_found = None
+        code_idx = -1
+        for idx, c in enumerate(cells[:3]):
+            clean_c = c.replace("*", "").strip()
+            if re.match(r"^(?:0[1-9]|[1-9]\d|[1-4]\d{2})$", clean_c):
+                code_found = clean_c
+                code_idx = idx
+                break
+
+        if not code_found:
+            return None
+
+        label_found = ""
+        for idx, c in enumerate(cells):
+            if idx != code_idx and not re.match(r"^[IVXLCDM]+\.?\d*$", c.strip(), re.I) and not cls.parse_number(c):
+                if len(c) > 2:
+                    label_found = c
+                    break
+
+        amount_found = None
+        for cell in cells[code_idx + 1:]:
+            if re.match(r"^[IVXLCDM]+\.?\d*$", cell.strip(), re.IGNORECASE):
+                continue
+            num = cls.parse_number(cell)
+            if num is not None and abs(num) > 1000:
+                amount_found = num
+                break
+
+        if code_found and amount_found is not None:
+            return code_found, label_found, amount_found
+        return None
+
+    @classmethod
+    def parse_all_statements(cls, markdown_text: str) -> Dict[str, Dict[str, float]]:
+        """
+        Parses and cleanly partitions tables into Balance Sheet (bs), Income Statement (inc),
+        Cash Flow Statement (cf), and Notes without code collision (e.g. code 20 in inc vs cf).
+        """
+        bs: Dict[str, float] = {}
+        inc: Dict[str, float] = {}
+        cf: Dict[str, float] = {}
+        all_codes: Dict[str, float] = {}
+
+        # Split by pages if page markers exist
+        if "## TRANG " in markdown_text:
+            pages = markdown_text.split("## TRANG ")
+            pages_content = pages[1:]
+        else:
+            pages_content = [markdown_text]
+
+        for p_idx, page_content in enumerate(pages_content, 1):
+            page_rows: List[Tuple[str, str, float]] = []
+            for line in page_content.splitlines():
+                triplet = cls.extract_row_triplet(line.strip())
+                if triplet:
+                    page_rows.append(triplet)
+
+            if not page_rows:
+                continue
+
+            page_codes = [r[0] for r in page_rows]
+            int_codes = [int(c) for c in page_codes]
+
+            # 1. Balance Sheet: contains 3-digit codes (100 to 440)
+            if any(c >= 100 for c in int_codes):
+                for code, label, amount in page_rows:
+                    if code not in bs:
+                        bs[code] = amount
+                    if code not in all_codes:
+                        all_codes[code] = amount
+
+            # 2. Income Statement: has (10, 11, 20) and ends with 50/60/61, does NOT have ending cash (70)
+            elif "10" in page_codes and "20" in page_codes and ("60" in page_codes or "50" in page_codes) and "70" not in page_codes:
+                for code, label, amount in page_rows:
+                    if code not in inc:
+                        inc[code] = amount
+                    if code not in all_codes:
+                        all_codes[code] = amount
+
+            # 3. Cash Flow Statement: contains 20 (CFO), 30 (CFI), 40 (CFF), 50 (Net flow), or 70 (Ending cash)
+            elif any(c in page_codes for c in ["20", "30", "40", "50", "70"]):
+                for code, label, amount in page_rows:
+                    if code not in cf:
+                        cf[code] = amount
+                    if f"cf_{code}" not in all_codes:
+                        all_codes[f"cf_{code}"] = amount
+
+        return {
+            "bs": bs,
+            "inc": inc,
+            "cf": cf,
+            "all": all_codes
+        }
+
+    @classmethod
     def parse_statement_codes(cls, markdown_text: str) -> Dict[str, float]:
-        """
-        Extracts mapping of {code: float_amount} from markdown table text.
-        Supports both | code | label | amount | and | label | code | amount | formats.
-        """
-        code_map: Dict[str, float] = {}
-
-        lines = markdown_text.splitlines()
-        for line in lines:
-            line_str = line.strip()
-            if not line_str.startswith("|") or not line_str.endswith("|"):
-                continue
-
-            # Split cells by |
-            cells = [c.strip() for c in line_str.split("|")[1:-1]]
-            if len(cells) < 3:
-                continue
-
-            # Find cell that is a 2 or 3 digit VAS code (e.g. '100', '270', '01', '10', '20')
-            code_found = None
-            code_idx = -1
-            for idx, c in enumerate(cells[:3]):
-                clean_c = c.replace("*", "").strip()
-                if re.match(r"^(?:0[1-9]|[1-9]\d|[1-4]\d{2})$", clean_c):
-                    code_found = clean_c
-                    code_idx = idx
-                    break
-
-            if not code_found:
-                continue
-
-            # Find numeric amount in remaining cells
-            amount_found = None
-            for cell in cells[code_idx + 1:]:
-                # skip footnote/thuyết minh references like 'V.1', 'VI.2'
-                if re.match(r"^[IVXLCDM]+\.?\d*$", cell.strip(), re.IGNORECASE):
-                    continue
-                num = cls.parse_number(cell)
-                if num is not None and abs(num) > 1000:  # Valid currency amount
-                    amount_found = num
-                    break
-
-            if code_found and amount_found is not None:
-                # Keep first occurrence (current period is typically the first amount column)
-                if code_found not in code_map:
-                    code_map[code_found] = amount_found
-
-        return code_map
+        """Backward-compatible flat code dictionary."""
+        stmts = cls.parse_all_statements(markdown_text)
+        merged = {}
+        merged.update(stmts["bs"])
+        merged.update(stmts["inc"])
+        # For cf, store both as cf_20 and override 20 only if not in inc
+        for k, v in stmts["cf"].items():
+            merged[f"cf_{k}"] = v
+            if k not in merged:
+                merged[k] = v
+        return merged

@@ -250,13 +250,39 @@ class AccountingMathValidator:
 
         warnings = [f"FAILED: {r.description} (Lệch: {r.diff:,.0f} VND)" for r in all_results if not r.passed]
 
+        total_assets = bs.get("270", 0)
+        current_assets = bs.get("100", 0)
+        non_current_assets = bs.get("200", 0)
+        total_resources = bs.get("440", 0)
+        liabilities = bs.get("300", 0)
+        equity = bs.get("400", 0)
+
+        # Mathematical Auto-Correction / Reconciliation
+        if total_assets > 0 and current_assets > 0:
+            if non_current_assets <= 0 or abs(non_current_assets - total_assets) <= cls.TOLERANCE_VND:
+                non_current_assets = total_assets - current_assets
+                warnings.append(f"RECONCILED: Tự động hiệu chỉnh TS dài hạn (200) = 270 - 100 = {non_current_assets:,.0f} VND")
+
+        if total_resources > 0 and equity > 0:
+            if liabilities <= 0:
+                liabilities = total_resources - equity
+                warnings.append(f"RECONCILED: Tự động phục hồi Nợ phải trả (300) = 440 - 400 = {liabilities:,.0f} VND")
+
+        cfo = cf.get("20", 0)
+        cfi = cf.get("30", 0)
+        cff = cf.get("40", 0)
+        net_cf = cf.get("50", 0)
+        if net_cf != 0 and cfi == 0 and (cfo != 0 or cff != 0):
+            cfi = net_cf - cfo - cff
+            warnings.append(f"RECONCILED: Tự động phục hồi Lưu chuyển tiền HĐĐT (30) = 50 - 20 - 40 = {cfi:,.0f} VND")
+
         # Reconciled trusted database values
         reconciled = {
-            "total_assets": bs.get("270", 0),
-            "current_assets": bs.get("100", 0),
-            "non_current_assets": bs.get("200", 0),
-            "liabilities": bs.get("300", 0),
-            "equity": bs.get("400", 0),
+            "total_assets": total_assets,
+            "current_assets": current_assets,
+            "non_current_assets": non_current_assets,
+            "liabilities": liabilities,
+            "equity": equity,
             "cash_and_equivalents": bs.get("110", 0),
             "term_deposits": bs.get("120", 0),
             "inventories": bs.get("140", 0),
@@ -268,9 +294,10 @@ class AccountingMathValidator:
             "ebt": inc.get("50", 0),
             "npat": inc.get("60", 0),
             "npat_parent": inc.get("61", 0),
-            "cfo": cf.get("20", 0),
-            "cfi": cf.get("30", 0),
-            "cff": cf.get("40", 0),
+            "cfo": cfo,
+            "cfi": cfi,
+            "cff": cff,
+            "net_cf": net_cf,
             "end_cash": cf.get("70", 0)
         }
 
