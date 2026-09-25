@@ -46,13 +46,13 @@ ocr:
   enabled: true
   engine: "fallback_chain"  # fallback_chain, paddleocr, gemini, tesseract
   fallback_sequence:
-    - "paddleocr"
     - "gemini"
+    - "paddleocr"
     - "tesseract"
     - "dummy"
   min_chars_per_page: 50
   confidence_threshold: 0.6
   gemini:
-    model: "gemini-2.0-flash"  # or gemini-2.5-flash
+    model: "gemini-3.6-flash"  # or gemini-2.5-flash
     env_keys_var: "GEMINI_API_KEYS"  # comma-separated keys for automatic rotation
     env_key_var: "GEMINI_API_KEY"

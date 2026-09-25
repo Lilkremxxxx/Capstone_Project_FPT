@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """Page-by-page text extraction pipeline with hybrid OCR fallback and quality evaluation."""
 
+import os
+import io
 from dataclasses import dataclass, field
 from typing import List, Optional
 import pymupdf
-from PIL import Image
-import io
+from PIL import Image, ImageEnhance
 from .ocr import BaseOcrEngine, DummyOcrEngine
 from .classifier import PdfClassificationResult
 from ..models.enums import PdfType
@@ -42,7 +43,7 @@ class ExtractionResult:
 class HybridPdfExtractor:
     """Extracts text page-by-page. Dispatches low-density scan pages to OCR without duplicating text."""
 
-    def __init__(self, ocr_engine: Optional[BaseOcrEngine] = None, min_native_chars: int = 80):
+    def __init__(self, ocr_engine: Optional[BaseOcrEngine] = None, min_native_chars: int = 100):
         self.ocr_engine = ocr_engine or DummyOcrEngine()
         self.min_native_chars = min_native_chars
 
@@ -54,26 +55,42 @@ class HybridPdfExtractor:
         for idx, page in enumerate(doc):
             pno = idx + 1
             native_text = page.get_text().strip()
-            
-            # Use native text if sufficient
-            if len(native_text) >= self.min_native_chars:
-                words = len(native_text.split())
-                pages.append(ExtractedPage(pno, native_text, False, len(native_text), words))
-                continue
+            images = page.get_images()
 
-            # If document is scan or hybrid, attempt OCR on this specific page
-            if classification.pdf_type in {PdfType.IMAGE_SCAN, PdfType.HYBRID}:
-                logger.info(f"Page {pno} lacks digital text. Triggering OCR engine...")
-                pix = page.get_pixmap(dpi=200)
-                img = Image.open(io.BytesIO(pix.tobytes("png")))
-                ocr_text = self.ocr_engine.ocr_page_image(img).strip()
-                if ocr_text:
+            # Condition to trigger OCR:
+            # 1. Native text is below threshold
+            # 2. Or page has large image and very sparse text (under 120 chars)
+            # 3. Document is classified as IMAGE_SCAN or HYBRID or OCR_PDF with low native chars
+            needs_ocr = False
+            if len(native_text) < self.min_native_chars:
+                needs_ocr = True
+            elif len(images) > 0 and len(native_text) < 150:
+                needs_ocr = True
+            elif classification.pdf_type in {PdfType.IMAGE_SCAN, PdfType.HYBRID} and len(native_text) < 200:
+                needs_ocr = True
+
+            if needs_ocr and self.ocr_engine and self.ocr_engine.is_available():
+                logger.info(f"Page {pno} lacks sufficient text ({len(native_text)} chars). Triggering OCR engine [{self.ocr_engine.name}]...")
+                ocr_dpi = int(os.environ.get("OCR_DPI", "160"))
+                try:
+                    pix = page.get_pixmap(dpi=ocr_dpi)
+                    img = Image.open(io.BytesIO(pix.tobytes("png")))
+                    # Enhance contrast slightly to resolve fine Vietnamese diacritics
+                    enhancer = ImageEnhance.Contrast(img)
+                    enhanced_img = enhancer.enhance(1.2)
+                    ocr_text = self.ocr_engine.ocr_page_image(enhanced_img).strip()
+                except Exception as e:
+                    logger.warning(f"OCR failed on page {pno}: {e}")
+                    ocr_text = ""
+
+                # Prefer OCR text if it captured more substance than sparse native text
+                if ocr_text and (len(ocr_text) > len(native_text) or len(native_text) < self.min_native_chars):
                     ocr_pages_list.append(pno)
                     words = len(ocr_text.split())
                     pages.append(ExtractedPage(pno, ocr_text, True, len(ocr_text), words))
                     continue
 
-            # Fallback to whatever short native text was present
+            # Fallback to native text if present or if OCR was not superior
             words = len(native_text.split())
             pages.append(ExtractedPage(pno, native_text, False, len(native_text), words))
 

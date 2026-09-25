@@ -6,6 +6,7 @@ from typing import Optional, List, Dict, Any
 import io
 import os
 import time
+import threading
 from PIL import Image
 from dotenv import load_dotenv
 
@@ -92,6 +93,63 @@ class PaddleOcrEngine(BaseOcrEngine):
             return ""
 
 
+class EasyOcrEngine(BaseOcrEngine):
+    """Local GPU-accelerated OCR using EasyOCR on PyTorch + CUDA."""
+
+    _reader_lock = threading.Lock()
+    _reader_instance = None
+
+    def __init__(self, languages: Optional[List[str]] = None, use_gpu: Optional[bool] = None):
+        self.languages = languages or ["vi", "en"]
+        if use_gpu is None:
+            try:
+                import torch
+                self.use_gpu = torch.cuda.is_available()
+            except ImportError:
+                self.use_gpu = False
+        else:
+            self.use_gpu = use_gpu
+
+    @property
+    def name(self) -> str:
+        device_str = "GPU (CUDA)" if self.use_gpu else "CPU"
+        return f"EasyOCR-{device_str}"
+
+    def is_available(self) -> bool:
+        try:
+            import easyocr
+            return True
+        except ImportError:
+            return False
+
+    def _get_reader(self):
+        if EasyOcrEngine._reader_instance is None:
+            with EasyOcrEngine._reader_lock:
+                if EasyOcrEngine._reader_instance is None:
+                    import easyocr
+                    logger.info(f"Initializing EasyOCR on {self.name} with languages {self.languages}...")
+                    EasyOcrEngine._reader_instance = easyocr.Reader(self.languages, gpu=self.use_gpu, verbose=False)
+        return EasyOcrEngine._reader_instance
+
+    def ocr_page_image(self, image: Image.Image) -> str:
+        if not self.is_available():
+            return ""
+        try:
+            reader = self._get_reader()
+            import numpy as np
+            img_np = np.array(image.convert("RGB"))
+            ocr_batch = int(os.environ.get("OCR_BATCH_SIZE", "32"))
+            with EasyOcrEngine._reader_lock:
+                results = reader.readtext(img_np, batch_size=ocr_batch, workers=0)
+            if not results:
+                return ""
+            lines = [r[1] for r in results if r and len(r) > 1 and str(r[1]).strip()]
+            return "\n".join(lines)
+        except Exception as e:
+            logger.error(f"EasyOCR extraction error: {e}")
+            return ""
+
+
 class TesseractOcrEngine(BaseOcrEngine):
     """Local Tesseract OCR engine fallback."""
 
@@ -144,7 +202,7 @@ class GeminiMultimodalOcrEngine(BaseOcrEngine):
 
         self.api_keys = keys
         self._current_key_idx = 0
-        self.model_name = model_name or os.environ.get("GEMINI_OCR_MODEL", "gemini-2.0-flash")
+        self.model_name = model_name or os.environ.get("GEMINI_OCR_MODEL", "gemini-3.6-flash")
         self.prompt = prompt or (
             "Bạn là chuyên gia số hóa báo cáo tài chính Việt Nam. "
             "Hãy trích xuất toàn bộ văn bản và bảng biểu trong hình ảnh trang báo cáo tài chính này. "
@@ -187,7 +245,7 @@ class GeminiMultimodalOcrEngine(BaseOcrEngine):
         img_bytes = buf.getvalue()
 
         attempts = 0
-        max_attempts = len(self.api_keys)
+        max_attempts = len(self.api_keys) * 2
 
         while attempts < max_attempts:
             active_key = self.api_keys[self._current_key_idx]
@@ -214,6 +272,11 @@ class GeminiMultimodalOcrEngine(BaseOcrEngine):
                     logger.warning("Gemini API quota/rate limit encountered. Rotating to next key if available...")
                     self._current_key_idx = (self._current_key_idx + 1) % len(self.api_keys)
                     attempts += 1
+                    # If we circled through all keys, break immediately to allow fallback engines (EasyOCR GPU) to process
+                    if attempts >= len(self.api_keys):
+                        logger.warning("All Gemini keys exhausted or rate-limited. Falling back to local/GPU engine...")
+                        break
+                    time.sleep(0.5)
                 else:
                     break
 
@@ -283,12 +346,20 @@ class OcrEngineFactory:
     def create(engine_name: str = "fallback_chain", **kwargs) -> BaseOcrEngine:
         e = engine_name.lower().strip()
         if e in {"fallback_chain", "chain", "auto"}:
-            return ChainedFallbackOcrEngine([
+            engines = []
+            easyocr_engine = EasyOcrEngine(**kwargs.get("easyocr_args", {}))
+            if easyocr_engine.is_available():
+                engines.append(easyocr_engine)
+            if os.environ.get("USE_GEMINI", "false").lower() == "true":
+                engines.append(GeminiMultimodalOcrEngine(**kwargs.get("gemini_args", {})))
+            engines.extend([
                 PaddleOcrEngine(**kwargs.get("paddle_args", {})),
-                GeminiMultimodalOcrEngine(**kwargs.get("gemini_args", {})),
                 TesseractOcrEngine(),
                 DummyOcrEngine()
             ])
+            return ChainedFallbackOcrEngine(engines)
+        elif e in {"easyocr", "gpu"}:
+            return EasyOcrEngine(**kwargs)
         elif e == "paddleocr":
             return PaddleOcrEngine(**kwargs)
         elif e in {"gemini", "google", "gemini_vision"}:

@@ -5,6 +5,12 @@
 import os
 import sys
 
+# Ensure optimal GPU performance and memory allocation
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+os.environ.setdefault("OCR_DPI", "130")
+os.environ.setdefault("OCR_BATCH_SIZE", "32")
+os.environ.setdefault("OCR_ENGINE", "gpu")
+
 # Ensure financial_pipeline is in sys.path
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PIPELINE_DIR = os.path.join(BASE_DIR, "financial_pipeline")

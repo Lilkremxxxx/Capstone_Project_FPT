@@ -79,8 +79,15 @@ class ProcessedDocument:
     error_code: Optional[str] = None
     error_message: Optional[str] = None
     
-    pipeline_version: str = "2.0.0"
-    extractor_version: str = "2.0.0"
+    industry_type: str = "CORPORATE"
+    financial_coverage_score: float = 0.0
+    core_coverage_score: float = 0.0
+    ocr_garbage_ratio: float = 0.0
+    quality_gate_passed: bool = False
+    coverage_details_json: str = "{}"
+
+    pipeline_version: str = "2.1.0"
+    extractor_version: str = "2.1.0"
 
     company_name: Optional[str] = None
     exchange: Optional[str] = None

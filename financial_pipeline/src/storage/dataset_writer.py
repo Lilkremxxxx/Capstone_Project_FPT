@@ -29,17 +29,26 @@ class DatasetWriter:
         records = [asdict(d) for d in documents]
         df = pd.DataFrame(records)
 
-        # 1. Parquet Canonical Dataset (full data with text and sections)
+        # 1. Parquet Canonical Dataset (incremental merge)
         parquet_path = os.path.join(self.processed_dir, "quarterly_documents.parquet")
+        if os.path.exists(parquet_path):
+            try:
+                old_df = pd.read_parquet(parquet_path)
+                combined_df = pd.concat([old_df, df], ignore_index=True)
+                df = combined_df.drop_duplicates(subset=["ticker", "year", "quarter", "document_type"], keep="last")
+            except Exception as e:
+                logger.warning(f"Could not merge with existing parquet: {e}")
         df.to_parquet(parquet_path, index=False)
         logger.info(f"✔ Canonical Parquet exported: {parquet_path} ({len(df)} records)")
 
         # 2. Metadata CSV (omitting massive text fields for clean inspection)
         meta_cols = [
             "ticker", "company_name", "exchange", "year", "quarter", "document_type",
-            "is_consolidated", "primary_source", "source_url", "source_priority",
+            "is_consolidated", "industry_type", "core_coverage_score", "financial_coverage_score",
+            "ocr_garbage_ratio", "quality_gate_passed", "quality_score", "status",
+            "primary_source", "source_url", "source_priority",
             "sha256", "file_size_bytes", "page_count", "pdf_type", "is_ocr_used",
-            "quality_score", "status", "downloaded_at"
+            "error_code", "error_message", "downloaded_at"
         ]
         available_meta = [c for c in meta_cols if c in df.columns]
         meta_csv_path = os.path.join(self.processed_dir, "quarterly_documents_metadata.csv")
@@ -48,9 +57,9 @@ class DatasetWriter:
 
         # 3. Backward Compatibility CSV (all_stocks_quarterly_texts.csv)
         compat_rows = []
-        for d in documents:
-            text_snippet = d.notes_text or d.full_text[:4000]
-            words = len(text_snippet.split())
+        for _, d in df.iterrows():
+            text_snippet = getattr(d, "notes_text", "") or getattr(d, "full_text", "")[:4000]
+            words = len(str(text_snippet).split())
             compat_rows.append({
                 "ticker": d.ticker,
                 "year": d.year,

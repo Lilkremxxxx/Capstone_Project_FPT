@@ -15,6 +15,7 @@ from ..pdf.validator import PdfValidator
 from ..pdf.classifier import PdfClassifier
 from ..pdf.extractor import HybridPdfExtractor
 from ..pdf.ocr import OcrEngineFactory
+from .financial_validator import FinancialCoverageValidator
 from ..processing.text_normalizer import TextNormalizer
 from ..processing.section_detector import SectionDetector
 from ..processing.deduplicator import ContentDeduplicator
@@ -42,8 +43,9 @@ class QuarterlyFinancialPipeline:
         self.writer = DatasetWriter(base_data_dir="data")
         self.classifier = PdfClassifier()
         
-        # Initialize OCR engine with fallback chain: PaddleOCR -> Gemini Vision -> Tesseract -> Dummy
-        ocr_engine = OcrEngineFactory.create("fallback_chain")
+        # Initialize OCR engine (respects OCR_ENGINE env var: defaults strictly to "gpu")
+        ocr_engine_name = os.environ.get("OCR_ENGINE", "gpu")
+        ocr_engine = OcrEngineFactory.create(ocr_engine_name)
         self.extractor = HybridPdfExtractor(ocr_engine=ocr_engine)
         self.section_detector = SectionDetector()
 
@@ -55,6 +57,26 @@ class QuarterlyFinancialPipeline:
             VietstockSource(priority=SourcePriority.VIETSTOCK, http_client=self.http_client)
         ]
         self.resolver = FinancialDocumentResolver(sources, self.http_client, self.validator)
+        self.completed_targets = self._load_completed_targets()
+
+    def _load_completed_targets(self) -> set:
+        """Loads already successfully extracted (ticker, year, quarter) tuples that passed the quality gate."""
+        parquet_path = os.path.join(self.writer.processed_dir, "quarterly_documents.parquet")
+        if os.path.exists(parquet_path):
+            try:
+                import pandas as pd
+                df = pd.read_parquet(parquet_path)
+                cond = (df["status"] == "EXTRACTION_SUCCESS")
+                if "quality_gate_passed" in df.columns:
+                    cond = cond & (df["quality_gate_passed"] == True)
+                elif "balance_sheet_text" in df.columns and "income_statement_text" in df.columns and "cash_flow_text" in df.columns:
+                    cond = cond & df["balance_sheet_text"].notna() & df["income_statement_text"].notna() & df["cash_flow_text"].notna()
+                
+                success_df = df[cond]
+                return set(zip(success_df["ticker"].str.upper(), success_df["year"], success_df["quarter"]))
+            except Exception:
+                pass
+        return set()
 
     def load_universe(self) -> List[Dict[str, Any]]:
         """Loads ticker universe metadata with exchange mappings."""
@@ -76,6 +98,12 @@ class QuarterlyFinancialPipeline:
 
     def process_target(self, query: DocumentQuery, force_download: bool = False, force_extract: bool = False) -> Tuple[Optional[ProcessedDocument], Optional[MissingDocumentRecord]]:
         """Executes full lifecycle for a single (ticker, year, quarter) target."""
+        # Fast Skip: Check if already extracted in canonical dataset
+        target_key = (query.ticker.upper(), query.year, query.quarter)
+        if not force_extract and target_key in self.completed_targets:
+            logger.info(f"⏭ [ALREADY EXTRACTED] Skipping {query.ticker} {query.year}-{query.quarter} (found in canonical dataset)")
+            return None, None
+
         # Step 0: Check Local Disk Cache
         target_dir = os.path.join(self.cache.raw_pdf_dir, str(query.year), str(query.quarter), query.ticker.upper())
         pdf_bytes = None
@@ -131,8 +159,29 @@ class QuarterlyFinancialPipeline:
         norm_full_text = TextNormalizer.clean_text(ext_res.full_text, filter_digit_walls=False)
         sections = self.section_detector.detect_sections(ext_res.pages)
 
+        # Step 5.5: Domain-Specific Financial Information Coverage Validation
+        coverage_res = FinancialCoverageValidator.validate(
+            ticker=query.ticker,
+            full_text=norm_full_text,
+            sections=sections
+        )
+        logger.info(
+            f"📊 [QUALITY GATE] {query.ticker} {query.year}-{query.quarter} | "
+            f"Industry: {coverage_res.industry_type} | "
+            f"Core Coverage: {coverage_res.core_coverage_score*100:.0f}% | "
+            f"Total Coverage: {coverage_res.total_coverage_score*100:.1f}% | "
+            f"Garbage Ratio: {coverage_res.ocr_garbage_ratio*100:.1f}% | "
+            f"Gate: {'PASSED' if coverage_res.quality_gate_passed else 'REJECTED'}"
+        )
+        if not coverage_res.quality_gate_passed:
+            logger.warning(f"Quality gate warnings for {query.ticker}: {'; '.join(coverage_res.failure_reasons)}")
+
         # Step 6: Canonical Document Assembly
         is_consolidated = (candidate.document_type == DocumentType.CONSOLIDATED)
+        proc_status = PipelineStatus.EXTRACTION_SUCCESS if coverage_res.quality_gate_passed else PipelineStatus.EXTRACTION_FAILED
+        err_code = None if coverage_res.quality_gate_passed else "QUALITY_GATE_FAILED"
+        err_msg = None if coverage_res.quality_gate_passed else "; ".join(coverage_res.failure_reasons)
+
         proc_doc = ProcessedDocument(
             ticker=query.ticker,
             year=query.year,
@@ -159,10 +208,20 @@ class QuarterlyFinancialPipeline:
             notes_text=sections.get("notes"),
             explanation_text=sections.get("explanation"),
             period_validation_status=PeriodValidationStatus.VERIFIED if f"{query.year}" in norm_full_text else PeriodValidationStatus.METADATA_ONLY,
-            status=PipelineStatus.EXTRACTION_SUCCESS,
+            status=proc_status,
+            error_code=err_code,
+            error_message=err_msg,
+            industry_type=coverage_res.industry_type,
+            financial_coverage_score=coverage_res.total_coverage_score,
+            core_coverage_score=coverage_res.core_coverage_score,
+            ocr_garbage_ratio=coverage_res.ocr_garbage_ratio,
+            quality_gate_passed=coverage_res.quality_gate_passed,
+            coverage_details_json=json.dumps(coverage_res.coverage_details, ensure_ascii=False),
             company_name=query.company_name or query.ticker,
             exchange=query.exchange or "HOSE"
         )
+        if coverage_res.quality_gate_passed:
+            self.completed_targets.add(target_key)
         return proc_doc, None
 
     def run(
@@ -215,6 +274,11 @@ class QuarterlyFinancialPipeline:
                 doc, missing = future.result()
                 if doc:
                     processed_docs.append(doc)
+                    # Immediate incremental persistence to avoid losing progress on unexpected interruptions
+                    try:
+                        self.writer.write_canonical_dataset([doc])
+                    except Exception as e:
+                        logger.warning(f"Incremental flush warning: {e}")
                 if missing:
                     missing_records.append(missing)
 

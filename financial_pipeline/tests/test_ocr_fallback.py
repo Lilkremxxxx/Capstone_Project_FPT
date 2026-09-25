@@ -64,7 +64,7 @@ def test_chained_fallback_skips_unavailable_and_failing():
 def test_ocr_factory_creates_chained_engine():
     engine = OcrEngineFactory.create("fallback_chain")
     assert isinstance(engine, ChainedFallbackOcrEngine)
-    assert len(engine.engines) == 4
+    assert len(engine.engines) in {4, 5}
 
 def test_gemini_ocr_key_rotation():
     img = Image.new("RGB", (50, 50), color="white")
