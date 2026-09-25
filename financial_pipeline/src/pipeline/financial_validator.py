@@ -58,6 +58,8 @@ class FinancialCoverageValidator:
             r"DOANH\s+THU\s+THUAN", r"LOI\s+NHUAN\s+SAU\s+THUE"
         ]),
         ("cash_flow", 1.0, True, [
+            r"[LI]ƯU\s+CHUY[ỂEÊ]N\s+TIỀN\s+T[ỆE]",
+            r"[LI]UU\s+CHUYEN\s+TIEN\s+TE",
             r"LƯU\s+CHUYỂN\s+TIỀN\s+TỪ\s+HOẠT\s+ĐỘNG\s+KINH\s+DOANH",
             r"LƯU\s+CHUYỂN\s+TIỀN\s+TỪ\s+HOẠT\s+ĐỘNG\s+ĐẦU\s+TƯ",
             r"LƯU\s+CHUYỂN\s+TIỀN\s+TỪ\s+HOẠT\s+ĐỘNG\s+TÀI\s+CHÍNH",
@@ -139,8 +141,12 @@ class FinancialCoverageValidator:
             r"TỔNG\s+LỢI\s+NHUẬN\s+TRƯỚC\s+THUẾ", r"LỢI\s+NHUẬN\s+SAU\s+THUẾ"
         ]),
         ("cash_flow", 1.0, True, [
-            r"LƯU\s+CHUYỂN\s+TIỀN\s+TỆ", r"LƯU\s+CHUYỂN\s+TIỀN\s+THUẦN\s+TỪ\s+HOẠT\s+ĐỘNG\s+KINH\s+DOANH",
-            r"TIỀN\s+VÀ\s+TƯƠNG\s+ĐƯƠNG\s+TIỀN\s+ĐẦU\s+KỲ", r"TIỀN\s+VÀ\s+TƯƠNG\s+ĐƯƠNG\s+TIỀN\s+CUỐI\s+KỲ"
+            r"[LI]ƯU\s+CHUY[ỂEÊ]N\s+TIỀN\s+T[ỆE]",
+            r"[LI]UU\s+CHUYEN\s+TIEN\s+TE",
+            r"LƯU\s+CHUYỂN\s+TIỀN\s+TỆ",
+            r"[LI]ƯU\s+CHUY[ỂEÊ]N\s+TIỀN\s+THUẦN\s+TỪ\s+HOẠT\s+ĐỘNG\s+KINH\s+DOANH",
+            r"TIỀN\s+VÀ\s+TƯƠNG\s+ĐƯƠNG\s+TIỀN\s+ĐẦU\s+KỲ",
+            r"TIỀN\s+VÀ\s+TƯƠNG\s+ĐƯƠNG\s+TIỀN\s+CUỐI\s+KỲ"
         ]),
         # Banking Specific Income & Operating Items
         ("net_interest_income", 1.0, False, [
@@ -258,6 +264,10 @@ class FinancialCoverageValidator:
         t = re.sub(r"\bĐÓI\b", "ĐỐI", t)
         t = re.sub(r"\bCẴN\b", "CÂN", t)
         t = re.sub(r"\bCẢC\b", "CÁC", t)
+        t = re.sub(r"\bIƯU\b", "LƯU", t)
+        t = re.sub(r"\bIUU\b", "LUU", t)
+        t = re.sub(r"\bCHUYÊN\b", "CHUYỂN", t)
+        t = re.sub(r"\bIỢI\b", "LỢI", t)
         return t
 
     @classmethod
