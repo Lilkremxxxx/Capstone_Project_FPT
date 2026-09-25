@@ -7,7 +7,7 @@ import sys
 
 # Ensure optimal GPU performance and memory allocation
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-os.environ.setdefault("OCR_DPI", "130")
+os.environ.setdefault("OCR_DPI", "160")
 os.environ.setdefault("OCR_BATCH_SIZE", "32")
 os.environ.setdefault("OCR_ENGINE", "gpu")
 
