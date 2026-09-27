@@ -17,6 +17,7 @@ import json
 import time
 import base64
 import argparse
+import unicodedata
 from typing import Dict, Any, List, Optional, Tuple
 
 import fitz  # PyMuPDF
@@ -127,12 +128,12 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
             return True, f"EXCESSIVE_REPEATED_LINE ({top_count}/{len(lines)} lines)"
 
     # Check for unparsed financial statements (missing markdown table pipes)
-    upper_text = text.upper()
-    if any(k in upper_text for k in ["BÁO CÁO KẾT QUẢ", "BẢNG CÂN ĐỐI KẾ TOÁN", "LƯU CHUYỂN TIỀN TỆ"]):
+    norm_text = unicodedata.normalize('NFKD', text).encode('ASCII', 'ignore').decode('utf-8').lower()
+    if "muc luc" not in norm_text and any(k in norm_text for k in ["ket qua", "can doi", "luu chuyen", "tai san", "nguon von", "doanh thu"]):
         pipe_count = text.count("|")
         if pipe_count < 10:
-            digit_lines = [l for l in lines if len(re.findall(r"\b\d{3,}\b", l)) >= 2]
-            if len(digit_lines) >= 4:
+            financial_lines = [l for l in lines if len(re.findall(r"\b\d{1,3}(?:[.,]\d{3}){2,}\b|\b\d{7,}\b", l)) >= 2]
+            if len(financial_lines) >= 3:
                 return True, "PLAIN_TEXT_UNPARSED_TABLE (missing pipe | separators)"
 
     # Check for legacy fake schema hallucination on non-balance-sheet pages
@@ -410,7 +411,16 @@ def process_single_pdf(
         if is_landscape:
             rotated_pages.append(pno)
 
-        needs_vlm = len(native_text) < 120 or is_landscape
+        # Check if page has tabular data or financial numbers that need VLM extraction into markdown tables
+        has_numbers = len(re.findall(r"\b\d{1,3}(?:[.,]\d{3})+\b", native_text)) >= 3
+        has_table_pipes = native_text.count("|") >= 5
+        norm_native = unicodedata.normalize('NFKD', native_text).encode('ASCII', 'ignore').decode('utf-8').lower()
+        has_fin_keywords = any(kw in norm_native for kw in [
+            "can doi", "tai san", "nguon von", "ket qua", "doanh thu", "loi nhuan", 
+            "luu chuyen", "thuyet minh", "ma so", "chi phi"
+        ])
+
+        needs_vlm = len(native_text) < 120 or is_landscape or (has_numbers and not has_table_pipes) or (has_fin_keywords and not has_table_pipes)
 
         if not needs_vlm:
             pages_extracted[pno] = native_text
