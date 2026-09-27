@@ -124,9 +124,16 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, o
         issues = []
         if extracted_pages < pdf_page_count:
             issues.append(f"Incomplete page coverage: {extracted_pages}/{pdf_page_count}")
-        if rules_p < rules_t:
+        if rules_t == 0:
+            issues.append("CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)")
+        elif rules_p < rules_t:
             failed_rules = [r["rule"] for r in rule_details if not r["passed"]]
             issues.append(f"Failed accounting rules: {failed_rules}")
+
+        placeholders = re.findall(r"\b(?:1,234,567|2,345,678|-1,234\b|1,234\b)\b", summary_text)
+        if placeholders:
+            issues.append(f"CRITICAL: Placeholder dummy values detected: {list(set(placeholders))}")
+
         if not all(kpi_matches.values()):
             missing_kpis = [k for k, v in kpi_matches.items() if not v]
             issues.append(f"Missing headline KPIs: {missing_kpis}")

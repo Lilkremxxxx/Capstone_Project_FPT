@@ -32,9 +32,46 @@ class TableValueParser:
 
         try:
             val = abs(float(s))
+            if val in (1234.0, 1234567.0, 2345678.0, 123.0):
+                return None
             return -val if is_negative else val
         except ValueError:
             return None
+
+    VAS_SEMANTIC_KEYWORDS = {
+        "01": ["doanh thu bán hàng", "doanh thu gộp", "bán hàng và cung cấp", "doanh thu hoạt động"],
+        "02": ["giảm trừ doanh thu", "các khoản giảm trừ"],
+        "10": ["doanh thu thuần", "thuần về bán hàng"],
+        "11": ["giá vốn", "giá vốn hàng bán"],
+        "20": ["lợi nhuận gộp", "lãi gộp"],
+        "21": ["doanh thu hoạt động tài chính", "doanh thu tài chính"],
+        "22": ["chi phí tài chính"],
+        "23": ["chi phí lãi vay", "lãi vay"],
+        "25": ["chi phí bán hàng"],
+        "26": ["chi phí quản lý"],
+        "30": ["lợi nhuận thuần từ hoạt động kinh doanh", "thuần từ hđkd"],
+        "40": ["lợi nhuận khác"],
+        "50": ["tổng lợi nhuận kế toán trước thuế", "lợi nhuận trước thuế", "lntt"],
+        "51": ["chi phí thuế tndn hiện hành", "thuế tndn hiện hành"],
+        "60": ["lợi nhuận sau thuế", "lợi nhuận thuần sau thuế", "lnst"],
+        "61": ["cổ đông công ty mẹ", "công ty mẹ"],
+        "62": ["không kiểm soát", "cổ đông không kiểm soát"],
+        "100": ["tài sản ngắn hạn"],
+        "110": ["tiền và tương đương tiền", "tiền và các khoản"],
+        "120": ["đầu tư tài chính ngắn hạn"],
+        "130": ["các khoản phải thu ngắn hạn", "phải thu ngắn hạn"],
+        "140": ["hàng tồn kho"],
+        "200": ["tài sản dài hạn"],
+        "270": ["tổng cộng tài sản", "tổng tài sản"],
+        "280": ["tổng cộng tài sản", "tổng tài sản"],
+        "300": ["nợ phải trả"],
+        "310": ["nợ ngắn hạn"],
+        "320": ["vay và nợ thuê tài chính ngắn hạn", "vay ngắn hạn"],
+        "330": ["nợ dài hạn"],
+        "338": ["vay và nợ thuê tài chính dài hạn", "vay dài hạn"],
+        "400": ["vốn chủ sở hữu"],
+        "440": ["tổng cộng nguồn vốn", "tổng nguồn vốn"],
+    }
 
     @classmethod
     def extract_row_triplet(cls, line_str: str) -> Optional[Tuple[str, str, float]]:
@@ -49,35 +86,47 @@ class TableValueParser:
         if len(cells) < 2:
             return None
 
-        code_found = None
-        code_idx = -1
+        candidates = []
         for idx, c in enumerate(cells[:3]):
             clean_c = c.replace("*", "").strip()
             if re.match(r"^(?:0[1-9]|[1-9]\d|[1-4]\d{2})$", clean_c):
-                code_found = clean_c
-                code_idx = idx
-                break
-
-        if not code_found:
-            for idx, c in enumerate(cells[:2]):
-                clean_c = c.replace("*", "").strip()
+                candidates.append((clean_c, idx))
+            else:
                 m = re.search(r"\((\d{2,3})\s*=", clean_c)
                 if not m:
                     m = re.search(r"\b(?:mã|mã số)\s*[:.]?\s*(\d{2,3})\b", clean_c, re.IGNORECASE)
                 if m:
-                    code_found = m.group(1)
-                    code_idx = idx
-                    break
+                    candidates.append((m.group(1), idx))
 
-        if not code_found:
+        if not candidates:
             return None
 
+        # Find potential label among non-code cells
+        candidate_indices = {idx for _, idx in candidates}
         label_found = ""
         for idx, c in enumerate(cells):
-            if idx != code_idx and not re.match(r"^[IVXLCDM]+\.?\d*$", c.strip(), re.I) and not cls.parse_number(c):
+            if idx not in candidate_indices and not re.match(r"^[IVXLCDM]+\.?\d*$", c.strip(), re.I) and not cls.parse_number(c):
                 if len(c) > 2:
                     label_found = c
                     break
+
+        # Disambiguate candidates using VAS_SEMANTIC_KEYWORDS
+        code_found, code_idx = candidates[0]
+        if len(candidates) > 1 and label_found:
+            lbl_lower = label_found.lower()
+            matched = False
+            for cand_code, cand_idx in candidates:
+                if cand_code in cls.VAS_SEMANTIC_KEYWORDS:
+                    if any(kw in lbl_lower for kw in cls.VAS_SEMANTIC_KEYWORDS[cand_code]):
+                        code_found, code_idx = cand_code, cand_idx
+                        matched = True
+                        break
+            if not matched:
+                # If the first candidate looks like an STT column (1..35 at idx 0) and second is at idx 1, prefer second
+                first_code, first_idx = candidates[0]
+                second_code, second_idx = candidates[1]
+                if first_idx == 0 and int(first_code) <= 35 and second_idx == 1:
+                    code_found, code_idx = second_code, second_idx
 
         amount_found = None
         for cell in cells[code_idx + 1:]:
@@ -111,6 +160,12 @@ class TableValueParser:
             pages_content = [markdown_text]
 
         for p_idx, page_content in enumerate(pages_content, 1):
+            upper_c = page_content.upper()
+            # Ignore administrative dispatches / cover letters / disclosure certificates
+            if ("CÔNG BỐ THÔNG TIN" in upper_c or "KÍNH GỬI: ỦY BAN CHỨNG KHOÁN" in upper_c or "NGƯỜI ĐƯỢC ỦY QUYỀN CÔNG BỐ" in upper_c):
+                if "BẢNG CÂN ĐỐI KẾ TOÁN" not in upper_c and "KẾT QUẢ HOẠT ĐỘNG KINH DOANH" not in upper_c and "LƯU CHUYỂN TIỀN TỆ" not in upper_c:
+                    continue
+
             page_rows: List[Tuple[str, str, float]] = []
             for line in page_content.splitlines():
                 triplet = cls.extract_row_triplet(line.strip())
@@ -123,14 +178,14 @@ class TableValueParser:
             page_codes = [r[0] for r in page_rows]
             int_codes = [int(c) for c in page_codes]
 
-            upper_c = page_content.upper()
             is_cf = "LƯU CHUYỂN TIỀN" in upper_c or "LCTT" in upper_c
             is_inc_cont = any(c in page_codes for c in ["51", "52", "61", "62", "71"]) or any("lợi nhuận sau thuế" in r[1].lower() or "cơ bản trên cổ phiếu" in r[1].lower() for r in page_rows)
             is_inc = (("KẾT QUẢ KINH DOANH" in upper_c or "KQKD" in upper_c) or is_inc_cont) and not is_cf
-            is_bs = "CÂN ĐỐI KẾ TOÁN" in upper_c or "CĐKT" in upper_c
+            is_bs = "CÂN ĐỐI KẾ TOÁN" in upper_c or "CĐKT" in upper_c or "TÌNH HÌNH TÀI CHÍNH" in upper_c or ("TÀI SẢN NGẮN HẠN" in upper_c and "MẪU SỐ B 01" in upper_c)
+            has_multiple_bs_codes = sum(1 for c in ["100", "200", "270", "300", "400", "440"] if c in page_codes) >= 2
 
-            # 1. Balance Sheet: contains 3-digit codes (100 to 440) or is_bs
-            if is_bs or any(c >= 100 for c in int_codes):
+            # 1. Balance Sheet: requires explicit title or multiple key balance sheet line items
+            if is_bs or has_multiple_bs_codes:
                 for code, label, amount in page_rows:
                     if code not in bs:
                         bs[code] = amount
@@ -169,11 +224,62 @@ class TableValueParser:
         liabilities = bs.get("300", 0)
         equity = bs.get("400") or bs.get("410", 0)
 
+        # 0. Sanity check: Total assets (270) cannot be smaller than current assets (100) or non-current (200)
+        if total_assets > 0 and current > 0 and total_assets < current:
+            if total_resources >= current:
+                total_assets = total_resources
+                bs["270"] = total_assets
+                all_codes["270"] = total_assets
+            elif non_current > 0:
+                total_assets = current + non_current
+                bs["270"] = total_assets
+                all_codes["270"] = total_assets
+
+        if total_assets == 0 and total_resources > 0:
+            total_assets = total_resources
+            bs["270"] = total_assets
+            all_codes["270"] = total_assets
+        elif total_assets > 0 and total_resources == 0:
+            total_resources = total_assets
+            bs["440"] = total_resources
+            all_codes["440"] = total_resources
+
+        # Support filings using Code 280 for Total Assets (TỔNG CỘNG TÀI SẢN 280 = 100 + 200)
+        if "280" in bs:
+            val_280 = bs["280"]
+            if total_resources > 0 and abs(val_280 - total_resources) < 1000:
+                total_assets = val_280
+                bs["270"] = total_assets
+                all_codes["270"] = total_assets
+            elif total_assets == 0 or total_assets < current:
+                total_assets = val_280
+                bs["270"] = total_assets
+                all_codes["270"] = total_assets
+
         # 1. If Mã 100 is missing, derive it from Mã 270 - Mã 200
         if current == 0 and total_assets > 0 and non_current > 0:
             current = total_assets - non_current
             bs["100"] = current
             all_codes["100"] = current
+
+        # Deterministic Income Statement Reconciliation
+        if inc.get("60", 0) == 0:
+            p_61 = inc.get("61", 0)
+            p_62 = inc.get("62", 0)
+            if p_61 != 0 or p_62 != 0:
+                inc["60"] = p_61 + p_62
+                all_codes["60"] = inc["60"]
+
+        if inc.get("10", 0) == 0:
+            r_01 = inc.get("01", 0)
+            r_02 = inc.get("02", 0)
+            if r_01 > 0:
+                inc["10"] = r_01 - r_02
+                all_codes["10"] = inc["10"]
+
+        if inc.get("20", 0) == 0 and inc.get("10", 0) > 0 and inc.get("11", 0) > 0:
+            inc["20"] = inc["10"] - inc["11"]
+            all_codes["20"] = inc["20"]
 
         # 2. If Mã 110 holds Mã 100 amount (due to row shift from header):
         if bs.get("110", 0) > 0 and current > 0 and abs(bs.get("110", 0) - current) < 1000:

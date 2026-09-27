@@ -80,7 +80,7 @@ def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0) 
             "Bạn là chuyên gia số hóa báo cáo tài chính. Hãy trích xuất trung thực 100% toàn bộ nội dung từ hình ảnh này sang định dạng Markdown chuẩn.\n"
             "Quy tắc bắt buộc:\n"
             "1. NGUYÊN VĂN & ĐẦY ĐỦ: Trích xuất chính xác toàn bộ chữ, số, bảng biểu theo đúng thứ tự từ trên xuống dưới. Tuyệt đối không tóm tắt, không bỏ sót dòng hay cột nào.\n"
-            "2. KHÔNG TỰ SUY DIỄN / KHÔNG CHÈN NỘI DUNG NGOÀI: Chỉ trích xuất những gì thực sự có trong hình ảnh. Nếu trang là văn bản mô tả (chính sách kế toán, giải trình, thông tin công ty), trích xuất thành các đoạn văn Markdown. Tuyệt đối KHÔNG tự ý bịa ra bảng biểu hay chèn các chỉ tiêu kế toán không xuất hiện trên trang.\n"
+            "2. KHÔNG TỰ SUY DIỄN / KHÔNG CHÈN NỘI DUNG NGOÀI: Chỉ trích xuất những gì thực sự có trong hình ảnh. Nếu trang là văn bản mô tả (công văn công bố thông tin, giấy ủy quyền, chính sách kế toán, giải trình), trích xuất thành các đoạn văn Markdown. TUYỆT ĐỐI KHÔNG tự ý bịa ra bảng biểu và TUYỆT ĐỐI KHÔNG chèn số giả lập mẫu (như 123, 1,234, 1,234,567).\n"
             "3. ĐỐI VỚI BẢNG BIỂU & BÁO CÁO TÀI CHÍNH:\n"
             "   - Định dạng bảng Markdown chuẩn (| Cột 1 | Cột 2 | ... |).\n"
             "   - Cột 1 BẮT BUỘC là cột Tên chỉ tiêu / Nội dung diễn giải (kể cả khi tiêu đề cột không in chữ 'Chỉ tiêu', bạn vẫn phải trích xuất cột chữ mô tả này, tuyệt đối không được bỏ qua).\n"
@@ -93,14 +93,15 @@ def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0) 
             "   - ĐẶC BIỆT CHÚ Ý DÒNG TIÊU ĐỀ MÃ 100 (TÀI SẢN NGẮN HẠN), 200 (TÀI SẢN DÀI HẠN), 300 (NỢ PHẢI TRẢ), 400 (VỐN CHỦ SỞ HỮU): Nếu trên bản in có in số tiền ở dòng tiêu đề Mã 100, 200, 300, 400, BẮT BUỘC phải điền số tiền đó ngay tại dòng Mã 100, 300; TUYỆT ĐỐI KHÔNG để trống ô số liệu ở dòng 100, 300 rồi đẩy số tiền xuống dòng con 110, 310.\n"
             "   - Với Báo cáo kết quả kinh doanh (KQKD), BẮT BUỘC phải trích xuất đầy đủ đến hết bảng, bao gồm: Mã 60 (Lợi nhuận sau thuế), Mã 61 (Lợi nhuận của CĐ mẹ), Mã 62 (Lợi ích CĐ không kiểm soát), Mã 70 & 71 (Lãi trên cổ phiếu). Tuyệt đối không dừng lại giữa chừng.\n"
             "   - Với bảng rộng nhiều cột (như biến động vốn chủ sở hữu, thuyết minh TSCĐ, phụ lục danh sách công ty con), BẮT BUỘC giữ đầy đủ tất cả các cột dữ liệu theo đúng số cột gốc, không được gộp cột.\n"
-            "4. SỐ LIỆU CHÍNH XÁC: Giữ nguyên từng chữ số, mã số chỉ tiêu, dấu phân cách và dấu ngoặc âm (nếu có, ví dụ (123) là số âm).\n"
+            "4. SỐ LIỆU CHÍNH XÁC: Giữ nguyên từng chữ số, mã số chỉ tiêu, dấu phân cách và dấu ngoặc âm (số âm trong ngoặc đơn).\n"
             "5. Chỉ xuất nội dung Markdown đã trích xuất, không thêm lời chào hay giải thích."
         )
 
     if retry_attempt > 0:
         base_prompt += (
             "\n\n[CẢNH BÁO ĐẶC BIỆT KHI THỬ LẠI]: Tuyệt đối KHÔNG lặp lại một dòng hay một cụm số nhiều lần liên tiếp, "
-            "TUYỆT ĐỐI KHÔNG nhân bản các cột số liệu, và TUYỆT ĐỐI KHÔNG bỏ sót các dòng cuối cùng của bảng (Mã 60, 61, 62, 70)."
+            "TUYỆT ĐỐI KHÔNG nhân bản các cột số liệu, TUYỆT ĐỐI dùng định dạng bảng Markdown có dấu gạch đứng | cho mọi bảng biểu, "
+            "và TUYỆT ĐỐI KHÔNG bỏ sót các dòng cuối cùng của bảng (Mã 60, 61, 62, 70)."
         )
     return base_prompt
 
@@ -109,6 +110,10 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
     """Detects repetition loops, degenerated tables, empty extractions, truncation, or fake schemas."""
     if not text or len(text.strip()) < 50:
         return True, "EMPTY_TEXT"
+
+    # Check synthetic placeholder injection
+    if re.search(r"\b(?:1,234,567|2,345,678|-1,234\b|1,234\b)\b", text):
+        return True, "SYNTHETIC_PLACEHOLDER_INJECTION"
 
     lines = [l.strip() for l in text.splitlines() if l.strip()]
     if len(lines) >= 15:
@@ -120,6 +125,15 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
         top_line, top_count = Counter(lines).most_common(1)[0]
         if top_count > 8 and (top_count / len(lines)) > 0.30:
             return True, f"EXCESSIVE_REPEATED_LINE ({top_count}/{len(lines)} lines)"
+
+    # Check for unparsed financial statements (missing markdown table pipes)
+    upper_text = text.upper()
+    if any(k in upper_text for k in ["BÁO CÁO KẾT QUẢ", "BẢNG CÂN ĐỐI KẾ TOÁN", "LƯU CHUYỂN TIỀN TỆ"]):
+        pipe_count = text.count("|")
+        if pipe_count < 10:
+            digit_lines = [l for l in lines if len(re.findall(r"\b\d{3,}\b", l)) >= 2]
+            if len(digit_lines) >= 4:
+                return True, "PLAIN_TEXT_UNPARSED_TABLE (missing pipe | separators)"
 
     # Check for legacy fake schema hallucination on non-balance-sheet pages
     if "Khoản mục / Chỉ tiêu" in text and "Số cuối kỳ (hoặc Kỳ này)" in text:
@@ -171,7 +185,6 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
             return True, f"EMPTY_TABLE_DEGENERATION ({blank_cells}/{total_cells} blank cells)"
 
     # Check for Primary Income Statement truncation (KQKD must contain row 60/61)
-    upper_text = text.upper()
     if "THUYẾT MINH BÁO CÁO TÀI CHÍNH" not in upper_text and "BẢN THUYẾT MINH" not in upper_text:
         is_primary_kqkd = False
         if re.search(r"(?:^|\n)\s*#*\s*(?:BÁO CÁO\s+)?KẾT QUẢ HOẠT ĐỘNG KINH DOANH", text, re.IGNORECASE) or "MẪU SỐ B 02" in upper_text or "MẪU B 02" in upper_text:
