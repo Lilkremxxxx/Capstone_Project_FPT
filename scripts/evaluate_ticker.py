@@ -1,0 +1,246 @@
+# -*- coding: utf-8 -*-
+"""Independent Benchmark Evaluator for all processed reports of a stock ticker."""
+
+import os
+import sys
+import re
+import json
+import glob
+import fitz
+import argparse
+from typing import Dict, Any, List
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+
+def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, output_dir: str = "output") -> Dict[str, Any]:
+    ticker = ticker.upper()
+    pdf_pattern = os.path.join("data", "raw", "pdf", "**", ticker, "*.pdf")
+    pdf_files = glob.glob(pdf_pattern, recursive=True)
+
+    target_filings = []
+    for p in pdf_files:
+        norm = os.path.normpath(p)
+        parts = norm.split(os.sep)
+        year = None
+        quarter = None
+        for i, part in enumerate(parts):
+            if part.isdigit() and len(part) == 4:
+                year = int(part)
+                if i + 1 < len(parts) and parts[i + 1].upper().startswith("Q"):
+                    quarter = parts[i + 1].upper()
+                break
+        if year and start_year <= year <= end_year:
+            target_filings.append((p, year, quarter or "Q1"))
+
+    q_order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4}
+    target_filings.sort(key=lambda x: (x[1], q_order.get(x[2], 0)))
+
+    print(f"[*] BENCHMARK EVALUATION FOR TICKER: {ticker}")
+    print(f"[*] Total target filings: {len(target_filings)}")
+
+    filing_evaluations = []
+    total_pages_pdf = 0
+    total_pages_extracted = 0
+    total_rules_passed = 0
+    total_rules_evaluated = 0
+
+    for pdf_path, year, quarter in target_filings:
+        period_key = f"{quarter}_{year}"
+        prefix = f"{ticker.lower()}_{quarter.lower()}_{year}"
+        full_text_path = os.path.join(output_dir, f"{prefix}_full_text.md")
+        summary_path = os.path.join(output_dir, f"{prefix}_summary.md")
+
+        doc = fitz.open(pdf_path)
+        pdf_page_count = len(doc)
+        total_pages_pdf += pdf_page_count
+
+        has_full_text = os.path.exists(full_text_path)
+        has_summary = os.path.exists(summary_path)
+
+        if not has_full_text or not has_summary:
+            filing_evaluations.append({
+                "period": period_key,
+                "pdf_path": pdf_path,
+                "pdf_pages": pdf_page_count,
+                "status": "MISSING_OUTPUT",
+                "extracted_pages": 0,
+                "rules_passed": 0,
+                "rules_total": 0,
+                "issues": ["Output files not found"]
+            })
+            continue
+
+        with open(full_text_path, "r", encoding="utf-8") as f:
+            full_text = f.read()
+
+        # Count extracted pages
+        extracted_pages = len(re.findall(r"^##\s+Trang\s+\d+", full_text, re.IGNORECASE | re.MULTILINE))
+        total_pages_extracted += extracted_pages
+
+        with open(summary_path, "r", encoding="utf-8") as f:
+            summary_text = f.read()
+
+        # Extract accounting math trace
+        rule_details = []
+        rules_p = 0
+        rules_t = 0
+
+        # Try parsing structured summary line: "- **Tổng số quy tắc kiểm định đạt:** **11/12** quy tắc."
+        summary_score_match = re.search(r"Tổng số quy tắc kiểm định đạt:\*\*\s*\*\*(\d+)/(\d+)\*\*", summary_text)
+        
+        # Parse individual rules: "RULE <NAME> (<DESC>): ... -> PASS/FAIL"
+        rule_blocks = re.findall(r"RULE\s+([A-Z0-9_]+)\s*\((.*?)\):(.*?)(->\s*(?:PASS|FAIL))", summary_text, re.DOTALL)
+        for r_name, r_desc, r_body, r_status in rule_blocks:
+            passed = "PASS" in r_status.upper()
+            rules_t += 1
+            if passed:
+                rules_p += 1
+            rule_details.append({
+                "rule": r_name,
+                "passed": passed,
+                "desc": r_desc.strip(),
+                "body": r_body.strip()
+            })
+
+        if rules_t == 0 and summary_score_match:
+            rules_p = int(summary_score_match.group(1))
+            rules_t = int(summary_score_match.group(2))
+
+        total_rules_passed += rules_p
+        total_rules_evaluated += rules_t
+
+        # Check headline KPIs
+        kpi_matches = {
+            "net_revenue": bool(re.search(r"Doanh thu thuần", summary_text, re.IGNORECASE)),
+            "gross_profit": bool(re.search(r"Lợi nhuận gộp", summary_text, re.IGNORECASE)),
+            "pat": bool(re.search(r"Lợi nhuận sau thuế", summary_text, re.IGNORECASE)),
+            "total_assets": bool(re.search(r"Tổng tài sản", summary_text, re.IGNORECASE)),
+            "net_debt": bool(re.search(r"Nợ vay ròng", summary_text, re.IGNORECASE)),
+            "cfo": bool(re.search(r"Lưu chuyển tiền (thuần )?từ HĐKD|CFO", summary_text, re.IGNORECASE)),
+        }
+
+        issues = []
+        if extracted_pages < pdf_page_count:
+            issues.append(f"Incomplete page coverage: {extracted_pages}/{pdf_page_count}")
+        if rules_p < rules_t:
+            failed_rules = [r["rule"] for r in rule_details if not r["passed"]]
+            issues.append(f"Failed accounting rules: {failed_rules}")
+        if not all(kpi_matches.values()):
+            missing_kpis = [k for k, v in kpi_matches.items() if not v]
+            issues.append(f"Missing headline KPIs: {missing_kpis}")
+
+        filing_evaluations.append({
+            "period": period_key,
+            "pdf_path": pdf_path,
+            "pdf_pages": pdf_page_count,
+            "extracted_pages": extracted_pages,
+            "page_coverage": extracted_pages / pdf_page_count if pdf_page_count > 0 else 0,
+            "rules_passed": rules_p,
+            "rules_total": rules_t,
+            "rule_details": rule_details,
+            "kpis_found": kpi_matches,
+            "status": "PASS" if not issues else "FLAGGED",
+            "issues": issues
+        })
+
+    # Aggregated metrics
+    page_cov = total_pages_extracted / total_pages_pdf if total_pages_pdf > 0 else 0
+    rule_pass_rate = total_rules_passed / total_rules_evaluated if total_rules_evaluated > 0 else 0
+    all_filings_passed = all(fe.get("status") == "PASS" for fe in filing_evaluations)
+
+    eval_result = {
+        "ticker": ticker,
+        "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+        "decision": "PASSED_PRODUCTION_READY" if all_filings_passed and page_cov >= 0.99 else "NEEDS_IMPROVEMENT",
+        "total_filings": len(target_filings),
+        "total_pdf_pages": total_pages_pdf,
+        "total_extracted_pages": total_pages_extracted,
+        "page_coverage": page_cov,
+        "rules_passed": total_rules_passed,
+        "rules_total": total_rules_evaluated,
+        "rule_pass_rate": rule_pass_rate,
+        "filings": filing_evaluations
+    }
+
+    # Generate Markdown Report
+    md_report = f"""# Independent Benchmark Evaluation: {ticker} (2020-2026)
+
+- **Evaluator:** BENCHMARK_EVALUATOR (Agent 2)
+- **Target Ticker:** `{ticker}`
+- **Filing Count:** {len(target_filings)}
+- **Overall Verdict:** **{'🟢 ' + eval_result['decision']}**
+
+---
+
+## 1. Summary Metrics
+
+| Metric | Target | Actual | Evaluation |
+|---|---:|---:|:---:|
+| Page Coverage | 100% | **{page_cov * 100:.1f}%** ({total_pages_extracted}/{total_pages_pdf} pages) | {'🟢' if page_cov >= 0.99 else '🔴'} |
+| Accounting Identities Pass Rate | 100% | **{rule_pass_rate * 100:.1f}%** ({total_rules_passed}/{total_rules_evaluated} rules) | {'🟢' if rule_pass_rate >= 0.90 else '🟡'} |
+| Total Filings Processed | {len(target_filings)} | **{sum(1 for f in filing_evaluations if f['status'] != 'MISSING_OUTPUT')}/{len(target_filings)}** | {'🟢' if sum(1 for f in filing_evaluations if f['status'] != 'MISSING_OUTPUT') == len(target_filings) else '🔴'} |
+
+---
+
+## 2. Filing Breakdown
+
+| Period | PDF Pages | Extracted Pages | Rules Passed | Status | Issues |
+|---|---:|---:|---:|:---:|---|
+"""
+    for fe in filing_evaluations:
+        period = fe["period"]
+        p_pages = fe["pdf_pages"]
+        e_pages = fe.get("extracted_pages", 0)
+        rp = fe.get("rules_passed", 0)
+        rt = fe.get("rules_total", 0)
+        st = "🟢 PASS" if fe["status"] == "PASS" else ("🟡 FLAGGED" if fe["status"] == "FLAGGED" else "🔴 MISSING")
+        issues_str = "; ".join(fe.get("issues", [])) if fe.get("issues") else "None (100% Balanced)"
+        md_report += f"| {period} | {p_pages} | {e_pages} | {rp}/{rt} | {st} | {issues_str} |\n"
+
+    md_report += f"""
+---
+
+## 3. Detailed Audit Notes & Anomaly Analysis
+"""
+    for fe in filing_evaluations:
+        if fe.get("issues"):
+            md_report += f"\n### Anomaly in {fe['period']}:\n"
+            for iss in fe["issues"]:
+                md_report += f"- {iss}\n"
+            if fe.get("rule_details"):
+                md_report += "#### Failed Rule Math Traces:\n"
+                for rd in fe["rule_details"]:
+                    if not rd["passed"]:
+                        md_report += f"- `{rd['rule']}`: {rd['desc']}\n"
+
+    # Save reports
+    os.makedirs("evaluations", exist_ok=True)
+    report_md_path = os.path.join("evaluations", f"{ticker}_evaluation.md")
+    report_json_path = os.path.join("evaluations", f"{ticker}_evaluation.json")
+
+    with open(report_md_path, "w", encoding="utf-8") as f:
+        f.write(md_report)
+
+    with open(report_json_path, "w", encoding="utf-8") as f:
+        json.dump(eval_result, f, ensure_ascii=False, indent=2)
+
+    print(f"\n[+] Audit Report saved to: {report_md_path}")
+    print(f"[+] Audit JSON saved to: {report_json_path}")
+    return eval_result
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Evaluate all filings for a ticker")
+    parser.add_argument("--ticker", type=str, required=True, help="Stock ticker (e.g., HPG)")
+    parser.add_argument("--start-year", type=int, default=2020)
+    parser.add_argument("--end-year", type=int, default=2026)
+    parser.add_argument("--output-dir", type=str, default="output")
+
+    args = parser.parse_args()
+    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir)
+
+
+if __name__ == "__main__":
+    main()

@@ -56,28 +56,224 @@ def infer_metadata_from_path(pdf_path: str) -> Tuple[str, int, str]:
     return ticker, year, quarter
 
 
+def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0) -> str:
+    """Universal, high-fidelity prompt preventing schema hallucination while preserving multi-column tables."""
+    if is_landscape:
+        base_prompt = (
+            "Bạn là chuyên gia số hóa báo cáo tài chính. Hãy trích xuất trung thực 100% toàn bộ nội dung từ hình ảnh này sang định dạng Markdown table chuẩn.\n"
+            "Đây là một trang dữ liệu tài chính dạng xoay ngang (landscape). Hãy đảm bảo giữ đầy đủ tất cả các cột, tiêu đề từng cột, các dòng và toàn bộ số liệu chính xác từng ký tự.\n"
+            "Quy tắc bắt buộc:\n"
+            "1. NGUYÊN VĂN & ĐẦY ĐỦ: Trích xuất ĐẦY ĐỦ TỪNG DÒNG MỘT từ trên xuống dưới, TUYỆT ĐỐI KHÔNG BỎ DÒNG, KHÔNG TÓM TẮT.\n"
+            "2. CẤU TRÚC CỘT CHUẨN:\n"
+            "   - Cột 1 BẮT BUỘC là cột Tên chỉ tiêu / Nội dung diễn giải (kể cả khi tiêu đề cột không in chữ 'Chỉ tiêu', bạn vẫn phải trích xuất cột chữ mô tả này, tuyệt đối không được bỏ qua).\n"
+            "   - Cột 2 là 'Mã số' (nếu có, ví dụ 01, 10, 20, 100, 200, ...).\n"
+            "   - Cột 3 là 'Thuyết minh' (nếu có).\n"
+            "   - Các cột tiếp theo là các kỳ số liệu tương ứng (ví dụ: Quý này Năm nay, Quý này Năm trước, Lũy kế Năm nay, Lũy kế Năm trước).\n"
+            "   - BẮT BUỘC trích xuất ĐẦY ĐỦ số liệu cho TẤT CẢ các cột và các dòng tính toán (Mã 10, 20, 30, 40, 50, 60, 61, 62...), TUYỆT ĐỐI KHÔNG để trống các cột số liệu Quý này ở các dòng này.\n"
+            "3. BẢO TOÀN CỘT MA TRẬN: Với bảng Biến động vốn chủ sở hữu hoặc bảng thuyết minh TSCĐ nhiều cột: BẮT BUỘC giữ đúng toàn bộ các cột (Vốn góp, Thặng dư, Quỹ, LNST chưa phân phối, NCI, Tổng cộng...). Tuyệt đối không gộp cột hoặc co cụm bảng thành 4 cột.\n"
+            "4. Ô KHÔNG PHÁT SINH: Nếu một ô không phát sinh số liệu, ghi dấu gạch ngang '-' hoặc để trống theo đúng bản in.\n"
+            "5. GIỮ NGUYÊN DẤU ÂM: Các số trong ngoặc đơn như (123) hoặc có dấu trừ -123 phải được giữ nguyên dạng ngoặc đơn hoặc dấu trừ.\n"
+            "6. Chỉ xuất nội dung Markdown đã trích xuất, không thêm lời chào hay giải thích."
+        )
+    else:
+        base_prompt = (
+            "Bạn là chuyên gia số hóa báo cáo tài chính. Hãy trích xuất trung thực 100% toàn bộ nội dung từ hình ảnh này sang định dạng Markdown chuẩn.\n"
+            "Quy tắc bắt buộc:\n"
+            "1. NGUYÊN VĂN & ĐẦY ĐỦ: Trích xuất chính xác toàn bộ chữ, số, bảng biểu theo đúng thứ tự từ trên xuống dưới. Tuyệt đối không tóm tắt, không bỏ sót dòng hay cột nào.\n"
+            "2. KHÔNG TỰ SUY DIỄN / KHÔNG CHÈN NỘI DUNG NGOÀI: Chỉ trích xuất những gì thực sự có trong hình ảnh. Nếu trang là văn bản mô tả (chính sách kế toán, giải trình, thông tin công ty), trích xuất thành các đoạn văn Markdown. Tuyệt đối KHÔNG tự ý bịa ra bảng biểu hay chèn các chỉ tiêu kế toán không xuất hiện trên trang.\n"
+            "3. ĐỐI VỚI BẢNG BIỂU & BÁO CÁO TÀI CHÍNH:\n"
+            "   - Định dạng bảng Markdown chuẩn (| Cột 1 | Cột 2 | ... |).\n"
+            "   - Cột 1 BẮT BUỘC là cột Tên chỉ tiêu / Nội dung diễn giải (kể cả khi tiêu đề cột không in chữ 'Chỉ tiêu', bạn vẫn phải trích xuất cột chữ mô tả này, tuyệt đối không được bỏ qua).\n"
+            "   - Cột 2 là 'Mã số' (nếu có, ví dụ 01, 10, 100, 200, ...).\n"
+            "   - Cột 3 là 'Thuyết minh' (nếu có).\n"
+            "   - Các cột tiếp theo là các kỳ số liệu tương ứng.\n"
+            "   - TIÊU ĐỀ BẢNG NHIỀU TẦNG: Nếu tiêu đề bảng có 2 tầng (ví dụ tầng trên: 'QUÝ I' và 'Lũy kế từ đầu năm...', tầng dưới: 'Năm nay' và 'Năm trước'), hãy gộp thành một hàng tiêu đề duy nhất thể hiện rõ kỳ số liệu: | Chỉ tiêu | Mã số | Thuyết minh | Quý này Năm nay | Quý này Năm trước | Lũy kế Năm nay | Lũy kế Năm trước |. TUYỆT ĐỐI KHÔNG tách chữ 'QUÝ I' hay 'Lũy kế' thành các cột số liệu riêng biệt.\n"
+            "   - TUYỆT ĐỐI KHÔNG lặp lại các cột số liệu giống hệt nhau nhiều lần trong cùng một hàng. Mỗi cột số liệu trong bảng in chỉ xuất hiện đúng một lần trong bảng Markdown.\n"
+            "   - BẮT BUỘC trích xuất ĐẦY ĐỦ số liệu cho TẤT CẢ các dòng, bao gồm các dòng tổng và dòng lợi nhuận, TUYỆT ĐỐI KHÔNG để trống các ô số liệu.\n"
+            "   - ĐẶC BIỆT CHÚ Ý DÒNG TIÊU ĐỀ MÃ 100 (TÀI SẢN NGẮN HẠN), 200 (TÀI SẢN DÀI HẠN), 300 (NỢ PHẢI TRẢ), 400 (VỐN CHỦ SỞ HỮU): Nếu trên bản in có in số tiền ở dòng tiêu đề Mã 100, 200, 300, 400, BẮT BUỘC phải điền số tiền đó ngay tại dòng Mã 100, 300; TUYỆT ĐỐI KHÔNG để trống ô số liệu ở dòng 100, 300 rồi đẩy số tiền xuống dòng con 110, 310.\n"
+            "   - Với Báo cáo kết quả kinh doanh (KQKD), BẮT BUỘC phải trích xuất đầy đủ đến hết bảng, bao gồm: Mã 60 (Lợi nhuận sau thuế), Mã 61 (Lợi nhuận của CĐ mẹ), Mã 62 (Lợi ích CĐ không kiểm soát), Mã 70 & 71 (Lãi trên cổ phiếu). Tuyệt đối không dừng lại giữa chừng.\n"
+            "   - Với bảng rộng nhiều cột (như biến động vốn chủ sở hữu, thuyết minh TSCĐ, phụ lục danh sách công ty con), BẮT BUỘC giữ đầy đủ tất cả các cột dữ liệu theo đúng số cột gốc, không được gộp cột.\n"
+            "4. SỐ LIỆU CHÍNH XÁC: Giữ nguyên từng chữ số, mã số chỉ tiêu, dấu phân cách và dấu ngoặc âm (nếu có, ví dụ (123) là số âm).\n"
+            "5. Chỉ xuất nội dung Markdown đã trích xuất, không thêm lời chào hay giải thích."
+        )
+
+    if retry_attempt > 0:
+        base_prompt += (
+            "\n\n[CẢNH BÁO ĐẶC BIỆT KHI THỬ LẠI]: Tuyệt đối KHÔNG lặp lại một dòng hay một cụm số nhiều lần liên tiếp, "
+            "TUYỆT ĐỐI KHÔNG nhân bản các cột số liệu, và TUYỆT ĐỐI KHÔNG bỏ sót các dòng cuối cùng của bảng (Mã 60, 61, 62, 70)."
+        )
+    return base_prompt
+
+
+def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
+    """Detects repetition loops, degenerated tables, empty extractions, truncation, or fake schemas."""
+    if not text or len(text.strip()) < 50:
+        return True, "EMPTY_TEXT"
+
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if len(lines) >= 15:
+        unique_ratio = len(set(lines)) / len(lines)
+        if unique_ratio < 0.35:
+            return True, f"REPETITION_LOOP (unique_ratio={unique_ratio:.2f})"
+
+        from collections import Counter
+        top_line, top_count = Counter(lines).most_common(1)[0]
+        if top_count > 8 and (top_count / len(lines)) > 0.30:
+            return True, f"EXCESSIVE_REPEATED_LINE ({top_count}/{len(lines)} lines)"
+
+    # Check for legacy fake schema hallucination on non-balance-sheet pages
+    if "Khoản mục / Chỉ tiêu" in text and "Số cuối kỳ (hoặc Kỳ này)" in text:
+        if "Tài sản ngắn hạn" in text and "BẢNG CÂN ĐỐI KẾ TOÁN" not in text.upper():
+            return True, "LEGACY_FAKE_BALANCE_SHEET_SCHEMA"
+
+    # Check if text ends abruptly with an unclosed or cut-off table row
+    if lines:
+        last_line = lines[-1].strip()
+        if last_line.startswith("|"):
+            if not last_line.endswith("|") or re.search(r"\|\s*\d[\d\.\,]*\s*$", last_line):
+                return True, "TRUNCATED_TABLE_ROW_AT_BOTTOM"
+
+    table_lines = [l for l in lines if l.startswith("|") and not l.startswith("|---")]
+    if len(table_lines) >= 3:
+        has_table_digits = any(re.search(r"\d", c) for line in table_lines[1:] for c in line.split("|")[1:-1])
+        blank_cells = sum(cell.strip() == "" for line in table_lines[1:] for cell in line.split("|")[1:-1])
+        total_cells = sum(len(line.split("|")[1:-1]) for line in table_lines[1:])
+        if not has_table_digits and total_cells > 0 and (blank_cells / total_cells) > 0.50:
+            return True, "EMPTY_TABLE_WITH_NO_NUMERIC_DATA"
+
+    if len(table_lines) >= 8:
+
+        # Check for column duplication degeneration (e.g. identical numbers repeated in 1 row)
+        dup_count = 0
+        for row in table_lines[1:10]:
+            num_cells = [re.sub(r"[^\d]", "", c) for c in row.split("|")[1:-1] if re.search(r"\d{6,}", c)]
+            if len(num_cells) >= 6:
+                if len(num_cells) % 2 == 0 and num_cells[:2] == num_cells[2:4] == num_cells[4:6]:
+                    dup_count += 1
+        if dup_count >= 3:
+            return True, "REPEATED_COLUMNS_DEGENERATION"
+
+        # Check empty rows (rows where none of the cells contain any meaningful accounting data or text)
+        empty_rows = 0
+        for row in table_lines[1:]:  # skip header
+            cells = [c.strip() for c in row.split("|")[1:-1]]
+            has_accounting_content = any(re.search(r"[\d\(\)]", c) or c == "-" or len(re.findall(r"[\w]", c)) >= 3 for c in cells)
+            if not has_accounting_content:
+                empty_rows += 1
+        empty_row_ratio = empty_rows / max(1, len(table_lines) - 1)
+        if len(table_lines) >= 12 and empty_row_ratio > 0.50:
+            return True, f"EMPTY_ROWS_DEGENERATION ({empty_rows}/{len(table_lines)-1} rows have no accounting content)"
+
+        # Check truly blank cells (excluding '-' and valid numbers)
+        blank_cells = sum(cell.strip() == "" for line in table_lines for cell in line.split("|")[1:-1])
+        total_cells = sum(len(line.split("|")[1:-1]) for line in table_lines)
+        if total_cells > 0 and (blank_cells / total_cells) > 0.85:
+            return True, f"EMPTY_TABLE_DEGENERATION ({blank_cells}/{total_cells} blank cells)"
+
+    # Check for Primary Income Statement truncation (KQKD must contain row 60/61)
+    upper_text = text.upper()
+    if "THUYẾT MINH BÁO CÁO TÀI CHÍNH" not in upper_text and "BẢN THUYẾT MINH" not in upper_text:
+        is_primary_kqkd = False
+        if re.search(r"(?:^|\n)\s*#*\s*(?:BÁO CÁO\s+)?KẾT QUẢ HOẠT ĐỘNG KINH DOANH", text, re.IGNORECASE) or "MẪU SỐ B 02" in upper_text or "MẪU B 02" in upper_text:
+            is_primary_kqkd = True
+        elif ("| 01 |" in text or "| 01 " in text) and ("| 10 |" in text or "| 20 |" in text) and ("| 50 |" in text):
+            is_primary_kqkd = True
+
+        if is_primary_kqkd:
+            has_npat = bool(re.search(r"\|\s*60\s*\|", text) or "Lợi nhuận sau thuế" in text)
+            has_parent_or_nci = bool(re.search(r"\|\s*6[12]\s*\|", text))
+            if not (has_npat and has_parent_or_nci):
+                return True, "TRUNCATED_INCOME_STATEMENT (missing row 60/61/62)"
+
+    return False, "OK"
+
+
+def clean_and_balance_markdown_tables(text: str) -> str:
+    """Ensures all rows in a markdown table have an identical number of columns, fixing mismatched headers."""
+    lines = text.splitlines()
+    processed_lines = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.strip().startswith("|") and "|" in line.strip()[1:]:
+            table_block = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                table_block.append(lines[i].strip())
+                i += 1
+
+            if len(table_block) >= 2:
+                row_cells = []
+                for row in table_block:
+                    cells = [c.strip() for c in row.split("|")[1:]]
+                    if cells and cells[-1] == "":
+                        cells.pop()
+                    row_cells.append(cells)
+
+                max_cols = max(len(c) for c in row_cells) if row_cells else 0
+                if max_cols > 0:
+                    balanced_block = []
+                    for idx, (raw_row, cells) in enumerate(zip(table_block, row_cells)):
+                        is_sep = bool(re.match(r"^\|?(\s*:?-+:?\s*\|)+\s*$", raw_row))
+                        if is_sep:
+                            balanced_block.append("| " + " | ".join(["---"] * max_cols) + " |")
+                        else:
+                            padded = cells + [""] * (max_cols - len(cells))
+                            balanced_block.append("| " + " | ".join(padded) + " |")
+                    processed_lines.extend(balanced_block)
+                    continue
+            processed_lines.extend(table_block)
+        else:
+            processed_lines.append(line)
+            i += 1
+
+    return "\n".join(processed_lines)
+
+
+def extract_auditor_opinion(full_text: str) -> Dict[str, Any]:
+    """Strictly grounded auditor opinion detection without hallucinating external laws."""
+    patterns = [
+        r"(BÁO CÁO (?:CỦA CÔNG TY )?KIỂM TOÁN ĐỘC LẬP[\s\S]*?)(?=(?:BẢNG CÂN ĐỐI KẾ TOÁN|BÁO CÁO TÀI CHÍNH|\Z))",
+        r"(Ý KIẾN CỦA KIỂM TOÁN VIÊN[\s\S]*?)(?=(?:BẢNG CÂN ĐỐI KẾ TOÁN|BÁO CÁO TÀI CHÍNH|\Z))"
+    ]
+    for p in patterns:
+        m = re.search(p, full_text, re.IGNORECASE)
+        if m and len(m.group(1).strip()) > 150:
+            opinion_text = m.group(1).strip()
+            opinion_type = "Chấp nhận toàn phần (Unqualified Opinion)"
+            if re.search(r"ngoại trừ", opinion_text, re.IGNORECASE):
+                opinion_type = "Ý kiến kiểm toán ngoại trừ (Qualified Opinion)"
+            elif re.search(r"từ chối", opinion_text, re.IGNORECASE):
+                opinion_type = "Từ chối đưa ra ý kiến (Disclaimer of Opinion)"
+            elif re.search(r"không chấp nhận", opinion_text, re.IGNORECASE):
+                opinion_type = "Ý kiến kiểm toán trái ngược (Adverse Opinion)"
+            return {
+                "has_audit_report": True,
+                "opinion_type": opinion_type,
+                "summary": opinion_text[:400] + "..."
+            }
+
+    return {
+        "has_audit_report": False,
+        "opinion_type": None,
+        "reason": "Không tìm thấy báo cáo kiểm toán độc lập hoặc ý kiến kiểm toán viên trong tài liệu đầu vào."
+    }
+
+
 def call_vlm(
     img_b64: str,
     host: str = "http://localhost:11434",
     model: str = "qwen2.5vl:7b",
     is_landscape: bool = False,
-    temperature: float = 0.1,
-    repeat_penalty: float = 1.15,
+    retry_attempt: int = 0,
+    temperature: float = 0.0,
+    repeat_penalty: float = 1.05,
     repeat_last_n: int = 128,
-    timeout: int = 150
+    num_ctx: int = 8192,
+    num_predict: int = 8192,
+    timeout: int = 180
 ) -> str:
     endpoint = f"{host.rstrip('/')}/api/generate"
-    if is_landscape:
-        prompt = (
-            "Trích xuất nguyên văn toàn bộ nội dung và bảng biểu trong hình ảnh này thành văn bản Markdown table chuẩn. "
-            "Đây là một bảng dữ liệu tài chính nhiều cột. Hãy đảm bảo giữ đầy đủ tất cả các cột, tiêu đề từng cột, "
-            "các dòng và toàn bộ số liệu chính xác từng ký tự."
-        )
-    else:
-        prompt = (
-            "Trích xuất nguyên văn toàn bộ nội dung và bảng biểu trong hình ảnh này thành văn bản Markdown table chuẩn. "
-            "Giữ nguyên toàn bộ số liệu, tiêu đề và văn bản tiếng Việt."
-        )
+    prompt = build_extraction_prompt(is_landscape=is_landscape, retry_attempt=retry_attempt)
 
     payload = {
         "model": model,
@@ -85,7 +281,8 @@ def call_vlm(
         "images": [img_b64],
         "stream": False,
         "options": {
-            "num_predict": 2500,
+            "num_ctx": num_ctx,
+            "num_predict": num_predict,
             "temperature": temperature,
             "repeat_penalty": repeat_penalty,
             "repeat_last_n": repeat_last_n
@@ -104,6 +301,22 @@ def call_vlm(
     raise RuntimeError(f"Ollama error {r.status_code}: {r.text}")
 
 
+def extract_management_explanation(full_text: str) -> Optional[str]:
+    """Dynamically extracts official 'GIẢI TRÌNH' / Management Explanation if present."""
+    patterns = [
+        r"(###?\s*GIẢI TRÌNH[\s\S]*?)(?=(?:---\s*\n\s*\*\*Người lập|\n## TRANG|\Z))",
+        r"(GIẢI TRÌNH BIẾN ĐỘNG KẾT QUẢ KINH DOANH[\s\S]*?)(?=(?:---\s*\n\s*\*\*Người lập|\n## TRANG|\Z))",
+        r"(GIẢI TRÌNH[\s\S]*?)(?=(?:---\s*\n\s*\*\*Người lập|\n## TRANG|\Z))",
+    ]
+    for p in patterns:
+        m = re.search(p, full_text, re.IGNORECASE)
+        if m:
+            text = m.group(1).strip()
+            if len(text) > 100:
+                return text
+    return None
+
+
 def process_single_pdf(
     pdf_path: str,
     ticker: Optional[str] = None,
@@ -113,8 +326,10 @@ def process_single_pdf(
     host: str = "http://localhost:11434",
     output_dir: str = "output",
     cache_dir: str = ".cache_ocr",
-    dpi: int = 90,
-    max_pages: Optional[int] = None
+    dpi: int = 150,
+    max_pages: Optional[int] = None,
+    force_refresh: bool = False,
+    force_pages: Optional[List[int]] = None
 ) -> Dict[str, Any]:
     inferred_ticker, inferred_year, inferred_quarter = infer_metadata_from_path(pdf_path)
     t_ticker = (ticker or inferred_ticker).upper()
@@ -159,10 +374,16 @@ def process_single_pdf(
         pno = idx + 1
         pno_str = str(pno)
 
-        if pno_str in cache and len(cache[pno_str].strip()) > 50:
-            pages_extracted[pno] = cache[pno_str]
-            print(f"  [Trang {pno:02d}/{process_pages:02d}] ⚡ CACHE: {len(cache[pno_str])} ký tự")
-            continue
+        force_this_page = force_refresh or (force_pages is not None and pno in force_pages)
+        if not force_this_page and pno_str in cache:
+            cached_text = cache[pno_str]
+            is_anomaly, reason = detect_extraction_anomaly(cached_text)
+            if not is_anomaly and "(Lỗi OCR)" not in cached_text and len(cached_text.strip()) > 50:
+                pages_extracted[pno] = cached_text
+                print(f"  [Trang {pno:02d}/{process_pages:02d}] ⚡ CACHE: {len(cached_text)} ký tự")
+                continue
+            else:
+                print(f"  [Trang {pno:02d}/{process_pages:02d}] ⚠️ INVALIDATING CACHE ({reason}) -> Re-extracting...", flush=True)
 
         page = doc[idx]
         native_text = page.get_text().strip()
@@ -188,8 +409,10 @@ def process_single_pdf(
 
         # Render upright pixmap
         if is_landscape:
-            matrix = fitz.Matrix(needed_rot)
-            highres_pix = page.get_pixmap(dpi=dpi, matrix=matrix)
+            orig_rot = page.rotation
+            page.set_rotation((orig_rot + needed_rot) % 360)
+            highres_pix = page.get_pixmap(dpi=dpi)
+            page.set_rotation(orig_rot)
             rot_tag = f"🔄 AUTO-ROTATE {needed_rot}°"
         else:
             highres_pix = page.get_pixmap(dpi=dpi)
@@ -202,28 +425,34 @@ def process_single_pdf(
             t0 = time.time()
             try:
                 b64_img = base64.b64encode(highres_pix.tobytes("jpeg")).decode("utf-8")
-                cur_temp = 0.1 + attempt * 0.05
-                cur_penalty = 1.15 + attempt * 0.05
+                cur_temp = 0.0 + attempt * 0.05
+                cur_penalty = 1.05 + attempt * 0.05
                 extracted = call_vlm(
                     b64_img,
                     host=host,
                     model=model,
                     is_landscape=is_landscape,
+                    retry_attempt=attempt,
                     temperature=cur_temp,
                     repeat_penalty=cur_penalty
                 )
                 dur = time.time() - t0
-                if len(extracted) >= 50:
-                    pages_extracted[pno] = extracted
-                    cache[pno_str] = extracted
-                    with open(cache_file, "w", encoding="utf-8") as f:
-                        json.dump(cache, f, ensure_ascii=False, indent=2)
-                    print(f" Xong trong {dur:5.2f}s | {len(extracted)} ký tự")
-                    success = True
-                    break
-                else:
-                    print(f" [Thử lại {attempt+1}/3...]", end="", flush=True)
+
+                is_anomaly, anomaly_reason = detect_extraction_anomaly(extracted)
+                if is_anomaly:
+                    print(f" [Bị lỗi: {anomaly_reason} -> Thử lại {attempt+1}/3...]", end="", flush=True)
                     time.sleep(2)
+                    continue
+
+                # Ensure markdown table syntax is balanced and valid
+                extracted = clean_and_balance_markdown_tables(extracted)
+                pages_extracted[pno] = extracted
+                cache[pno_str] = extracted
+                with open(cache_file, "w", encoding="utf-8") as f:
+                    json.dump(cache, f, ensure_ascii=False, indent=2)
+                print(f" Xong trong {dur:5.2f}s | {len(extracted)} ký tự")
+                success = True
+                break
             except Exception as e:
                 print(f" [Lỗi {attempt+1}/3: {e}]", end="", flush=True)
                 time.sleep(3)
@@ -238,21 +467,23 @@ def process_single_pdf(
     doc.close()
     ocr_duration = time.time() - t_start
     print("\n" + "-" * 80)
-    print(f"[+] Hoàn tất trích xuất {total_pages} trang trong {ocr_duration:.2f}s ({ocr_duration/60:.2f} phút)!")
+    print(f"[+] Hoàn tất trích xuất {process_pages}/{total_pages} trang trong {ocr_duration:.2f}s ({ocr_duration/60:.2f} phút)!")
     print(f"[*] Các trang ngang được phát hiện và tự động xoay: {rotated_pages}")
 
     # Output File 1: Full-Text Markdown
     full_text_path = os.path.join(output_dir, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_full_text.md")
+    is_partial = (process_pages < total_pages)
+    mode_tag = f"(TEST MODE: {process_pages}/{total_pages} TRANG)" if is_partial else f"(FULL {total_pages} TRANG)"
     full_lines = [
-        f"# BÁO CÁO TÀI CHÍNH HỢP NHẤT {t_quarter}/{t_year} - {t_ticker} (FULL {total_pages} TRANG)",
+        f"# BÁO CÁO TÀI CHÍNH HỢP NHẤT {t_quarter}/{t_year} - {t_ticker} {mode_tag}",
         f"**Mã chứng khoán:** {t_ticker}",
         f"**Kỳ kế toán:** {t_quarter} năm {t_year}",
         f"**Công nghệ:** VLM {model} + Auto-Orientation Dynamic Engine",
         f"**Thời gian trích xuất:** {time.strftime('%Y-%m-%d %H:%M:%S')}",
         "\n---\n"
     ]
-    for p in range(1, total_pages + 1):
-        full_lines.append(f"## TRANG {p:02d} / {total_pages:02d}\n")
+    for p in range(1, process_pages + 1):
+        full_lines.append(f"## TRANG {p:02d} / {process_pages:02d}\n")
         full_lines.append(pages_extracted.get(p, ""))
         full_lines.append("\n\n---\n")
 
@@ -281,7 +512,7 @@ def process_single_pdf(
         cf=cf,
         notes={"cash_total": bs.get("110", 0)}
     )
-    print(f"[*] Trạng thái Kiểm toán: {'✅ HỢP LỆ HOÀN TOÀN 100%' if audit_report.is_valid else '⚠️ CẢNH BÁO LỆCH SỐ'}")
+    print(f"[*] Trạng thái Kiểm toán: {'✅ HỢP LỆ TOÀN PHẦN 100%' if audit_report.is_critical_valid else '⚠️ CẢNH BÁO LỆCH SỐ'}")
     print(f"[*] Số quy tắc kiểm toán đã pass: {audit_report.rules_passed}/{audit_report.rules_total}")
     for r in audit_report.rule_results:
         print(f"    - [{ 'PASS' if r.passed else 'FAIL' }] {r.description} (Lệch: {r.diff:,.0f} VND)")
@@ -302,7 +533,8 @@ def process_single_pdf(
         bs=bs,
         inc=inc,
         cf=cf,
-        audit=audit_report
+        audit=audit_report,
+        full_text_content=full_text_content
     )
     print(f"[OK] Đã lưu File 2 (Summary CFA): {summary_path}")
     print("=" * 80)
@@ -312,9 +544,11 @@ def process_single_pdf(
         "year": t_year,
         "quarter": t_quarter,
         "total_pages": total_pages,
+        "process_pages": process_pages,
         "rotated_pages": rotated_pages,
         "parsed_codes_count": total_parsed_codes,
         "audit_passed": audit_report.is_valid,
+        "audit_critical_passed": audit_report.is_critical_valid,
         "audit_rules_passed": audit_report.rules_passed,
         "full_text_path": full_text_path,
         "summary_path": summary_path
@@ -330,16 +564,23 @@ def write_grounded_summary(
     bs: Dict[str, float],
     inc: Dict[str, float],
     cf: Dict[str, float],
-    audit: AccountingAuditReport
+    audit: AccountingAuditReport,
+    full_text_content: str = ""
 ):
+    def fmt_signed_curr(val: float) -> str:
+        if val < 0:
+            return f"({abs(val):,.0f}) VND (-{abs(val)/1e9:,.2f} tỷ VND)"
+        return f"{val:,.0f} VND ({val/1e9:,.2f} tỷ VND)"
+
     rev_gross = inc.get("01", 0)
     rev_net = inc.get("10", 0)
     cogs = inc.get("11", 0)
     gp = inc.get("20", 0)
     npat = inc.get("60", 0)
     npat_parent = inc.get("61", 0)
+    npat_nci = inc.get("62", 0)
     total_assets = bs.get("270", 0)
-    equity = bs.get("400", 0)
+    equity = bs.get("400") or bs.get("410", 0)
     cash = bs.get("110", 0)
     term_dep = bs.get("120", 0)
     inv = bs.get("140", 0)
@@ -353,16 +594,22 @@ def write_grounded_summary(
     net_debt = total_borrowings - (cash + term_dep)
     net_debt_to_equity = (net_debt / equity) if equity > 0 else 0
 
-    is_quarterly_unaudited = quarter.upper() in {"Q1", "Q3"}
-    auditor_status_text = (
-        "**KHÔNG ÁP DỤNG (NOT APPLICABLE)**\n\n"
-        "- Căn cứ theo Luật Kế toán số 88/2015/QH13, Chuẩn mực Kế toán Việt Nam (VAS) và Thông tư số 96/2020/TT-BTC: "
-        f"Báo cáo tài chính {quarter.upper()} do Ban Tổng Giám đốc lập, **chưa bắt buộc phải kiểm toán độc lập hay soát xét độc lập** "
-        "(chỉ BCTC bán niên kết thúc 30/06 và BCTC năm kết thúc 31/12 mới bắt buộc kiểm toán).\n"
-        "- Không tồn tại Báo cáo kiểm toán độc lập trong hồ sơ này. Mọi hành vi tạo ý kiến kiểm toán viên cho báo cáo Quý đều là hallucination."
-        if is_quarterly_unaudited
-        else "**BÁO CÁO CÓ KIỂM TOÁN / SOÁT XÉT ĐỘC LẬP THEO QUY ĐỊNH**"
-    )
+    cfo_formatted = fmt_signed_curr(cfo)
+    net_debt_formatted = fmt_signed_curr(net_debt)
+
+    mda_explanation = extract_management_explanation(full_text_content)
+
+    audit_info = extract_auditor_opinion(full_text_content)
+    if audit_info["has_audit_report"]:
+        auditor_status_text = (
+            f"- **Loại ý kiến:** {audit_info['opinion_type']}\n"
+            f"- **Trích dẫn trực tiếp:** {audit_info['summary']}"
+        )
+    else:
+        auditor_status_text = (
+            "- **auditor_opinion:** null\n"
+            f"- **Lý do:** {audit_info['reason']}"
+        )
 
     doc_text = f"""# BẢNG TỔNG HỢP & PHÂN TÍCH ĐỊNH LƯỢNG GROUNDED BCTC {ticker.upper()} {quarter.upper()}/{year}
 **Đơn vị:** CÔNG TY CỔ PHẦN ({ticker.upper()})  
@@ -382,11 +629,15 @@ def write_grounded_summary(
 - **Biên lợi nhuận gộp (Gross Margin):** Đạt **{gross_margin:.2f}%**.
 - **Lợi nhuận sau thuế TNDN (Mã 60):** Đạt **{npat:,.0f} VND** ({npat/1e9:,.2f} tỷ VND).
 - **Lợi nhuận sau thuế của Cổ đông Công ty mẹ (Mã 61):** Đạt **{npat_parent:,.0f} VND** ({npat_parent/1e9:,.2f} tỷ VND).
+{"- **Lợi nhuận sau thuế của Cổ đông không kiểm soát (Mã 62):** Đạt **" + f"{npat_nci:,.0f} VND** ({npat_nci/1e9:,.2f} tỷ VND)." if npat_nci != 0 else ""}
 
 ### 1.2. Dòng tiền & Cấu trúc Tài sản (ĐÃ KIỂM CHỨNG TOÁN HỌC)
-- **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **+{cfo:,.0f} VND** (**+{cfo/1e9:,.2f} tỷ VND**). *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
+- **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **{cfo_formatted}**. *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
 - **Tổng tài sản (Mã 270):** **{total_assets:,.0f} VND** ({total_assets/1e9:,.2f} tỷ VND).
 - **Vốn chủ sở hữu (Mã 400):** **{equity:,.0f} VND** ({equity/1e9:,.2f} tỷ VND), chiếm **{equity_ratio:.2f}%** tổng nguồn vốn.
+
+### 1.3. Giải trình Kết quả Kinh doanh Chính thức từ Ban Điều hành (MD&A Trực tiếp)
+{mda_explanation if mda_explanation else "Doanh nghiệp không có văn bản giải trình riêng trong tài liệu này."}
 
 ---
 
@@ -402,22 +653,32 @@ def write_grounded_summary(
 - **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** {borrowings_st:,.0f} VND ({borrowings_st/1e9:,.2f} tỷ VND).
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** {borrowings_lt:,.0f} VND ({borrowings_lt/1e9:,.2f} tỷ VND).
 - **Tổng nợ vay:** {total_borrowings:,.0f} VND ({total_borrowings/1e9:,.2f} tỷ VND).
-- **Nợ vay ròng (Net Debt):** {net_debt:,.0f} VND ({net_debt/1e9:,.2f} tỷ VND).
+- **Nợ vay ròng (Net Debt):** **{net_debt_formatted}**.
 - **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **{net_debt_to_equity:.3f}x**.
 
 ---
 
-## 3. `earning_call_summary`: Thông điệp Ban Điều hành trong Tài liệu (Chống Bịa đặt)
+## 3. `earning_call_summary`: Thông điệp Ban Điều hành & Động lực Tăng trưởng Phân khúc (Chống Bịa đặt)
 - **Lưu ý kiểm định:** Báo cáo tài chính định kỳ theo luật chứng khoán là hồ sơ báo cáo số liệu, **không bao gồm bản audio/transcript cuộc họp trực tiếp với Analyst (Analyst Meeting)**.
-- **Guidance & Kế hoạch:** Doanh nghiệp tập trung bảo đảm tiến độ sản xuất kinh doanh và các dự án đầu tư theo Nghị quyết ĐHĐCĐ thường niên. Mọi thông tin dự báo ngoài phạm vi tài liệu công bố đều được loại trừ nhằm bảo đảm tính khách quan.
+- **Phân khúc trọng yếu & Động lực tăng trưởng (Trích xuất nguyên văn BCTC):**
+{mda_explanation if mda_explanation else "Doanh nghiệp tập trung bảo đảm tiến độ sản xuất kinh doanh và các dự án đầu tư theo Nghị quyết ĐHĐCĐ thường niên."}
 
 ---
 
-## 4. `auditor_opinion`: Ý kiến Kiểm toán viên Độc lập (Chống Schema-Forcing)
+## 4. `auditor_opinion` & Kiểm định Toán học Kế toán (Mathematical Audit Gate)
+### 4.1. Tình trạng Báo cáo Kiểm toán Độc lập
 {auditor_status_text}
 
-- **Kiểm toán toán học nội bộ:** Báo cáo đã vượt qua **{audit.rules_passed}/{audit.rules_total} quy tắc toán học cân đối của Chuẩn mực Kế toán Việt Nam (VAS)**.
+### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
+- **Trạng thái Gate:** {"✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)" if audit.is_critical_valid else "❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản"}
+- **Tổng số quy tắc kiểm định đạt:** **{audit.rules_passed}/{audit.rules_total}** quy tắc.
+
+```text
+""" + "\n\n".join(audit.math_traces) + f"""
+```
 """
+    if not audit.is_critical_valid:
+        doc_text += "\n> [!WARNING] CẢNH BÁO NGUY HIỂM: Một hoặc nhiều phương trình kế toán cơ bản bị lệch số. Dữ liệu chưa đủ tin cậy cho các phép tính tỷ số tài chính hạ tầng.\n"
 
     with open(summary_path, "w", encoding="utf-8") as f:
         f.write(doc_text)
@@ -434,8 +695,13 @@ def main():
     parser.add_argument("--output-dir", type=str, default="output", help="Thư mục xuất file Markdown")
     parser.add_argument("--batch-dir", type=str, default=None, help="Thư mục chứa nhiều PDF để chạy hàng loạt")
     parser.add_argument("--max-pages", type=int, default=None, help="Giới hạn số trang tối đa để xử lý (phù hợp test nhanh)")
+    parser.add_argument("--dpi", type=int, default=150, help="Độ phân giải DPI khi render ảnh trang (mặc định 150)")
+    parser.add_argument("--force-refresh", action="store_true", help="Bỏ qua cache và trích xuất lại toàn bộ các trang")
+    parser.add_argument("--force-pages", type=str, default=None, help="Danh sách các trang cần ép buộc trích xuất lại (VD: '5,6')")
 
     args = parser.parse_args()
+
+    force_pages_list = [int(x.strip()) for x in args.force_pages.split(",") if x.strip().isdigit()] if args.force_pages else None
 
     if args.batch_dir:
         pdf_files = []
@@ -451,7 +717,10 @@ def main():
                     model=args.model,
                     host=args.host,
                     output_dir=args.output_dir,
-                    max_pages=args.max_pages
+                    dpi=args.dpi,
+                    max_pages=args.max_pages,
+                    force_refresh=args.force_refresh,
+                    force_pages=force_pages_list
                 )
             except Exception as e:
                 print(f"[-] Lỗi xử lý {p}: {e}")
@@ -464,7 +733,10 @@ def main():
             model=args.model,
             host=args.host,
             output_dir=args.output_dir,
-            max_pages=args.max_pages
+            dpi=args.dpi,
+            max_pages=args.max_pages,
+            force_refresh=args.force_refresh,
+            force_pages=force_pages_list
         )
     else:
         parser.print_help()

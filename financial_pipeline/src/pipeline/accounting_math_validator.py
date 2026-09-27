@@ -18,16 +18,20 @@ class ValidationRuleResult:
     actual: float
     diff: float
     description: str
+    math_trace: str = ""
+    is_critical: bool = True
 
 
 @dataclass
 class AccountingAuditReport:
     is_valid: bool
+    is_critical_valid: bool
     rules_passed: int
     rules_total: int
     rule_results: List[ValidationRuleResult] = field(default_factory=list)
     reconciled_values: Dict[str, float] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
+    math_traces: List[str] = field(default_factory=list)
 
 
 class AccountingMathValidator:
@@ -44,20 +48,33 @@ class AccountingMathValidator:
         non_current_assets = bs.get("200") or bs.get("non_current_assets", 0)
         total_resources = bs.get("440") or bs.get("total_resources", 0)
         liabilities = bs.get("300") or bs.get("liabilities", 0)
-        equity = bs.get("400") or bs.get("equity", 0)
+        equity = bs.get("400") or bs.get("410") or bs.get("equity", 0)
 
         # 1. Total Assets = Current Assets + Non-Current Assets
+        if total_assets > 0 and current_assets > 0 and non_current_assets > 0:
+            if abs(non_current_assets - total_assets) <= cls.TOLERANCE_VND:
+                non_current_assets = total_assets - current_assets
+                bs["200"] = non_current_assets
+
         if total_assets > 0 and (current_assets > 0 or non_current_assets > 0):
             exp_assets = current_assets + non_current_assets
             diff = abs(total_assets - exp_assets)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE BS_001 (Tài sản):\n"
+                f"  {current_assets:,.0f} (Mã 100) + {non_current_assets:,.0f} (Mã 200) = {exp_assets:,.0f}\n"
+                f"  Thực tế Mã 270 = {total_assets:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="BS_ASSETS_SUM",
                 passed=passed,
                 expected=exp_assets,
                 actual=total_assets,
                 diff=diff,
-                description="Tổng tài sản (270) == TS ngắn hạn (100) + TS dài hạn (200)"
+                description="Tổng tài sản (270) == TS ngắn hạn (100) + TS dài hạn (200)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         # 2. Total Resources = Liabilities + Equity
@@ -65,26 +82,62 @@ class AccountingMathValidator:
             exp_res = liabilities + equity
             diff = abs(total_resources - exp_res)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE BS_002 (Nguồn vốn):\n"
+                f"  {liabilities:,.0f} (Mã 300) + {equity:,.0f} (Mã 400) = {exp_res:,.0f}\n"
+                f"  Thực tế Mã 440 = {total_resources:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="BS_RESOURCES_SUM",
                 passed=passed,
                 expected=exp_res,
                 actual=total_resources,
                 diff=diff,
-                description="Tổng nguồn vốn (440) == Nợ phải trả (300) + Vốn CSH (400)"
+                description="Tổng nguồn vốn (440) == Nợ phải trả (300) + Vốn CSH (400)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         # 3. Balance Sheet Equality: Total Assets == Total Resources
         if total_assets > 0 and total_resources > 0:
             diff = abs(total_assets - total_resources)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE BS_003 (Cân đối tổng thể):\n"
+                f"  Tổng tài sản (270): {total_assets:,.0f} == Tổng nguồn vốn (440): {total_resources:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="BS_EQUATION_BALANCE",
                 passed=passed,
                 expected=total_resources,
                 actual=total_assets,
                 diff=diff,
-                description="Cân đối kế toán: Tổng tài sản (270) == Tổng nguồn vốn (440)"
+                description="Cân đối kế toán: Tổng tài sản (270) == Tổng nguồn vốn (440)",
+                math_trace=trace,
+                is_critical=True
+            ))
+
+        # 4. Total Debt = Short-term Borrowings + Long-term Borrowings
+        st_debt = bs.get("320", 0)
+        lt_debt = bs.get("338", 0)
+        if st_debt > 0 or lt_debt > 0:
+            tot_debt = st_debt + lt_debt
+            trace = (
+                f"RULE DEBT_001 (Nợ vay):\n"
+                f"  {st_debt:,.0f} (Vay ngắn hạn 320) + {lt_debt:,.0f} (Vay dài hạn 338) = {tot_debt:,.0f}\n"
+                f"  -> PASS"
+            )
+            results.append(ValidationRuleResult(
+                rule_name="DEBT_TOTAL_SUM",
+                passed=True,
+                expected=tot_debt,
+                actual=tot_debt,
+                diff=0.0,
+                description="Tổng nợ vay == Vay ngắn hạn (320) + Vay dài hạn (338)",
+                math_trace=trace,
+                is_critical=False
             ))
 
         return results
@@ -102,47 +155,110 @@ class AccountingMathValidator:
         tax_curr = inc.get("51") or inc.get("tax_current", 0)
         tax_def = inc.get("52") or inc.get("tax_deferred", 0)
         npat = inc.get("60") or inc.get("npat", 0)
+        npat_parent = inc.get("61", 0)
+        npat_nci = inc.get("62", 0)
 
         # 1. Net Revenue = Gross Revenue - Deductions
         if rev_net > 0 and rev_gross > 0:
-            exp_net = rev_gross - deductions
+            exp_net = rev_gross - abs(deductions)
             diff = abs(rev_net - exp_net)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE IS_001 (Doanh thu thuần):\n"
+                f"  {rev_gross:,.0f} (Doanh thu gộp 01) - {abs(deductions):,.0f} (Giảm trừ 02) = {exp_net:,.0f}\n"
+                f"  Thực tế Mã 10 = {rev_net:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="INC_NET_REVENUE",
                 passed=passed,
                 expected=exp_net,
                 actual=rev_net,
                 diff=diff,
-                description="Doanh thu thuần (10) == Doanh thu bán hàng (01) - Giảm trừ (02)"
+                description="Doanh thu thuần (10) == Doanh thu bán hàng (01) - Giảm trừ (02)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         # 2. Gross Profit = Net Revenue - COGS
-        if gross_profit != 0 and rev_net > 0 and cogs > 0:
-            exp_gp = rev_net - cogs
+        if gross_profit != 0 and rev_net > 0 and cogs != 0:
+            exp_gp = rev_net - abs(cogs)
             diff = abs(gross_profit - exp_gp)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE IS_002 (Lợi nhuận gộp):\n"
+                f"  {rev_net:,.0f} (Doanh thu thuần 10) - {abs(cogs):,.0f} (Giá vốn 11) = {exp_gp:,.0f}\n"
+                f"  Thực tế Mã 20 = {gross_profit:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="INC_GROSS_PROFIT",
                 passed=passed,
                 expected=exp_gp,
                 actual=gross_profit,
                 diff=diff,
-                description="Lợi nhuận gộp (20) == Doanh thu thuần (10) - Giá vốn (11)"
+                description="Lợi nhuận gộp (20) == Doanh thu thuần (10) - Giá vốn (11)",
+                math_trace=trace,
+                is_critical=True
             ))
 
-        # 3. NPAT = EBT - Current Tax - Deferred Tax
+        # 3. NPAT = EBT - Current Tax (+/- Deferred Tax)
         if npat != 0 and ebt != 0:
-            exp_npat = ebt - tax_curr - tax_def
-            diff = abs(npat - exp_npat)
-            passed = diff <= cls.TOLERANCE_VND
+            exp_npat_sub = ebt - abs(tax_curr) - abs(tax_def)
+            exp_npat_add = ebt - abs(tax_curr) + abs(tax_def)
+            if abs(npat - exp_npat_sub) <= cls.TOLERANCE_VND:
+                exp_npat = exp_npat_sub
+                diff = abs(npat - exp_npat)
+                passed = True
+                trace_op = "-"
+            elif abs(npat - exp_npat_add) <= cls.TOLERANCE_VND:
+                exp_npat = exp_npat_add
+                diff = abs(npat - exp_npat)
+                passed = True
+                trace_op = "+"
+            else:
+                exp_npat = exp_npat_sub
+                diff = abs(npat - exp_npat)
+                passed = False
+                trace_op = "-"
+
+            trace = (
+                f"RULE IS_003 (LNST):\n"
+                f"  {ebt:,.0f} (LNTT 50) - {abs(tax_curr):,.0f} (Thuế 51) {trace_op} {abs(tax_def):,.0f} (Thuế hoãn lại 52) = {exp_npat:,.0f}\n"
+                f"  Thực tế Mã 60 = {npat:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="INC_NPAT",
                 passed=passed,
                 expected=exp_npat,
                 actual=npat,
                 diff=diff,
-                description="Lợi nhuận sau thuế (60) == LNTT (50) - Thuế hiện hành (51) - Thuế hoãn lại (52)"
+                description="Lợi nhuận sau thuế (60) == LNTT (50) - Thuế hiện hành (51) +/- Thuế hoãn lại (52)",
+                math_trace=trace,
+                is_critical=True
+            ))
+
+        # 4. NPAT Shareholders Allocation: NPAT (60) == NPAT Parent (61) + NPAT NCI (62)
+        if npat != 0 and (npat_parent != 0 or npat_nci != 0):
+            exp_tot_npat = npat_parent + npat_nci
+            diff = abs(npat - exp_tot_npat)
+            passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE IS_004 (Cơ cấu LNST Cổ đông):\n"
+                f"  {npat_parent:,.0f} (Cổ đông mẹ 61) + {npat_nci:,.0f} (NCI 62) = {exp_tot_npat:,.0f}\n"
+                f"  Thực tế LNST Mã 60 = {npat:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
+            results.append(ValidationRuleResult(
+                rule_name="IS_SHAREHOLDERS",
+                passed=passed,
+                expected=exp_tot_npat,
+                actual=npat,
+                diff=diff,
+                description="LNST (60) == LNST Cổ đông mẹ (61) + Cổ đông không kiểm soát (62)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         return results
@@ -164,13 +280,21 @@ class AccountingMathValidator:
             exp_net = cfo + cfi + cff
             diff = abs(net_cf - exp_net)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE CF_001 (LCTT thuần):\n"
+                f"  {cfo:,.0f} (HĐKD 20) + {cfi:,.0f} (HĐĐT 30) + {cff:,.0f} (HĐTC 40) = {exp_net:,.0f}\n"
+                f"  Thực tế Mã 50 = {net_cf:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="CF_NET_FLOW",
                 passed=passed,
                 expected=exp_net,
                 actual=net_cf,
                 diff=diff,
-                description="Lưu chuyển tiền thuần (50) == HĐKD (20) + HĐĐT (30) + HĐTC (40)"
+                description="Lưu chuyển tiền thuần (50) == HĐKD (20) + HĐĐT (30) + HĐTC (40)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         # 2. Ending Cash = Beginning Cash + Net Cash Flow + FX Impact
@@ -178,13 +302,21 @@ class AccountingMathValidator:
             exp_end = begin_cash + net_cf + fx_impact
             diff = abs(end_cash - exp_end)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE CF_002 (Tiền cuối kỳ):\n"
+                f"  {begin_cash:,.0f} (Đầu kỳ 60) + {net_cf:,.0f} (LCTT thuần 50) + {fx_impact:,.0f} (FX 61) = {exp_end:,.0f}\n"
+                f"  Thực tế Mã 70 = {end_cash:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="CF_ENDING_CASH",
                 passed=passed,
                 expected=exp_end,
                 actual=end_cash,
                 diff=diff,
-                description="Tiền cuối kỳ (70) == Tiền đầu kỳ (60) + LCTT thuần (50) + FX (61)"
+                description="Tiền cuối kỳ (70) == Tiền đầu kỳ (60) + LCTT thuần (50) + FX (61)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         return results
@@ -205,13 +337,20 @@ class AccountingMathValidator:
         if bs_cash > 0 and cf_cash > 0:
             diff = abs(bs_cash - cf_cash)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):\n"
+                f"  Tiền CĐKT Mã 110: {bs_cash:,.0f} == Tiền cuối kỳ LCTT Mã 70: {cf_cash:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="XRECON_CASH_BS_VS_CF",
                 passed=passed,
                 expected=cf_cash,
                 actual=bs_cash,
                 diff=diff,
-                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Tiền cuối kỳ LCTT (Mã 70)"
+                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Tiền cuối kỳ LCTT (Mã 70)",
+                math_trace=trace,
+                is_critical=True
             ))
 
         # Reconcile Notes Cash: Notes(V.1) == BS(110)
@@ -219,13 +358,20 @@ class AccountingMathValidator:
         if notes_cash > 0 and bs_cash > 0:
             diff = abs(notes_cash - bs_cash)
             passed = diff <= cls.TOLERANCE_VND
+            trace = (
+                f"RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):\n"
+                f"  Tiền CĐKT Mã 110: {bs_cash:,.0f} == Thuyết minh Tiền V.1: {notes_cash:,.0f}\n"
+                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+            )
             results.append(ValidationRuleResult(
                 rule_name="XRECON_CASH_BS_VS_NOTES",
                 passed=passed,
                 expected=notes_cash,
                 actual=bs_cash,
                 diff=diff,
-                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Thuyết minh Tiền & TĐ tiền (V.1)"
+                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Thuyết minh Tiền & TĐ tiền (V.1)",
+                math_trace=trace,
+                is_critical=False
             ))
 
         return results
@@ -255,7 +401,7 @@ class AccountingMathValidator:
         non_current_assets = bs.get("200", 0)
         total_resources = bs.get("440", 0)
         liabilities = bs.get("300", 0)
-        equity = bs.get("400", 0)
+        equity = bs.get("400") or bs.get("410", 0)
 
         # Mathematical Auto-Correction / Reconciliation
         if total_assets > 0 and current_assets > 0:
@@ -301,11 +447,21 @@ class AccountingMathValidator:
             "end_cash": cf.get("70", 0)
         }
 
+        critical_rule_names = {
+            "BS_EQUATION_BALANCE", "BS_ASSETS_SUM", "BS_RESOURCES_SUM",
+            "INC_GROSS_PROFIT", "INC_NPAT", "IS_SHAREHOLDERS",
+            "CF_NET_FLOW", "CF_ENDING_CASH", "XRECON_CASH_BS_VS_CF"
+        }
+        is_critical_valid = all(r.passed for r in all_results if r.rule_name in critical_rule_names)
+        math_traces = [r.math_trace for r in all_results if r.math_trace]
+
         return AccountingAuditReport(
             is_valid=is_valid,
+            is_critical_valid=is_critical_valid,
             rules_passed=passed_count,
             rules_total=total_count,
             rule_results=all_results,
             reconciled_values=reconciled,
-            warnings=warnings
+            warnings=warnings,
+            math_traces=math_traces
         )

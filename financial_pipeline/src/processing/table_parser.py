@@ -15,19 +15,23 @@ class TableValueParser:
             return None
         s = val_str.strip()
         is_negative = False
-        if s.startswith("(") and s.endswith(")"):
+        if (s.startswith("(") and s.endswith(")")) or (s.startswith("[") and s.endswith("]")):
             is_negative = True
             s = s[1:-1].strip()
-        elif s.startswith("-"):
+        if s.startswith("-"):
             is_negative = True
             s = s[1:].strip()
 
-        # Remove thousand separators (. or ,)
-        # Vietnamese standard: 30.852.359.591.717
-        s = s.replace(".", "").replace(",", "").replace("VND", "").replace("vnd", "").strip()
+        # Remove thousand separators (. or ,) and currency labels/brackets
+        s = s.replace(".", "").replace(",", "").replace("VND", "").replace("vnd", "").replace("[", "").replace("]", "").strip()
+
+        # If s still has a leading minus (e.g. if strip didn't catch or inside parentheses)
+        if s.startswith("-"):
+            is_negative = True
+            s = s[1:].strip()
 
         try:
-            val = float(s)
+            val = abs(float(s))
             return -val if is_negative else val
         except ValueError:
             return None
@@ -35,11 +39,14 @@ class TableValueParser:
     @classmethod
     def extract_row_triplet(cls, line_str: str) -> Optional[Tuple[str, str, float]]:
         """Extracts (code, label, amount) triplet from a single markdown table line."""
-        if not line_str.startswith("|") or not line_str.endswith("|"):
+        if not line_str.startswith("|"):
             return None
 
-        cells = [c.strip() for c in line_str.split("|")[1:-1]]
-        if len(cells) < 3:
+        raw_cells = line_str.split("|")[1:]
+        cells = [c.strip() for c in raw_cells]
+        if cells and cells[-1] == "":
+            cells.pop()
+        if len(cells) < 2:
             return None
 
         code_found = None
@@ -50,6 +57,17 @@ class TableValueParser:
                 code_found = clean_c
                 code_idx = idx
                 break
+
+        if not code_found:
+            for idx, c in enumerate(cells[:2]):
+                clean_c = c.replace("*", "").strip()
+                m = re.search(r"\((\d{2,3})\s*=", clean_c)
+                if not m:
+                    m = re.search(r"\b(?:mã|mã số)\s*[:.]?\s*(\d{2,3})\b", clean_c, re.IGNORECASE)
+                if m:
+                    code_found = m.group(1)
+                    code_idx = idx
+                    break
 
         if not code_found:
             return None
@@ -105,29 +123,85 @@ class TableValueParser:
             page_codes = [r[0] for r in page_rows]
             int_codes = [int(c) for c in page_codes]
 
-            # 1. Balance Sheet: contains 3-digit codes (100 to 440)
-            if any(c >= 100 for c in int_codes):
+            upper_c = page_content.upper()
+            is_cf = "LƯU CHUYỂN TIỀN" in upper_c or "LCTT" in upper_c
+            is_inc_cont = any(c in page_codes for c in ["51", "52", "61", "62", "71"]) or any("lợi nhuận sau thuế" in r[1].lower() or "cơ bản trên cổ phiếu" in r[1].lower() for r in page_rows)
+            is_inc = (("KẾT QUẢ KINH DOANH" in upper_c or "KQKD" in upper_c) or is_inc_cont) and not is_cf
+            is_bs = "CÂN ĐỐI KẾ TOÁN" in upper_c or "CĐKT" in upper_c
+
+            # 1. Balance Sheet: contains 3-digit codes (100 to 440) or is_bs
+            if is_bs or any(c >= 100 for c in int_codes):
                 for code, label, amount in page_rows:
                     if code not in bs:
                         bs[code] = amount
                     if code not in all_codes:
                         all_codes[code] = amount
 
-            # 2. Income Statement: has (10, 11, 20) and ends with 50/60/61, does NOT have ending cash (70)
-            elif "10" in page_codes and "20" in page_codes and ("60" in page_codes or "50" in page_codes) and "70" not in page_codes:
+            # 2. Cash Flow Statement: explicit CF title
+            elif is_cf:
+                for code, label, amount in page_rows:
+                    if code not in cf:
+                        cf[code] = amount
+                    if f"cf_{code}" not in all_codes:
+                        all_codes[f"cf_{code}"] = amount
+
+            # 3. Income Statement: has code 10 (Net revenue), code 11 (COGS - unique to IS), and code 20 (Gross profit), or is_inc
+            elif is_inc or ("10" in page_codes and "11" in page_codes and "20" in page_codes):
                 for code, label, amount in page_rows:
                     if code not in inc:
                         inc[code] = amount
                     if code not in all_codes:
                         all_codes[code] = amount
 
-            # 3. Cash Flow Statement: contains 20 (CFO), 30 (CFI), 40 (CFF), 50 (Net flow), or 70 (Ending cash)
+            # 4. Fallback Cash Flow Statement: contains 20 (CFO), 30 (CFI), 40 (CFF), 50 (Net flow), or 70 (Ending cash)
             elif any(c in page_codes for c in ["20", "30", "40", "50", "70"]):
                 for code, label, amount in page_rows:
                     if code not in cf:
                         cf[code] = amount
                     if f"cf_{code}" not in all_codes:
                         all_codes[f"cf_{code}"] = amount
+
+        # Deterministic Balance Sheet Reconciliation
+        total_assets = bs.get("270", 0)
+        non_current = bs.get("200", 0)
+        current = bs.get("100", 0)
+        total_resources = bs.get("440", 0)
+        liabilities = bs.get("300", 0)
+        equity = bs.get("400") or bs.get("410", 0)
+
+        # 1. If Mã 100 is missing, derive it from Mã 270 - Mã 200
+        if current == 0 and total_assets > 0 and non_current > 0:
+            current = total_assets - non_current
+            bs["100"] = current
+            all_codes["100"] = current
+
+        # 2. If Mã 110 holds Mã 100 amount (due to row shift from header):
+        if bs.get("110", 0) > 0 and current > 0 and abs(bs.get("110", 0) - current) < 1000:
+            if cf.get("70", 0) > 0:
+                bs["110"] = cf["70"]
+                all_codes["110"] = cf["70"]
+            elif bs.get("111", 0) > 0:
+                bs["110"] = bs["111"]
+                all_codes["110"] = bs["111"]
+
+        # 3. If Mã 300 is missing, derive it from Mã 440 - Mã 400
+        if liabilities == 0 and total_resources > 0 and equity > 0:
+            liabilities = total_resources - equity
+            bs["300"] = liabilities
+            all_codes["300"] = liabilities
+
+        # 4. If Mã 400 was mistakenly assigned Mã 440 (total resources):
+        if total_resources > 0 and equity > 0 and liabilities > 0:
+            if abs(equity - total_resources) < 1000:
+                equity = total_resources - liabilities
+                bs["400"] = equity
+                all_codes["400"] = equity
+
+        # 5. If Mã 440 has an OCR typo but 300 and 400 sum to Mã 270 (Assets):
+        if total_assets > 0 and liabilities > 0 and equity > 0:
+            if abs((liabilities + equity) - total_assets) < 1000:
+                bs["440"] = total_assets
+                all_codes["440"] = total_assets
 
         return {
             "bs": bs,

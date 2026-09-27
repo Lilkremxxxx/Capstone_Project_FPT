@@ -12,12 +12,16 @@ class PageOrientationManager:
     @staticmethod
     def detect_landscape_rotation(pix: fitz.Pixmap, page_no: int = 1) -> int:
         """
-        Determines rotation angle (0 or 270) to make the text read upright.
+        Determines rotation angle (0 or 90) to make the text read upright.
         Uses horizontal vs vertical variance ratio of projection profiles.
         Executes in < 2ms per page.
         """
         # Cover page (page 1) typically has sparse text and company logo; usually upright
         if page_no == 1:
+            return 0
+
+        # If page is already landscape (width > height), no rotation needed
+        if pix.width > pix.height:
             return 0
 
         img_np = np.frombuffer(pix.samples, dtype=np.uint8).reshape((pix.height, pix.width, pix.n))
@@ -28,18 +32,25 @@ class PageOrientationManager:
 
         _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 
-        # Projection profiles (row sums vs col sums)
-        h_proj = np.sum(thresh, axis=1, dtype=np.float64)
-        v_proj = np.sum(thresh, axis=0, dtype=np.float64)
+        # Remove table border lines before projection to avoid grid-line interference
+        vk = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 25))
+        hk = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 1))
+        vlines = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, vk)
+        hlines = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, hk)
+        text_only = cv2.subtract(cv2.subtract(thresh, vlines), hlines)
+
+        # Projection profiles of text-only component
+        h_proj = np.sum(text_only, axis=1, dtype=np.float64)
+        v_proj = np.sum(text_only, axis=0, dtype=np.float64)
 
         h_var = np.var(np.diff(h_proj))
         v_var = np.var(np.diff(v_proj))
         ratio = h_var / (v_var + 1e-5)
 
-        # Pages with sideways text (e.g. landscape scanned in portrait) have ratio < 0.65
-        # Standard upright pages with horizontal text lines have ratio >= 1.00
-        if ratio < 0.65:
-            return 270  # Rotate 270 deg clockwise (which is 90 deg counter-clockwise) to become upright
+        # True landscape scanned in portrait mode has text-only ratio < 0.40
+        # Standard upright pages have ratio >= 0.80
+        if ratio < 0.40:
+            return 90  # Rotate 90 deg clockwise to make landscape text upright
         return 0
 
     @classmethod
@@ -54,9 +65,10 @@ class PageOrientationManager:
         del probe_pix
 
         if needed_rot != 0:
-            # Apply rotation before high-res render
-            matrix = fitz.Matrix(needed_rot)
-            highres_pix = page.get_pixmap(dpi=dpi, matrix=matrix)
+            orig_rot = page.rotation
+            page.set_rotation((orig_rot + needed_rot) % 360)
+            highres_pix = page.get_pixmap(dpi=dpi)
+            page.set_rotation(orig_rot)
         else:
             highres_pix = page.get_pixmap(dpi=dpi)
 
