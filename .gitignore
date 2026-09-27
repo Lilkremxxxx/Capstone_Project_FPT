@@ -63,7 +63,10 @@ xgb_model.ipynb
 
 # Project documentation / Markdown
 *.md
+!Task.md
 !DEPLOYMENT_GUIDE.md
+!prompt_1.md
+!prompt_2.md
 !financial_pipeline/README.md
 docs/
 BCD_MODEL_NOTES.md

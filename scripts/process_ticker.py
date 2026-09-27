@@ -51,6 +51,7 @@ def main():
     parser.add_argument("--host", type=str, default="http://localhost:11434", help="Ollama host")
     parser.add_argument("--output-dir", type=str, default="output", help="Output directory")
     parser.add_argument("--force-refresh", action="store_true", help="Force refresh OCR cache")
+    parser.add_argument("--skip-existing", action="store_true", default=True, help="Skip if full_text and summary already exist (default: True)")
 
     args = parser.parse_args()
     ticker = args.ticker.upper()
@@ -66,6 +67,12 @@ def main():
         sys.exit(1)
 
     for idx, (p, t, y, q) in enumerate(pdfs, 1):
+        full_text_path = os.path.join(args.output_dir, f"{t.lower()}_{q.lower()}_{y}_full_text.md")
+        summary_path = os.path.join(args.output_dir, f"{t.lower()}_{q.lower()}_{y}_summary.md")
+        if args.skip_existing and not args.force_refresh and os.path.exists(full_text_path) and os.path.exists(summary_path):
+            print(f"\n⏩ [{idx}/{len(pdfs)}] SKIP {t} {q}/{y} - output already exists ({summary_path})")
+            continue
+
         print(f"\n---> [{idx}/{len(pdfs)}] Processing {t} {q}/{y} ({p})")
         t0 = time.time()
         try:
