@@ -1,0 +1,24 @@
+{
+  "ticker": "FPT",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2) - Independent Financial Document QA Auditor",
+  "evaluation_date": "2026-09-27",
+  "decision": "FAIL_SYSTEMATIC_REGRESSION",
+  "verdict_summary": "FAIL. Qua tham dinh doc lap 25 ky BCTC FPT (1,079 trang scan), phat hien 14/25 ky gap loi he thong nghiem trong: bang plain text khong co pipe (Q2/2021), bang rong ruot mat toan bo KQKD (Q1/2020), thut dong lech doanh thu va tong tai san hang chuc nghin ty (Q4/2020, Q1/2026, Q2/2026), va chen so gia lap placeholder 1,234 va 1,234,567 vao file output (Q2/2022, Q3/2024, Q3/2025). Chi co 11/25 ky dat tieu chuan.",
+  "total_filings": 25,
+  "total_pdf_pages": 1079,
+  "total_extracted_pages": 1079,
+  "page_coverage": 1.0,
+  "passed_filings": 11,
+  "failed_filings": 14,
+  "rules_passed": 229,
+  "rules_total": 261,
+  "rule_pass_rate": 0.8774,
+  "critical_issues_detected": [
+    "Plain text unparsed tables without pipe markdown in Q2_2021 resulting in all KPIs being 0 VND",
+    "Empty table cells in Income Statement of Q1_2020 resulting in Revenue, GP, and PAT being 0 VND",
+    "Row shifted table parsing in Q4_2020 yielding 15,270% Gross Margin and 0 PAT",
+    "Catastrophic row-shift in Balance Sheet for Q1_2026 and Q2_2026 (Code 270 off by 65T and 70T VND)",
+    "Synthetic placeholder numbers (1,234 and 1,234,567) injected into Q2_2022, Q3_2024, Q3_2025",
+    "False pass reporting in evaluate_ticker.py where 0/0 rules passed in Q2_2021 was flagged as PASS"
+  ]
+}

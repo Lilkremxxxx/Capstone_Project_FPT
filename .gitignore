@@ -69,6 +69,8 @@ xgb_model.ipynb
 !prompt_2.md
 !BCTC_pipline.md
 !financial_pipeline/README.md
+!evaluations/*.md
+!evaluations/*.json
 docs/
 BCD_MODEL_NOTES.md
 implementation_plan.md

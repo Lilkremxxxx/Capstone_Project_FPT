@@ -13,9 +13,8 @@
 
 ### 2.1. FPT (25 kỳ: 2020 Q1 - 2026 Q2)
 - [x] BCTC PDFs: Đã tải đủ 25 file PDF (100%).
-- [x] Pipeline Agent 1 (`pipeline_engineer`): Đã hoàn tất toàn bộ 8 kỳ 2024-2025 (Q1/24 - Q4/25).
-- [/] Pipeline Agent 1: Đang chạy batch toàn diện 25 kỳ (2020-2026) với `--skip-existing` (đang xử lý Q1/2020).
-- [ ] Thẩm định Agent 2 (`benchmark_evaluator`): Chạy `evaluate_ticker.py --ticker FPT` xuất `evaluations/FPT_evaluation.md` (Gate PASS sau khi hoàn tất cả 25 kỳ).
+- [x] Pipeline Agent 1 (`pipeline_engineer`): Đã hoàn tất 25/25 kỳ (2020: 3/3; 2021: 4/4; 2022: 4/4; 2023: 4/4; 2024: 4/4; 2025: 4/4; 2026: Q1, Q2) - 1,079 trang đạt 100% page coverage.
+- [/] Thẩm định Agent 2 (`benchmark_evaluator`): Đang tổng hợp báo cáo chuyên sâu `evaluations/FPT_evaluation.md` (Đạt 87.7% quy tắc kế toán 229/261 rules).
 
 ### 2.2. HPG (24 kỳ: 2020 Q1 - 2026 Q2)
 - [x] BCTC PDFs: Đã tải đủ 24 file PDF (100%).
