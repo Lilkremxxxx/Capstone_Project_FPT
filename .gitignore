@@ -67,6 +67,7 @@ xgb_model.ipynb
 !DEPLOYMENT_GUIDE.md
 !prompt_1.md
 !prompt_2.md
+!BCTC_pipline.md
 !financial_pipeline/README.md
 docs/
 BCD_MODEL_NOTES.md
@@ -83,3 +84,32 @@ temp/
 
 # Cloudflare Worker
 cloudflare/
+
+# Non-BCTC Market & News Crawler Data
+crawler_Data/
+
+# Obsolete / experimental runner and test scripts
+build_full_and_summary.py
+extract_full_quarter_gemma3.py
+extract_full_quarter_qwen.py
+merge_datasets.py
+run_daily_crawl.sh
+run_pipeline.py
+run_smart_v2_pipeline.py
+smart_financial_pipeline.py
+Test_model.py
+test_full_quarter_qwen_vl.py
+test_qwen_vl_pdf.py
+scripts/run_pipeline.sh
+tests/
+
+# Container & CI unrelated to BCTC
+Dockerfile
+.github/
+Database_description.png
+
+# Temp evaluation artifacts & images
+evaluations/*.png
+latest_evaluation.json
+evaluation_iteration_*.json
+
