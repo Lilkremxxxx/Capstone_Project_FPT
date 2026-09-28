@@ -14,8 +14,8 @@ from typing import Optional, List, Tuple
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-BASE_DIR = r"D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler"
-DEST_ROOT = r"D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Theo_Ma"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEST_ROOT = os.path.join(BASE_DIR, "BCTC_Theo_Ma")
 RAW_PDF_DIR = os.path.join(BASE_DIR, "data", "raw", "pdf")
 
 HEADERS = {
@@ -98,7 +98,7 @@ def save(content, ticker, year, quarter):
     os.makedirs(raw_dir, exist_ok=True)
     with open(os.path.join(raw_dir, f"{sha256}.pdf"), 'wb') as f:
         f.write(content)
-    dest_dir = os.path.join(DEST_ROOT, ticker.upper())
+    dest_dir = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw")
     os.makedirs(dest_dir, exist_ok=True)
     dest_path = os.path.join(dest_dir, f"{ticker.upper()}_{quarter}_{year}.pdf")
     shutil.copy2(os.path.join(raw_dir, f"{sha256}.pdf"), dest_path)
@@ -175,7 +175,7 @@ def main():
     not_found = 0
 
     for idx, (ticker, year, quarter) in enumerate(STILL_MISSING, 1):
-        dest_path = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_{quarter}_{year}.pdf")
+        dest_path = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw", f"{ticker.upper()}_{quarter}_{year}.pdf")
         if os.path.exists(dest_path):
             print(f"[{idx}] {ticker} {quarter}/{year}: ALREADY EXISTS, skip")
             ok += 1

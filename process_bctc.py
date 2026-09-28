@@ -32,6 +32,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 def infer_metadata_from_path(pdf_path: str) -> Tuple[str, int, str]:
     """Infers ticker, year, quarter dynamically from standard pipeline directory structure."""
+    # BCTC_Theo_Ma uses canonical filenames like CII_Q3_2025.pdf rather than
+    # the legacy <year>/Qn/<ticker>/ tree.
+    filename_match = re.fullmatch(r"([A-Z0-9]{3})_(Q[1-4])_(20\d{2})", os.path.splitext(os.path.basename(pdf_path))[0].upper())
+    if filename_match:
+        ticker, quarter, year = filename_match.groups()
+        return ticker, int(year), quarter
+
     norm_path = os.path.normpath(pdf_path)
     parts = norm_path.split(os.sep)
 
@@ -111,6 +118,7 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
     """Detects repetition loops, degenerated tables, empty extractions, truncation, or fake schemas."""
     if not text or len(text.strip()) < 50:
         return True, "EMPTY_TEXT"
+    upper_text = text.upper()
 
     # Check synthetic placeholder injection
     if re.search(r"\b(?:1,234,567|2,345,678|-1,234\b|1,234\b)\b", text):
@@ -494,7 +502,11 @@ def process_single_pdf(
     print(f"[*] Các trang ngang được phát hiện và tự động xoay: {rotated_pages}")
 
     # Output File 1: Full-Text Markdown
-    full_text_path = os.path.join(output_dir, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_full_text.md")
+    # Auto-detect structured layout: if full_text/ subfolder exists, use it; else flat
+    _ft_sub = os.path.join(output_dir, "full_text")
+    _ft_out = _ft_sub if os.path.isdir(_ft_sub) else output_dir
+    os.makedirs(_ft_out, exist_ok=True)
+    full_text_path = os.path.join(_ft_out, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_full_text.md")
     is_partial = (process_pages < total_pages)
     mode_tag = f"(TEST MODE: {process_pages}/{total_pages} TRANG)" if is_partial else f"(FULL {total_pages} TRANG)"
     full_lines = [
@@ -546,7 +558,10 @@ def process_single_pdf(
             print(f"    ℹ️  {w}")
 
     # Output File 2: Grounded Fact-Checked Summary
-    summary_path = os.path.join(output_dir, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_summary.md")
+    _sm_sub = os.path.join(output_dir, "summary")
+    _sm_out = _sm_sub if os.path.isdir(_sm_sub) else output_dir
+    os.makedirs(_sm_out, exist_ok=True)
+    summary_path = os.path.join(_sm_out, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_summary.md")
     write_grounded_summary(
         summary_path=summary_path,
         ticker=t_ticker,

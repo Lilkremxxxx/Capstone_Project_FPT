@@ -8,31 +8,32 @@ import json
 import glob
 import fitz
 import argparse
+from pathlib import Path
 from typing import Dict, Any, List
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
-def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, output_dir: str = "output") -> Dict[str, Any]:
+DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1] / "BCTC_Theo_Ma"
+
+
+def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
+                    output_dir: str = None, data_root: str = None) -> Dict[str, Any]:
     ticker = ticker.upper()
-    pdf_pattern = os.path.join("data", "raw", "pdf", "**", ticker, "*.pdf")
-    pdf_files = glob.glob(pdf_pattern, recursive=True)
+    data_root = Path(data_root) if data_root else DEFAULT_DATA_ROOT
+    ticker_root = data_root / ticker
+    output_root = Path(output_dir) if output_dir else ticker_root / f"{ticker}_output"
+    pdf_files = glob.glob(str(ticker_root / f"{ticker}_raw" / "*.pdf"))
 
     target_filings = []
     for p in pdf_files:
-        norm = os.path.normpath(p)
-        parts = norm.split(os.sep)
-        year = None
-        quarter = None
-        for i, part in enumerate(parts):
-            if part.isdigit() and len(part) == 4:
-                year = int(part)
-                if i + 1 < len(parts) and parts[i + 1].upper().startswith("Q"):
-                    quarter = parts[i + 1].upper()
-                break
-        if year and start_year <= year <= end_year:
-            target_filings.append((p, year, quarter or "Q1"))
+        match = re.fullmatch(rf"{re.escape(ticker)}_(Q[1-4])_(20\d{{2}})", Path(p).stem.upper())
+        if match:
+            quarter, year = match.groups()
+            year = int(year)
+            if start_year <= year <= end_year:
+                target_filings.append((p, year, quarter))
 
     q_order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4}
     target_filings.sort(key=lambda x: (x[1], q_order.get(x[2], 0)))
@@ -49,15 +50,22 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, o
     for pdf_path, year, quarter in target_filings:
         period_key = f"{quarter}_{year}"
         prefix = f"{ticker.lower()}_{quarter.lower()}_{year}"
-        full_text_path = os.path.join(output_dir, f"{prefix}_full_text.md")
-        summary_path = os.path.join(output_dir, f"{prefix}_summary.md")
+        full_text_path = output_root / "full_text" / f"{prefix}_full_text.md"
+        summary_path = output_root / "summary" / f"{prefix}_summary.md"
 
-        doc = fitz.open(pdf_path)
-        pdf_page_count = len(doc)
+        try:
+            with fitz.open(pdf_path) as doc:
+                pdf_page_count = len(doc)
+        except Exception as exc:
+            filing_evaluations.append({"period": period_key, "pdf_path": pdf_path,
+                "pdf_pages": 0, "status": "FLAGGED", "extracted_pages": 0,
+                "rules_passed": 0, "rules_total": 0,
+                "issues": [f"Invalid/unreadable source PDF: {exc}"]})
+            continue
         total_pages_pdf += pdf_page_count
 
-        has_full_text = os.path.exists(full_text_path)
-        has_summary = os.path.exists(summary_path)
+        has_full_text = full_text_path.is_file() and full_text_path.stat().st_size > 0
+        has_summary = summary_path.is_file() and summary_path.stat().st_size > 0
 
         if not has_full_text or not has_summary:
             filing_evaluations.append({
@@ -172,12 +180,13 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, o
     }
 
     # Generate Markdown Report
+    verdict_icon = "🟢" if eval_result["decision"] == "PASSED_PRODUCTION_READY" else "🔴"
     md_report = f"""# Independent Benchmark Evaluation: {ticker} (2020-2026)
 
 - **Evaluator:** BENCHMARK_EVALUATOR (Agent 2)
 - **Target Ticker:** `{ticker}`
 - **Filing Count:** {len(target_filings)}
-- **Overall Verdict:** **{'🟢 ' + eval_result['decision']}**
+- **Overall Verdict:** **{verdict_icon} {eval_result['decision']}**
 
 ---
 
@@ -223,9 +232,10 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026, o
                         md_report += f"- `{rd['rule']}`: {rd['desc']}\n"
 
     # Save reports
-    os.makedirs("evaluations", exist_ok=True)
-    report_md_path = os.path.join("evaluations", f"{ticker}_evaluation.md")
-    report_json_path = os.path.join("evaluations", f"{ticker}_evaluation.json")
+    evaluation_dir = output_root / "evaluation"
+    evaluation_dir.mkdir(parents=True, exist_ok=True)
+    report_md_path = str(evaluation_dir / f"{ticker}_evaluation.md")
+    report_json_path = str(evaluation_dir / f"{ticker}_evaluation.json")
 
     with open(report_md_path, "w", encoding="utf-8") as f:
         f.write(md_report)
@@ -243,10 +253,11 @@ def main():
     parser.add_argument("--ticker", type=str, required=True, help="Stock ticker (e.g., HPG)")
     parser.add_argument("--start-year", type=int, default=2020)
     parser.add_argument("--end-year", type=int, default=2026)
-    parser.add_argument("--output-dir", type=str, default="output")
+    parser.add_argument("--output-dir", type=str, default=None, help="Ticker output root (defaults to canonical data tree)")
+    parser.add_argument("--data-root", type=str, default=str(DEFAULT_DATA_ROOT))
 
     args = parser.parse_args()
-    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir)
+    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir, args.data_root)
 
 
 if __name__ == "__main__":

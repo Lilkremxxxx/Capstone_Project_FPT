@@ -1,7 +1,7 @@
 """
 Consolidates all Vietnamese Financial Statement (BCTC) PDF files from 2020-2026
 into a single root directory organized by stock ticker:
-Destination: D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Theo_Ma\{TICKER}\
+Destination: BCTC_Theo_Ma/{TICKER}/ (inside this repository)
 Filename: {TICKER}_{QUARTER}_{YEAR}.pdf
 
 Also copies any available extracted markdown files (_full_text.md, _summary.md)
@@ -9,6 +9,7 @@ matching {TICKER}_{QUARTER}_{YEAR}_*.md into the same folder.
 """
 
 import os
+from pathlib import Path
 import sys
 import glob
 import shutil
@@ -17,9 +18,10 @@ from collections import defaultdict
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-DEST_ROOT = r"D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Theo_Ma"
-SRC_RAW_PDF = r"data\raw\pdf"
-SRC_OUTPUT = r"output"
+BASE_DIR = Path(__file__).resolve().parents[1]
+DEST_ROOT = str(BASE_DIR / "BCTC_Theo_Ma")
+SRC_RAW_PDF = str(BASE_DIR / "data" / "raw" / "pdf")
+SRC_OUTPUT = str(BASE_DIR / "output")
 
 
 def consolidate_bctc():
@@ -50,7 +52,7 @@ def consolidate_bctc():
         except (ValueError, IndexError):
             continue
 
-        ticker_dir = os.path.join(DEST_ROOT, ticker)
+        ticker_dir = os.path.join(DEST_ROOT, ticker, f"{ticker}_raw")
         os.makedirs(ticker_dir, exist_ok=True)
 
         dest_filename = f"{ticker}_{quarter}_{year}.pdf"
@@ -75,8 +77,13 @@ def consolidate_bctc():
                 year = parts[2]
                 rest = "_".join(parts[3:])
 
-                ticker_dir = os.path.join(DEST_ROOT, ticker)
-                if os.path.exists(ticker_dir):
+                ticker_root = os.path.join(DEST_ROOT, ticker)
+                if os.path.exists(ticker_root):
+                    output_type = "full_text" if rest.endswith("_full_text.md") else "summary" if rest.endswith("_summary.md") else None
+                    if not output_type:
+                        continue
+                    ticker_dir = os.path.join(ticker_root, f"{ticker}_output", output_type)
+                    os.makedirs(ticker_dir, exist_ok=True)
                     dest_filename = f"{ticker}_{quarter}_{year}_{rest}"
                     dest_path = os.path.join(ticker_dir, dest_filename)
                     shutil.copy2(md_path, dest_path)

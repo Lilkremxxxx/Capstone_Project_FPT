@@ -6,7 +6,7 @@ Strategy:
 2. Download consolidated (Hopnhat) PDFs, falling back to parent company (Congtyme)
 3. Skip ZIP files (cannot be processed directly)
 4. Save to data/raw/pdf/{year}/{quarter}/{ticker}/{sha256}.pdf
-5. Copy to BCTC_Theo_Ma/{ticker}/{ticker}_{quarter}_{year}.pdf
+5. Copy to BCTC_Theo_Ma/{ticker}/{ticker}_raw/{ticker}_{quarter}_{year}.pdf
 """
 import sys
 import os
@@ -20,8 +20,8 @@ from typing import Optional, Tuple, List
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-BASE_DIR = r"D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler"
-DEST_ROOT = r"D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Theo_Ma"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEST_ROOT = os.path.join(BASE_DIR, "BCTC_Theo_Ma")
 RAW_PDF_DIR = os.path.join(BASE_DIR, "data", "raw", "pdf")
 
 HEADERS = {
@@ -147,7 +147,7 @@ def download_and_save(url: str, ticker: str, year: int, quarter: str, session: r
             f.write(content)
 
         # Copy to BCTC_Theo_Ma
-        dest_dir = os.path.join(DEST_ROOT, ticker.upper())
+        dest_dir = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw")
         os.makedirs(dest_dir, exist_ok=True)
         dest_filename = f"{ticker.upper()}_{quarter}_{year}.pdf"
         dest_path = os.path.join(dest_dir, dest_filename)
@@ -173,7 +173,7 @@ def main():
 
     missing_targets = []
     for ticker in symbols:
-        folder = os.path.join(BCTC_THEO_MA, ticker)
+        folder = os.path.join(BCTC_THEO_MA, ticker, f"{ticker}_raw")
         if not os.path.isdir(folder):
             os.makedirs(folder, exist_ok=True)
         existing_pdfs = {f for f in os.listdir(folder) if f.endswith('.pdf')}
