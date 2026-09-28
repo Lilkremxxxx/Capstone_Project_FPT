@@ -32,7 +32,7 @@ Model bắt buộc là `qwen2.5vl:7b`, gọi qua Ollama self-hosted `http://loca
 3. Xác nhận model bằng `ollama list` và API `http://localhost:11434/api/tags`.
 4. Chạy test trước batch: `python -m pytest tests -q`.
 5. Kiểm tra các ticker đã nằm trong `DATA_ROOT`. Chỉ chạy batch mới sau khi legacy batch kết thúc và các folder được giao cho PC_Bang đã chuyển vào `DATA_ROOT`. Không tự di chuyển folder đang được tiến trình sử dụng.
-6. Không bulk-download khi chưa inventory. Downloader lưu vào `data/raw/pdf`, không ghi thẳng vào `DATA_ROOT`; nếu thiếu PDF, ghi danh sách ticker/kỳ thiếu và phối hợp cách đưa file vào đúng `_raw` trước khi chạy.
+6. Không bulk-download khi chưa inventory. Các script `fill_missing_bctc.py` và `fill_missing_pass2.py` nhận `--data-root` là thư mục gốc `BCTC_Theo_Ma`, tự định tuyến ticker vào đúng thư mục máy; downloader khác có thể chỉ lưu vào `data/raw/pdf`, nên phải kiểm tra trước khi dùng.
 
 ## 4. Dry-run và batch resume
 

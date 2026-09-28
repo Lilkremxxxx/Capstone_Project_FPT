@@ -9,6 +9,7 @@ Strategy:
 5. Copy to BCTC_Theo_Ma/{ticker}/{ticker}_raw/{ticker}_{quarter}_{year}.pdf
 """
 import sys
+import argparse
 import os
 import re
 import json
@@ -17,6 +18,7 @@ import shutil
 import time
 import requests
 from typing import Optional, Tuple, List
+from data_layout import ticker_directory
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -125,7 +127,8 @@ def find_bctc_url(docs: List[dict], year: int, quarter: str) -> Optional[str]:
 def is_valid_pdf(content: bytes) -> bool:
     return content and len(content) > 5000 and content.startswith(b'%PDF')
 
-def download_and_save(url: str, ticker: str, year: int, quarter: str, session: requests.Session) -> Tuple[bool, str]:
+def download_and_save(url: str, ticker: str, year: int, quarter: str, session: requests.Session,
+                      data_root: str = DEST_ROOT) -> Tuple[bool, str]:
     """Download PDF from URL and save to raw + BCTC_Theo_Ma."""
     # Clean URL (remove ver params for download)
     clean_url = url.split('?')[0].replace('QUY ', 'QUY%20')
@@ -147,7 +150,7 @@ def download_and_save(url: str, ticker: str, year: int, quarter: str, session: r
             f.write(content)
 
         # Copy to BCTC_Theo_Ma
-        dest_dir = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw")
+        dest_dir = os.path.join(ticker_directory(ticker, data_root), f"{ticker.upper()}_raw")
         os.makedirs(dest_dir, exist_ok=True)
         dest_filename = f"{ticker.upper()}_{quarter}_{year}.pdf"
         dest_path = os.path.join(dest_dir, dest_filename)
@@ -158,12 +161,16 @@ def download_and_save(url: str, ticker: str, year: int, quarter: str, session: r
         return False, str(e)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-root", default=DEST_ROOT,
+                        help="Shared BCTC_Theo_Ma root containing PC_Bang, PC_Tuan, and Lap_Nam")
+    args = parser.parse_args(argv)
     symbols, exchange_map = load_universe()
     print(f"Universe: {len(symbols)} tickers")
 
     # Build missing list from audit
-    BCTC_THEO_MA = DEST_ROOT
+    BCTC_THEO_MA = args.data_root
     all_quarters = []
     for y in range(2020, 2026):
         for q in ['Q1', 'Q2', 'Q3', 'Q4']:
@@ -173,7 +180,7 @@ def main():
 
     missing_targets = []
     for ticker in symbols:
-        folder = os.path.join(BCTC_THEO_MA, ticker, f"{ticker}_raw")
+        folder = os.path.join(ticker_directory(ticker, BCTC_THEO_MA), f"{ticker}_raw")
         if not os.path.isdir(folder):
             os.makedirs(folder, exist_ok=True)
         existing_pdfs = {f for f in os.listdir(folder) if f.endswith('.pdf')}
@@ -269,7 +276,7 @@ def main():
             continue
 
         # Download
-        success, msg = download_and_save(url, ticker, year, quarter, session)
+        success, msg = download_and_save(url, ticker, year, quarter, session, BCTC_THEO_MA)
         if success:
             print(f"  [OK] {msg}")
             downloaded += 1

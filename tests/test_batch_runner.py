@@ -93,6 +93,15 @@ def test_missing_quarters_uses_explicit_data_root(tmp_path, monkeypatch):
     assert batch.get_missing_quarters("CII", data_root=pc_tuan_root) == []
 
 
+def test_missing_raw_directory_fails_closed(tmp_path):
+    try:
+        batch.get_missing_quarters("PDR", data_root=tmp_path / "PC_Tuan")
+    except FileNotFoundError as exc:
+        assert "PDR" in str(exc)
+    else:
+        raise AssertionError("a missing ticker raw directory must not look complete")
+
+
 def test_cli_data_root_selects_machine_folder_for_dry_run(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(batch, "BASE_TICKERS", tmp_path / "default")
     raw = tmp_path / "PC_Tuan" / "CII" / "CII_raw"
@@ -109,10 +118,32 @@ def test_cli_data_root_selects_machine_folder_for_dry_run(tmp_path, monkeypatch,
 
 
 def test_cli_defaults_to_configured_data_root(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(batch, "BASE_TICKERS", tmp_path / "default")
+    data_root = tmp_path / "default"
+    (data_root / "CII" / "CII_raw").mkdir(parents=True)
+    monkeypatch.setattr(batch, "BASE_TICKERS", data_root)
     batch.main(["--tickers", "CII", "--dry-run"])
 
-    assert f"Output base: {tmp_path / 'default'}" in capsys.readouterr().out
+    assert f"Output base: {data_root.resolve()}" in capsys.readouterr().out
+
+
+def test_cli_resolves_relative_data_root_before_subprocesses(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(batch, "BASE_TICKERS", Path("relative-default"))
+    calls = []
+    monkeypatch.setattr(batch, "get_missing_quarters", lambda ticker, root: calls.append(root) or [])
+    monkeypatch.setattr(batch, "evaluate_after_ticker", lambda ticker, root: True)
+
+    batch.main(["--tickers", "CII", "--data-root", "relative-data", "--dry-run"])
+
+    assert calls == [(tmp_path / "relative-data").resolve()]
+
+
+def test_download_helpers_choose_assigned_machine_folder():
+    from scripts.data_layout import ticker_directory
+
+    assert ticker_directory("VRE", Path("BCTC_Theo_Ma")) == Path("BCTC_Theo_Ma/PC_Tuan/VRE")
+    assert ticker_directory("ACB", Path("BCTC_Theo_Ma")) == Path("BCTC_Theo_Ma/Lap_Nam/ACB")
+    assert ticker_directory("DGC", Path("BCTC_Theo_Ma")) == Path("BCTC_Theo_Ma/PC_Bang/DGC")
 
 
 def test_default_tickers_match_pc_bang_allocation():

@@ -6,7 +6,7 @@
   - PC_Bang (`Prompt.md`): CII, DXG, FPT, HAG, HPG, ITA, KBC, MWG, NVL, SBT, VHM, VIC, VNM, DGC, DCM, DPM.
   - PC_Tuan (`prompt_1.md`, `universe_part1.json`): VRE, KDH, PDR, SSI, VND, VCI, NKG, HSG, MSN, SAB, GAS, PLX, POW, PVD, GMD, HAH.
   - Lap_Nam (`prompt_2.md`, `universe_part2.json`): ACB, BID, CTG, HDB, LPB, MBB, SHB, STB, TCB, VCB, VIB, VPB, BVH, FRT, PNJ, VJC.
-- [x] Đã push toàn bộ codebase crawl, prompts và scripts lên branch `crawl_bctc`.
+- [x] Đã commit codebase crawl, prompts và scripts trên branch local `crawl_bctc` (chưa push lên remote).
 
 ## 2. Ưu tiên xử lý Máy 1 (Local) - Nhóm mở rộng 2020-2026
 Ưu tiên hàng đầu theo yêu cầu: Hoàn thành toàn diện 4 mã trọng điểm (`HPG`, `FPT`, `MWG`, `VNM`) từ 2020 đến 2026 trước khi sang các mã BĐS khác.
@@ -33,16 +33,16 @@
 - [ ] Pipeline Agent 1 (`pipeline_engineer`): Chạy `process_ticker.py --ticker VNM --start-year 2020 --end-year 2026`.
 - [ ] Thẩm định Agent 2 (`benchmark_evaluator`): Audit độc lập toàn bộ 16 kỳ của VNM.
 
-## 3. Các mã còn lại của Máy 1 (Local)
-- [ ] VRE (26 kỳ)
+## 3. Các mã còn lại của Máy 1 (PC_Bang)
 - [ ] VIC (26 kỳ)
 - [ ] VHM (26 kỳ)
 - [ ] NVL (25 kỳ)
-- [ ] PDR (25 kỳ)
 - [ ] DXG (26 kỳ)
-- [ ] KDH (20 kỳ)
 - [ ] KBC (25 kỳ)
 - [ ] ITA (26 kỳ)
 - [ ] CII (22 kỳ)
 - [ ] HAG (26 kỳ)
 - [ ] SBT (24 kỳ)
+- [ ] DGC
+- [ ] DCM
+- [ ] DPM

@@ -23,7 +23,7 @@ VRE, KDH và PDR đang tạm ở cấu trúc cũ `BCTC_Theo_Ma\<TICKER>` cho t�
 2. Xác nhận không có batch runner khác đang xử lý cùng ticker trên máy này.
 3. Kiểm tra model bằng `ollama list` và kết nối `http://localhost:11434/api/tags`. Model bắt buộc `qwen2.5vl:7b`.
 4. Chạy test: `python -m pytest tests -q`.
-5. Inventory PDF theo `DATA_ROOT`; không tải lại PDF đang có. Nếu thiếu nguồn, ghi rõ ticker/kỳ thiếu và báo người phụ trách trước khi bulk-download. Downloader hiện lưu vào `data/raw/pdf`, không tự giả định nó ghi thẳng vào `DATA_ROOT`.
+5. Inventory PDF theo `DATA_ROOT`; không tải lại PDF đang có. Nếu cần chạy `fill_missing_bctc.py` hoặc `fill_missing_pass2.py`, truyền `--data-root` là thư mục gốc `BCTC_Theo_Ma`; scripts sẽ định tuyến ticker vào đúng folder PC_Tuan. Downloader khác có thể chỉ lưu vào `data/raw/pdf`, vì vậy phải xác minh trước khi dùng.
 
 ## 4. Chạy tuần tự, resume-safe
 

@@ -20,7 +20,7 @@ Period:   2020 Q1 through 2026 Q2
 3. Xác nhận không có batch runner khác đang xử lý cùng ticker trên máy này.
 4. Kiểm tra model bằng `ollama list` và kết nối `http://localhost:11434/api/tags`. Model bắt buộc `qwen2.5vl:7b`.
 5. Chạy test: `python -m pytest tests -q`.
-6. Inventory PDF theo `DATA_ROOT`; không tải lại PDF đang có. Nếu thiếu nguồn, ghi rõ ticker/kỳ thiếu và báo người phụ trách trước khi bulk-download. Downloader hiện lưu vào `data/raw/pdf`, không tự giả định nó ghi thẳng vào `DATA_ROOT`.
+6. Inventory PDF theo `DATA_ROOT`; không tải lại PDF đang có. Nếu cần chạy `fill_missing_bctc.py` hoặc `fill_missing_pass2.py`, truyền `--data-root` là thư mục gốc `BCTC_Theo_Ma`; scripts sẽ định tuyến ticker vào đúng folder Lap_Nam. Downloader khác có thể chỉ lưu vào `data/raw/pdf`, vì vậy phải xác minh trước khi dùng.
 
 ## 3. Chạy tuần tự, resume-safe
 

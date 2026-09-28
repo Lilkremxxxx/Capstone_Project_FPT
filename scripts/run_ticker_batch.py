@@ -57,8 +57,7 @@ def get_missing_quarters(ticker: str, data_root: str | Path | None = None) -> li
     summary_dir = output_dir / "summary"
 
     if not raw_dir.exists():
-        print(f"  ⚠️  {T}: raw dir not found: {raw_dir}")
-        return []
+        raise FileNotFoundError(f"{T}: raw dir not found: {raw_dir}")
 
     pdfs = sorted(glob.glob(str(raw_dir / "*.pdf")))
     missing = []
@@ -149,6 +148,7 @@ def main(argv: list[str] | None = None):
                         help="Print what would run, don't execute")
     args = parser.parse_args(argv)
 
+    args.data_root = args.data_root.resolve()
     tickers = [t.upper() for t in args.tickers]
     print(f"=== BATCH PIPELINE ===")
     print(f"Tickers: {tickers}")

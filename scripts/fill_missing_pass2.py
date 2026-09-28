@@ -3,6 +3,7 @@ Second-pass crawler for remaining missing BCTC quarters.
 Uses Vietstock API doc list + aggressive URL variation attempts.
 """
 import sys
+import argparse
 import os
 import re
 import json
@@ -11,6 +12,7 @@ import shutil
 import time
 import requests
 from typing import Optional, List, Tuple
+from data_layout import ticker_directory
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -92,13 +94,13 @@ def get_docs(session, ticker, token, page=1):
 def is_valid_pdf(content):
     return content and len(content) > 5000 and content.startswith(b'%PDF')
 
-def save(content, ticker, year, quarter):
+def save(content, ticker, year, quarter, data_root=DEST_ROOT):
     sha256 = hashlib.sha256(content).hexdigest()
     raw_dir = os.path.join(RAW_PDF_DIR, str(year), quarter, ticker.upper())
     os.makedirs(raw_dir, exist_ok=True)
     with open(os.path.join(raw_dir, f"{sha256}.pdf"), 'wb') as f:
         f.write(content)
-    dest_dir = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw")
+    dest_dir = os.path.join(ticker_directory(ticker, data_root), f"{ticker.upper()}_raw")
     os.makedirs(dest_dir, exist_ok=True)
     dest_path = os.path.join(dest_dir, f"{ticker.upper()}_{quarter}_{year}.pdf")
     shutil.copy2(os.path.join(raw_dir, f"{sha256}.pdf"), dest_path)
@@ -163,7 +165,11 @@ def extract_urls_from_docs(docs, year, quarter):
     return found
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-root", default=DEST_ROOT,
+                        help="Shared BCTC_Theo_Ma root containing PC_Bang, PC_Tuan, and Lap_Nam")
+    data_root = parser.parse_args(argv).data_root
     session = requests.Session()
     adapter = requests.adapters.HTTPAdapter(max_retries=2)
     session.mount('https://', adapter)
@@ -175,7 +181,7 @@ def main():
     not_found = 0
 
     for idx, (ticker, year, quarter) in enumerate(STILL_MISSING, 1):
-        dest_path = os.path.join(DEST_ROOT, ticker.upper(), f"{ticker.upper()}_raw", f"{ticker.upper()}_{quarter}_{year}.pdf")
+        dest_path = os.path.join(ticker_directory(ticker, data_root), f"{ticker.upper()}_raw", f"{ticker.upper()}_{quarter}_{year}.pdf")
         if os.path.exists(dest_path):
             print(f"[{idx}] {ticker} {quarter}/{year}: ALREADY EXISTS, skip")
             ok += 1
@@ -213,7 +219,7 @@ def main():
 
         content, source_url = try_download(session, all_urls)
         if content:
-            saved_path = save(content, ticker, year, quarter)
+            saved_path = save(content, ticker, year, quarter, data_root)
             print(f"  [OK] {len(content):,} bytes | {os.path.basename(saved_path)} | from {source_url}")
             ok += 1
         else:
