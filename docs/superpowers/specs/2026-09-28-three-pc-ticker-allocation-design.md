@@ -39,7 +39,7 @@ Its existing raw PDFs, extraction outputs, and evaluations move together unchang
 
 ## Active-job safety
 
-Do not interrupt the active CII extraction or relocate its directory while the process is using the old path. Do not assume the remote Tuấn PDR job has finished based on this computer's process list. Move CII and PDR only after their respective jobs have completed; all other ticker directories may be moved after the new path-aware configuration is verified. Preserve the active-job outputs and caches.
+Do not interrupt the active CII extraction or relocate any ticker in the legacy runner's in-memory 16-ticker queue until that batch process exits. Tickers outside that legacy queue are safe to move after the new path-aware configuration is verified. Do not assume the remote Tuấn PDR job has finished based on this computer's process list; keep PDR at the old root until that job is confirmed complete. Preserve all active-job outputs and caches.
 
 ## Validation
 

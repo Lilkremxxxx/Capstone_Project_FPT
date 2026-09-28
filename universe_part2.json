@@ -1,36 +1,22 @@
 {
-  "project": "AI Capstone Project - Part 2 Universe for Parallel Machine",
-  "description": "Danh mục 17 mã cổ phiếu phân bổ cho Máy 2 chạy song song",
-  "total_symbols": 17,
+  "project": "AI Capstone Project - Lap_Nam Universe",
+  "description": "Danh mục 16 mã cổ phiếu được phân công cho Lap_Nam trong universe chung 48 mã.",
+  "machine_folder": "Lap_Nam",
+  "total_symbols": 16,
   "symbols_list": [
-    "POW", "PVD", "DGC", "DCM", "DPM", "GMD", "HAH", "VJC", "SSI", "VND",
-    "VCI", "NVL", "HAG", "BVH", "SBT", "CII", "ITA"
+    "ACB", "BID", "CTG", "HDB", "LPB", "MBB", "SHB", "STB",
+    "TCB", "VCB", "VIB", "VPB", "BVH", "FRT", "PNJ", "VJC"
   ],
   "categories": {
-    "energy_oil_gas": {
-      "name": "Năng lượng & Dầu khí",
-      "count": 2,
-      "symbols": ["POW", "PVD"]
+    "banks": {
+      "name": "Ngân hàng",
+      "count": 12,
+      "symbols": ["ACB", "BID", "CTG", "HDB", "LPB", "MBB", "SHB", "STB", "TCB", "VCB", "VIB", "VPB"]
     },
-    "chemicals_fertilizers": {
-      "name": "Hóa chất & Phân bón",
-      "count": 3,
-      "symbols": ["DGC", "DCM", "DPM"]
-    },
-    "logistics_transport": {
-      "name": "Vận tải biển & Hàng không",
-      "count": 3,
-      "symbols": ["GMD", "HAH", "VJC"]
-    },
-    "securities_financial": {
-      "name": "Chứng khoán & Tài chính",
+    "services_insurance_aviation_retail": {
+      "name": "Dịch vụ, bảo hiểm, hàng không và bán lẻ",
       "count": 4,
-      "symbols": ["SSI", "VND", "VCI", "BVH"]
-    },
-    "other_diversified": {
-      "name": "Đa ngành & Nhóm khác",
-      "count": 5,
-      "symbols": ["NVL", "HAG", "SBT", "CII", "ITA"]
+      "symbols": ["BVH", "FRT", "PNJ", "VJC"]
     }
   }
 }

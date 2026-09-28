@@ -3,9 +3,9 @@
 ## 1. Dữ liệu đầu vào (Universe Inventory: 48 Tickers, 2020-2026)
 - [x] Crawl & Download toàn bộ 48 mã chứng khoán từ 2020 đến Q2/2026 (Đã tải thành công 1,286 filings, 91.5% độ phủ).
 - [x] Phân chia cụm xử lý theo 3 máy (16 mã/máy) và xuất standalone prompts:
-  - Máy 1 (Local): 16 mã (HPG, FPT, MWG, VNM, VRE, VIC, VHM, NVL, PDR, DXG, KDH, KBC, ITA, CII, HAG, SBT).
-  - Máy 2 (Remote): 16 mã (prompt_1.md).
-  - Máy 3 (Remote): 16 mã (prompt_2.md).
+  - PC_Bang (`Prompt.md`): CII, DXG, FPT, HAG, HPG, ITA, KBC, MWG, NVL, SBT, VHM, VIC, VNM, DGC, DCM, DPM.
+  - PC_Tuan (`prompt_1.md`, `universe_part1.json`): VRE, KDH, PDR, SSI, VND, VCI, NKG, HSG, MSN, SAB, GAS, PLX, POW, PVD, GMD, HAH.
+  - Lap_Nam (`prompt_2.md`, `universe_part2.json`): ACB, BID, CTG, HDB, LPB, MBB, SHB, STB, TCB, VCB, VIB, VPB, BVH, FRT, PNJ, VJC.
 - [x] Đã push toàn bộ codebase crawl, prompts và scripts lên branch `crawl_bctc`.
 
 ## 2. Ưu tiên xử lý Máy 1 (Local) - Nhóm mở rộng 2020-2026

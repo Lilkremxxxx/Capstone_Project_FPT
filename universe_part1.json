@@ -1,36 +1,42 @@
 {
-  "project": "AI Capstone Project - Part 1 Universe for Current Machine",
-  "description": "Danh mục 17 mã cổ phiếu phân bổ cho Máy 1 (Máy hiện tại đang chạy)",
-  "total_symbols": 17,
+  "project": "AI Capstone Project - PC_Tuan Universe",
+  "description": "Danh mục 16 mã cổ phiếu được phân công cho PC_Tuan trong universe chung 48 mã.",
+  "machine_folder": "PC_Tuan",
+  "total_symbols": 16,
   "symbols_list": [
-    "VRE", "KDH", "PDR", "DXG", "KBC", "HPG", "HSG", "NKG", "FPT", "MWG",
-    "FRT", "PNJ", "VNM", "MSN", "SAB", "GAS", "PLX"
+    "VRE", "KDH", "PDR", "SSI", "VND", "VCI", "NKG", "HSG",
+    "MSN", "SAB", "GAS", "PLX", "POW", "PVD", "GMD", "HAH"
   ],
   "categories": {
     "real_estate": {
-      "name": "Bất động sản & Xây dựng",
-      "count": 5,
-      "symbols": ["VRE", "KDH", "PDR", "DXG", "KBC"]
-    },
-    "materials_steel": {
-      "name": "Thép & Vật liệu cơ bản",
+      "name": "Bất động sản",
       "count": 3,
-      "symbols": ["HPG", "HSG", "NKG"]
+      "symbols": ["VRE", "KDH", "PDR"]
     },
-    "technology_retail": {
-      "name": "Công nghệ & Bán lẻ",
-      "count": 4,
-      "symbols": ["FPT", "MWG", "FRT", "PNJ"]
+    "securities": {
+      "name": "Chứng khoán",
+      "count": 3,
+      "symbols": ["SSI", "VND", "VCI"]
+    },
+    "steel_materials": {
+      "name": "Thép và vật liệu",
+      "count": 2,
+      "symbols": ["NKG", "HSG"]
     },
     "consumer_goods": {
-      "name": "Hàng tiêu dùng & Thực phẩm",
-      "count": 3,
-      "symbols": ["VNM", "MSN", "SAB"]
+      "name": "Hàng tiêu dùng",
+      "count": 2,
+      "symbols": ["MSN", "SAB"]
     },
     "energy_oil_gas": {
-      "name": "Năng lượng & Dầu khí",
+      "name": "Năng lượng và dầu khí",
+      "count": 4,
+      "symbols": ["GAS", "PLX", "POW", "PVD"]
+    },
+    "logistics": {
+      "name": "Vận tải biển và logistics",
       "count": 2,
-      "symbols": ["GAS", "PLX"]
+      "symbols": ["GMD", "HAH"]
     }
   }
 }

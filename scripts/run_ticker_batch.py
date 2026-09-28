@@ -34,8 +34,8 @@ PROCESS_PY   = ROOT / "process_bctc.py"
 EVALUATE_PY  = ROOT / "scripts" / "evaluate_ticker.py"
 
 # ── Machine partitions (adjust per machine running the job) ─────────────
-ALL_TICKERS = ["CII", "DXG", "FPT", "HAG", "HPG", "ITA", "KBC", "KDH",
-               "MWG", "NVL", "PDR", "SBT", "VHM", "VIC", "VNM", "VRE"]
+ALL_TICKERS = ["CII", "DXG", "FPT", "HAG", "HPG", "ITA", "KBC", "MWG",
+               "NVL", "SBT", "VHM", "VIC", "VNM", "DGC", "DCM", "DPM"]
 
 
 def parse_period(pdf_path: str) -> tuple[int, str]:
@@ -47,12 +47,12 @@ def parse_period(pdf_path: str) -> tuple[int, str]:
     return int(year), quarter
 
 
-def get_missing_quarters(ticker: str) -> list[str]:
+def get_missing_quarters(ticker: str, data_root: str | Path | None = None) -> list[str]:
     """Return absent or objectively incomplete/failed outputs for reprocessing."""
     T = ticker.upper()
-    t = ticker.lower()
-    raw_dir = BASE_TICKERS / T / f"{T}_raw"
-    output_dir = BASE_TICKERS / T / f"{T}_output"
+    ticker_root = Path(data_root) if data_root is not None else BASE_TICKERS
+    raw_dir = ticker_root / T / f"{T}_raw"
+    output_dir = ticker_root / T / f"{T}_output"
     ft_dir = output_dir / "full_text"
     summary_dir = output_dir / "summary"
 
@@ -87,9 +87,11 @@ def get_missing_quarters(ticker: str) -> list[str]:
     return missing
 
 
-def run_pdf(ticker: str, pdf_path: str, host: str, model: str):
+def run_pdf(ticker: str, pdf_path: str, host: str, model: str,
+            data_root: str | Path | None = None):
     T = ticker.upper()
-    out_dir = str(BASE_TICKERS / T / f"{T}_output")
+    ticker_root = Path(data_root) if data_root is not None else BASE_TICKERS
+    out_dir = str(ticker_root / T / f"{T}_output")
     year, quarter = parse_period(pdf_path)
     (Path(out_dir) / "full_text").mkdir(parents=True, exist_ok=True)
     (Path(out_dir) / "summary").mkdir(parents=True, exist_ok=True)
@@ -114,15 +116,16 @@ def run_pdf(ticker: str, pdf_path: str, host: str, model: str):
         return True
 
 
-def evaluate_after_ticker(ticker: str) -> bool:
+def evaluate_after_ticker(ticker: str, data_root: str | Path | None = None) -> bool:
     """Run independent QA and halt the sequence unless the ticker passes."""
+    ticker_root = Path(data_root) if data_root is not None else BASE_TICKERS
     result = subprocess.run([
         sys.executable, str(EVALUATE_PY), "--ticker", ticker,
-        "--data-root", str(BASE_TICKERS),
+        "--data-root", str(ticker_root),
     ], cwd=str(ROOT))
     if result.returncode != 0:
         return False
-    report = BASE_TICKERS / ticker / f"{ticker}_output" / "evaluation" / f"{ticker}_evaluation.json"
+    report = ticker_root / ticker / f"{ticker}_output" / "evaluation" / f"{ticker}_evaluation.json"
     try:
         import json
         decision = json.loads(report.read_text(encoding="utf-8")).get("decision")
@@ -132,31 +135,33 @@ def evaluate_after_ticker(ticker: str) -> bool:
     return decision == "PASSED_PRODUCTION_READY"
 
 
-def main():
+def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--tickers", nargs="+", default=ALL_TICKERS,
-                        help="Tickers to process (default: machine 1 list)")
+                        help="Tickers to process (default: PC_Bang allocation)")
     parser.add_argument("--host", default="http://localhost:11434",
                         help="Ollama host (or Gemini endpoint)")
     parser.add_argument("--model", default="qwen2.5vl:7b",
                         help="VLM model name")
+    parser.add_argument("--data-root", type=Path, default=BASE_TICKERS,
+                        help="Root containing one directory per assigned ticker")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print what would run, don't execute")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     tickers = [t.upper() for t in args.tickers]
     print(f"=== BATCH PIPELINE ===")
     print(f"Tickers: {tickers}")
     print(f"Model: {args.model} @ {args.host}")
-    print(f"Output base: {BASE_TICKERS}")
+    print(f"Output base: {args.data_root}")
     print()
 
     total_pdfs = 0
     for ticker in tickers:
-        missing = get_missing_quarters(ticker)
+        missing = get_missing_quarters(ticker, args.data_root)
         if not missing:
             print(f"  ✅ {ticker}: all quarters done")
-            if not args.dry_run and not evaluate_after_ticker(ticker):
+            if not args.dry_run and not evaluate_after_ticker(ticker, args.data_root):
                 print(f"  ⛔ {ticker}: QA failed; stopping before next ticker.")
                 break
             continue
@@ -169,11 +174,11 @@ def main():
             if args.dry_run:
                 print(f"    [DRY] Would process: {Path(pdf_path).name}")
             else:
-                if not run_pdf(ticker, pdf_path, args.host, args.model):
+                if not run_pdf(ticker, pdf_path, args.host, args.model, args.data_root):
                     ticker_ok = False
                     break
         if not args.dry_run:
-            if not ticker_ok or not evaluate_after_ticker(ticker):
+            if not ticker_ok or not evaluate_after_ticker(ticker, args.data_root):
                 print(f"  ⛔ {ticker}: QA failed; stopping before next ticker.")
                 break
 
