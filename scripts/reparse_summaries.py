@@ -21,9 +21,11 @@ from process_bctc import write_grounded_summary
 
 
 def reparse_ticker(ticker: str, output_dir: str = "output"):
-    pattern = os.path.join(output_dir, f"{ticker.lower()}_*_full_text.md")
+    ft_dir = os.path.join(output_dir, "full_text") if os.path.isdir(os.path.join(output_dir, "full_text")) else output_dir
+    sm_dir = os.path.join(output_dir, "summary") if os.path.isdir(os.path.join(output_dir, "summary")) else output_dir
+    pattern = os.path.join(ft_dir, f"{ticker.lower()}_*_full_text.md")
     files = glob.glob(pattern)
-    print(f"[*] Found {len(files)} full_text files for {ticker.upper()} in {output_dir}")
+    print(f"[*] Found {len(files)} full_text files for {ticker.upper()} in {ft_dir}")
 
     updated = 0
     for full_text_path in sorted(files):
@@ -35,7 +37,7 @@ def reparse_ticker(ticker: str, output_dir: str = "output"):
         quarter = m.group(1).upper()
         year = int(m.group(2))
 
-        summary_path = os.path.join(output_dir, f"{ticker.lower()}_{quarter.lower()}_{year}_summary.md")
+        summary_path = os.path.join(sm_dir, f"{ticker.lower()}_{quarter.lower()}_{year}_summary.md")
 
         with open(full_text_path, "r", encoding="utf-8") as f:
             full_text_content = f.read()

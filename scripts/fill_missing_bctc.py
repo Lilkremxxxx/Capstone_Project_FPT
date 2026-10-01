@@ -35,7 +35,11 @@ HEADERS = {
 TICKER_EXCHANGE = {}
 
 def load_universe():
-    universe_path = r"D:\Learning\FPT\Semester 9\AI Capstone\Stock_universe.json"
+    local_path = os.path.join(BASE_DIR, "universe_part1.json")
+    if os.path.exists(local_path):
+        universe_path = local_path
+    else:
+        universe_path = r"D:\Learning\FPT\Semester 9\AI Capstone\Stock_universe.json"
     with open(universe_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     exchange_map = {}

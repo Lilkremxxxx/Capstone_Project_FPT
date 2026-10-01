@@ -25,6 +25,8 @@ HEADERS = {
 def load_universe(universe_path: str = None) -> List[str]:
     if universe_path is None:
         candidates = [
+            "universe_part1.json",
+            "universe_part2.json",
             "Stock_universe.json",
             "../Stock_universe.json",
             r"D:\Learning\FPT\Semester 9\AI Capstone\Stock_universe.json"
@@ -34,9 +36,11 @@ def load_universe(universe_path: str = None) -> List[str]:
                 universe_path = c
                 break
 
-    with open(universe_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return sorted(data.get("symbols_list", []))
+    if universe_path and os.path.exists(universe_path):
+        with open(universe_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return sorted(data.get("symbols_list", []))
+    return []
 
 
 def generate_candidate_urls(ticker: str, year: int, quarter_num: int) -> List[str]:

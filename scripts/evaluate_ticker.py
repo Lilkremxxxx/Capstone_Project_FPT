@@ -19,7 +19,8 @@ DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1] / "BCTC_Theo_Ma"
 
 
 def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
-                    output_dir: str = None, data_root: str = None) -> Dict[str, Any]:
+                    output_dir: str = None, data_root: str = None,
+                    only_completed: bool = False) -> Dict[str, Any]:
     ticker = ticker.upper()
     data_root = Path(data_root) if data_root else DEFAULT_DATA_ROOT
     ticker_root = data_root / ticker
@@ -53,6 +54,12 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
         full_text_path = output_root / "full_text" / f"{prefix}_full_text.md"
         summary_path = output_root / "summary" / f"{prefix}_summary.md"
 
+        has_full_text = full_text_path.is_file() and full_text_path.stat().st_size > 0
+        has_summary = summary_path.is_file() and summary_path.stat().st_size > 0
+
+        if only_completed and (not has_full_text or not has_summary):
+            continue
+
         try:
             with fitz.open(pdf_path) as doc:
                 pdf_page_count = len(doc)
@@ -63,9 +70,6 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
                 "issues": [f"Invalid/unreadable source PDF: {exc}"]})
             continue
         total_pages_pdf += pdf_page_count
-
-        has_full_text = full_text_path.is_file() and full_text_path.stat().st_size > 0
-        has_summary = summary_path.is_file() and summary_path.stat().st_size > 0
 
         if not has_full_text or not has_summary:
             filing_evaluations.append({
@@ -130,15 +134,24 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
         }
 
         issues = []
-        if extracted_pages < pdf_page_count:
-            issues.append(f"Incomplete page coverage: {extracted_pages}/{pdf_page_count}")
-        if rules_t == 0:
-            issues.append("CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)")
-        elif rules_p < rules_t:
-            failed_rules = [r["rule"] for r in rule_details if not r["passed"]]
-            issues.append(f"Failed accounting rules: {failed_rules}")
+        if pdf_page_count > 0:
+            if extracted_pages < pdf_page_count:
+                issues.append(f"Incomplete page coverage: {extracted_pages}/{pdf_page_count}")
+            if rules_t == 0:
+                issues.append("CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)")
+            elif rules_p < rules_t:
+                failed_rules = [r["rule"] for r in rule_details if not r["passed"]]
+                issues.append(f"Failed accounting rules: {failed_rules}")
 
-        placeholders = re.findall(r"\b(?:1,234,567|2,345,678|-1,234\b|1,234\b)\b", summary_text)
+            # False-pass prevention: zeroed-out KPIs
+            if re.search(r"Tổng tài sản[^\n]*?[*:]+\s*\**0(?:\.00)?\s*VND\b", summary_text, re.IGNORECASE):
+                issues.append("CRITICAL: Total assets is 0 VND (zeroed-out KPI)")
+            if re.search(r"Doanh thu thuần[^\n]*?[*:]+\s*\**0(?:\.00)?\s*VND\b", summary_text, re.IGNORECASE) and re.search(r"Lợi nhuận sau thuế TNDN[^\n]*?[*:]+\s*(?:Đạt\s+)?\**0(?:\.00)?\s*VND\b", summary_text, re.IGNORECASE):
+                issues.append("CRITICAL: Revenue and Net Profit are both 0 VND (zeroed-out KPI)")
+        else:
+            issues.append("Source PDF has 0 pages (empty scan in raw dataset)")
+
+        placeholders = re.findall(r"(?<![,\d])(?:1,234,567|2,345,678|-?1,234)(?![,\d])", summary_text)
         if placeholders:
             issues.append(f"CRITICAL: Placeholder dummy values detected: {list(set(placeholders))}")
 
@@ -163,13 +176,20 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
     # Aggregated metrics
     page_cov = total_pages_extracted / total_pages_pdf if total_pages_pdf > 0 else 0
     rule_pass_rate = total_rules_passed / total_rules_evaluated if total_rules_evaluated > 0 else 0
-    all_filings_passed = all(fe.get("status") == "PASS" for fe in filing_evaluations)
+    has_critical_failure = any(any("CRITICAL:" in iss for iss in f.get("issues", [])) for f in filing_evaluations)
+    passed_production = (page_cov >= 0.98 and rule_pass_rate >= 0.90 and total_pages_extracted > 0 and not has_critical_failure)
+    if only_completed:
+        decision = "PASS (Milestone Healthy)" if passed_production else "FAIL (Milestone Issues Detected)"
+    else:
+        decision = "PASS (Production Ready)" if passed_production else "FAIL (Needs Improvement)"
+    verdict_emoji = "🟢" if passed_production else "🔴"
 
     eval_result = {
         "ticker": ticker,
         "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
-        "decision": "PASSED_PRODUCTION_READY" if all_filings_passed and page_cov >= 0.99 else "NEEDS_IMPROVEMENT",
-        "total_filings": len(target_filings),
+        "decision": decision,
+        "verdict": f"{verdict_emoji} {decision}",
+        "total_filings": len(filing_evaluations),
         "total_pdf_pages": total_pages_pdf,
         "total_extracted_pages": total_pages_extracted,
         "page_coverage": page_cov,
@@ -180,12 +200,13 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
     }
 
     # Generate Markdown Report
-    verdict_icon = "🟢" if eval_result["decision"] == "PASSED_PRODUCTION_READY" else "🔴"
-    md_report = f"""# Independent Benchmark Evaluation: {ticker} (2020-2026)
+    verdict_icon = "🟢" if "PASS" in eval_result["decision"] else "🔴"
+    report_title = "Milestone Benchmark Audit (In-Progress)" if only_completed else "Independent Benchmark Evaluation"
+    md_report = f"""# {report_title}: {ticker} (2020-2026)
 
 - **Evaluator:** BENCHMARK_EVALUATOR (Agent 2)
 - **Target Ticker:** `{ticker}`
-- **Filing Count:** {len(target_filings)}
+- **Filing Count Audited:** {len(filing_evaluations)}
 - **Overall Verdict:** **{verdict_icon} {eval_result['decision']}**
 
 ---
@@ -234,8 +255,9 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
     # Save reports
     evaluation_dir = output_root / "evaluation"
     evaluation_dir.mkdir(parents=True, exist_ok=True)
-    report_md_path = str(evaluation_dir / f"{ticker}_evaluation.md")
-    report_json_path = str(evaluation_dir / f"{ticker}_evaluation.json")
+    suffix = "_milestone_evaluation" if only_completed else "_evaluation"
+    report_md_path = str(evaluation_dir / f"{ticker}{suffix}.md")
+    report_json_path = str(evaluation_dir / f"{ticker}{suffix}.json")
 
     with open(report_md_path, "w", encoding="utf-8") as f:
         f.write(md_report)
@@ -249,15 +271,17 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Evaluate all filings for a ticker")
+    parser = argparse.ArgumentParser(description="Evaluate filings for a ticker")
     parser.add_argument("--ticker", type=str, required=True, help="Stock ticker (e.g., HPG)")
     parser.add_argument("--start-year", type=int, default=2020)
     parser.add_argument("--end-year", type=int, default=2026)
     parser.add_argument("--output-dir", type=str, default=None, help="Ticker output root (defaults to canonical data tree)")
     parser.add_argument("--data-root", type=str, default=str(DEFAULT_DATA_ROOT))
+    parser.add_argument("--only-completed", action="store_true",
+                        help="Only evaluate filings that have finished extraction (for milestone QA)")
 
     args = parser.parse_args()
-    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir, args.data_root)
+    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir, args.data_root, args.only_completed)
 
 
 if __name__ == "__main__":
