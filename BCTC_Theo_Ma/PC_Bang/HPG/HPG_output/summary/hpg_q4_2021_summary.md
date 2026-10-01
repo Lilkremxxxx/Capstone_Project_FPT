@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (HPG)  
 **Kỳ báo cáo:** Q4 năm 2021  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:06:17  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -57,17 +57,17 @@ www.hoaphat.com.vn
 ## 2. `financial_notes_summary`: Tóm tắt Thuyết minh BCTC Trọng yếu
 
 ### 2.1. Quỹ Tiền mặt & Tiền gửi Ngân hàng
-- **Tiền và tương đương tiền (Mã 110):** 0 VND (0.00 tỷ VND).
-- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 0 VND (0.00 tỷ VND).
-- **Tổng lượng tiền mặt & tiền gửi:** **0 VND** (0.00 tỷ VND).
+- **Tiền và tương đương tiền (Mã 110):** 22,471,375,562,130 VND (22,471.38 tỷ VND).
+- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 18,236,152,616,078 VND (18,236.15 tỷ VND).
+- **Tổng lượng tiền mặt & tiền gửi:** **40,707,528,178,208 VND** (40,707.53 tỷ VND).
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
-- **Hàng tồn kho ròng (Mã 140):** 0 VND (0.00 tỷ VND).
+- **Hàng tồn kho ròng (Mã 140):** 42,134,493,932,211 VND (42,134.49 tỷ VND).
 - **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 43,747,643,082,356 VND (43,747.64 tỷ VND).
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 13,464,931,998,700 VND (13,464.93 tỷ VND).
 - **Tổng nợ vay:** 57,212,575,081,056 VND (57,212.58 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **57,212,575,081,056 VND (57,212.58 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.630x**.
+- **Nợ vay ròng (Net Debt):** **16,505,046,902,848 VND (16,505.05 tỷ VND)**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.182x**.
 
 ---
 
@@ -111,7 +111,7 @@ www.hoaphat.com.vn
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)
-- **Tổng số quy tắc kiểm định đạt:** **10/10** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **12/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -160,5 +160,13 @@ RULE CF_001 (LCTT thuần):
 RULE CF_002 (Tiền cuối kỳ):
   13,696,099,298,228 (Đầu kỳ 60) + 8,791,567,003,511 (LCTT thuần 50) + -16,290,739,609 (FX 61) = 22,471,375,562,130
   Thực tế Mã 70 = 22,471,375,562,130
+  -> PASS
+
+RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):
+  Tiền CĐKT Mã 110: 22,471,375,562,130 == Tiền cuối kỳ LCTT Mã 70: 22,471,375,562,130
+  -> PASS
+
+RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):
+  Tiền CĐKT Mã 110: 22,471,375,562,130 == Thuyết minh Tiền V.1: 22,471,375,562,130
   -> PASS
 ```

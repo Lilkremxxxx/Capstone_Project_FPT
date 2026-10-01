@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (HPG)  
 **Kỳ báo cáo:** Q4 năm 2025  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:06:17  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -33,17 +33,17 @@ Lợi nhuận sau thuế toàn Tập đoàn Quý IV năm 2025 là 3.888 tỷ đ�
 ## 2. `financial_notes_summary`: Tóm tắt Thuyết minh BCTC Trọng yếu
 
 ### 2.1. Quỹ Tiền mặt & Tiền gửi Ngân hàng
-- **Tiền và tương đương tiền (Mã 110):** 0 VND (0.00 tỷ VND).
-- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 0 VND (0.00 tỷ VND).
-- **Tổng lượng tiền mặt & tiền gửi:** **0 VND** (0.00 tỷ VND).
+- **Tiền và tương đương tiền (Mã 110):** 8,300,890,304,205 VND (8,300.89 tỷ VND).
+- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 19,484,412,761,405 VND (19,484.41 tỷ VND).
+- **Tổng lượng tiền mặt & tiền gửi:** **27,785,303,065,610 VND** (27,785.30 tỷ VND).
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
-- **Hàng tồn kho ròng (Mã 140):** 0 VND (0.00 tỷ VND).
-- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 0 VND (0.00 tỷ VND).
-- **Vay và nợ thuê tài chính dài hạn (Mã 338):** 0 VND (0.00 tỷ VND).
-- **Tổng nợ vay:** 0 VND (0.00 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **0 VND (0.00 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.000x**.
+- **Hàng tồn kho ròng (Mã 140):** 52,828,227,344,442 VND (52,828.23 tỷ VND).
+- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 64,694,957,245,143 VND (64,694.96 tỷ VND).
+- **Vay và nợ thuê tài chính dài hạn (Mã 338):** 27,479,194,057,074 VND (27,479.19 tỷ VND).
+- **Tổng nợ vay:** 92,174,151,302,217 VND (92,174.15 tỷ VND).
+- **Nợ vay ròng (Net Debt):** **64,388,848,236,607 VND (64,388.85 tỷ VND)**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.491x**.
 
 ---
 
@@ -63,7 +63,7 @@ Lợi nhuận sau thuế toàn Tập đoàn Quý IV năm 2025 là 3.888 tỷ đ�
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)
-- **Tổng số quy tắc kiểm định đạt:** **9/9** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **12/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -78,6 +78,10 @@ RULE BS_002 (Nguồn vốn):
 
 RULE BS_003 (Cân đối tổng thể):
   Tổng tài sản (270): 257,921,581,413,150 == Tổng nguồn vốn (440): 257,921,581,413,150
+  -> PASS
+
+RULE DEBT_001 (Nợ vay):
+  64,694,957,245,143 (Vay ngắn hạn 320) + 27,479,194,057,074 (Vay dài hạn 338) = 92,174,151,302,217
   -> PASS
 
 RULE IS_001 (Doanh thu thuần):
@@ -108,5 +112,13 @@ RULE CF_001 (LCTT thuần):
 RULE CF_002 (Tiền cuối kỳ):
   6,887,646,139,852 (Đầu kỳ 60) + 1,413,399,032,384 (LCTT thuần 50) + -154,868,031 (FX 61) = 8,300,890,304,205
   Thực tế Mã 70 = 8,300,890,304,205
+  -> PASS
+
+RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):
+  Tiền CĐKT Mã 110: 8,300,890,304,205 == Tiền cuối kỳ LCTT Mã 70: 8,300,890,304,205
+  -> PASS
+
+RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):
+  Tiền CĐKT Mã 110: 8,300,890,304,205 == Thuyết minh Tiền V.1: 8,300,890,304,205
   -> PASS
 ```

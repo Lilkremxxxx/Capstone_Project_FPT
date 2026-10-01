@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (MWG)  
 **Kỳ báo cáo:** Q3 năm 2022  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 20:47:58  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -20,7 +20,7 @@
 
 ### 1.2. Dòng tiền & Cấu trúc Tài sản (ĐÃ KIỂM CHỨNG TOÁN HỌC)
 - **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **815,864,112,433 VND (815.86 tỷ VND)**. *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
-- **Tổng tài sản (Mã 270):** **0 VND** (0.00 tỷ VND).
+- **Tổng tài sản (Mã 270):** **61,281,996,808,126 VND** (61,282.00 tỷ VND).
 - **Vốn chủ sở hữu (Mã 400):** **0 VND** (0.00 tỷ VND), chiếm **0.00%** tổng nguồn vốn.
 
 ### 1.3. Giải trình Kết quả Kinh doanh Chính thức từ Ban Điều hành (MD&A Trực tiếp)
@@ -31,16 +31,16 @@ Doanh nghiệp không có văn bản giải trình riêng trong tài liệu này
 ## 2. `financial_notes_summary`: Tóm tắt Thuyết minh BCTC Trọng yếu
 
 ### 2.1. Quỹ Tiền mặt & Tiền gửi Ngân hàng
-- **Tiền và tương đương tiền (Mã 110):** 0 VND (0.00 tỷ VND).
-- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 0 VND (0.00 tỷ VND).
-- **Tổng lượng tiền mặt & tiền gửi:** **0 VND** (0.00 tỷ VND).
+- **Tiền và tương đương tiền (Mã 110):** 50,183,400,888,124 VND (50,183.40 tỷ VND).
+- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 8,846,233,086,123 VND (8,846.23 tỷ VND).
+- **Tổng lượng tiền mặt & tiền gửi:** **59,029,633,974,247 VND** (59,029.63 tỷ VND).
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
-- **Hàng tồn kho ròng (Mã 140):** 0 VND (0.00 tỷ VND).
+- **Hàng tồn kho ròng (Mã 140):** 28,687,856,655,795 VND (28,687.86 tỷ VND).
 - **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 0 VND (0.00 tỷ VND).
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 0 VND (0.00 tỷ VND).
 - **Tổng nợ vay:** 0 VND (0.00 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **0 VND (0.00 tỷ VND)**.
+- **Nợ vay ròng (Net Debt):** **(59,029,633,974,247) VND (-59,029.63 tỷ VND)**.
 - **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.000x**.
 
 ---
@@ -59,9 +59,13 @@ Doanh nghiệp tập trung bảo đảm tiến độ sản xuất kinh doanh và
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **4/5** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **6/8** quy tắc.
 
 ```text
+RULE BS_003 (Cân đối tổng thể):
+  Tổng tài sản (270): 61,281,996,808,126 == Tổng nguồn vốn (440): 61,281,996,808,126
+  -> PASS
+
 RULE IS_002 (Lợi nhuận gộp):
   32,011,979,847,627 (Doanh thu thuần 10) - 24,619,955,468,038 (Giá vốn 11) = 7,392,024,379,589
   Thực tế Mã 20 = 7,392,024,379,589
@@ -85,6 +89,14 @@ RULE CF_001 (LCTT thuần):
 RULE CF_002 (Tiền cuối kỳ):
   4,142,015,762,555 (Đầu kỳ 60) + 2,922,783,552,996 (LCTT thuần 50) + 443,529,314 (FX 61) = 7,065,242,844,865
   Thực tế Mã 70 = 7,065,242,844,865
+  -> PASS
+
+RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):
+  Tiền CĐKT Mã 110: 50,183,400,888,124 == Tiền cuối kỳ LCTT Mã 70: 7,065,242,844,865
+  -> FAIL (Lệch: 43,118,158,043,259 VND)
+
+RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):
+  Tiền CĐKT Mã 110: 50,183,400,888,124 == Thuyết minh Tiền V.1: 50,183,400,888,124
   -> PASS
 ```
 

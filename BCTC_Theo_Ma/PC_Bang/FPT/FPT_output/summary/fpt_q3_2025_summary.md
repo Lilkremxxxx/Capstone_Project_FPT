@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (FPT)  
 **Kỳ báo cáo:** Q3 năm 2025  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:01:51  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -21,7 +21,7 @@
 ### 1.2. Dòng tiền & Cấu trúc Tài sản (ĐÃ KIỂM CHỨNG TOÁN HỌC)
 - **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **6,027,593,339,108 VND (6,027.59 tỷ VND)**. *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
 - **Tổng tài sản (Mã 270):** **82,738,304,930,449 VND** (82,738.30 tỷ VND).
-- **Vốn chủ sở hữu (Mã 400):** **4,567,890 VND** (0.00 tỷ VND), chiếm **0.00%** tổng nguồn vốn.
+- **Vốn chủ sở hữu (Mã 400):** **42,830,523,910,473 VND** (42,830.52 tỷ VND), chiếm **51.77%** tổng nguồn vốn.
 
 ### 1.3. Giải trình Kết quả Kinh doanh Chính thức từ Ban Điều hành (MD&A Trực tiếp)
 ## GIẢI TRÌNH:
@@ -62,7 +62,7 @@ Hà Nội, ngày 17 tháng 10 năm 2025
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 2,681,435,422,290 VND (2,681.44 tỷ VND).
 - **Tổng nợ vay:** 19,587,852,526,968 VND (19,587.85 tỷ VND).
 - **Nợ vay ròng (Net Debt):** **(17,391,245,764,234) VND (-17,391.25 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-3807282.085x**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-0.406x**.
 
 ---
 
@@ -101,7 +101,7 @@ Hà Nội, ngày 17 tháng 10 năm 2025
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **9/12** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **10/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -110,9 +110,9 @@ RULE BS_001 (Tài sản):
   -> PASS
 
 RULE BS_002 (Nguồn vốn):
-  3,456,789 (Mã 300) + 4,567,890 (Mã 400) = 8,024,679
+  39,907,781,019,976 (Mã 300) + 42,830,523,910,473 (Mã 400) = 82,738,304,930,449
   Thực tế Mã 440 = 82,738,304,930,449
-  -> FAIL (Lệch: 82,738,296,905,770 VND)
+  -> PASS
 
 RULE BS_003 (Cân đối tổng thể):
   Tổng tài sản (270): 82,738,304,930,449 == Tổng nguồn vốn (440): 82,738,304,930,449

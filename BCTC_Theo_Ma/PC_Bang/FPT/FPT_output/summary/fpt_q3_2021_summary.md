@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (FPT)  
 **Kỳ báo cáo:** Q3 năm 2021  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:01:51  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -127,7 +127,7 @@ Nguyễn Thế Phương
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **10/12** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **11/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -149,9 +149,9 @@ RULE DEBT_001 (Nợ vay):
   -> PASS
 
 RULE IS_001 (Doanh thu thuần):
-  8,687,049,614,341 (Doanh thu gộp 01) - 38,122,342,631 (Giảm trừ 02) = 8,648,927,271,710
+  8,687,049,614,341 (Doanh thu gộp 01) - (-38,122,342,631) (Giảm trừ 02) = 8,725,171,956,972
   Thực tế Mã 10 = 8,725,171,956,972
-  -> FAIL (Lệch: 76,244,685,262 VND)
+  -> PASS
 
 RULE IS_002 (Lợi nhuận gộp):
   8,725,171,956,972 (Doanh thu thuần 10) - 5,474,243,222,947 (Giá vốn 11) = 3,250,928,734,025

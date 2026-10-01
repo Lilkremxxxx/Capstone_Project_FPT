@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (MWG)  
 **Kỳ báo cáo:** Q4 năm 2025  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 23:17:03  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -21,7 +21,7 @@
 ### 1.2. Dòng tiền & Cấu trúc Tài sản (ĐÃ KIỂM CHỨNG TOÁN HỌC)
 - **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **6,096,942,104,603 VND (6,096.94 tỷ VND)**. *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
 - **Tổng tài sản (Mã 270):** **83,958,619,485,260 VND** (83,958.62 tỷ VND).
-- **Vốn chủ sở hữu (Mã 400):** **0 VND** (0.00 tỷ VND), chiếm **0.00%** tổng nguồn vốn.
+- **Vốn chủ sở hữu (Mã 400):** **33,179,015,127,530 VND** (33,179.02 tỷ VND), chiếm **39.52%** tổng nguồn vốn.
 
 ### 1.3. Giải trình Kết quả Kinh doanh Chính thức từ Ban Điều hành (MD&A Trực tiếp)
 Doanh nghiệp không có văn bản giải trình riêng trong tài liệu này.
@@ -37,11 +37,11 @@ Doanh nghiệp không có văn bản giải trình riêng trong tài liệu này
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
 - **Hàng tồn kho ròng (Mã 140):** 27,266,851,974,258 VND (27,266.85 tỷ VND).
-- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 0 VND (0.00 tỷ VND).
+- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 1,171,729,524,469 VND (1,171.73 tỷ VND).
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 0 VND (0.00 tỷ VND).
-- **Tổng nợ vay:** 0 VND (0.00 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **(38,874,195,819,887) VND (-38,874.20 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.000x**.
+- **Tổng nợ vay:** 1,171,729,524,469 VND (1,171.73 tỷ VND).
+- **Nợ vay ròng (Net Debt):** **(37,702,466,295,418) VND (-37,702.47 tỷ VND)**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-1.136x**.
 
 ---
 
@@ -59,7 +59,7 @@ Doanh nghiệp tập trung bảo đảm tiến độ sản xuất kinh doanh và
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)
-- **Tổng số quy tắc kiểm định đạt:** **10/10** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **12/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -67,8 +67,17 @@ RULE BS_001 (Tài sản):
   Thực tế Mã 270 = 83,958,619,485,260
   -> PASS
 
+RULE BS_002 (Nguồn vốn):
+  50,779,604,357,730 (Mã 300) + 33,179,015,127,530 (Mã 400) = 83,958,619,485,260
+  Thực tế Mã 440 = 83,958,619,485,260
+  -> PASS
+
 RULE BS_003 (Cân đối tổng thể):
   Tổng tài sản (270): 83,958,619,485,260 == Tổng nguồn vốn (440): 83,958,619,485,260
+  -> PASS
+
+RULE DEBT_001 (Nợ vay):
+  1,171,729,524,469 (Vay ngắn hạn 320) + 0 (Vay dài hạn 338) = 1,171,729,524,469
   -> PASS
 
 RULE IS_001 (Doanh thu thuần):

@@ -18,6 +18,8 @@ import time
 import base64
 import argparse
 import unicodedata
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, List, Optional, Tuple
 
 import fitz  # PyMuPDF
@@ -64,7 +66,9 @@ def infer_metadata_from_path(pdf_path: str) -> Tuple[str, int, str]:
     return ticker, year, quarter
 
 
-def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0) -> str:
+def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0,
+                           verification_pass: bool = False,
+                           verification_context: Optional[str] = None) -> str:
     """Universal, high-fidelity prompt preventing schema hallucination while preserving multi-column tables."""
     if is_landscape:
         base_prompt = (
@@ -111,6 +115,17 @@ def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0) 
             "TUYỆT ĐỐI KHÔNG nhân bản các cột số liệu, TUYỆT ĐỐI dùng định dạng bảng Markdown có dấu gạch đứng | cho mọi bảng biểu, "
             "và TUYỆT ĐỐI KHÔNG bỏ sót các dòng cuối cùng của bảng (Mã 60, 61, 62, 70)."
         )
+    if verification_pass:
+        base_prompt += (
+            "\n\n[ĐỌC KIỂM TRA LẠI BẢNG TÀI CHÍNH]: Hãy đọc lại từng hàng và từng chữ số trực tiếp từ ảnh, "
+            "đặc biệt các mã số, dấu âm, dấu phân cách và cột kỳ báo cáo. Chỉ chép đúng nội dung nhìn thấy; "
+            "KHÔNG suy ra số liệu, KHÔNG tự tính hoặc sửa số để làm cân bằng phương trình kế toán. "
+            "Phân biệt số thứ tự dòng ở đầu phần diễn giải với giá trị trong cột mã số; chỉ lấy mã từ đúng cột mã số. "
+            "Giữ riêng từng cột kỳ báo cáo, không dịch chuyển số giữa các cột. "
+            "Nếu một ký tự không đọc chắc chắn, hãy đánh dấu không rõ thay vì đoán."
+        )
+    if verification_context:
+        base_prompt += f"\n\n[PHẠM VI QA CẦN ĐỌC LẠI]: {verification_context}"
     return base_prompt
 
 
@@ -287,15 +302,19 @@ def call_vlm(
     model: str = "qwen2.5vl:7b",
     is_landscape: bool = False,
     retry_attempt: int = 0,
+    verification_pass: bool = False,
     temperature: float = 0.0,
     repeat_penalty: float = 1.05,
     repeat_last_n: int = 128,
     num_ctx: int = 8192,
-    num_predict: int = 8192,
-    timeout: int = 180
+    num_predict: int = 6144,
+    timeout: int = 180,
+    verification_context: Optional[str] = None,
 ) -> str:
     endpoint = f"{host.rstrip('/')}/api/generate"
-    prompt = build_extraction_prompt(is_landscape=is_landscape, retry_attempt=retry_attempt)
+    prompt = build_extraction_prompt(is_landscape=is_landscape, retry_attempt=retry_attempt,
+                                     verification_pass=verification_pass,
+                                     verification_context=verification_context)
 
     payload = {
         "model": model,
@@ -323,6 +342,157 @@ def call_vlm(
     raise RuntimeError(f"Ollama error {r.status_code}: {r.text}")
 
 
+AUDIT_RETRY_RULE_CODES = {
+    "BS_ASSETS_SUM": {"100", "200", "270", "280"},
+    "BS_RESOURCES_SUM": {"300", "400", "410", "440"},
+    "BS_EQUATION_BALANCE": {"270", "280", "440"},
+    "CF_NET_FLOW": {"20", "30", "40", "50"},
+    "CF_ENDING_CASH": {"50", "60", "61", "70"},
+    "INC_NET_REVENUE": {"01", "02", "10"},
+    "INC_GROSS_PROFIT": {"10", "11", "20"},
+    "INC_NPAT": {"50", "51", "52", "60"},
+    "IS_SHAREHOLDERS": {"60", "61", "62"},
+    "XRECON_CASH_BS_VS_CF": {"110", "70"},
+    "XRECON_CASH_BS_VS_NOTES": {"110"},
+}
+
+
+def audit_verification_context(failed_rule_names: List[str]) -> str:
+    codes = sorted(set().union(*(AUDIT_RETRY_RULE_CODES.get(name, set()) for name in failed_rule_names)))
+    if not codes:
+        return "Đọc lại nguyên vẹn bảng thuộc quy tắc bị lỗi; không suy luận hay tự tính số liệu."
+    return (
+        f"Quy tắc chưa đạt: {', '.join(failed_rule_names)}. "
+        f"Đọc kỹ các dòng có mã số {', '.join(codes)}; giữ nguyên đúng thứ tự và từng cột kỳ. "
+        "Không nhầm số thứ tự dòng với mã số kế toán."
+    )
+
+
+def find_audit_retry_pages(page_texts: Dict[int, str], failed_rule_names: List[str]) -> List[int]:
+    """Find extracted pages belonging to statement families with failed audit rules."""
+    label_hints = {
+        "balance_sheet": ("tai san", "no phai tra", "von chu so huu", "tong cong nguon von", "tien"),
+        "cash_flow": ("tien", "luu chuyen tien", "hoat dong kinh doanh", "hoat dong dau tu", "hoat dong tai chinh"),
+        "income_statement": ("doanh thu", "loi nhuan", "gia von", "thue thu nhap"),
+    }
+
+    required_codes: Dict[str, set[str]] = {}
+    for rule_name in failed_rule_names:
+        codes = AUDIT_RETRY_RULE_CODES.get(rule_name)
+        if codes:
+            category = ("balance_sheet" if rule_name.startswith("BS_") else
+                        "cash_flow" if rule_name.startswith("CF_") else
+                        "income_statement" if rule_name.startswith(("INC_", "IS_")) else
+                        "cross_statement")
+            if category == "cross_statement":
+                required_codes.setdefault("balance_sheet", set()).update(codes & {"110"})
+                required_codes.setdefault("cash_flow", set()).update(codes & {"70"})
+            else:
+                required_codes.setdefault(category, set()).update(codes)
+        elif rule_name.startswith("BS_"):
+            required_codes.setdefault("balance_sheet", set()).update({"100", "200", "270", "280", "300", "400", "410", "440"})
+        elif rule_name.startswith("CF_"):
+            required_codes.setdefault("cash_flow", set()).update({"20", "30", "40", "50", "60", "61", "70"})
+        elif rule_name.startswith(("INC_", "IS_")):
+            required_codes.setdefault("income_statement", set()).update({"01", "02", "10", "11", "20", "30", "40", "50", "51", "52", "60", "61", "62"})
+        elif rule_name.startswith("XRECON_"):
+            required_codes.setdefault("balance_sheet", set()).add("110")
+            required_codes.setdefault("cash_flow", set()).add("70")
+
+    selected = []
+    for page_number, text in sorted(page_texts.items()):
+        for line in text.splitlines():
+            row = TableValueParser.extract_row_triplet(line.strip())
+            if not row:
+                continue
+            code, label, _ = row
+            label_normalized = unicodedata.normalize("NFKD", label).encode("ASCII", "ignore").decode("ascii").lower()
+            if any(code in codes and any(hint in label_normalized for hint in label_hints[category])
+                   for category, codes in required_codes.items()):
+                selected.append(page_number)
+                break
+    return selected
+
+
+def audit_reread_dpi(initial_dpi: int) -> int:
+    """Use a higher-resolution image for verification without lowering user DPI."""
+    return max(initial_dpi, 300)
+
+
+def reconcile_markdown_with_native_statement_text(markdown: str, native_text: str,
+                                                  target_codes: set[str]) -> str:
+    """Correct audited VAS row amounts only when the PDF text layer exposes an unambiguous pair."""
+    amount_pattern = re.compile(r"(?<![\w])\(?-?\d{1,3}(?:[.,]\d{3})+\)?(?![\w])")
+    native_lines = [line.strip() for line in native_text.splitlines() if line.strip()]
+    native_amounts: Dict[str, List[str]] = {}
+
+    for index, line in enumerate(native_lines):
+        if not re.fullmatch(r"\d{3}", line):
+            continue
+        code = line
+        if code not in target_codes:
+            continue
+        amounts = []
+        for following in native_lines[index + 1:index + 5]:
+            if re.fullmatch(r"\d{3}", following):
+                break
+            amounts.extend(amount_pattern.findall(following))
+        if len(amounts) == 2:
+            native_amounts[code] = amounts
+
+    if not native_amounts:
+        return markdown
+
+    updated_lines = []
+    for line in markdown.splitlines():
+        if line.strip().startswith("|"):
+            cells = [cell.strip() for cell in line.strip().split("|")[1:-1]]
+            if len(cells) >= 5 and cells[1] in native_amounts:
+                cells[3], cells[4] = native_amounts[cells[1]]
+                line = "| " + " | ".join(cells) + " |"
+        updated_lines.append(line)
+    return "\n".join(updated_lines)
+
+
+def reextract_audit_pages(pdf_path: str, page_numbers: List[int], host: str,
+                          model: str, dpi: int,
+                          verification_context: Optional[str] = None) -> Dict[int, str]:
+    """Re-read only statement pages implicated by deterministic audit failures."""
+    candidates = {}
+    with fitz.open(pdf_path) as doc:
+        for page_number in page_numbers:
+            page = doc[page_number - 1]
+            probe = page.get_pixmap(dpi=50)
+            rotation = PageOrientationManager.detect_landscape_rotation(probe, page_no=page_number)
+            del probe
+            original_rotation = page.rotation
+            if rotation:
+                page.set_rotation((original_rotation + rotation) % 360)
+            pixmap = page.get_pixmap(dpi=audit_reread_dpi(dpi))
+            if rotation:
+                page.set_rotation(original_rotation)
+            image_b64 = base64.b64encode(pixmap.tobytes("jpeg")).decode("utf-8")
+
+            for attempt in range(2):
+                try:
+                    extracted = call_vlm(
+                        image_b64, host=host, model=model, is_landscape=bool(rotation),
+                        retry_attempt=attempt + 1, verification_pass=True,
+                        temperature=0.0, repeat_penalty=1.05 + attempt * 0.05,
+                        verification_context=verification_context,
+                    )
+                    anomaly, reason = detect_extraction_anomaly(extracted)
+                    if anomaly:
+                        print(f"  [Audit reread page {page_number}] {reason}; retry {attempt + 1}/2")
+                        continue
+                    candidates[page_number] = clean_and_balance_markdown_tables(extracted)
+                    break
+                except Exception as exc:
+                    print(f"  [Audit reread page {page_number}] attempt {attempt + 1}/2 failed: {exc}")
+            del pixmap
+    return candidates
+
+
 def extract_management_explanation(full_text: str) -> Optional[str]:
     """Dynamically extracts official 'GIẢI TRÌNH' / Management Explanation if present."""
     patterns = [
@@ -348,10 +518,11 @@ def process_single_pdf(
     host: str = "http://localhost:11434",
     output_dir: str = "output",
     cache_dir: str = ".cache_ocr",
-    dpi: int = 150,
+    dpi: int = 130,
     max_pages: Optional[int] = None,
     force_refresh: bool = False,
-    force_pages: Optional[List[int]] = None
+    force_pages: Optional[List[int]] = None,
+    workers: int = 2
 ) -> Dict[str, Any]:
     inferred_ticker, inferred_year, inferred_quarter = infer_metadata_from_path(pdf_path)
     t_ticker = (ticker or inferred_ticker).upper()
@@ -362,7 +533,7 @@ def process_single_pdf(
     os.makedirs(cache_dir, exist_ok=True)
 
     print("=" * 80)
-    print(f"🚀 FINANCIAL PDF PROCESSING ENGINE: {t_ticker} {t_quarter}/{t_year}")
+    print(f"🚀 FINANCIAL PDF PROCESSING ENGINE: {t_ticker} {t_quarter}/{t_year} (Parallel: {workers} luồng, DPI: {dpi})")
     print(f"[*] File PDF:   {pdf_path}")
     print(f"[*] VLM Model:  {model}")
     print(f"[*] Host:       {host}")
@@ -381,6 +552,7 @@ def process_single_pdf(
 
     cache_file = os.path.join(cache_dir, f"{t_ticker}_{t_quarter}_{t_year}_cache.json")
     cache = {}
+    cache_lock = threading.Lock()
     if os.path.exists(cache_file):
         try:
             with open(cache_file, "r", encoding="utf-8") as f:
@@ -390,8 +562,10 @@ def process_single_pdf(
 
     pages_extracted = {}
     rotated_pages = []
+    pages_to_vlm = []
     t_start = time.time()
 
+    # Pha 1: Quét siêu nhanh để phân loại trang (Cache vs Native Text vs VLM)
     for idx in range(process_pages):
         pno = idx + 1
         pno_str = str(pno)
@@ -432,30 +606,43 @@ def process_single_pdf(
 
         if not needs_vlm:
             pages_extracted[pno] = native_text
-            cache[pno_str] = native_text
-            with open(cache_file, "w", encoding="utf-8") as f:
-                json.dump(cache, f, ensure_ascii=False, indent=2)
+            with cache_lock:
+                cache[pno_str] = native_text
+                with open(cache_file, "w", encoding="utf-8") as f:
+                    json.dump(cache, f, ensure_ascii=False, indent=2)
             print(f"  [Trang {pno:02d}/{total_pages:02d}] ⚡ NATIVE: {len(native_text)} ký tự")
             continue
 
-        # Render upright pixmap
-        if is_landscape:
-            orig_rot = page.rotation
-            page.set_rotation((orig_rot + needed_rot) % 360)
-            highres_pix = page.get_pixmap(dpi=dpi)
-            page.set_rotation(orig_rot)
-            rot_tag = f"🔄 AUTO-ROTATE {needed_rot}°"
-        else:
-            highres_pix = page.get_pixmap(dpi=dpi)
-            rot_tag = "⬆️ UPRIGHT"
+        pages_to_vlm.append((pno, is_landscape, needed_rot, native_text))
 
-        print(f"  [Trang {pno:02d}/{total_pages:02d}] 🖼️ {rot_tag} -> Calling {model}...", end="", flush=True)
+    doc.close()
+
+    # Pha 2: Xử lý VLM (Hỗ trợ song song Multi-threading)
+    def _process_single_vlm_page(task_info: Tuple[int, bool, int, str]):
+        pno, is_landscape, needed_rot, fallback_text = task_info
+        pno_str = str(pno)
+        rot_tag = f"🔄 AUTO-ROTATE {needed_rot}°" if is_landscape else "⬆️ UPRIGHT"
+
+        # Mở doc riêng trong từng worker thread để thread-safe
+        with fitz.open(pdf_path) as local_doc:
+            local_page = local_doc[pno - 1]
+            if is_landscape:
+                orig_rot = local_page.rotation
+                local_page.set_rotation((orig_rot + needed_rot) % 360)
+                highres_pix = local_page.get_pixmap(dpi=dpi)
+                local_page.set_rotation(orig_rot)
+            else:
+                highres_pix = local_page.get_pixmap(dpi=dpi)
+
+            b64_img = base64.b64encode(highres_pix.tobytes("jpeg")).decode("utf-8")
+            del highres_pix
 
         success = False
+        print(f"  [Trang {pno:02d}/{total_pages:02d}] 🖼️ {rot_tag} -> Calling {model} (Parallel)...", flush=True)
+
         for attempt in range(3):
             t0 = time.time()
             try:
-                b64_img = base64.b64encode(highres_pix.tobytes("jpeg")).decode("utf-8")
                 cur_temp = 0.0 + attempt * 0.05
                 cur_penalty = 1.05 + attempt * 0.05
                 extracted = call_vlm(
@@ -471,31 +658,37 @@ def process_single_pdf(
 
                 is_anomaly, anomaly_reason = detect_extraction_anomaly(extracted)
                 if is_anomaly:
-                    print(f" [Bị lỗi: {anomaly_reason} -> Thử lại {attempt+1}/3...]", end="", flush=True)
-                    time.sleep(2)
+                    print(f"  [Trang {pno:02d}] [Bị lỗi: {anomaly_reason} -> Thử lại {attempt+1}/3...]", flush=True)
+                    time.sleep(1)
                     continue
 
-                # Ensure markdown table syntax is balanced and valid
                 extracted = clean_and_balance_markdown_tables(extracted)
-                pages_extracted[pno] = extracted
-                cache[pno_str] = extracted
-                with open(cache_file, "w", encoding="utf-8") as f:
-                    json.dump(cache, f, ensure_ascii=False, indent=2)
-                print(f" Xong trong {dur:5.2f}s | {len(extracted)} ký tự")
+                with cache_lock:
+                    pages_extracted[pno] = extracted
+                    cache[pno_str] = extracted
+                    with open(cache_file, "w", encoding="utf-8") as f:
+                        json.dump(cache, f, ensure_ascii=False, indent=2)
+                print(f"  [Trang {pno:02d}/{total_pages:02d}] ✅ Xong trong {dur:5.2f}s | {len(extracted)} ký tự", flush=True)
                 success = True
                 break
             except Exception as e:
-                print(f" [Lỗi {attempt+1}/3: {e}]", end="", flush=True)
-                time.sleep(3)
+                print(f"  [Trang {pno:02d}] [Lỗi {attempt+1}/3: {e}]", flush=True)
+                time.sleep(2)
 
         if not success:
-            pages_extracted[pno] = native_text or "(Lỗi OCR)"
+            with cache_lock:
+                pages_extracted[pno] = fallback_text or "(Lỗi OCR)"
 
-        del highres_pix
-        gc.collect()
-        time.sleep(0.3)
+    if pages_to_vlm:
+        active_workers = min(workers, len(pages_to_vlm)) if workers > 1 else 1
+        if active_workers > 1:
+            print(f"[*] Kích hoạt ThreadPoolExecutor với {active_workers} luồng song song cho {len(pages_to_vlm)} trang VLM...")
+            with ThreadPoolExecutor(max_workers=active_workers) as executor:
+                list(executor.map(_process_single_vlm_page, pages_to_vlm))
+        else:
+            for task in pages_to_vlm:
+                _process_single_vlm_page(task)
 
-    doc.close()
     ocr_duration = time.time() - t_start
     print("\n" + "-" * 80)
     print(f"[+] Hoàn tất trích xuất {process_pages}/{total_pages} trang trong {ocr_duration:.2f}s ({ocr_duration/60:.2f} phút)!")
@@ -509,44 +702,92 @@ def process_single_pdf(
     full_text_path = os.path.join(_ft_out, f"{t_ticker.lower()}_{t_quarter.lower()}_{t_year}_full_text.md")
     is_partial = (process_pages < total_pages)
     mode_tag = f"(TEST MODE: {process_pages}/{total_pages} TRANG)" if is_partial else f"(FULL {total_pages} TRANG)"
-    full_lines = [
-        f"# BÁO CÁO TÀI CHÍNH HỢP NHẤT {t_quarter}/{t_year} - {t_ticker} {mode_tag}",
-        f"**Mã chứng khoán:** {t_ticker}",
-        f"**Kỳ kế toán:** {t_quarter} năm {t_year}",
-        f"**Công nghệ:** VLM {model} + Auto-Orientation Dynamic Engine",
-        f"**Thời gian trích xuất:** {time.strftime('%Y-%m-%d %H:%M:%S')}",
-        "\n---\n"
-    ]
-    for p in range(1, process_pages + 1):
-        full_lines.append(f"## TRANG {p:02d} / {process_pages:02d}\n")
-        full_lines.append(pages_extracted.get(p, ""))
-        full_lines.append("\n\n---\n")
+    def assemble_full_text(page_outputs: Dict[int, str]) -> str:
+        full_lines = [
+            f"# BÁO CÁO TÀI CHÍNH HỢP NHẤT {t_quarter}/{t_year} - {t_ticker} {mode_tag}",
+            f"**Mã chứng khoán:** {t_ticker}",
+            f"**Kỳ kế toán:** {t_quarter} năm {t_year}",
+            f"**Công nghệ:** VLM {model} + Auto-Orientation Dynamic Engine",
+            f"**Thời gian trích xuất:** {time.strftime('%Y-%m-%d %H:%M:%S')}",
+            "\n---\n"
+        ]
+        for page_number in range(1, process_pages + 1):
+            full_lines.append(f"## TRANG {page_number:02d} / {process_pages:02d}\n")
+            full_lines.append(page_outputs.get(page_number, ""))
+            full_lines.append("\n\n---\n")
+        return "\n".join(full_lines)
 
-    full_text_content = "\n".join(full_lines)
-    with open(full_text_path, "w", encoding="utf-8") as f:
-        f.write(full_text_content)
-    print(f"[OK] Đã lưu File 1 (Full Text): {full_text_path} ({len(full_text_content):,} ký tự)")
+    def audit_full_text(text: str):
+        statement_values = TableValueParser.parse_all_statements(text)
+        report = AccountingMathValidator.run_full_audit(
+            bs=statement_values["bs"],
+            inc=statement_values["inc"],
+            cf=statement_values["cf"],
+            notes={"cash_total": statement_values["bs"].get("110", 0)},
+        )
+        return statement_values, report
+
+    def audit_quality(report: AccountingAuditReport) -> tuple[int, int, float]:
+        failed = [rule for rule in report.rule_results if not rule.passed]
+        return report.rules_passed, -len(failed), -sum(rule.diff for rule in failed)
+
+    full_text_content = assemble_full_text(pages_extracted)
 
     # Dynamic Parsing & Deterministic Accounting Audit
     print("\n" + "=" * 80)
     print("📊 BÓC TÁCH MÃ SỐ VAS VÀ CHẠY KIỂM TOÁN TOÁN HỌC (AccountingMathValidator)")
     print("=" * 80)
-    stmts = TableValueParser.parse_all_statements(full_text_content)
+    stmts, audit_report = audit_full_text(full_text_content)
     bs = stmts["bs"]
     inc = stmts["inc"]
     cf = stmts["cf"]
+
+    failed_rules = [rule.rule_name for rule in audit_report.rule_results if not rule.passed]
+    if failed_rules:
+        retry_pages = find_audit_retry_pages(pages_extracted, failed_rules)
+        if retry_pages:
+            print(f"[*] Re-reading {len(retry_pages)} statement page(s) after audit failure: {failed_rules}")
+            candidates = reextract_audit_pages(
+                pdf_path, retry_pages, host, model, dpi,
+                verification_context=audit_verification_context(failed_rules),
+            )
+            if candidates:
+                target_codes = set().union(*(AUDIT_RETRY_RULE_CODES.get(name, set()) for name in failed_rules))
+                with fitz.open(pdf_path) as source_doc:
+                    for page_number, candidate in candidates.items():
+                        native_text = source_doc[page_number - 1].get_text()
+                        reconciled = reconcile_markdown_with_native_statement_text(
+                            candidate, native_text, target_codes
+                        )
+                        if reconciled != candidate:
+                            print(f"[*] Reconciled audited row(s) on page {page_number} from selectable PDF text.")
+                            candidates[page_number] = reconciled
+                candidate_pages = {**pages_extracted, **candidates}
+                candidate_text = assemble_full_text(candidate_pages)
+                candidate_statements, candidate_audit = audit_full_text(candidate_text)
+                if audit_quality(candidate_audit) > audit_quality(audit_report):
+                    pages_extracted = candidate_pages
+                    full_text_content = candidate_text
+                    stmts = candidate_statements
+                    audit_report = candidate_audit
+                    bs, inc, cf = stmts["bs"], stmts["inc"], stmts["cf"]
+                    cache.update({str(page): text for page, text in candidates.items()})
+                    with open(cache_file, "w", encoding="utf-8") as cache_handle:
+                        json.dump(cache, cache_handle, ensure_ascii=False, indent=2)
+                    print(f"[*] Accepted audit reread: rules passed {audit_report.rules_passed}/{audit_report.rules_total}")
+                else:
+                    print("[*] Audit reread did not improve the deterministic score; keeping original page text.")
+
+    with open(full_text_path, "w", encoding="utf-8") as f:
+        f.write(full_text_content)
+    print(f"[OK] Đã lưu File 1 (Full Text): {full_text_path} ({len(full_text_content):,} ký tự)")
+
     total_parsed_codes = len(bs) + len(inc) + len(cf)
     print(f"[*] Đã bóc tách tự động {total_parsed_codes} chỉ tiêu kế toán từ các bảng:")
     print(f"    - Bảng Cân đối kế toán (BS):     {len(bs)} mã số")
     print(f"    - Báo cáo Kết quả KD (INC):      {len(inc)} mã số")
     print(f"    - Báo cáo Lưu chuyển tiền (CF):   {len(cf)} mã số")
 
-    audit_report = AccountingMathValidator.run_full_audit(
-        bs=bs,
-        inc=inc,
-        cf=cf,
-        notes={"cash_total": bs.get("110", 0)}
-    )
     print(f"[*] Trạng thái Kiểm toán: {'✅ HỢP LỆ TOÀN PHẦN 100%' if audit_report.is_critical_valid else '⚠️ CẢNH BÁO LỆCH SỐ'}")
     print(f"[*] Số quy tắc kiểm toán đã pass: {audit_report.rules_passed}/{audit_report.rules_total}")
     for r in audit_report.rule_results:
@@ -733,7 +974,8 @@ def main():
     parser.add_argument("--output-dir", type=str, default="output", help="Thư mục xuất file Markdown")
     parser.add_argument("--batch-dir", type=str, default=None, help="Thư mục chứa nhiều PDF để chạy hàng loạt")
     parser.add_argument("--max-pages", type=int, default=None, help="Giới hạn số trang tối đa để xử lý (phù hợp test nhanh)")
-    parser.add_argument("--dpi", type=int, default=150, help="Độ phân giải DPI khi render ảnh trang (mặc định 150)")
+    parser.add_argument("--dpi", type=int, default=130, help="Độ phân giải DPI khi render ảnh trang (mặc định 130)")
+    parser.add_argument("--workers", type=int, default=2, help="Số luồng song song gọi VLM (mặc định 2)")
     parser.add_argument("--force-refresh", action="store_true", help="Bỏ qua cache và trích xuất lại toàn bộ các trang")
     parser.add_argument("--force-pages", type=str, default=None, help="Danh sách các trang cần ép buộc trích xuất lại (VD: '5,6')")
 
@@ -758,7 +1000,8 @@ def main():
                     dpi=args.dpi,
                     max_pages=args.max_pages,
                     force_refresh=args.force_refresh,
-                    force_pages=force_pages_list
+                    force_pages=force_pages_list,
+                    workers=args.workers
                 )
             except Exception as e:
                 print(f"[-] Lỗi xử lý {p}: {e}")
@@ -774,7 +1017,8 @@ def main():
             dpi=args.dpi,
             max_pages=args.max_pages,
             force_refresh=args.force_refresh,
-            force_pages=force_pages_list
+            force_pages=force_pages_list,
+            workers=args.workers
         )
     else:
         parser.print_help()

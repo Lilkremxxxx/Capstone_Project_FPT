@@ -19,7 +19,8 @@ DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1] / "BCTC_Theo_Ma"
 
 
 def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
-                    output_dir: str = None, data_root: str = None) -> Dict[str, Any]:
+                    output_dir: str = None, data_root: str = None,
+                    periods: List[str] = None, checkpoint: int = None) -> Dict[str, Any]:
     ticker = ticker.upper()
     data_root = Path(data_root) if data_root else DEFAULT_DATA_ROOT
     ticker_root = data_root / ticker
@@ -37,6 +38,23 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
 
     q_order = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4}
     target_filings.sort(key=lambda x: (x[1], q_order.get(x[2], 0)))
+
+    if periods:
+        requested_periods = {period.upper() for period in periods}
+        invalid_periods = sorted(
+            period for period in requested_periods
+            if not re.fullmatch(r"Q[1-4]_20\d{2}", period)
+        )
+        if invalid_periods:
+            raise ValueError(f"Invalid period key(s): {', '.join(invalid_periods)}")
+        available_periods = {f"{quarter}_{year}" for _, year, quarter in target_filings}
+        missing_periods = sorted(requested_periods - available_periods)
+        if missing_periods:
+            raise ValueError(f"Requested period(s) not found in source PDFs: {', '.join(missing_periods)}")
+        target_filings = [
+            filing for filing in target_filings
+            if f"{filing[2]}_{filing[1]}" in requested_periods
+        ]
 
     print(f"[*] BENCHMARK EVALUATION FOR TICKER: {ticker}")
     print(f"[*] Total target filings: {len(target_filings)}")
@@ -168,6 +186,8 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
     eval_result = {
         "ticker": ticker,
         "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+        "checkpoint": checkpoint,
+        "evaluation_periods": [f"{quarter}_{year}" for _, year, quarter in target_filings],
         "decision": "PASSED_PRODUCTION_READY" if all_filings_passed and page_cov >= 0.99 else "NEEDS_IMPROVEMENT",
         "total_filings": len(target_filings),
         "total_pdf_pages": total_pages_pdf,
@@ -234,14 +254,21 @@ def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,
     # Save reports
     evaluation_dir = output_root / "evaluation"
     evaluation_dir.mkdir(parents=True, exist_ok=True)
-    report_md_path = str(evaluation_dir / f"{ticker}_evaluation.md")
-    report_json_path = str(evaluation_dir / f"{ticker}_evaluation.json")
+    suffix = f"_checkpoint_{checkpoint:02d}" if checkpoint is not None else ""
+    report_md_path = str(evaluation_dir / f"{ticker}_evaluation{suffix}.md")
+    report_json_path = str(evaluation_dir / f"{ticker}_evaluation{suffix}.json")
 
     with open(report_md_path, "w", encoding="utf-8") as f:
         f.write(md_report)
 
     with open(report_json_path, "w", encoding="utf-8") as f:
         json.dump(eval_result, f, ensure_ascii=False, indent=2)
+
+    # Keep the legacy unsuffixed paths as the latest evaluation for existing consumers.
+    if checkpoint is not None:
+        (evaluation_dir / f"{ticker}_evaluation.md").write_text(md_report, encoding="utf-8")
+        with open(evaluation_dir / f"{ticker}_evaluation.json", "w", encoding="utf-8") as f:
+            json.dump(eval_result, f, ensure_ascii=False, indent=2)
 
     print(f"\n[+] Audit Report saved to: {report_md_path}")
     print(f"[+] Audit JSON saved to: {report_json_path}")
@@ -255,9 +282,17 @@ def main():
     parser.add_argument("--end-year", type=int, default=2026)
     parser.add_argument("--output-dir", type=str, default=None, help="Ticker output root (defaults to canonical data tree)")
     parser.add_argument("--data-root", type=str, default=str(DEFAULT_DATA_ROOT))
+    parser.add_argument("--periods", nargs="+", default=None,
+                        help="Evaluate only these period keys (e.g. Q1_2024 Q2_2024)")
+    parser.add_argument("--checkpoint", type=int, choices=range(1, 6), default=None,
+                        help="Checkpoint number; preserves a separate evaluation report")
 
     args = parser.parse_args()
-    evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir, args.data_root)
+    try:
+        evaluate_ticker(args.ticker, args.start_year, args.end_year, args.output_dir,
+                        args.data_root, args.periods, args.checkpoint)
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (MWG)  
 **Kỳ báo cáo:** Q1 năm 2025  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 22:34:55  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 

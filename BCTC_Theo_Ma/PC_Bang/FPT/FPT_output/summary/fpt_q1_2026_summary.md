@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (FPT)  
 **Kỳ báo cáo:** Q1 năm 2026  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:01:51  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 

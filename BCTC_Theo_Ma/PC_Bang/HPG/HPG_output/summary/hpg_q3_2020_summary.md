@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (HPG)  
 **Kỳ báo cáo:** Q3 năm 2020  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:06:17  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -60,11 +60,11 @@ www.hoaphat.com.vn
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
 - **Hàng tồn kho ròng (Mã 140):** 20,979,333,665,419 VND (20,979.33 tỷ VND).
-- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 0 VND (0.00 tỷ VND).
-- **Vay và nợ thuê tài chính dài hạn (Mã 338):** 0 VND (0.00 tỷ VND).
-- **Tổng nợ vay:** 0 VND (0.00 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **(14,418,659,174,987) VND (-14,418.66 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-0.262x**.
+- **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 23,997,067,430,441 VND (23,997.07 tỷ VND).
+- **Vay và nợ thuê tài chính dài hạn (Mã 338):** 21,254,553,307,935 VND (21,254.55 tỷ VND).
+- **Tổng nợ vay:** 45,251,620,738,376 VND (45,251.62 tỷ VND).
+- **Nợ vay ròng (Net Debt):** **30,832,961,563,389 VND (30,832.96 tỷ VND)**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.561x**.
 
 ---
 
@@ -105,7 +105,7 @@ www.hoaphat.com.vn
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
 - **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **7/9** quy tắc.
+- **Tổng số quy tắc kiểm định đạt:** **8/10** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -120,6 +120,10 @@ RULE BS_002 (Nguồn vốn):
 
 RULE BS_003 (Cân đối tổng thể):
   Tổng tài sản (270): 117,472,262,169,551 == Tổng nguồn vốn (440): 117,472,262,169,551
+  -> PASS
+
+RULE DEBT_001 (Nợ vay):
+  23,997,067,430,441 (Vay ngắn hạn 320) + 21,254,553,307,935 (Vay dài hạn 338) = 45,251,620,738,376
   -> PASS
 
 RULE IS_003 (LNST):

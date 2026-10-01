@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (HPG)  
 **Kỳ báo cáo:** Q3 năm 2023  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:06:17  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 

@@ -158,14 +158,29 @@ class AccountingMathValidator:
         npat_parent = inc.get("61", 0)
         npat_nci = inc.get("62", 0)
 
-        # 1. Net Revenue = Gross Revenue - Deductions
+        # 1. Net Revenue = Gross Revenue - Deductions (supports both unsigned deductions and signed reversal)
         if rev_net > 0 and rev_gross > 0:
-            exp_net = rev_gross - abs(deductions)
-            diff = abs(rev_net - exp_net)
-            passed = diff <= cls.TOLERANCE_VND
+            exp_net_sub = rev_gross - abs(deductions)
+            exp_net_raw = rev_gross - deductions
+            if abs(rev_net - exp_net_sub) <= cls.TOLERANCE_VND:
+                exp_net = exp_net_sub
+                deduct_display = f"- {abs(deductions):,.0f}"
+                diff = abs(rev_net - exp_net)
+                passed = True
+            elif abs(rev_net - exp_net_raw) <= cls.TOLERANCE_VND:
+                exp_net = exp_net_raw
+                deduct_display = f"- ({deductions:,.0f})" if deductions < 0 else f"- {deductions:,.0f}"
+                diff = abs(rev_net - exp_net)
+                passed = True
+            else:
+                exp_net = exp_net_sub
+                deduct_display = f"- {abs(deductions):,.0f}"
+                diff = abs(rev_net - exp_net)
+                passed = False
+
             trace = (
                 f"RULE IS_001 (Doanh thu thuần):\n"
-                f"  {rev_gross:,.0f} (Doanh thu gộp 01) - {abs(deductions):,.0f} (Giảm trừ 02) = {exp_net:,.0f}\n"
+                f"  {rev_gross:,.0f} (Doanh thu gộp 01) {deduct_display} (Giảm trừ 02) = {exp_net:,.0f}\n"
                 f"  Thực tế Mã 10 = {rev_net:,.0f}\n"
                 f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
             )

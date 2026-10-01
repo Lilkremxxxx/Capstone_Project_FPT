@@ -2,6 +2,7 @@
 """Automated financial statement line-item parser for VAS accounting codes."""
 
 import re
+import unicodedata
 from typing import Dict, Any, List, Optional, Tuple
 
 
@@ -32,7 +33,9 @@ class TableValueParser:
 
         try:
             val = abs(float(s))
-            if val in (1234.0, 1234567.0, 2345678.0, 123.0):
+            if val in (123.0, 1234.0, 2345.0, 3456.0, 4567.0, 5678.0, 6789.0,
+                       12345.0, 123456.0, 1234567.0, 2345678.0, 3456789.0,
+                       4567890.0, 5678901.0, 6789012.0, 7890123.0):
                 return None
             return -val if is_negative else val
         except ValueError:
@@ -159,11 +162,18 @@ class TableValueParser:
         else:
             pages_content = [markdown_text]
 
+        bs_primary_codes: set[str] = set()
+
         for p_idx, page_content in enumerate(pages_content, 1):
             upper_c = page_content.upper()
-            # Ignore administrative dispatches / cover letters / disclosure certificates
-            if ("CÔNG BỐ THÔNG TIN" in upper_c or "KÍNH GỬI: ỦY BAN CHỨNG KHOÁN" in upper_c or "NGƯỜI ĐƯỢC ỦY QUYỀN CÔNG BỐ" in upper_c):
-                if "BẢNG CÂN ĐỐI KẾ TOÁN" not in upper_c and "KẾT QUẢ HOẠT ĐỘNG KINH DOANH" not in upper_c and "LƯU CHUYỂN TIỀN TỆ" not in upper_c:
+            clean_c = upper_c.replace("Đ", "D").replace("đ", "d")
+            norm_upper_c = unicodedata.normalize("NFKD", clean_c).encode("ASCII", "ignore").decode("utf-8")
+
+            # Ignore administrative dispatches / cover letters / disclosure certificates / table of contents
+            if "MUC LUC" in norm_upper_c:
+                continue
+            if ("CÔNG BỐ THÔNG TIN" in upper_c or "KÍNH GỬI: ỦY BAN CHỨNG KHOÁN" in upper_c or "NGƯỜI ĐƯỢC ỦY QUYỀN CÔNG BỐ" in upper_c or "THONG TIN CHUNG" in norm_upper_c):
+                if "CAN DOI KE TOAN" not in norm_upper_c and "KET QUA" not in norm_upper_c and "LUU CHUYEN TIEN" not in norm_upper_c:
                     continue
 
             page_rows: List[Tuple[str, str, float]] = []
@@ -178,23 +188,73 @@ class TableValueParser:
             page_codes = [r[0] for r in page_rows]
             int_codes = [int(c) for c in page_codes]
 
-            is_cf = "LƯU CHUYỂN TIỀN" in upper_c or "LCTT" in upper_c
+            has_cf_form = bool(re.search(r"M[AĂÂ]U\s+(?:S[OÓ]\s+)?B\s*0?3", norm_upper_c))
+            has_cf_title = bool(re.search(
+                r"(?m)^\s*#{0,6}\s*(?:BAO CAO\s+)?LUU CHUYEN TIEN TE\b",
+                norm_upper_c,
+            ))
+            has_cash_flow_rows = any(
+                code in {"20", "30", "40", "50", "60", "70"}
+                and any(keyword in label.lower() for keyword in (
+                    "lưu chuyển", "tiền đầu kỳ", "tiền cuối kỳ", "tiền và tương đương tiền"
+                ))
+                for code, label, _ in page_rows
+            )
+            # Continuation pages often omit the statement title/form identifier;
+            # explicit VAS cash-flow row labels are enough to disambiguate codes
+            # 10/11/20 from the similarly numbered income-statement rows.
+            is_cf = has_cf_title or has_cash_flow_rows
             is_inc_cont = any(c in page_codes for c in ["51", "52", "61", "62", "71"]) or any("lợi nhuận sau thuế" in r[1].lower() or "cơ bản trên cổ phiếu" in r[1].lower() for r in page_rows)
-            is_inc = (("KẾT QUẢ KINH DOANH" in upper_c or "KQKD" in upper_c) or is_inc_cont) and not is_cf
-            is_bs = "CÂN ĐỐI KẾ TOÁN" in upper_c or "CĐKT" in upper_c or "TÌNH HÌNH TÀI CHÍNH" in upper_c or ("TÀI SẢN NGẮN HẠN" in upper_c and "MẪU SỐ B 01" in upper_c)
+            is_inc = (("KET QUA" in norm_upper_c and "KINH DOANH" in norm_upper_c) or "KQKD" in norm_upper_c or is_inc_cont) and not is_cf
+            has_vas_balance_sheet_form = bool(re.search(r"M[AĂÂ]U\s+(?:S[OÓ]\s+)?B\s*0?1", norm_upper_c))
+            has_current_assets_heading = any(
+                code == "100" and "tài sản ngắn hạn" in label.lower()
+                for code, label, _ in page_rows
+            )
+            has_primary_assets_heading = any(
+                code == "100" and re.match(r"\s*A\.\s*TÀI SẢN NGẮN HẠN", label, re.IGNORECASE)
+                for code, label, _ in page_rows
+            )
+            is_primary_bs = (
+                "CAN DOI KE TOAN" in norm_upper_c
+                or "CDKT" in norm_upper_c
+                or "TINH HINH TAI CHINH" in norm_upper_c
+                or (has_vas_balance_sheet_form and has_current_assets_heading)
+                or (
+                    has_primary_assets_heading
+                    and ("TAI NGAY" in norm_upper_c or any(code in page_codes for code in ("110", "120", "130", "140", "150")))
+                )
+            )
             has_multiple_bs_codes = sum(1 for c in ["100", "200", "270", "300", "400", "440"] if c in page_codes) >= 2
+            has_equity_continuation = any(
+                code == "410" and "vốn chủ sở hữu" in label.lower()
+                for code, label, _ in page_rows
+            )
 
             # 1. Balance Sheet: requires explicit title or multiple key balance sheet line items
-            if is_bs or has_multiple_bs_codes:
+            if is_primary_bs or has_multiple_bs_codes or has_equity_continuation:
                 for code, label, amount in page_rows:
                     if code not in bs:
                         bs[code] = amount
+                        if is_primary_bs:
+                            bs_primary_codes.add(code)
+                    elif is_primary_bs and code not in bs_primary_codes:
+                        # Override values that were previously recorded by non-primary pages (e.g. cover/notes)
+                        bs[code] = amount
+                        bs_primary_codes.add(code)
                     if code not in all_codes:
                         all_codes[code] = amount
 
             # 2. Cash Flow Statement: explicit CF title
             elif is_cf:
                 for code, label, amount in page_rows:
+                    income_keywords = cls.VAS_SEMANTIC_KEYWORDS.get(code, [])
+                    if any(keyword in label.lower() for keyword in income_keywords):
+                        if code not in inc:
+                            inc[code] = amount
+                        if code not in all_codes:
+                            all_codes[code] = amount
+                        continue
                     if code not in cf:
                         cf[code] = amount
                     if f"cf_{code}" not in all_codes:
@@ -244,17 +304,14 @@ class TableValueParser:
             bs["440"] = total_resources
             all_codes["440"] = total_resources
 
-        # Support filings using Code 280 for Total Assets (TỔNG CỘNG TÀI SẢN 280 = 100 + 200)
+        # Newer VAS layouts use code 280 for total assets while code 270 can
+        # identify a detail row (for example, other long-term assets). Prefer
+        # the explicit total row even when OCR has made code 440 inconsistent.
         if "280" in bs:
             val_280 = bs["280"]
-            if total_resources > 0 and abs(val_280 - total_resources) < 1000:
-                total_assets = val_280
-                bs["270"] = total_assets
-                all_codes["270"] = total_assets
-            elif total_assets == 0 or total_assets < current:
-                total_assets = val_280
-                bs["270"] = total_assets
-                all_codes["270"] = total_assets
+            total_assets = val_280
+            bs["270"] = total_assets
+            all_codes["270"] = total_assets
 
         # 1. If Mã 100 is missing, derive it from Mã 270 - Mã 200
         if current == 0 and total_assets > 0 and non_current > 0:

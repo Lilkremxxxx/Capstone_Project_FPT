@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (HPG)  
 **Kỳ báo cáo:** Q1 năm 2024  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:06:17  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -57,17 +57,17 @@ www.hoaphat.com.vn
 ## 2. `financial_notes_summary`: Tóm tắt Thuyết minh BCTC Trọng yếu
 
 ### 2.1. Quỹ Tiền mặt & Tiền gửi Ngân hàng
-- **Tiền và tương đương tiền (Mã 110):** 0 VND (0.00 tỷ VND).
-- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 0 VND (0.00 tỷ VND).
-- **Tổng lượng tiền mặt & tiền gửi:** **0 VND** (0.00 tỷ VND).
+- **Tiền và tương đương tiền (Mã 110):** 12,428,888,036,237 VND (12,428.89 tỷ VND).
+- **Đầu tư tài chính ngắn hạn / Tiền gửi có kỳ hạn (Mã 120):** 22,271,418,573,603 VND (22,271.42 tỷ VND).
+- **Tổng lượng tiền mặt & tiền gửi:** **34,700,306,609,840 VND** (34,700.31 tỷ VND).
 
 ### 2.2. Hàng tồn kho & Cấu trúc Nợ vay
-- **Hàng tồn kho ròng (Mã 140):** 0 VND (0.00 tỷ VND).
+- **Hàng tồn kho ròng (Mã 140):** 42,714,279,935,957 VND (42,714.28 tỷ VND).
 - **Vay và nợ thuê tài chính ngắn hạn (Mã 320):** 61,438,295,764,670 VND (61,438.30 tỷ VND).
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 16,080,142,067,527 VND (16,080.14 tỷ VND).
 - **Tổng nợ vay:** 77,518,437,832,197 VND (77,518.44 tỷ VND).
-- **Nợ vay ròng (Net Debt):** **77,518,437,832,197 VND (77,518.44 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.734x**.
+- **Nợ vay ròng (Net Debt):** **42,818,131,222,357 VND (42,818.13 tỷ VND)**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **0.405x**.
 
 ---
 
@@ -110,14 +110,14 @@ www.hoaphat.com.vn
 - **Lý do:** Không tìm thấy báo cáo kiểm toán độc lập hoặc ý kiến kiểm toán viên trong tài liệu đầu vào.
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
-- **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **9/10** quy tắc.
+- **Trạng thái Gate:** ✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)
+- **Tổng số quy tắc kiểm định đạt:** **12/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
-  107,907,767,738,311 (Mã 100) + 107,907,767,738,311 (Mã 200) = 215,815,535,476,622
+  94,032,457,790,196 (Mã 100) + 107,907,767,738,311 (Mã 200) = 201,940,225,528,507
   Thực tế Mã 270 = 201,940,225,528,507
-  -> FAIL (Lệch: 13,875,309,948,115 VND)
+  -> PASS
 
 RULE BS_002 (Nguồn vốn):
   96,315,644,955,419 (Mã 300) + 105,624,580,573,088 (Mã 400) = 201,940,225,528,507
@@ -161,6 +161,12 @@ RULE CF_002 (Tiền cuối kỳ):
   12,252,001,160,884 (Đầu kỳ 60) + 175,008,377,258 (LCTT thuần 50) + 1,878,498,095 (FX 61) = 12,428,888,036,237
   Thực tế Mã 70 = 12,428,888,036,237
   -> PASS
-```
 
-> [!WARNING] CẢNH BÁO NGUY HIỂM: Một hoặc nhiều phương trình kế toán cơ bản bị lệch số. Dữ liệu chưa đủ tin cậy cho các phép tính tỷ số tài chính hạ tầng.
+RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):
+  Tiền CĐKT Mã 110: 12,428,888,036,237 == Tiền cuối kỳ LCTT Mã 70: 12,428,888,036,237
+  -> PASS
+
+RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):
+  Tiền CĐKT Mã 110: 12,428,888,036,237 == Thuyết minh Tiền V.1: 12,428,888,036,237
+  -> PASS
+```

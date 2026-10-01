@@ -35,6 +35,45 @@ def test_anomaly_detector_handles_non_statement_text_without_name_error():
     assert process_bctc.detect_extraction_anomaly("A" * 60) == (False, "OK")
 
 
+def test_audit_candidate_uses_selectable_pdf_text_for_explicit_statement_totals():
+    import process_bctc
+
+    markdown = "| B. TÀI SẢN DÀI HẠN | 200 | | 26.189.100.589.945 | 26.123.479.783.438 |"
+    native_text = (
+        "B. TAI SAN DAI HAN\n200\n26.189.180.589.945\n26.123.479.783.438\n"
+        "210\n2.299.519.235.498\n2.294.615.794.308"
+    )
+
+    reconciled = process_bctc.reconcile_markdown_with_native_statement_text(markdown, native_text, {"200"})
+
+    assert "| 200 |  | 26.189.180.589.945 | 26.123.479.783.438 |" in reconciled
+
+
+def test_native_text_reconciliation_ignores_ambiguous_native_rows():
+    import process_bctc
+
+    markdown = "| B. TÀI SẢN DÀI HẠN | 200 | | 26.189.100.589.945 | 26.123.479.783.438 |"
+    native_text = "200\n26.189.180.589.945"
+
+    reconciled = process_bctc.reconcile_markdown_with_native_statement_text(markdown, native_text, {"200"})
+
+    assert reconciled == markdown
+
+
+def test_audit_reread_prompt_distinguishes_row_ordinals_from_accounting_codes():
+    import process_bctc
+
+    prompt = process_bctc.build_extraction_prompt(
+        is_landscape=True,
+        verification_pass=True,
+        verification_context="Failed rules: IS_001; codes to verify: 01, 02, 10",
+    )
+
+    assert "01, 02, 10" in prompt
+    assert "số thứ tự dòng" in prompt.lower()
+    assert "cột mã số" in prompt.lower()
+
+
 def test_missing_quarters_requires_both_nonempty_outputs(tmp_path, monkeypatch):
     monkeypatch.setattr(batch, "BASE_TICKERS", tmp_path)
     raw = tmp_path / "CII" / "CII_raw"
@@ -126,16 +165,20 @@ def test_cli_defaults_to_configured_data_root(tmp_path, monkeypatch, capsys):
     assert f"Output base: {data_root.resolve()}" in capsys.readouterr().out
 
 
-def test_cli_resolves_relative_data_root_before_subprocesses(tmp_path, monkeypatch):
+def test_cli_resolves_relative_data_root_for_dry_run(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(batch, "BASE_TICKERS", Path("relative-default"))
-    calls = []
-    monkeypatch.setattr(batch, "get_missing_quarters", lambda ticker, root: calls.append(root) or [])
-    monkeypatch.setattr(batch, "evaluate_after_ticker", lambda ticker, root: True)
+    raw = tmp_path / "relative-data" / "CII" / "CII_raw"
+    raw.mkdir(parents=True)
+    document = fitz.open()
+    document.new_page()
+    document.save(raw / "CII_Q1_2025.pdf")
 
     batch.main(["--tickers", "CII", "--data-root", "relative-data", "--dry-run"])
 
-    assert calls == [(tmp_path / "relative-data").resolve()]
+    output = capsys.readouterr().out
+    assert f"Output base: {(tmp_path / 'relative-data').resolve()}" in output
+    assert "[DRY] Would process: CII_Q1_2025.pdf" in output
 
 
 def test_download_helpers_choose_assigned_machine_folder():
@@ -185,3 +228,41 @@ def test_evaluator_uses_explicit_data_root(tmp_path, monkeypatch):
     assert batch.evaluate_after_ticker("ACB", data_root=data_root)
     command = calls[0]
     assert command[command.index("--data-root") + 1] == str(data_root)
+
+
+def test_inc_net_revenue_accepts_negative_deductions_reversal():
+    from financial_pipeline.src.pipeline.accounting_math_validator import AccountingMathValidator
+
+    inc = {
+        "01": 3559545306709.0,
+        "02": -3610561757.0,
+        "10": 3563155868466.0,
+    }
+    results = AccountingMathValidator.validate_income_statement(inc)
+    rule = next(r for r in results if r.rule_name == "INC_NET_REVENUE")
+    assert rule.passed is True
+    assert rule.expected == 3563155868466.0
+
+
+def test_table_parser_normalizes_diacritics_in_statement_titles():
+    from financial_pipeline.src.processing.table_parser import TableValueParser
+
+    text = (
+        "## TRANG 02 / 33\n"
+        "# BẢNG CÂN ĐỒI KẾ TOÁN HỢP NHẤT\n"
+        "| Chỉ tiêu | Mã số | Số cuối kỳ |\n"
+        "| --- | --- | --- |\n"
+        "| Tài sản ngắn hạn | 100 | 84.954.320.215.485 |\n"
+    )
+    res = TableValueParser.parse_all_statements(text)
+    assert res["bs"].get("100") == 84954320215485.0
+
+
+def test_table_parser_rejects_sequential_dummy_placeholders():
+    from financial_pipeline.src.processing.table_parser import TableValueParser
+
+    assert TableValueParser.parse_number("1,234,567") is None
+    assert TableValueParser.parse_number("2,345,678") is None
+    assert TableValueParser.parse_number("3,456,789") is None
+    assert TableValueParser.parse_number("4,567,890") is None
+

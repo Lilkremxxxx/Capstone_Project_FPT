@@ -2,7 +2,7 @@
 **Đơn vị:** CÔNG TY CỔ PHẦN (FPT)  
 **Kỳ báo cáo:** Q3 năm 2024  
 **Pipeline:** Dynamic Auto-Orientation + Deterministic Accounting Validator + qwen2.5vl:7b  
-**Thời gian xử lý:** 2026-09-27 19:01:51  
+**Thời gian xử lý:** 2026-09-29 13:05:09  
 
 ---
 
@@ -21,7 +21,7 @@
 ### 1.2. Dòng tiền & Cấu trúc Tài sản (ĐÃ KIỂM CHỨNG TOÁN HỌC)
 - **Lưu chuyển tiền thuần từ HĐKD (CFO - Dòng 20 LCTT):** Đạt **6,307,220,990,306 VND (6,307.22 tỷ VND)**. *(Khớp chính xác 100% dòng 20 trên Báo cáo Lưu chuyển tiền tệ)*.
 - **Tổng tài sản (Mã 270):** **67,581,587,131,382 VND** (67,581.59 tỷ VND).
-- **Vốn chủ sở hữu (Mã 400):** **4,567,890 VND** (0.00 tỷ VND), chiếm **0.00%** tổng nguồn vốn.
+- **Vốn chủ sở hữu (Mã 400):** **35,364,184,226,425 VND** (35,364.18 tỷ VND), chiếm **52.33%** tổng nguồn vốn.
 
 ### 1.3. Giải trình Kết quả Kinh doanh Chính thức từ Ban Điều hành (MD&A Trực tiếp)
 ### GIẢI TRÌNH:
@@ -66,7 +66,7 @@ Hà Nội, ngày 22 tháng 10 năm 2024
 - **Vay và nợ thuê tài chính dài hạn (Mã 338):** 478,259,485,405 VND (478.26 tỷ VND).
 - **Tổng nợ vay:** 14,646,069,066,488 VND (14,646.07 tỷ VND).
 - **Nợ vay ròng (Net Debt):** **(12,732,158,463,933) VND (-12,732.16 tỷ VND)**.
-- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-2787317.222x**.
+- **Hệ số Nợ vay ròng trên Vốn CSH (Net Debt / Equity):** **-0.360x**.
 
 ---
 
@@ -108,8 +108,8 @@ Hà Nội, ngày 22 tháng 10 năm 2024
 - **Lý do:** Không tìm thấy báo cáo kiểm toán độc lập hoặc ý kiến kiểm toán viên trong tài liệu đầu vào.
 
 ### 4.2. Nhật ký Chứng minh Toán học Kế toán Chi tiết (Mathematical Traces)
-- **Trạng thái Gate:** ❌ CẢNH BÁO: Vi phạm cân đối kế toán cơ bản
-- **Tổng số quy tắc kiểm định đạt:** **11/12** quy tắc.
+- **Trạng thái Gate:** ✅ HỢP LỆ TOÀN PHẦN (100% Critical Identities Pass)
+- **Tổng số quy tắc kiểm định đạt:** **12/12** quy tắc.
 
 ```text
 RULE BS_001 (Tài sản):
@@ -118,9 +118,9 @@ RULE BS_001 (Tài sản):
   -> PASS
 
 RULE BS_002 (Nguồn vốn):
-  3,456,789 (Mã 300) + 4,567,890 (Mã 400) = 8,024,679
+  32,217,402,904,957 (Mã 300) + 35,364,184,226,425 (Mã 400) = 67,581,587,131,382
   Thực tế Mã 440 = 67,581,587,131,382
-  -> FAIL (Lệch: 67,581,579,106,703 VND)
+  -> PASS
 
 RULE BS_003 (Cân đối tổng thể):
   Tổng tài sản (270): 67,581,587,131,382 == Tổng nguồn vốn (440): 67,581,587,131,382
@@ -168,5 +168,3 @@ RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):
   Tiền CĐKT Mã 110: 7,935,632,407,357 == Thuyết minh Tiền V.1: 7,935,632,407,357
   -> PASS
 ```
-
-> [!WARNING] CẢNH BÁO NGUY HIỂM: Một hoặc nhiều phương trình kế toán cơ bản bị lệch số. Dữ liệu chưa đủ tin cậy cho các phép tính tỷ số tài chính hạ tầng.
