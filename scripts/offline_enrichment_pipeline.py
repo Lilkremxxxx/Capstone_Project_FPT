@@ -400,27 +400,36 @@ def locate_numerical_provenance(
                 if field == "deal_value_vnd":
                     s_lower = matched_entry.lower()
                     non_deal_kws = [
-                        "phí dịch vụ", "biểu phí", "phí chuyển", "thu phí", "phí quản lý", "mất phí", "miễn phí",
-                        "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền",
-                        "xử phạt", "phạt nguội", "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg",
-                        "vé máy bay", "săn vé", "giá vé", "khối tài sản", "tài sản của", "người giàu", "châu tinh trì",
-                        "hút ròng vnd", "bán ngoại tệ", "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế",
-                        "lnst", "lntt", "doanh thu"
+                        # Dividends / Payouts
+                        "cổ tức", "chia cổ tức", "trả cổ tức", "chi trả cổ tức", "tạm ứng cổ tức", "thanh toán cổ tức", "tỷ lệ cổ tức", "payout", "trả tiền mặt", "chia thưởng",
+                        # Secondary market trading / liquidity / foreign flow
+                        "khối ngoại", "mua ròng", "bán ròng", "tự doanh", "thanh khoản", "khớp lệnh", "khối lượng giao dịch", "toàn sàn", "toàn thị trường", "vn-index", "vnindex", "chốt phiên", "phiên giao dịch", "phiên hôm nay", "tăng trần", "giảm sàn",
+                        # Bank deposit balances & credit limits
+                        "tiền gửi", "chứng chỉ tiền gửi", "sổ tiết kiệm", "gói tín dụng",
+                        # Earnings / Revenue / Provision reversals
+                        "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế", "lnst", "lntt", "doanh thu", "lãi thuần", "thu nhập thuần", "lãi chuyển nhượng", "hoàn nhập",
+                        # Taxes / Fees / Fines / Account freezes
+                        "phí dịch vụ", "biểu phí", "phí chuyển", "thu phí", "phí quản lý", "mất phí", "miễn phí", "phí giao dịch", "phí thẻ", "phí duy trì", "phí thường niên",
+                        "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền", "xử phạt", "phạt nguội", "truy thu",
+                        # Personal wealth / Celebrities
+                        "khối tài sản", "tài sản của", "người giàu", "châu tinh trì", "tỷ phú",
+                        # Commodities / Consumer prices
+                        "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg", "giá vé", "vé máy bay", "giá vàng", "giá gạo"
                     ]
                     deal_kws = [
-                        "giá trị giao dịch", "thương vụ", "chuyển nhượng", "mua bán cổ phần",
-                        "mua bán sáp nhập", "m&a", "phát hành", "chào bán", "quy mô dự án",
-                        "tổng mức đầu tư", "giá trị hợp đồng", "hợp đồng", "rót vốn", "thoái vốn",
-                        "góp vốn", "dư nợ trái phiếu", "khoản vay", "huy động vốn", "huy động",
-                        "chia cổ tức", "trả cổ tức", "cổ tức", "mua lại cổ phiếu", "cổ phiếu quỹ",
-                        "thâu tóm", "đầu tư", "giao dịch thỏa thuận", "sang tay", "khối lượng giao dịch",
-                        "vay vốn", "giải ngân", "bảo lãnh", "trái phiếu", "chứng quyền"
+                        "thương vụ", "mua bán sáp nhập", "m&a", "chuyển nhượng cổ phần", "chuyển nhượng phần vốn",
+                        "chuyển nhượng dự án", "mua lại cổ phần", "mua lại dự án", "thoái vốn", "góp vốn", "rót vốn",
+                        "phát hành trái phiếu", "chào bán trái phiếu", "phát hành riêng lẻ", "chào bán riêng lẻ",
+                        "chào bán cổ phiếu", "huy động vốn", "vay hợp vốn", "tổng mức đầu tư", "quy mô đầu tư",
+                        "vốn đầu tư dự án", "giá trị hợp đồng", "gói thầu", "mua lại cổ phiếu quỹ", "mua cổ phiếu quỹ",
+                        "chào mua công khai", "chào bán thêm", "phát hành thêm", "phát hành esop",
+                        "chuyển nhượng", "phát hành", "chào bán"
                     ]
                     # Disqualify if negative/zero, non-deal trigger found, sub-50M without security context, or missing deal trigger
                     if (
                         val <= 0
                         or any(k in s_lower for k in non_deal_kws)
-                        or (val < 50_000_000 and not any(k in s_lower for k in ["cổ phiếu", "trái phiếu", "cổ tức", "chào bán"]))
+                        or (val < 50_000_000 and not any(k in s_lower for k in ["cổ phiếu", "trái phiếu", "chào bán"]))
                         or not any(k in s_lower for k in deal_kws)
                     ):
                         continue

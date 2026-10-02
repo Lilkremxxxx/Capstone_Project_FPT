@@ -109,25 +109,34 @@ def parse_summary_json(json_str: str, lang: str = "vi") -> Tuple[str, str, str, 
 # -----------------------------------------------------------------------------
 
 DEAL_TRIGGERS = [
-    "giá trị giao dịch", "thương vụ", "chuyển nhượng", "mua bán cổ phần",
-    "mua bán sáp nhập", "m&a", "phát hành", "chào bán", "quy mô dự án",
-    "tổng mức đầu tư", "giá trị hợp đồng", "hợp đồng", "rót vốn", "thoái vốn",
-    "góp vốn", "dư nợ trái phiếu", "khoản vay", "huy động vốn", "huy động",
-    "chia cổ tức", "trả cổ tức", "cổ tức", "mua lại cổ phiếu", "cổ phiếu quỹ",
-    "thâu tóm", "đầu tư", "giao dịch thỏa thuận", "sang tay", "khối lượng giao dịch",
-    "vay vốn", "giải ngân", "bảo lãnh", "trái phiếu", "chứng quyền"
+    "thương vụ", "mua bán sáp nhập", "m&a", "chuyển nhượng cổ phần", "chuyển nhượng phần vốn",
+    "chuyển nhượng dự án", "mua lại cổ phần", "mua lại dự án", "thoái vốn", "góp vốn", "rót vốn",
+    "phát hành trái phiếu", "chào bán trái phiếu", "phát hành riêng lẻ", "chào bán riêng lẻ",
+    "chào bán cổ phiếu", "huy động vốn", "vay hợp vốn", "tổng mức đầu tư", "quy mô đầu tư",
+    "vốn đầu tư dự án", "giá trị hợp đồng", "gói thầu", "mua lại cổ phiếu quỹ", "mua cổ phiếu quỹ",
+    "chào mua công khai", "chào bán thêm", "phát hành thêm", "phát hành esop",
+    "chuyển nhượng", "phát hành", "chào bán"
 ]
 
 NON_DEAL_TRIGGERS = [
-    "phí dịch vụ", "biểu phí", "phí chuyển", "thu phí", "phí quản lý", "mất phí", "miễn phí",
-    "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền",
-    "xử phạt", "phạt nguội", "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg",
-    "vé máy bay", "săn vé", "giá vé", "khối tài sản", "tài sản của", "người giàu", "châu tinh trì",
-    "hút ròng vnd", "bán ngoại tệ", "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế",
-    "lnst", "lntt", "doanh thu"
+    # Dividends / Payouts (must not be generic deal_value_vnd)
+    "cổ tức", "chia cổ tức", "trả cổ tức", "chi trả cổ tức", "tạm ứng cổ tức", "thanh toán cổ tức", "tỷ lệ cổ tức", "payout", "trả tiền mặt", "chia thưởng",
+    # Secondary market trading / liquidity / foreign flow
+    "khối ngoại", "mua ròng", "bán ròng", "tự doanh", "thanh khoản", "khớp lệnh", "khối lượng giao dịch", "toàn sàn", "toàn thị trường", "vn-index", "vnindex", "chốt phiên", "phiên giao dịch", "phiên hôm nay", "tăng trần", "giảm sàn",
+    # Bank deposit balances & credit limits
+    "tiền gửi", "chứng chỉ tiền gửi", "sổ tiết kiệm", "gói tín dụng",
+    # Earnings / Revenue / Provision reversals
+    "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế", "lnst", "lntt", "doanh thu", "lãi thuần", "thu nhập thuần", "lãi chuyển nhượng", "hoàn nhập",
+    # Taxes / Fees / Fines / Account freezes
+    "phí dịch vụ", "biểu phí", "phí chuyển", "thu phí", "phí quản lý", "mất phí", "miễn phí", "phí giao dịch", "phí thẻ", "phí duy trì", "phí thường niên",
+    "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền", "xử phạt", "phạt nguội", "truy thu",
+    # Personal wealth / Celebrities
+    "khối tài sản", "tài sản của", "người giàu", "châu tinh trì", "tỷ phú",
+    # Commodities / Consumer prices
+    "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg", "giá vé", "vé máy bay", "giá vàng", "giá gạo"
 ]
 
-def is_valid_deal_value(val: float, title: str, src_sentence: str) -> bool:
+def is_valid_deal_value(val: float, title: str, src_sentence: str, ticker: str = "") -> bool:
     """Validates whether a numerical scalar is legitimately a corporate deal / transaction."""
     if val is None or pd.isna(val) or val <= 0:
         return False
@@ -137,8 +146,8 @@ def is_valid_deal_value(val: float, title: str, src_sentence: str) -> bool:
     if any(junk in combined for junk in NON_DEAL_TRIGGERS):
         return False
 
-    # Below 50M VND without explicit security/dividend context cannot be a corporate deal
-    if val < 50_000_000 and not any(k in combined for k in ["cổ phiếu", "trái phiếu", "cổ tức", "chào bán"]):
+    # Below 50M VND without explicit security context cannot be a corporate deal
+    if val < 50_000_000 and not any(k in combined for k in ["cổ phiếu", "trái phiếu", "chào bán"]):
         return False
 
     if not any(k in combined for k in DEAL_TRIGGERS):
@@ -380,7 +389,7 @@ def run_remediation_v2():
         if r_scope in ["irrelevant", "incidental_mention"]:
             valid_deal = False
         elif deal_mask == 1:
-            valid_deal = is_valid_deal_value(deal_val, title, src_sentence)
+            valid_deal = is_valid_deal_value(deal_val, title, src_sentence, ticker=df_en.iloc[idx]["ticker"])
         else:
             valid_deal = False
 
@@ -562,6 +571,34 @@ def run_remediation_v2():
     logging.info(f"Saved {train_path}: shape {df_train.shape}")
 
     # -------------------------------------------------------------------------
+    # STEP 10: Export 45-Sample ACB Audit Benchmark Files
+    # -------------------------------------------------------------------------
+    logging.info("Step 10: Exporting 45-sample ACB audit benchmark...")
+    acb_45 = df_en_clean[df_en_clean["ticker"] == "ACB"].head(45).copy()
+    audit_cols = [
+        "article_id", "ticker", "publish_time", "title", "is_useful", "relevance_scope",
+        "catalyst_type", "feat_deal_value_vnd", "mask_deal_value",
+        "feat_pre_tax_profit_vnd", "mask_pre_tax_profit",
+        "feat_net_profit_vnd", "mask_net_profit",
+        "rejection_reason", "financial_mechanism"
+    ]
+    acb_45[audit_cols].to_csv("data/audit_export_acb_45.csv", index=False)
+    acb_45[audit_cols].to_json("data/audit_export_acb_45.json", orient="records", force_ascii=False, indent=2)
+
+    md_lines = ["# 45-Sample ACB Quality Audit Benchmark\n\n",
+                "| # | ID | Useful | Scope | Catalyst | Deal VND (Mask) | EBT VND (Mask) | EAT VND (Mask) | Title |\n",
+                "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|\n"]
+    for i, (_, r) in enumerate(acb_45.iterrows()):
+        d_val = f"{r['feat_deal_value_vnd']:,.0f} ({r['mask_deal_value']})" if r['feat_deal_value_vnd'] > 0 else "0 (0)"
+        ebt_val = f"{r['feat_pre_tax_profit_vnd']:,.0f} ({r['mask_pre_tax_profit']})" if r['feat_pre_tax_profit_vnd'] > 0 else "0 (0)"
+        eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({r['mask_net_profit']})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
+        t_clean = str(r['title']).replace("|", "\\|")[:60]
+        md_lines.append(f"| {i+1} | {r['article_id']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
+    with open("data/audit_export_acb_45.md", "w", encoding="utf-8") as f:
+        f.writelines(md_lines)
+    logging.info("Saved data/audit_export_acb_45.csv, .json, and .md")
+
+    # -------------------------------------------------------------------------
     # SUMMARY REPORT
     # -------------------------------------------------------------------------
     print("\n" + "=" * 70)
@@ -570,6 +607,7 @@ def run_remediation_v2():
     print(f"1. news.parquet:                     {df_news_clean.shape}")
     print(f"2. enriched_news_v2.parquet:         {df_en_clean.shape}")
     print(f"3. train_ready_useful_news_v2:       {df_train.shape}")
+    print(f"4. audit_export_acb_45:              {acb_45.shape}")
     print(f"Exact 79-column schema match:        {list(df_en_clean.columns) == list(df_train.columns)}")
     print(f"Relevance Scopes Distribution:\n{df_en_clean['relevance_scope'].value_counts().to_string()}")
     print(f"Deal Values Active (mask=1):         {df_en_clean['mask_deal_value'].sum():,} articles")
