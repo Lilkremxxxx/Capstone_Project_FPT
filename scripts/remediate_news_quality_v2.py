@@ -2,32 +2,40 @@
 """
 scripts/remediate_news_quality_v2.py
 --------------------------------------------------------------------------------
-Phase 3 Deterministic Quality Remediation Engine based on updated review.md.
+Phase 3+4 Deterministic Quality Remediation Engine based on review.md v5.
 
-Implements the 3 Deterministic Validators:
+Implements 7 Deterministic Validators:
 1. SCALAR_SEMANTIC_VALIDATOR:
-   - Money != automatically deal_value (strictly excludes fees, customer taxes, commodity prices, profits).
-   - EBT vs EAT Migration (Accounting Sanity):
-     * When provenance sentence says "trước thuế" or field was audited to pre_tax_profit_vnd:
-       Migrate key to provenance_spans["pre_tax_profit_vnd"].
-       Set feat_pre_tax_profit_vnd = val, mask_pre_tax_profit = 1.
-       Set feat_net_profit_vnd = 0.0, mask_net_profit = 0.
-       Set numerical_features["pre_tax_profit_vnd"] = val, net_profit_vnd = None.
+   - Money != automatically deal_value (strictly excludes fees, taxes, profits, etc.)
+   - EBT vs EAT Migration (Accounting Sanity)
+   - Co-occurring EBT extraction
 
 2. EVENT_SUBJECT_VALIDATOR:
-   - Target entity role classification (subject, intermediary, counterparty, mismatch).
-   - Bank as Intermediary/Custodian executing tax freeze on third parties -> is_useful=False, catalyst_type='administrative', relevance_scope='incidental_mention'.
-   - Bank as Counterparty (another company's board resolution borrowing at bank) -> is_useful=False, catalyst_type='administrative', relevance_scope='incidental_mention'.
-   - Ticker mismatch / collision (Châu Tinh Trì, AIG, Hòn Ngọc Á Châu, Phú Nhuận) -> is_useful=False, catalyst_type='administrative', relevance_scope='irrelevant'.
-   - Routine administrative bond registration filings (<300 chars, no financials) -> is_useful=False, catalyst_type='administrative', governance.administrative_filing.
+   - Target entity role classification (subject, intermediary, counterparty, mismatch)
+   - Routine bond filings
 
 3. BACKFILL_CONSISTENCY_VALIDATOR:
-   - Atomic propagation: summary_vi -> sum_event_vi, sum_context_vi, sum_transmission_vi, text_summary_vi.
-   - financial_mechanism = f"{sum_context_vi} | {sum_transmission_vi}".strip(" |")
-   - grounded_evidence = np.array([sum_event_vi], dtype=object)
-   - summary_en -> sum_event_en, sum_context_en, sum_transmission_en, text_summary_en with quadrillion precision.
-   - Secondary catalysts audit: strip false "earnings.guidance_target" unless article contains genuine earnings guidance keywords.
-   - Synchronize dense features, masks, and metadata dict.
+   - Atomic propagation: summary -> parsed fields -> mechanism -> evidence
+   - Secondary catalysts audit
+   - Metadata synchronization
+
+4. CROSS_ENTITY_PROVENANCE_GUARD (NEW - review.md §1):
+   - For each active monetary feature, validate source_sentence mentions the
+     target ticker (or its aliases). If provenance attributes numbers from
+     company B to company A's row, zero out that feature.
+
+5. SECTOR_SCOPE_FEATURE_GUARD (NEW - review.md §5):
+   - For scope=sector articles, zero out ALL company-level dense features
+     unless provenance source_sentence explicitly mentions the target ticker.
+   - Prevents sector aggregates from masquerading as company-specific features.
+
+6. SPARSE_CONTENT_MECHANISM_GUARD (NEW - review.md §8):
+   - For articles with content < 200 chars, mark financial_mechanism as
+     hypothesis-only and strip speculative language not supported by source.
+
+7. HOLDOUT_EXPORT (NEW - review.md §Freeze Gate):
+   - Export 100-article diverse holdout across multiple tickers and categories
+     for final acceptance testing.
 --------------------------------------------------------------------------------
 """
 
@@ -122,7 +130,7 @@ NON_DEAL_TRIGGERS = [
     # Dividends / Payouts (must not be generic deal_value_vnd)
     "cổ tức", "chia cổ tức", "trả cổ tức", "chi trả cổ tức", "tạm ứng cổ tức", "thanh toán cổ tức", "tỷ lệ cổ tức", "payout", "trả tiền mặt", "chia thưởng",
     # Secondary market trading / liquidity / foreign flow
-    "khối ngoại", "mua ròng", "bán ròng", "tự doanh", "thanh khoản", "khớp lệnh", "khối lượng giao dịch", "toàn sàn", "toàn thị trường", "vn-index", "vnindex", "chốt phiên", "phiên giao dịch", "phiên hôm nay", "tăng trần", "giảm sàn",
+    "khối ngoại", "mua ròng", "bán ròng", "tự doanh", "thanh khoản", "khớp lệnh", "khối lượng giao dịch", "toàn sàn", "toàn thị trường", "vn-index", "vnindex", "chốt phiên", "phiên giao dịch", "phiên hôm nay", "tăng trần", "giảm sàn", "room ngoại",
     # Bank deposit balances & credit limits
     "tiền gửi", "chứng chỉ tiền gửi", "sổ tiết kiệm", "gói tín dụng",
     # Earnings / Revenue / Provision reversals
@@ -133,7 +141,9 @@ NON_DEAL_TRIGGERS = [
     # Personal wealth / Celebrities
     "khối tài sản", "tài sản của", "người giàu", "châu tinh trì", "tỷ phú",
     # Commodities / Consumer prices
-    "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg", "giá vé", "vé máy bay", "giá vàng", "giá gạo"
+    "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg", "giá vé", "vé máy bay", "giá vàng", "giá gạo",
+    # NPL / Sector aggregates / Balance sheet items (review.md §2)
+    "nợ xấu", "tổng nợ xấu", "tổng tài sản", "tổng dư nợ", "dư nợ tín dụng", "tổng huy động", "nim", "casa",
 ]
 
 def is_valid_deal_value(val: float, title: str, src_sentence: str, ticker: str = "") -> bool:
@@ -154,6 +164,102 @@ def is_valid_deal_value(val: float, title: str, src_sentence: str, ticker: str =
         return False
 
     return True
+
+# -----------------------------------------------------------------------------
+# 3. CROSS-ENTITY PROVENANCE GUARD (review.md §1)
+# -----------------------------------------------------------------------------
+
+# Ticker -> list of lowercase aliases that indicate this company is the subject
+ENTITY_ALIASES = {
+    'ACB': ['acb', 'á châu', 'ngân hàng á châu', 'asia commercial'],
+    'BID': ['bid', 'bidv', 'ngân hàng đầu tư', 'đầu tư và phát triển'],
+    'CTG': ['ctg', 'vietinbank', 'công thương'],
+    'TCB': ['tcb', 'techcombank'],
+    'VCB': ['vcb', 'vietcombank', 'ngoại thương'],
+    'VPB': ['vpb', 'vpbank'],
+    'MBB': ['mbb', 'mbbank', 'mb bank', 'quân đội'],
+    'STB': ['stb', 'sacombank'],
+    'HDB': ['hdb', 'hdbank', 'hd bank', 'phát triển tphcm'],
+    'TPB': ['tpb', 'tpbank', 'tiên phong'],
+    'VIB': ['vib', 'quốc tế việt nam'],
+    'SHB': ['shb', 'sài gòn - hà nội'],
+    'LPB': ['lpb', 'liên việt', 'lienvietpostbank'],
+    'MSB': ['msb', 'hàng hải'],
+    'SSB': ['ssb', 'đông nam á', 'seabank'],
+    'OCB': ['ocb', 'phương đông'],
+    'EIB': ['eib', 'eximbank'],
+    'BAB': ['bab', 'bắc á'],
+    'NAB': ['nab', 'nam á'],
+    'BVB': ['bvb', 'bản việt'],
+    # Non-bank tickers
+    'FPT': ['fpt'],
+    'VNM': ['vnm', 'vinamilk'],
+    'VIC': ['vic', 'vingroup'],
+    'VHM': ['vhm', 'vinhomes'],
+    'HPG': ['hpg', 'hòa phát'],
+    'NKG': ['nkg', 'nam kim'],
+    'PDR': ['pdr', 'phát đạt'],
+    'DXG': ['dxg', 'đất xanh'],
+    'FRT': ['frt', 'fpt retail'],
+    'DCM': ['dcm', 'đạm cà mau'],
+    'PNJ': ['pnj', 'phú nhuận'],
+    'GAS': ['gas', 'pvgas'],
+    'PLX': ['plx', 'petrolimex'],
+    'SSI': ['ssi'],
+    'VND': ['vnd', 'vndirect'],
+    'HCM': ['hcm', 'hsc'],
+    'REE': ['ree'],
+    'KDH': ['kdh', 'khang điền'],
+    'NLG': ['nlg', 'nam long'],
+    'DGC': ['dgc', 'đức giang'],
+    'BCM': ['bcm', 'becamex'],
+    'KBC': ['kbc', 'kinh bắc'],
+    'ITA': ['ita', 'tân tạo'],
+    'HAH': ['hah', 'hải an'],
+    'MSN': ['msn', 'masan'],
+    'SAB': ['sab', 'sabeco'],
+    'TCH': ['tch', 'hoàng huy'],
+    'VRE': ['vre', 'vincom retail'],
+    'GVR': ['gvr', 'cao su việt nam'],
+}
+
+
+def _get_ticker_aliases(ticker: str) -> List[str]:
+    """Returns lowercase aliases for a ticker, including the ticker itself."""
+    t = ticker.strip().upper()
+    base = [t.lower()]
+    if t in ENTITY_ALIASES:
+        base.extend(ENTITY_ALIASES[t])
+    return list(set(base))
+
+
+def _source_mentions_ticker(source_sentence: str, ticker: str) -> bool:
+    """Check if a provenance source sentence mentions the target ticker or any of its aliases."""
+    if not source_sentence:
+        return True  # No source sentence = can't disprove, keep the value
+    src_low = source_sentence.lower()
+    aliases = _get_ticker_aliases(ticker)
+    return any(a in src_low for a in aliases)
+
+
+def _source_mentions_other_entity(source_sentence: str, ticker: str) -> bool:
+    """Check if provenance source sentence explicitly mentions another company as subject."""
+    if not source_sentence:
+        return False
+    src_low = source_sentence.lower()
+    target_aliases = set(_get_ticker_aliases(ticker))
+    for other_ticker, other_aliases in ENTITY_ALIASES.items():
+        if other_ticker == ticker.strip().upper():
+            continue
+        # Check if any alias of the other company appears
+        for alias in other_aliases:
+            if alias in src_low:
+                # But make sure the target ticker is NOT also in the sentence
+                if not any(ta in src_low for ta in target_aliases):
+                    return True
+    return False
+
+
 
 # -----------------------------------------------------------------------------
 # 3. MAIN REMEDIATION PIPELINE
@@ -457,6 +563,146 @@ def run_remediation_v2():
     logging.info(f"Deal Value Audit: Disqualified {disqualified_deals} non-deals. Kept {kept_deals} genuine corporate transactions.")
 
     # -------------------------------------------------------------------------
+    # STEP 5b: VALIDATOR 4 - CROSS-ENTITY PROVENANCE GUARD (review.md §1)
+    # -------------------------------------------------------------------------
+    logging.info("Step 5b: Executing Cross-Entity Provenance Guard...")
+    cross_entity_purged = 0
+    monetary_features = [
+        ("feat_net_profit_vnd", "mask_net_profit", "net_profit_vnd"),
+        ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
+        ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
+        ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+    ]
+
+    for idx in range(total_rows):
+        ticker = df_en.iloc[idx]["ticker"]
+        prov = df_en.iloc[idx]["provenance_spans"]
+        prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
+        modified = False
+
+        for feat_col, mask_col, prov_key in monetary_features:
+            mask_val = df_en.iloc[idx][mask_col]
+            if mask_val != 1:
+                continue
+            entry = prov_dict.get(prov_key)
+            if not isinstance(entry, dict):
+                continue
+            src = str(entry.get("source_sentence", ""))
+            # Check: does source mention another entity but NOT the target?
+            if _source_mentions_other_entity(src, ticker) and not _source_mentions_ticker(src, ticker):
+                cross_entity_purged += 1
+                df_en.at[idx, feat_col] = 0.0
+                df_en.at[idx, mask_col] = 0
+                prov_dict[prov_key] = None
+                modified = True
+
+        if modified:
+            df_en.at[idx, "provenance_spans"] = prov_dict
+
+    logging.info(f"Cross-Entity Guard: Purged {cross_entity_purged} cross-entity provenance leaks.")
+
+    # -------------------------------------------------------------------------
+    # STEP 5c: VALIDATOR 5 - SECTOR SCOPE FEATURE GUARD (review.md §5)
+    # -------------------------------------------------------------------------
+    logging.info("Step 5c: Executing Sector Scope Feature Guard...")
+    sector_features_zeroed = 0
+
+    for idx in range(total_rows):
+        scope = df_en.iloc[idx]["relevance_scope"]
+        if scope != "sector":
+            continue
+
+        ticker = df_en.iloc[idx]["ticker"]
+        prov = df_en.iloc[idx]["provenance_spans"]
+        prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
+        modified = False
+
+        for feat_col, mask_col, prov_key in monetary_features:
+            mask_val = df_en.iloc[idx][mask_col]
+            if mask_val != 1:
+                continue
+            entry = prov_dict.get(prov_key)
+            src = ""
+            if isinstance(entry, dict):
+                src = str(entry.get("source_sentence", ""))
+
+            # For sector articles, ONLY keep features whose provenance explicitly mentions the target ticker
+            if not _source_mentions_ticker(src, ticker):
+                sector_features_zeroed += 1
+                df_en.at[idx, feat_col] = 0.0
+                df_en.at[idx, mask_col] = 0
+                prov_dict[prov_key] = None
+                modified = True
+
+        # Also zero out ownership features for sector articles where ticker not in provenance
+        for own_feat, own_mask, own_key in [
+            ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
+            ("feat_ownership_pct_change", "mask_ownership_pct_change", "ownership_pct_change"),
+        ]:
+            own_mask_val = df_en.iloc[idx][own_mask]
+            if own_mask_val != 1:
+                continue
+            entry = prov_dict.get(own_key)
+            src = ""
+            if isinstance(entry, dict):
+                src = str(entry.get("source_sentence", ""))
+            if not _source_mentions_ticker(src, ticker):
+                sector_features_zeroed += 1
+                df_en.at[idx, own_feat] = 0.0
+                df_en.at[idx, own_mask] = 0
+                prov_dict[own_key] = None
+                modified = True
+
+        if modified:
+            df_en.at[idx, "provenance_spans"] = prov_dict
+
+    logging.info(f"Sector Scope Guard: Zeroed out {sector_features_zeroed} sector-aggregate features from company-level slots.")
+
+    # -------------------------------------------------------------------------
+    # STEP 5d: VALIDATOR 6 - SPARSE CONTENT MECHANISM GUARD (review.md §8)
+    # -------------------------------------------------------------------------
+    logging.info("Step 5d: Executing Sparse Content Mechanism Guard...")
+    sparse_mechanism_count = 0
+    # Speculative phrases that should not appear in mechanism for short articles
+    SPECULATIVE_PHRASES = [
+        "quy mô lớn", "tác động mạnh", "tác động trực tiếp", "tác động đáng kể",
+        "tăng cường liên kết", "tăng cường thanh khoản", "đảm bảo car",
+        "đảm bảo tỷ lệ an toàn vốn", "hỗ trợ cấu trúc vốn", "tối ưu hóa cấu trúc",
+        "nâng cao năng lực tài chính", "cải thiện sức mạnh tài chính",
+        "mở rộng quy mô", "gia tăng đáng kể", "tín hiệu tích cực mạnh",
+        "phản ánh chiến lược dài hạn", "bước đi chiến lược",
+    ]
+
+    for idx in range(total_rows):
+        is_useful = df_en.iloc[idx]["is_useful"]
+        if not is_useful:
+            continue
+        content = str(df_en.iloc[idx]["content"])
+        if len(content) >= 200:
+            continue
+
+        mech = str(df_en.iloc[idx].get("financial_mechanism", ""))
+        if not mech:
+            continue
+
+        mech_lower = mech.lower()
+        has_speculation = any(sp in mech_lower for sp in SPECULATIVE_PHRASES)
+        if has_speculation:
+            sparse_mechanism_count += 1
+            # Strip speculative phrases from mechanism, prefix with hypothesis marker
+            cleaned_mech = mech
+            for sp in SPECULATIVE_PHRASES:
+                cleaned_mech = re.sub(re.escape(sp), "", cleaned_mech, flags=re.IGNORECASE)
+            cleaned_mech = re.sub(r"\s{2,}", " ", cleaned_mech).strip(" |.,;")
+            if cleaned_mech:
+                cleaned_mech = f"[hypothesis] {cleaned_mech}"
+            else:
+                cleaned_mech = "[hypothesis] Thông tin ngắn gọn, chưa đủ dữ liệu để đánh giá cơ chế tài chính."
+            df_en.at[idx, "financial_mechanism"] = cleaned_mech
+
+    logging.info(f"Sparse Content Guard: Marked {sparse_mechanism_count} mechanisms as hypothesis on short articles.")
+
+    # -------------------------------------------------------------------------
     # STEP 6: VALIDATOR 3 - BACKFILL CONSISTENCY & REASONING SYNCHRONIZATION
     # -------------------------------------------------------------------------
     logging.info("Step 6: Executing Backfill Consistency Validator (Synchronizing reasoning, catalysts & masks)...")
@@ -539,11 +785,17 @@ def run_remediation_v2():
         nf = df_news.iloc[idx]["numerical_features"]
         nf_dict = json.loads(nf) if isinstance(nf, str) else (nf.copy() if isinstance(nf, dict) else {})
         if isinstance(nf_dict, dict):
+            # Sync all zeroed-out features from enriched back to news numerical_features
             if df_en.iloc[idx]["mask_deal_value"] == 0:
                 nf_dict["deal_value_vnd"] = None
+            if df_en.iloc[idx]["mask_net_profit"] == 0:
+                nf_dict["net_profit_vnd"] = None
             if df_en.iloc[idx]["mask_pre_tax_profit"] == 1:
                 nf_dict["pre_tax_profit_vnd"] = df_en.iloc[idx]["feat_pre_tax_profit_vnd"]
-                nf_dict["net_profit_vnd"] = None
+            if df_en.iloc[idx]["mask_pre_tax_profit"] == 0:
+                nf_dict["pre_tax_profit_vnd"] = None
+            if df_en.iloc[idx]["mask_revenue"] == 0:
+                nf_dict["revenue_vnd"] = None
         new_num_feats.append(nf_dict)
     df_news["numerical_features"] = new_num_feats
 
@@ -633,20 +885,99 @@ def run_remediation_v2():
     logging.info("Saved data/audit_export_acb_45.csv, .json, and .md")
 
     # -------------------------------------------------------------------------
+    # STEP 11: VALIDATOR 7 - HOLDOUT EXPORT (review.md §Freeze Gate)
+    # -------------------------------------------------------------------------
+    logging.info("Step 11: Exporting 100-article diverse holdout for freeze gate acceptance testing...")
+    holdout_tickers = ['ACB', 'BID', 'CTG', 'TCB', 'VCB', 'VPB', 'MBB', 'HPG', 'FPT', 'VNM',
+                       'STB', 'HDB', 'TPB', 'SSI', 'PNJ', 'DCM', 'NKG', 'PDR', 'DXG', 'MSN']
+    holdout_parts = []
+    # Sample 5 articles per ticker for diversity (20 tickers × 5 = 100)
+    for t in holdout_tickers:
+        t_df = df_en_clean[df_en_clean["ticker"] == t]
+        if len(t_df) == 0:
+            continue
+        # Try to get diverse samples: useful + not_useful + sector
+        useful = t_df[t_df["is_useful"] == True]
+        not_useful = t_df[t_df["is_useful"] == False]
+        sector = t_df[t_df["relevance_scope"] == "sector"]
+
+        samples = []
+        if len(useful) > 0:
+            samples.append(useful.sample(n=min(3, len(useful)), random_state=42))
+        if len(not_useful) > 0:
+            samples.append(not_useful.sample(n=min(1, len(not_useful)), random_state=42))
+        if len(sector) > 0:
+            samples.append(sector.sample(n=min(1, len(sector)), random_state=42))
+
+        if samples:
+            combined = pd.concat(samples).drop_duplicates(subset=["article_id"]).head(5)
+            holdout_parts.append(combined)
+
+    if holdout_parts:
+        holdout = pd.concat(holdout_parts).reset_index(drop=True)
+    else:
+        holdout = df_en_clean.sample(n=100, random_state=42)
+
+    holdout_audit_cols = [
+        "article_id", "ticker", "publish_time", "title", "is_useful", "relevance_scope",
+        "catalyst_type", "feat_deal_value_vnd", "mask_deal_value",
+        "feat_pre_tax_profit_vnd", "mask_pre_tax_profit",
+        "feat_net_profit_vnd", "mask_net_profit",
+        "feat_revenue_vnd", "mask_revenue",
+        "feat_ownership_pct_target", "mask_ownership_pct_target",
+        "rejection_reason", "financial_mechanism"
+    ]
+    holdout[holdout_audit_cols].to_csv("data/holdout_100_diverse.csv", index=False)
+    holdout[holdout_audit_cols].to_json("data/holdout_100_diverse.json", orient="records", force_ascii=False, indent=2)
+
+    # Also export provenance for verification
+    holdout_prov_cols = ["article_id", "ticker", "title", "provenance_spans", "content"]
+    holdout[holdout_prov_cols].to_json("data/holdout_100_provenance.json", orient="records", force_ascii=False, indent=2)
+
+    # Generate markdown
+    md_lines_h = ["# 100-Article Diverse Holdout for Freeze Gate\n\n",
+                  f"**Total articles**: {len(holdout)} across {holdout['ticker'].nunique()} tickers\n\n",
+                  "| # | ID | Ticker | Useful | Scope | Catalyst | Deal (Mask) | EBT (Mask) | EAT (Mask) | Title |\n",
+                  "|:--:|:--:|:------:|:------:|:-----:|:--------:|:-----------:|:----------:|:----------:|:------|\n"]
+    for i, (_, r) in enumerate(holdout.iterrows()):
+        d_val = f"{r['feat_deal_value_vnd']:,.0f} ({int(r['mask_deal_value'])})" if r['feat_deal_value_vnd'] > 0 else "0 (0)"
+        ebt_val = f"{r['feat_pre_tax_profit_vnd']:,.0f} ({int(r['mask_pre_tax_profit'])})" if r['feat_pre_tax_profit_vnd'] > 0 else "0 (0)"
+        eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({int(r['mask_net_profit'])})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
+        t_clean = str(r['title']).replace("|", "\\|")[:55]
+        md_lines_h.append(f"| {i+1} | {r['article_id']} | {r['ticker']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
+    with open("data/holdout_100_diverse.md", "w", encoding="utf-8") as f:
+        f.writelines(md_lines_h)
+    logging.info(f"Saved holdout_100_diverse.csv/.json/.md: {len(holdout)} articles across {holdout['ticker'].nunique()} tickers")
+
+    # -------------------------------------------------------------------------
     # SUMMARY REPORT
     # -------------------------------------------------------------------------
     print("\n" + "=" * 70)
-    print("🏆 PHASE 3 COMPREHENSIVE NEWS QUALITY REMEDIATION AUDIT REPORT")
+    print("🏆 PHASE 3+4 COMPREHENSIVE NEWS QUALITY REMEDIATION AUDIT REPORT")
     print("=" * 70)
     print(f"1. news.parquet:                     {df_news_clean.shape}")
     print(f"2. enriched_news_v2.parquet:         {df_en_clean.shape}")
     print(f"3. train_ready_useful_news_v2:       {df_train.shape}")
     print(f"4. audit_export_acb_45:              {acb_45.shape}")
+    print(f"5. holdout_100_diverse:              {holdout.shape}")
     print(f"Exact 79-column schema match:        {list(df_en_clean.columns) == list(df_train.columns)}")
-    print(f"Relevance Scopes Distribution:\n{df_en_clean['relevance_scope'].value_counts().to_string()}")
-    print(f"Deal Values Active (mask=1):         {df_en_clean['mask_deal_value'].sum():,} articles")
-    print(f"Pre-tax Profit Active (mask=1):      {df_en_clean['mask_pre_tax_profit'].sum():,} articles")
-    print(f"Net Profit Active (mask=1):          {df_en_clean['mask_net_profit'].sum():,} articles")
+    print(f"\nRelevance Scopes Distribution:\n{df_en_clean['relevance_scope'].value_counts().to_string()}")
+    print(f"\n--- Feature Mask Counts ---")
+    print(f"Deal Values Active (mask=1):         {int(df_en_clean['mask_deal_value'].sum()):,} articles")
+    print(f"Pre-tax Profit Active (mask=1):      {int(df_en_clean['mask_pre_tax_profit'].sum()):,} articles")
+    print(f"Net Profit Active (mask=1):          {int(df_en_clean['mask_net_profit'].sum()):,} articles")
+    print(f"Revenue Active (mask=1):             {int(df_en_clean['mask_revenue'].sum()):,} articles")
+    print(f"Ownership Active (mask=1):           {int(df_en_clean['mask_ownership_pct_target'].sum()):,} articles")
+    print(f"\n--- New Validator Metrics ---")
+    print(f"Cross-Entity Leaks Purged:           {cross_entity_purged}")
+    print(f"Sector Features Zeroed:              {sector_features_zeroed}")
+    print(f"Sparse Mechanisms Marked:            {sparse_mechanism_count}")
+    print(f"\n--- Post-Validation Sector Check ---")
+    sect_final = df_en_clean[df_en_clean["relevance_scope"] == "sector"]
+    print(f"Sector with deal_value:              {int(sect_final['mask_deal_value'].sum())}")
+    print(f"Sector with net_profit:              {int(sect_final['mask_net_profit'].sum())}")
+    print(f"Sector with pre_tax:                 {int(sect_final['mask_pre_tax_profit'].sum())}")
+    print(f"Sector with ownership:               {int(sect_final['mask_ownership_pct_target'].sum())}")
     print("=" * 70)
 
 if __name__ == "__main__":
