@@ -1,81 +1,388 @@
-Có cải thiện rõ rệt. Sau khi rà cả batch 22 bài, tôi đánh giá tầng news hiện khoảng **89–92% hoàn thiện**. Những lỗi lớn lần trước đã được sửa, nhưng tôi vẫn thấy **2 lỗi đáng sửa trước khi freeze**, cộng vài lỗi vệ sinh nhỏ.
+# Tổng hợp lỗi và yêu cầu khắc phục pipeline xử lý news
 
-Điểm tốt nhất là cleaning Vietstock đã tiến bộ thật. Hai bài NIM và nợ xấu giờ kết thúc ở nội dung bài chính, không còn cụm headline JC&C / ngành bia / Đại Thiên Lộc / Phú Hưng Life như lần trước. Bài NIM cũng không còn đoạn quote lặp mà tôi từng bắt. Pasted text Bài nợ xấu tương tự, nội dung giữ được phần phân tích ngành mà không còn related-news ở đuôi. Pasted text
+Qua nhiều vòng audit, bao gồm bộ ACB ban đầu và một holdout gồm 25 bài khác, phần crawl/text cleaning, loại boilerplate và summary nhìn chung đã ổn. Các lỗi còn lại tập trung chủ yếu ở tầng **semantic enrichment / structured extraction**.
 
-Lỗi scale VI–EN cũng đã sửa đúng. `2,98 triệu tỷ đồng` hiện được dịch thành **VND 2.98 quadrillion**, không còn `2.98 trillion`. Pasted text Đây là một fix quan trọng.
+Mục tiêu của đợt sửa tiếp theo là xử lý lỗi ở cấp rule tổng quát, không hard-code theo từng article ID.
 
-ACB12512 cũng đã được sửa khá đúng: summary mới không còn khẳng định quá mức rằng việc tất toán chứng minh sức khỏe tài chính toàn ngân hàng, mà nói rõ dữ liệu không đủ để đánh giá cấu trúc vốn/sức khỏe tài chính tổng thể. Pasted text
+## 1. Sai entity binding: lấy số liệu của doanh nghiệp khác gán sang ticker mục tiêu
 
-Tuy nhiên, ở chính record này vẫn còn **stale field cũ**:
+### Biểu hiện
 
-> “thể hiện khả năng thanh khoản và quản trị nợ vay… củng cố niềm tin của nhà đầu tư…”
+Trong các bài tổng hợp hoặc bài chứa nhiều doanh nghiệp, quantitative fact của entity khác có thể bị populate vào feature của ticker đang xử lý.
 
-nằm trong `financial_mechanism`, dù summary đã được sửa. Ngoài ra title trong `content` vẫn bị lặp hai lần. Pasted text
+Ví dụ:
 
-Đây là lỗi dễ xử lý: khi backfill summary bảo thủ, phải **đồng bộ/overwrite luôn `financial_mechanism`**, không chỉ `sum_context`/`sum_transmission`.
+- Bài ACB + HDB:
+  - 112 tỷ đồng là khối ngoại mua ròng **HDB**.
+  - ownership 90% là tỷ lệ **HDBank sở hữu HD Securities**.
+  - Nhưng pipeline từng đưa cả hai vào structured features của row ACB.
 
-Lỗi quan trọng nhất tôi mới phát hiện nằm ở **scalar/provenance extraction**. Bài thay đổi phí ACB có con số `5.500 đồng` — đó là **phí giao dịch**, nhưng pipeline lại tạo:
+Đây là lỗi nghiêm trọng vì model có thể học fundamental/corporate-action của doanh nghiệp B như thể thuộc doanh nghiệp A.
 
-```text
-deal_value_vnd = 5,500
-```
+### Nguyên nhân
 
-với confidence 0.95. Pasted text
+Extraction hiện đang thiên về:
 
-Tôi quét cả 22 mẫu và thấy cùng pattern còn xảy ra với:
+`article contains number → map number vào row hiện tại`
 
-- `15.914.730 đồng` tiền **nợ thuế của hộ kinh doanh** → `deal_value_vnd`;
-- `8.800 tỷ` **tài sản Châu Tinh Trì** → `deal_value_vnd`;
-- `9.781.783 đồng` **nợ thuế của khách hàng doanh nghiệp** → `deal_value_vnd`.
+thay vì:
 
-Điều này cho thấy rule hiện tại gần giống:
+`number → metric → subject entity → chỉ sau đó mới quyết định có thuộc ticker hiện tại hay không`.
 
-```text
-thấy money amount
-→ nếu không biết loại gì
-→ deal_value_vnd
-```
+### Cách khắc phục
 
-Đây không nên xảy ra.
+Mỗi extracted fact bắt buộc phải có:
 
-Đặc biệt, ba case đầu ít nguy hiểm nếu `is_useful=false` được loại trước train. Nhưng case nợ thuế `9.781.783 đồng` đáng chú ý hơn: bài đó lại được giữ là **`is_useful=true` + `legal_penalty`**, trong khi nội dung nói cơ quan thuế cưỡng chế **khách hàng**, ACB chỉ là ngân hàng thực hiện phong tỏa/trích tiền. Tức ACB không phải đối tượng bị phạt. Đây là một false positive relevance/catalyst rõ ràng.
+- `subject_entity`
+- `metric`
+- `value`
+- `unit`
+- `period/as_of`
+- `source_sentence`
+- `confidence`
 
-Trong 22 bài này có **6 bài được giữ `is_useful=true`**; tôi thấy 1 bài trong số đó chắc chắn nên reject. Vì sample nhỏ nên không nên suy rộng thành tỷ lệ toàn dataset, nhưng nó cho thấy gate relevance vẫn thiếu một rule kiểu:
+Chỉ populate dense feature của ticker mục tiêu khi:
 
-```text
-event subject != target company
-AND target company only acts as
-bank / custodian / payment intermediary
-→ third_party_incidental
-→ is_useful = false
-```
+`subject_entity == target_company`
 
-Một điểm nhỏ nữa: bài Châu Tinh Trì hiện đã được nhận diện đúng là false-positive retrieval và bị reject, rất tốt. Nhưng `relevance_scope` vẫn là `company_specific`, trong khi rejection reason nói rõ “không thuộc doanh nghiệp mục tiêu”. Hai field này đang tự mâu thuẫn. Nên khi reject vì entity mismatch thì set:
+Đối với sector article, số liệu aggregate phải có:
 
-```text
-relevance_scope = irrelevant
-```
+`subject_entity = sector / banking_system / market`
 
-hoặc `incidental_mention`.
+và không được populate vào company-specific feature của ACB, MBB, CTG... chỉ vì ticker đó xuất hiện trong bài.
 
-Bài IR Awards vẫn giữ nguyên danh sách 459 doanh nghiệp trong `content` dù đã `is_useful=false`. Pasted text Đây không phải vấn đề nếu bạn **hard-filter `is_useful=false` trước khi text encoder nhìn thấy content**. Nếu các rejected article không bao giờ vào train thì tôi thậm chí không khuyên tốn công clean sâu chúng.
+### Acceptance test
 
-Vì vậy tôi sẽ chốt tình trạng như sau:
+Bài có:
 
-| Phần | Hiện tại |
-|---|---:|
-| Boilerplate/sidebar cleaning | **~95%** |
-| Dedup article body | **~90%** |
-| VI–EN number normalization | **~95%** |
-| Summary grounding | **~92%** |
-| Relevance filtering | **~90%** |
-| Scalar semantic extraction | **~80–85%** |
-| Tổng thể news processing | **~90%** |
+- ACB tăng 3,06%.
+- HDB được mua ròng 112 tỷ.
+- HDB sở hữu HD Securities 90%.
 
-Và điều quan trọng: **vẫn không cần rerun toàn bộ LLM**. Tôi chỉ sửa deterministic thêm ba rule:
+Kết quả row ACB phải là:
 
-1. `deal_value_vnd` chỉ được phép xuất hiện khi sentence có semantic trigger kiểu **giá trị giao dịch / thương vụ / mua bán / chuyển nhượng / phát hành / huy động**, không phải cứ có `đồng` là nhận.
-2. Kiểm tra **entity-role ownership** của scalar: số tiền thuộc ACB, khách hàng ACB, hay một người hoàn toàn khác.
-3. Khi backfill summary/reasoning, overwrite đồng bộ mọi field cũ để không còn `financial_mechanism` stale.
+- `price_change_pct = 3.06` nếu feature này được dùng.
+- Không có `deal_value_vnd = 112B`.
+- Không có `ownership_pct = 90%`.
+- Không có catalyst capital increase/M&A phát sinh từ HDB.
 
-Sau ba fix đó, tôi sẽ coi tầng news **khoảng 94–95% và đủ để freeze**. Phần còn lại chủ yếu là audit ngẫu nhiên trên sample lớn hơn, chứ không còn vấn đề thiết kế pipeline nữa.
+---
+
+## 2. `deal_value_vnd` đang bị dùng như fallback cho mọi số tiền
+
+### Biểu hiện
+
+Các loại số tiền không phải deal từng bị gán thành `deal_value_vnd`, gồm:
+
+- phí dịch vụ;
+- tiền nợ thuế;
+- tổng nợ xấu toàn ngành;
+- giá trị giao dịch khớp lệnh trên sàn;
+- tiền cổ tức payout;
+- lợi nhuận trước thuế;
+- tiền mua ròng cổ phiếu của doanh nghiệp khác.
+
+### Cách khắc phục
+
+`deal_value_vnd` chỉ được populate khi sentence thể hiện rõ một transaction có semantic phù hợp, ví dụ:
+
+- M&A/acquisition consideration;
+- giá trị chuyển nhượng;
+- giá trị thương vụ;
+- bond issuance amount;
+- offering/placement amount nếu schema quyết định dùng chung field này.
+
+Không được coi một số tiền là deal chỉ vì có đơn vị `đồng/tỷ/VND`.
+
+Ưu tiên typed metrics:
+
+- `dividend_payout_vnd`
+- `pre_tax_profit_vnd`
+- `net_profit_vnd`
+- `market_turnover_vnd`
+- `foreign_net_buy_vnd`
+- `tax_liability_vnd`
+- `bond_issuance_vnd`
+
+Nếu schema chưa hỗ trợ metric đó thì để `null` tốt hơn gán sai vào `deal_value_vnd`.
+
+### Acceptance test
+
+- “Giá trị khớp lệnh 5.225 tỷ/ngày” → không phải `deal_value_vnd`.
+- “Tổng nợ xấu 292.160 tỷ” → không phải `deal_value_vnd`.
+- “Lợi nhuận trước thuế 10.700 tỷ” → không phải `deal_value_vnd`.
+- “Cổ tức tiền mặt tổng 10.273 tỷ” → không phải `deal_value_vnd`.
+
+---
+
+## 3. Accounting migration chưa được phép chỉ sửa metadata bên trong provenance
+
+### Biểu hiện
+
+Đã từng có trường hợp:
+
+`net_profit_vnd` object có `field = pre_tax_profit_vnd`
+
+nhưng key thực tế vẫn là `net_profit_vnd`, trong khi `pre_tax_profit_vnd = null`.
+
+Điều này nghĩa là auditor nhận ra semantic đúng nhưng correction chưa propagate sang feature schema.
+
+### Cách khắc phục
+
+Accounting migration phải atomic.
+
+Nếu source ghi “lợi nhuận trước thuế”:
+
+- clear `net_profit_vnd` nếu số đó từng bị gán nhầm;
+- set `pre_tax_profit_vnd`;
+- sửa mask;
+- sửa provenance key;
+- sửa dense feature;
+- không đồng thời giữ số đó ở `deal_value_vnd`.
+
+Ví dụ đúng:
+
+`net_profit_vnd = null`
+
+`mask_net_profit = 0`
+
+`pre_tax_profit_vnd = 10.7T`
+
+`mask_pre_tax_profit = 1`
+
+`deal_value_vnd = null`
+
+`mask_deal_value = 0`
+
+---
+
+## 4. Phải hỗ trợ đồng thời LNST và LNTT trong cùng một bài
+
+### Biểu hiện
+
+Một bài có thể chứa:
+
+- LNST quý II = 4.292 tỷ;
+- LNTT 6 tháng = 10.735 tỷ.
+
+Pipeline trước đây lấy được một metric và bỏ metric còn lại.
+
+### Cách khắc phục
+
+Không coi profit metrics là mutually exclusive.
+
+Mỗi fact cần gắn period riêng:
+
+- `net_profit_vnd = 4.292T`, period = Q2/2026;
+- `pre_tax_profit_vnd = 10.735T`, period = H1/2026.
+
+Nếu hiện tại dense schema chỉ có một scalar cho mỗi metric thì provenance/typed facts vẫn phải giữ được period đầy đủ.
+
+---
+
+## 5. Sai scope: sector aggregate bị coi là company-specific
+
+### Biểu hiện
+
+Một số bài mô tả:
+
+- 27/28 ngân hàng;
+- NIM toàn ngành;
+- nợ xấu toàn hệ thống;
+- thanh khoản nhóm ngân hàng;
+
+nhưng row lại có thể được gắn `company_specific`, hoặc quantitative feature toàn ngành bị đưa sang ticker ACB.
+
+### Cách khắc phục
+
+Cần `scope_guard` trước structured extraction:
+
+- `company_specific`
+- `sector`
+- `macro`
+- `incidental_mention`
+- `irrelevant`
+
+Nếu `scope = sector`, chỉ quantitative facts có `subject_entity == ACB` mới được populate vào ACB-specific features.
+
+Sector aggregate vẫn có thể được giữ ở separate sector feature/context nhưng không được masquerade thành feature doanh nghiệp.
+
+---
+
+## 6. Sai catalyst do không gắn catalyst với event subject
+
+### Biểu hiện
+
+Đã gặp:
+
+- sector market-turnover article → `ownership.insider_sell`;
+- tổng nợ xấu ngân hàng → `earnings.financial_result.profit_growth`;
+- thông tin HDB trong bài có ACB → secondary catalyst của row ACB;
+- đăng ký trái phiếu → thêm `earnings.guidance_target` không có evidence.
+
+### Cách khắc phục
+
+Catalyst phải được xây dựng từ event object:
+
+`event.subject`
+
+`event.action`
+
+`event.object`
+
+`event.qualifier`
+
+`event.source_span`
+
+Sau đó chỉ catalyst có:
+
+`event.subject == target_company`
+
+hoặc `scope == sector` với catalyst sector-level
+
+mới được giữ.
+
+Không derive catalyst trực tiếp từ keyword rời rạc trong toàn bài.
+
+---
+
+## 7. Ngân hàng chỉ đóng vai trò intermediary/counterparty không mặc nhiên là event subject
+
+### Biểu hiện
+
+Các bài cưỡng chế thuế:
+
+- doanh nghiệp/khách hàng mới là đối tượng bị cưỡng chế;
+- ngân hàng chỉ nhận yêu cầu phong tỏa/trích tiền.
+
+Tương tự, một doanh nghiệp vay tiền tại ACB không có nghĩa đó là một business-expansion event của ACB.
+
+### Cách khắc phục
+
+Bổ sung `target_entity_role`:
+
+- `subject`
+- `counterparty`
+- `intermediary`
+- `incidental_mention`
+
+Ví dụ:
+
+`customer bị cưỡng chế thuế + ACB thực hiện phong tỏa`
+
+→ `target_entity_role = intermediary`
+
+→ `relevance_scope = incidental_mention`
+
+→ `is_useful = false`
+
+→ không tạo `legal_risk.regulatory_penalty` cho ACB.
+
+---
+
+## 8. Không được over-infer khi source crawl chỉ có tiêu đề/thông báo rất ngắn
+
+### Biểu hiện
+
+Một số disclosure từ Vietstock chỉ có tiêu đề hoặc một câu, nhưng enrichment suy ra:
+
+- mục đích huy động vốn;
+- đảm bảo CAR;
+- giao dịch quy mô lớn;
+- tăng cường liên kết thanh khoản;
+- tác động mạnh tới cấu trúc vốn.
+
+Các kết luận này có thể hợp lý về tài chính nhưng không được source hỗ trợ.
+
+### Cách khắc phục
+
+Nếu `content_information_density` thấp:
+
+- chỉ giữ các fact thực sự xuất hiện;
+- mechanism phải null hoặc đánh dấu `hypothesis`;
+- không tự bổ sung mục đích sử dụng vốn;
+- không dùng từ “quy mô lớn” nếu source không có số liệu.
+
+Cần phân biệt:
+
+`grounded_fact`
+
+và
+
+`possible_financial_mechanism`.
+
+---
+
+## 9. Backfill phải đồng bộ toàn bộ representation của record
+
+Một correction không được chỉ sửa summary hoặc provenance mà bỏ lại field cũ.
+
+Khi semantic fact thay đổi phải propagate đồng thời sang:
+
+- dense feature;
+- mask;
+- provenance;
+- typed facts;
+- catalyst;
+- relevance;
+- mechanism;
+- training export.
+
+Không để trạng thái:
+
+summary nói một điều nhưng `financial_mechanism` cũ nói điều ngược lại.
+
+---
+
+# Đánh giá các validator hiện agent báo cáo
+
+Nếu các số liệu mới là chính xác thì đây là tín hiệu rất tích cực:
+
+- `scalar_semantic_validator` đã loại hàng nghìn deal ảo;
+- `co-occurring_ebt_extraction` đã lấy được LNST + LNTT đồng thời;
+- `accounting_migration` đã migrate EBT khỏi EAT;
+- `event_subject_validator` đã loại intermediary/alias false positive;
+- cleaner đã khử duplicate/footer trên toàn corpus.
+
+Tuy nhiên các con số như:
+
+“đã sửa 4.324 record”
+
+chỉ chứng minh validator đã thay đổi 4.324 record, chưa tự động chứng minh cả 4.324 correction đều chính xác.
+
+Không nên sử dụng cụm “Zero Overfitting” như một kết luận đã được chứng minh.
+
+# Điều kiện nghiệm thu cuối cùng
+
+Không cần audit lại hàng chục nghìn bài.
+
+Sau khi các validator chạy toàn bộ dataset, lấy một holdout hoàn toàn mới:
+
+- ít nhất 100 bài nếu muốn kiểm nhanh;
+- tốt hơn 200–300 bài;
+- phân bố nhiều ticker;
+- bao gồm company-specific, sector, M&A, earnings, dividend, debt, legal, ownership;
+- không dùng lại các bài đã dùng để thiết kế validator.
+
+Kiểm tra đặc biệt:
+
+1. Fact có đúng subject entity không?
+2. Số có đúng metric không?
+3. LNST/LNTT có đúng và đủ không?
+4. Sector aggregate có bị leak sang company feature không?
+5. Catalyst có evidence và đúng entity không?
+6. `is_useful=false` có thực sự bị loại khỏi final training parquet không?
+7. Một correction có propagate nhất quán qua feature/mask/provenance/catalyst không?
+
+## Freeze gate đề xuất
+
+Có thể freeze news pipeline nếu trên holdout mới:
+
+- 0 lỗi cross-entity nghiêm trọng;
+- 0 lỗi LNST ↔ LNTT;
+- 0 money amount bị gán thành `deal_value_vnd` sai trong `is_useful=true`;
+- 0 intermediary bị coi là event subject;
+- provenance support gần 100% cho quantitative facts;
+- critical semantic error <1–2%.
+
+Khi đạt các điều kiện này, không cần tiếp tục tối ưu bằng LLM. Có thể đóng băng news preprocessing và chuyển sang bước tiếp theo.
