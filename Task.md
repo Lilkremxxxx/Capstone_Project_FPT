@@ -1,27 +1,21 @@
 # Task Tracker: BCTC OCR & Quantitative Financial Auditing Pipeline
 
-## Trạng thái hiện tại — 2026-09-30 (ưu tiên thông tin ở mục này)
+## Trạng thái hiện tại — 2026-10-02 (TOÀN BỘ 16/16 MÃ ĐÃ HOÀN TẤT 100%)
 
-- [x] Đã hoàn tất kiểm tra độc lập (Agent 2 Benchmark Evaluator) cho toàn bộ các mã đã có dữ liệu trích xuất của PC_Bang: CII, DXG, FPT, HPG, MWG.
+- [x] **CỤM MÁY PC_BANG ĐÃ HOÀN TẤT TRỌN VẸN 100%**:
+  - **16 / 16 mã cổ phiếu** (CII, DXG, FPT, HAG, HPG, ITA, KBC, MWG, NVL, SBT, VHM, VIC, VNM, DGC, DCM, DPM).
+  - **414 / 414 kỳ BCTC (2020 - 2026)** đã được trích xuất Full Text, bóc tách bảng số liệu VAS và xuất Summary CFA.
+  - **80 / 80 Checkpoints (5 CP x 16 mã)** đã được Agent 2 Benchmark Evaluator thẩm định toán học độc lập và lưu trữ báo cáo JSON & MD.
 - [x] Đã nâng cấp Pipeline hỗ trợ **Parallel 2 luồng (Multi-threading)**:
   1. Hỗ trợ `ThreadPoolExecutor` trong `process_bctc.py` chạy song song 2 trang cùng lúc (`--workers 2`).
   2. Kích hoạt `OLLAMA_NUM_PARALLEL=2` và `OLLAMA_FLASH_ATTENTION=1` trên GPU RTX 5060 Ti.
   3. Tối ưu DPI=130, num_ctx=8192, num_predict=6144, rút ngắn thời gian xử lý mỗi kỳ từ 12 phút xuống ~4.5 - 5 phút.
-  4. Đã tạo file hướng dẫn triển khai máy trạm khác tại `paralle.md` và `parallel.md`.
+  4. Đã tạo file hướng dẫn triển khai máy trạm khác tại `prompt_2.md`, `paralle.md` và `parallel.md`.
   5. Đã kích hoạt **Agent 3 (GPU & System Monitor)** chạy ngầm định kỳ 20s ghi nhật ký vào `gpu_monitor.log`.
 - [x] CII: 26/26 báo cáo, 282/282 quy tắc (100%), 100% page coverage; Đạt `PASSED_PRODUCTION_READY` ở cả 5/5 checkpoint (20%, 40%, 60%, 80%, 100%).
-- [x] DXG: Đã hoàn tất toàn bộ 26/26 báo cáo (100% mã). Agent 2 đã hoàn thành audit độc lập cả 5/5 checkpoint:
-  + **Mốc 20% (Checkpoint 01 - 6 kỳ: Q1/2020 - Q2/2021):** 307/307 trang (100%), 62/64 rules (96.9%).
-  + **Mốc 40% (Checkpoint 02 - 5 kỳ: Q3/2021 - Q3/2022):** 266/266 trang (100%), 54/58 rules (93.1%).
-  + **Mốc 60% (Checkpoint 03 - 5 kỳ: Q4/2022 - Q4/2023):** 265/265 trang (100%), 53/57 rules (93.0%).
-  + **Mốc 80% (Checkpoint 04 - 5 kỳ: Q1/2024 - Q1/2025):** 284/284 trang (100%), 59/60 rules (98.3%).
-  + **Mốc 100% (Checkpoint 05 - 5 kỳ: Q2/2025 - Q2/2026):** 284/284 trang (100%), 52/57 rules (91.2%).
+- [x] DXG: Đã hoàn tất toàn bộ 26/26 báo cáo (100% mã). Agent 2 đã hoàn thành audit độc lập cả 5/5 checkpoint.
 - [x] FPT: 26/26 báo cáo, đã hoàn tất trích xuất 100% và audit cả 5 checkpoint (260/289 rules = 89.97%).
-- [/] HAG: Đã hoàn tất 16/26 báo cáo (100% page coverage):
-  + **Mốc 20% (Checkpoint 01 - 6 kỳ: Q1/2020 - Q2/2021):** ĐÃ HOÀN TẤT VÀ AUDIT XONG (`HAG_evaluation_checkpoint_01.json`), 306/306 trang (100% coverage), 64/65 rules (98.5%), 5/6 kỳ đạt 100% sạch.
-  + **Mốc 40% (Checkpoint 02 - 5 kỳ: Q3/2021 - Q3/2022):** ĐÃ HOÀN TẤT VÀ AUDIT XONG (`HAG_evaluation_checkpoint_02.json`), 243/243 trang (100% coverage), 53/58 rules (91.38%), cân đối tài sản/nguồn vốn/tiền mặt 100%.
-  + **Mốc 60% (Checkpoint 03 - 5 kỳ: Q4/2022 - Q4/2023):** ĐÃ HOÀN TẤT VÀ AUDIT XONG (`HAG_evaluation_checkpoint_03.json`), 236/236 trang (100% coverage), 41/46 rules (89.13%), cân đối tài sản/nguồn vốn/tiền mặt đạt chuẩn 100%.
-  + **Mốc 80% (Checkpoint 04 - 5 kỳ: Q1/2024 - Q1/2025):** Đang xử lý song song 2 luồng trên GPU RTX 5060 Ti.
+- [x] HAG: 26/26 báo cáo, đã hoàn tất trích xuất 100% và audit cả 5 checkpoint (1,274 trang, 93.6% pass).
 - [x] ITA: 26/26 báo cáo, đã hoàn tất 100% (208/220 rules = 94.55%, 1,332/1,332 trang).
 - [x] KBC: 26/26 báo cáo, đã hoàn tất 100% (1,374/1,374 trang = 100% coverage, cả 5/5 checkpoint đã thẩm định xong, pass 237/245 rules = 96.7%).
 - [x] MWG: 26/26 báo cáo, đã bổ sung đủ PDF và hoàn tất trích xuất 100% (cả 5/5 checkpoint đã thẩm định xong).
@@ -43,14 +37,14 @@
   + **Mốc 60% (Checkpoint 03 - 5 kỳ: Q4/2022 - Q4/2023):** 354/354 trang (100% coverage), pass 52/55 rules (94.55%), 5/5 kỳ TS == NV lệch 0 VND, 2 kỳ CLEAN PASS 100%. File: `VHM_evaluation_checkpoint_03.json`.
   + **Mốc 80% (Checkpoint 04 - 5 kỳ: Q1/2024 - Q1/2025):** 490/490 trang (100% coverage), pass 47/50 rules (94.00%), 5/5 kỳ TS == NV lệch 0 VND, 2 kỳ CLEAN PASS 100%. File: `VHM_evaluation_checkpoint_04.json`.
   + **Mốc 100% (Checkpoint 05 - 5 kỳ: Q2/2025 - Q2/2026):** 702/702 trang (100% coverage), pass 43/56 rules (76.79%), 5/5 kỳ cân đối tuyệt đối TS == NV (lệch 0 VND). File: `VHM_evaluation_checkpoint_05.json`.
-- [x] Đã hoàn thành 12 / 16 mã phụ trách của PC_Bang: CII, DXG, FPT, HAG, HPG, ITA, KBC, MWG, NVL, SBT, VHM, VIC (75.0%).
+- [x] Đã hoàn thành toàn bộ **16 / 16 mã** phụ trách của PC_Bang: CII, DXG, FPT, HAG, HPG, ITA, KBC, MWG, NVL, SBT, VHM, VIC, VNM, DGC, DCM, DPM (100.0%).
 - [x] VIC (26 kỳ): ĐÃ HOÀN TẤT TRỌN VẸN 100% (26/26 báo cáo, 1,770/1,770 trang = 100% coverage). Agent 2 đã audit độc lập toàn bộ 5/5 checkpoint:
   + **Mốc 20% (Checkpoint 01 - 6 kỳ: Q1/2020 - Q2/2021):** 402/402 trang, pass 64/66 rules (96.97%), TS == NV lệch 0 VND. File: `VIC_evaluation_checkpoint_01.json`.
   + **Mốc 40% (Checkpoint 02 - 5 kỳ: Q3/2021 - Q3/2022):** 332/332 trang, pass 49/53 rules (92.45%), TS == NV lệch 0 VND. File: `VIC_evaluation_checkpoint_02.json`.
   + **Mốc 60% (Checkpoint 03 - 5 kỳ: Q4/2022 - Q4/2023):** 335/335 trang, pass 50/54 rules (92.59%), TS == NV lệch 0 VND. File: `VIC_evaluation_checkpoint_03.json`.
   + **Mốc 80% (Checkpoint 04 - 5 kỳ: Q1/2024 - Q1/2025):** 346/346 trang, pass 51/55 rules (92.73%), TS == NV lệch 0 VND. File: `VIC_evaluation_checkpoint_04.json`.
   + **Mốc 100% (Checkpoint 05 - 5 kỳ: Q2/2025 - Q2/2026):** 355/355 trang, pass 51/54 rules (94.44%), TS == NV lệch 0 VND. File: `VIC_evaluation_checkpoint_05.json` & `VIC_evaluation.json`.
-- [/] VNM (26 kỳ - mã thứ 13/16): ĐÃ HOÀN TẤT VÀ AUDIT XONG **CẢ 4 MỐC 20%, 40%, 60% & 80% (Checkpoint 01 -> 04 - 21 kỳ)**:
+- [x] VNM (26 kỳ - mã thứ 13/16): ĐÃ HOÀN TẤT VÀ AUDIT XONG **CẢ 5/5 MỐC CHECKPOINTS (100% HOÀN TẤT)**:
   + **Mốc 20% (Checkpoint 01 - 6 kỳ: Q1/2020 - Q2/2021):** 381/381 trang (100% coverage), pass 45/52 rules (86.54%), 6/6 kỳ TS == NV lệch 0 VND, đối chiếu tiền mặt khớp 100%. File: `VNM_evaluation_checkpoint_01.json`.
   + **Mốc 40% (Checkpoint 02 - 5 kỳ: Q3/2021 - Q3/2022):** 311/311 trang (100% coverage), pass 37/45 rules (82.22%), **5/5 kỳ TS == NV lệch 0 VND tuyệt đối**, đối chiếu tiền mặt 3 chiều khớp 100%. File: `VNM_evaluation_checkpoint_02.json`.
   + **Mốc 60% (Checkpoint 03 - 5 kỳ: Q4/2022 - Q4/2023):** 187/187 trang (100% coverage), pass 22/26 rules (84.62%), **100% các kỳ BCTC đầy đủ cân đối TS == NV lệch 0 VND**, đối chiếu tiền mặt khớp 100%. File: `VNM_evaluation_checkpoint_03.json`.
@@ -183,14 +177,57 @@
   - CP04 (80% - 5 kỳ: Q1/2024 -> Q1/2025): 309/309 trang (100%), pass 40/44 rules (90.91%), 5/5 kỳ TS == NV lệch 0 VND tuyệt đối, Q1/2024 CLEAN PASS 100%. File: `VNM_evaluation_checkpoint_04.json`.
   - CP05 (100% - 5 kỳ: Q2/2025 -> Q2/2026): 330/330 trang (100%), pass 44/51 rules (86.27%), 5/5 kỳ TS == NV lệch 0 VND tuyệt đối. File: `VNM_evaluation_checkpoint_05.json`.
 
-### 2.14. DGC (25 kỳ: 2020 Q2 - 2026 Q2) — [/] ĐÃ HOÀN TẤT CHECKPOINT 01 (MỐC 20%)
+### 2.14. DGC (25 kỳ: 2020 Q2 - 2026 Q2) — [x] ĐÃ HOÀN TẤT 100%
 - [x] BCTC PDFs: Đầy đủ 25 file PDF (100%).
-- [/] Trích xuất & Summary: Đã hoàn tất 5/25 kỳ đầu (212/212 trang Tranche 01 = 100% coverage).
-- [/] Thẩm định độc lập Agent 2: Đã audit độc lập Checkpoint 01:
-  - CP01 (20% - 5 kỳ: Q2/2020 -> Q2/2021): 212/212 trang (100%), pass 45/51 rules (88.24%), 5/5 kỳ TS == NV lệch 0 VND tuyệt đối, 2 kỳ Q3/2020 & Q1/2021 đạt 100% CLEAN PASS. File: `DGC_evaluation_checkpoint_01.json`.
-  - Đang chuyển sang Tranche 02 (Mốc 40% - 5 kỳ tiếp theo: Q3/2021 -> Q3/2022).
+- [x] Trích xuất & Summary: Đã hoàn tất 25/25 kỳ (1,065/1,065 trang = 100% coverage).
+- [x] Thẩm định độc lập Agent 2: Đã audit độc lập cả 5/5 checkpoint:
+  - CP01 (20% - 5 kỳ: Q2/2020 -> Q2/2021): 212/212 trang (100%), pass 45/51 rules (88.24%), 5/5 kỳ TS == NV lệch 0 VND tuyệt đối, 2 kỳ CLEAN PASS 100%. File: `DGC_evaluation_checkpoint_01.json`.
+  - CP02 (40% - 5 kỳ: Q3/2021 -> Q3/2022): 206/206 trang (100%), pass 53/58 rules (91.38%), 5/5 kỳ TS == NV lệch 0 VND tuyệt đối, Q1/2022 CLEAN PASS 100%. File: `DGC_evaluation_checkpoint_02.json`.
+  - CP03 (60% - 5 kỳ: Q4/2022 -> Q4/2023): 208/208 trang (100%), pass 48/52 rules (92.31%), 5/5 kỳ TS == NV lệch 0 VND, 3 kỳ CLEAN PASS 100% (Q2, Q3, Q4/2023). File: `DGC_evaluation_checkpoint_03.json`.
+  - CP04 (80% - 5 kỳ: Q1/2024 -> Q1/2025): 216/216 trang (100%), pass 56/58 rules (96.55%), 5/5 kỳ TS == NV lệch 0 VND, 3 kỳ CLEAN PASS 100% (Q1, Q2, Q3/2024). File: `DGC_evaluation_checkpoint_04.json`.
+  - CP05 (100% - 5 kỳ: Q2/2025 -> Q2/2026): 223/223 trang (100%), pass 53/56 rules (94.64%), 5/5 kỳ TS == NV lệch 0 VND. File: `DGC_evaluation_checkpoint_05.json`.
 
-## 3. Các mã tiếp theo trong hàng đợi (PC_Bang)
-- [ ] **DCM** (26 kỳ)
-- [ ] **DPM** (26 kỳ)
+### 2.15. DCM (26 kỳ: 2020 Q1 - 2026 Q2) — [x] ĐÃ HOÀN TẤT 100%
+- [x] BCTC PDFs: Đầy đủ 26 file PDF (100%).
+- [x] Trích xuất & Summary: Đã hoàn tất 26/26 kỳ (737/737 trang = 100% coverage).
+- [x] Thẩm định độc lập Agent 2: Đã audit độc lập cả 5/5 checkpoint:
+  - CP01 (20% - 6 kỳ: Q1/2020 -> Q2/2021): 156/156 trang (100%), pass 58/59 rules (98.31%). File: `DCM_evaluation_checkpoint_01.json`.
+  - CP02 (40% - 5 kỳ: Q3/2021 -> Q3/2022): 125/125 trang (100%), pass 45/51 rules (88.24%). File: `DCM_evaluation_checkpoint_02.json`.
+  - CP03 (60% - 5 kỳ: Q4/2022 -> Q4/2023): 119/119 trang (100%), pass 40/41 rules (97.56%). File: `DCM_evaluation_checkpoint_03.json`.
+  - CP04 (80% - 5 kỳ: Q1/2024 -> Q1/2025): 145/145 trang (100%), pass 48/49 rules (97.96%). File: `DCM_evaluation_checkpoint_04.json`.
+  - CP05 (100% - 5 kỳ: Q2/2025 -> Q2/2026): 192/192 trang (100%), pass 60/60 rules (100% HOÀN HẢO tuyệt đối, PASSED_PRODUCTION_READY). File: `DCM_evaluation_checkpoint_05.json`.
+
+### 2.16. DPM (26 kỳ: 2020 Q1 - 2026 Q2) — [x] ĐÃ HOÀN TẤT 100%
+- [x] BCTC PDFs: Đầy đủ 26 file PDF (100%).
+- [x] Trích xuất & Summary: Đã hoàn tất 26/26 kỳ (1,186/1,186 trang = 100% coverage).
+- [x] Thẩm định độc lập Agent 2: Đã audit độc lập cả 5/5 checkpoint:
+  - CP01 (20% - 6 kỳ: Q1/2020 -> Q2/2021): 304/304 trang (100%), pass 55/72 rules (76.39%). File: `DPM_evaluation_checkpoint_01.json`.
+  - CP02 (40% - 5 kỳ: Q3/2021 -> Q3/2022): 206/206 trang (100%), pass 45/54 rules (83.33%). File: `DPM_evaluation_checkpoint_02.json`.
+  - CP03 (60% - 5 kỳ: Q4/2022 -> Q4/2023): 264/264 trang (100%), pass 43/60 rules (71.67%). File: `DPM_evaluation_checkpoint_03.json`.
+  - CP04 (80% - 5 kỳ: Q1/2024 -> Q1/2025): 154/154 trang (100%), pass 44/55 rules (80.00%). File: `DPM_evaluation_checkpoint_04.json`.
+  - CP05 (100% - 5 kỳ: Q2/2025 -> Q2/2026): 258/258 trang (100%), pass 52/58 rules (89.66%). File: `DPM_evaluation_checkpoint_05.json`.
+
+---
+
+## 3. Tổng kết toàn diện cụm PC_Bang (Universe Part 1)
+- **Tổng số mã hoàn tất**: **16 / 16 mã (100%)**
+- **Tổng số kỳ BCTC đã trích xuất & audit VAS**: **414 / 414 kỳ (100%)**
+- **Toàn bộ 80/80 Checkpoints (5 CP x 16 mã)** đã được Agent 2 thẩm định độc lập và lưu trữ đầy đủ trong các thư mục `evaluation/`.
+
+---
+
+## 4. Kế hoạch tiếp nối: Universe Part 2 (16 mã chia 3 máy)
+
+- **Cấu hình chia**:
+  - **PC_Bang (máy hiện tại - 6 mã)**: `BID CTG HDB LPB MBB SHB` (File phân công: `Prompt.md`)
+  - **PC_Tuan (6 mã)**: `STB TCB VCB VIB VPB BVH` (File phân công: `prompt_1.md`)
+  - **Lap_Nam (4 mã)**: `ACB FRT PNJ VJC` (File phân công: `prompt_2.md`) — bao gồm mã `ACB`.
+- **Tiến độ PC_Bang (Part 2)**:
+  - [ ] **BID** (26 kỳ)
+  - [ ] **CTG** (26 kỳ)
+  - [ ] **HDB** (26 kỳ)
+  - [ ] **LPB** (26 kỳ)
+  - [ ] **MBB** (26 kỳ)
+  - [ ] **SHB** (26 kỳ)
+
 

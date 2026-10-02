@@ -4,14 +4,18 @@ Bạn là kỹ sư vận hành pipeline trích xuất và kiểm định BCTC t�
 
 ## 1. Phân công và đường dẫn
 
+### 1.1. Nhiệm vụ hiện tại — Universe Part 2 (6 mã phân bổ cho PC_Tuan)
+
 ```text
-Ticker: VRE KDH PDR SSI VND VCI NKG HSG MSN SAB GAS PLX POW PVD GMD HAH
+Ticker:    STB TCB VCB VIB VPB BVH
 DATA_ROOT: D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Tuan
-Raw PDF:  <DATA_ROOT>\<TICKER>\<TICKER>_raw\
-Outputs:  <DATA_ROOT>\<TICKER>\<TICKER>_output\
-Model:    qwen2.5vl:7b via Ollama at http://localhost:11434
-Period:   2020 Q1 through 2026 Q2
+Raw PDF:   <DATA_ROOT>\<TICKER>\<TICKER>_raw\
+Outputs:   <DATA_ROOT>\<TICKER>\<TICKER>_output\
+Model:     qwen2.5vl:7b via Ollama at http://localhost:11434
+Period:    2020 Q1 through 2026 Q2
 ```
+
+*(Chi tiết phân chia 16 mã Universe Part 2: **PC_Bang (6 mã)**: `BID CTG HDB LPB MBB SHB` | **PC_Tuan (6 mã)**: `STB TCB VCB VIB VPB BVH` | **Lap_Nam (4 mã)**: `ACB FRT PNJ VJC`).*
 
 ## 2. Bắt buộc vận hành bằng đúng 2 sub-agent
 
@@ -51,13 +55,13 @@ VRE, KDH và PDR đang tạm ở cấu trúc cũ `BCTC_Theo_Ma\<TICKER>` cho t�
 Trước tiên chạy dry-run:
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers VRE KDH PDR SSI VND VCI NKG HSG MSN SAB GAS PLX POW PVD GMD HAH --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Tuan" --host http://localhost:11434 --model qwen2.5vl:7b --dry-run
+python scripts/run_ticker_batch.py --tickers STB TCB VCB VIB VPB BVH --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Tuan" --host http://localhost:11434 --model qwen2.5vl:7b --dry-run
 ```
 
 Chỉ bắt đầu batch thật khi dry-run xác nhận đúng DATA_ROOT và các ticker đã được chuyển vào đúng thư mục:
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers VRE KDH PDR SSI VND VCI NKG HSG MSN SAB GAS PLX POW PVD GMD HAH --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Tuan" --host http://localhost:11434 --model qwen2.5vl:7b
+python scripts/run_ticker_batch.py --tickers STB TCB VCB VIB VPB BVH --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Tuan" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --continue-on-blocker
 ```
 
 Runner tự bỏ qua kỳ đủ output, xử lý kỳ thiếu/lỗi, và chạy QA ở năm checkpoint của từng ticker. Lỗi pipeline phải được fix và re-evaluate cùng checkpoint trước khi tiếp tục; chỉ tiếp tục khi lỗi được chứng minh là blocker từ PDF gốc và đã được Agent 2 ghi rõ. Có thể kiểm tra riêng một mã bằng:

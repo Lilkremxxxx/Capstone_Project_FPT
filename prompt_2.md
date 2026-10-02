@@ -4,14 +4,18 @@ Bạn là kỹ sư vận hành pipeline trích xuất và kiểm định BCTC t�
 
 ## 1. Phân công và đường dẫn
 
+### 1.1. Nhiệm vụ hiện tại — Universe Part 2 (4 mã phân bổ cho Lap_Nam)
+
 ```text
-Ticker: ACB BID CTG HDB LPB MBB SHB STB TCB VCB VIB VPB BVH FRT PNJ VJC
+Ticker:    ACB FRT PNJ VJC
 DATA_ROOT: D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam
-Raw PDF:  <DATA_ROOT>\<TICKER>\<TICKER>_raw\
-Outputs:  <DATA_ROOT>\<TICKER>\<TICKER>_output\
-Model:    qwen2.5vl:7b via Ollama at http://localhost:11434
-Period:   2020 Q1 through 2026 Q2
+Raw PDF:   <DATA_ROOT>\<TICKER>\<TICKER>_raw\
+Outputs:   <DATA_ROOT>\<TICKER>\<TICKER>_output\
+Model:     qwen2.5vl:7b via Ollama at http://localhost:11434
+Period:    2020 Q1 through 2026 Q2
 ```
+
+*(Chi tiết phân chia 16 mã Universe Part 2: **PC_Bang (6 mã)**: `BID CTG HDB LPB MBB SHB` | **PC_Tuan (6 mã)**: `STB TCB VCB VIB VPB BVH` | **Lap_Nam (4 mã)**: `ACB FRT PNJ VJC` — bao gồm mã ACB theo đúng yêu cầu).*
 
 ## 2. Bắt buộc vận hành bằng đúng 2 sub-agent
 
@@ -57,13 +61,13 @@ Năm mốc là 5 lần QA chính mỗi ticker. Các lượt re-evaluate sau fix 
 Trước tiên chạy dry-run:
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers ACB BID CTG HDB LPB MBB SHB STB TCB VCB VIB VPB BVH FRT PNJ VJC --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --dry-run
+python scripts/run_ticker_batch.py --tickers ACB FRT PNJ VJC --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --dry-run
 ```
 
 Chỉ bắt đầu batch thật khi dry-run xác nhận đúng DATA_ROOT và các ticker đã được chuyển vào đúng thư mục:
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers ACB BID CTG HDB LPB MBB SHB STB TCB VCB VIB VPB BVH FRT PNJ VJC --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --continue-on-blocker
+python scripts/run_ticker_batch.py --tickers ACB FRT PNJ VJC --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --continue-on-blocker
 ```
 
 > **Lưu ý cấu hình Parallel**:

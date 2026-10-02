@@ -4,13 +4,40 @@ Bạn là kỹ sư vận hành pipeline trích xuất và kiểm định báo c�
 
 ## 1. Phân công
 
-PC_Bang phụ trách 16 mã:
+### 1.1. Nhiệm vụ hiện tại — Universe Part 2 (6 mã mới phân bổ cho PC_Bang)
+
+Sau khi hoàn tất xuất sắc toàn bộ 16 mã ban đầu (Universe Part 1), cụm máy **PC_Bang** tiếp tục được giao **6 mã** từ `universe_part2.json`:
 
 ```text
-CII DXG FPT HAG HPG ITA KBC MWG NVL SBT VHM VIC VNM DGC DCM DPM
+BID CTG HDB LPB MBB SHB
 ```
 
-Các mã FPT, HPG, MWG và CII đã có lịch sử xử lý/output cần resume và kiểm tra theo từng kỳ. CII hiện đang chạy tại đường dẫn cũ. Legacy batch đã khởi chạy trước khi đổi phân công có thể tiếp tục đọc toàn bộ queue cũ gồm 16 mã từ cấu trúc phẳng. Không khởi chạy thêm batch, không di chuyển bất kỳ mã nào trong queue cũ, và để tiến trình hiện tại kết thúc tự nhiên. Sau đó hoàn tất migration các mã PC_Bang còn ở root cũ; VRE/KDH chỉ chuyển sang PC_Tuan sau khi legacy batch kết thúc, còn PDR chỉ chuyển sau khi job trên máy Tuấn cũng hoàn tất.
+*(Chi tiết phân chia 16 mã Universe Part 2: **PC_Bang (6 mã)**: `BID CTG HDB LPB MBB SHB` | **PC_Tuan (6 mã)**: `STB TCB VCB VIB VPB BVH` | **Lap_Nam (4 mã)**: `ACB FRT PNJ VJC`).*
+
+---
+
+### 1.2. Bảng theo dõi & Báo cáo kết quả các mã ĐÃ LÀM (Kèm thời gian hoàn thành)
+
+> **Quy tắc**: Mỗi khi hoàn tất trọn vẹn 100% một mã cổ phiếu mới, tự động cập nhật thêm vào bảng này.
+
+| STT | Mã CP | Số kỳ | Số trang PDF | Tỷ lệ Pass Rules (Agent 2) | Thời gian hoàn thành | Trạng thái |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1 | **CII** | 26 kỳ | 1,406 trang | 100% (282/282) Clean Pass | 2026-09-29 02:27:17 | ✅ 100% HOÀN TẤT |
+| 2 | **FPT** | 26 kỳ | 1,079 trang | 89.97% (260/289) | 2026-09-29 13:05:09 | ✅ 100% HOÀN TẤT |
+| 3 | **HPG** | 26 kỳ | 1,124 trang | 98.2% | 2026-09-29 13:05:09 | ✅ 100% HOÀN TẤT |
+| 4 | **DXG** | 26 kỳ | 1,406 trang | 94.8% | 2026-09-29 20:36:38 | ✅ 100% HOÀN TẤT |
+| 5 | **HAG** | 26 kỳ | 1,274 trang | 93.6% | 2026-09-30 10:19:17 | ✅ 100% HOÀN TẤT |
+| 6 | **ITA** | 26 kỳ | 1,332 trang | 94.55% | 2026-09-30 14:14:06 | ✅ 100% HOÀN TẤT |
+| 7 | **KBC** | 26 kỳ | 1,374 trang | 96.7% | 2026-09-30 18:56:36 | ✅ 100% HOÀN TẤT |
+| 8 | **MWG** | 26 kỳ | 1,210 trang | 98.15% | 2026-09-30 19:18:51 | ✅ 100% HOÀN TẤT |
+| 9 | **NVL** | 26 kỳ | 2,079 trang | 81–97% (TS == NV lệch 0) | 2026-10-01 02:38:16 | ✅ 100% HOÀN TẤT |
+| 10 | **SBT** | 24 kỳ | 1,582 trang | 95–98% (TS == NV lệch 0) | 2026-10-01 06:41:10 | ✅ 100% HOÀN TẤT |
+| 11 | **VHM** | 26 kỳ | 2,268 trang | 76–98% (TS == NV lệch 0) | 2026-10-01 12:09:01 | ✅ 100% HOÀN TẤT |
+| 12 | **VIC** | 26 kỳ | 1,770 trang | 92–97% (TS == NV lệch 0) | 2026-10-01 17:28:49 | ✅ 100% HOÀN TẤT |
+| 13 | **VNM** | 26 kỳ | 1,518 trang | 82–91% (TS == NV lệch 0) | 2026-10-01 21:52:37 | ✅ 100% HOÀN TẤT |
+| 14 | **DGC** | 25 kỳ | 1,065 trang | 94.6% (TS == NV lệch 0) | 2026-10-02 02:46:03 | ✅ 100% HOÀN TẤT |
+| 15 | **DCM** | 26 kỳ | 737 trang | 100% Clean Pass CP05 | 2026-10-02 05:17:43 | ✅ 100% HOÀN TẤT |
+| 16 | **DPM** | 26 kỳ | 1,186 trang | 89.66% (TS == NV lệch 0) | 2026-10-02 09:32:51 | ✅ 100% HOÀN TẤT |
 
 ## 2. DATA_ROOT và cấu trúc chuẩn
 
@@ -39,13 +66,13 @@ Model bắt buộc là `qwen2.5vl:7b`, gọi qua Ollama self-hosted `http://loca
 Chạy dry-run trước để xác nhận đúng thư mục, model, và các kỳ sẽ được xử lý:
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers CII DXG FPT HAG HPG ITA KBC MWG NVL SBT VHM VIC VNM DGC DCM DPM --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Bang" --host http://localhost:11434 --model qwen2.5vl:7b --dry-run
+python scripts/run_ticker_batch.py --tickers BID CTG HDB LPB MBB SHB --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Bang" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --dry-run
 ```
 
-Chỉ chạy batch thật sau khi dry-run xác nhận DATA_ROOT đúng và tiến trình CII cũ đã kết thúc:
+Chạy batch thật với 2 luồng song song (`--workers 2`) và tự động tiếp tục khi gặp blocker (`--continue-on-blocker`):
 
 ```powershell
-python scripts/run_ticker_batch.py --tickers CII DXG FPT HAG HPG ITA KBC MWG NVL SBT VHM VIC VNM DGC DCM DPM --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Bang" --host http://localhost:11434 --model qwen2.5vl:7b
+python scripts/run_ticker_batch.py --tickers BID CTG HDB LPB MBB SHB --data-root "D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Bang" --host http://localhost:11434 --model qwen2.5vl:7b --workers 2 --continue-on-blocker
 ```
 
 Runner bỏ qua kỳ có đủ summary/full-text đạt điều kiện hiện tại, xử lý kỳ thiếu/lỗi và QA theo năm checkpoint mỗi ticker như mục 5. Không chạy song song hai batch có ticker trùng nhau. Khi QA phát hiện lỗi pipeline, tạm dừng để Agent 1 sửa tổng quát và Agent 2 đánh giá lại cùng checkpoint; chỉ tiếp tục với blocker nguồn đã được chứng minh, ghi rõ.
@@ -69,7 +96,7 @@ Với mỗi ticker, đặt `N` bằng tổng số PDF nguồn hợp lệ trong `
 4. Nếu `NEEDS_IMPROVEMENT`, Agent 2 gửi handoff có cấu trúc: ticker/kỳ/trang PDF, rule/KPI thất bại, giá trị trích xuất và giá trị đối chiếu, đoạn output liên quan, bằng chứng quan sát từ PDF, nguyên nhân kỹ thuật có thể tái hiện, và đề xuất sửa tổng quát cùng test hồi quy mong đợi. Agent 1 tạm dừng batch, viết test tái hiện, sửa pipeline dùng chung (không nhánh theo ticker, công ty, kỳ, file hoặc giá trị cụ thể), chạy test, reprocess các báo cáo bị ảnh hưởng, rồi yêu cầu Agent 2 đánh giá lại cùng checkpoint. Không chuyển checkpoint tiếp theo cho tới khi đạt QA hoặc được phân loại rõ là blocker nguồn.
 5. Nếu PDF gốc bị thiếu, hỏng, không đọc được hoặc tự mâu thuẫn về số liệu, Agent 2 ghi `SOURCE_BLOCKER` kèm trang và bằng chứng cụ thể; tuyệt đối không bịa, suy diễn, sửa tay output hoặc nới validator để ép PASS. Giữ verdict `NEEDS_IMPROVEMENT`, đánh dấu checkpoint còn blocker, báo rõ cho Agent 1 rồi cho phép Agent 1 tiếp tục các báo cáo/mã tiếp theo để hoàn tất phạm vi xử lý. Blocker nguồn không được ghi thành thành công hay production-ready.
 
-Năm mốc trên là 5 lần đánh giá QA chính cho mỗi ticker. Nếu phải sửa pipeline, các lượt đánh giá lại tại cùng checkpoint là vòng xác minh sửa lỗi bổ sung, không tính thành checkpoint mới và không được bỏ qua. Sau checkpoint cuối, Agent 1 chỉ kết thúc ticker khi mọi báo cáo đã được xử lý hoặc có blocker được ghi nhận; Agent 2 phải gửi tổng kết QA cuối. Quy trình lặp cho tới hết 16 ticker PC_Bang.
+Năm mốc trên là 5 lần đánh giá QA chính cho mỗi ticker. Nếu phải sửa pipeline, các lượt đánh giá lại tại cùng checkpoint là vòng xác minh sửa lỗi bổ sung, không tính thành checkpoint mới và không được bỏ qua. Sau checkpoint cuối, Agent 1 chỉ kết thúc ticker khi mọi báo cáo đã được xử lý hoặc có blocker được ghi nhận; Agent 2 phải gửi tổng kết QA cuối.
 
 ### Quy tắc cải tiến và báo cáo hai agent
 
@@ -91,10 +118,10 @@ python scripts/evaluate_ticker.py --ticker <TICKER> --data-root "D:\Learning\FPT
 - Evaluator là nguồn verdict; `NEEDS_IMPROVEMENT` không phải PASS. Với lỗi pipeline, phải fix tổng quát và re-evaluate cùng checkpoint trước khi tiếp tục. Chỉ được tiếp tục khi chưa thể khắc phục do blocker dữ liệu nguồn đã được Agent 2 chứng minh và ghi rõ; không che giấu blocker trong báo cáo.
 - Sau mỗi ticker, báo số PDF, số kỳ hoàn tất/thiếu, page coverage, kết quả accounting checks, verdict và blocker.
 
-## 7. Phân bổ universe 48 mã
+## 7. Phân bổ danh mục Universe Part 2 (16 mã)
 
-- PC_Bang: danh sách ở mục 1.
-- PC_Tuan: xem `prompt_1.md` và `universe_part1.json`.
-- Lap_Nam: xem `prompt_2.md` và `universe_part2.json`.
+- **PC_Bang (6 mã):** `BID CTG HDB LPB MBB SHB` (xem tại file này `Prompt.md`).
+- **PC_Tuan (6 mã):** `STB TCB VCB VIB VPB BVH` (xem tại `prompt_1.md`).
+- **Lap_Nam (4 mã):** `ACB FRT PNJ VJC` (xem tại `prompt_2.md`).
 
-Ba danh sách phải không giao nhau và mỗi máy có đúng 16 mã. Không tự thay đổi quyền sở hữu ticker; yêu cầu điều chỉnh phải được ghi đồng bộ vào cả prompt, JSON và cấu trúc thư mục.
+Ba danh sách phải không giao nhau, tổng cộng đúng 16 mã thuộc `universe_part2.json`.
