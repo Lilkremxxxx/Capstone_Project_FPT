@@ -124,6 +124,7 @@ def export_train_ready_dataset():
     # 6. Map Enrichments from df_news (Cluster info, summaries, pre-market, source tier)
     df_useful["summary_vi"] = df_useful["article_id"].map(df_news["summary_vi"])
     df_useful["summary_en"] = df_useful["article_id"].map(df_news["summary_en"])
+    df_useful["relevance_scope"] = df_useful["article_id"].map(df_news["relevance_scope"]) if "relevance_scope" in df_news.columns else "company_specific"
     df_useful["cluster_id"] = df_useful["article_id"].map(df_news["cluster_id"])
     df_useful["cluster_size"] = df_useful["article_id"].map(df_news["cluster_size"])
     df_useful["media_burst_flag"] = df_useful["article_id"].map(df_news["media_burst_flag"])
@@ -145,7 +146,7 @@ def export_train_ready_dataset():
     df_useful["text_summary_en"] = [p[3] for p in en_parsed]
 
     # 8. Reorder Columns for Optimal Machine Learning / DataLoader Access
-    id_cols = ["article_id", "ticker", "publish_time", "date", "source", "url", "title"]
+    id_cols = ["article_id", "ticker", "relevance_scope", "publish_time", "date", "source", "url", "title"]
     clean_text_cols = [
         "text_summary_vi", "text_summary_en", 
         "sum_event_vi", "sum_context_vi", "sum_transmission_vi",

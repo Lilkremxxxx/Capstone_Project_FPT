@@ -32,13 +32,13 @@ OUT_PARQUET = DATA_DIR / "news_links.parquet"
 # Brand-name alias map for CafeF search
 BRAND_ALIASES: Dict[str, List[str]] = {
     "VCB": ["Vietcombank"], "BID": ["BIDV"], "CTG": ["VietinBank"],
-    "TCB": ["Techcombank"], "MBB": ["MB Bank", "Quân đội"], "ACB": ["Á Châu"],
+    "TCB": ["Techcombank"], "MBB": ["MB Bank", "Quân đội"], "ACB": ["Ngân hàng TMCP Á Châu", "Ngân hàng Á Châu"],
     "VPB": ["VPBank"], "HDB": ["HDBank"], "STB": ["Sacombank"], "VIB": [],
     "SHB": ["Sài Gòn Hà Nội"], "LPB": ["LPBank", "LienVietPostBank"],
     "VHM": ["Vinhomes"], "VIC": ["Vingroup"], "VRE": ["Vincom Retail"],
     "KDH": ["Khang Điền"], "PDR": ["Phát Đạt"], "DXG": ["Đất Xanh"], "KBC": ["Kinh Bắc"],
     "HPG": ["Hòa Phát"], "HSG": ["Hoa Sen"], "NKG": ["Nam Kim"],
-    "FPT": ["FPT Corporation"], "MWG": ["Thế Giới Di Động"], "FRT": ["FPT Retail"], "PNJ": ["Phú Nhuận"],
+    "FPT": ["FPT Corporation"], "MWG": ["Thế Giới Di Động"], "FRT": ["FPT Retail"], "PNJ": ["Vàng bạc Đá quý Phú Nhuận", "Vàng Phú Nhuận"],
     "VNM": ["Vinamilk"], "MSN": ["Masan"], "SAB": ["Sabeco"],
     "GAS": ["PV GAS", "PVGas"], "PLX": ["Petrolimex"], "POW": ["PV Power"], "PVD": ["PV Drilling"],
     "DGC": ["Đức Giang"], "DCM": ["Đạm Cà Mau"], "DPM": ["Đạm Phú Mỹ"],
@@ -121,6 +121,17 @@ def crawl_cafef_ticker(ticker: str, max_pages: int = 22, alias_pages: int = 40) 
                     if is_ticker:
                         pat = r"\b" + re.escape(ticker) + r"\b"
                         if not (re.search(pat, title.upper()) or re.search(pat, sapo_text.upper())):
+                            continue
+                    else:
+                        combined_text = (title + " " + sapo_text).lower()
+                        # Strict negative blacklist to reject common false positives
+                        if ticker == "ACB" and any(bad in combined_text for bad in ["châu á", "hòn ngọc á châu", "nguyên liệu á châu", "vua hài"]):
+                            continue
+                        if ticker == "PNJ" and any(bad in combined_text for bad in ["quận phú nhuận", "q. phú nhuận", "ubnd quận"]):
+                            continue
+                        pat_ticker = r"\b" + re.escape(ticker) + r"\b"
+                        pat_query = r"\b" + re.escape(query.strip()) + r"\b"
+                        if not (re.search(pat_ticker, title.upper()) or re.search(pat_query, combined_text, re.I)):
                             continue
 
                     seen_urls.add(link)

@@ -115,7 +115,11 @@ QUY TẮC BẮT BUỘC:
    - "operational_expansion": Khởi công dự án mới, ký kết hợp đồng thương mại lớn, mở rộng nhà máy.
    - "administrative": Thủ tục hành chính, thay đổi địa chỉ phòng GD, thông báo họp, vinh danh PR (thường is_useful=false).
    - "other": Tin khác không thuộc các nhóm trên.
-4. 'numerical_features' (RAW SCALARS CHO MLP/TABULAR):
+4. 'relevance_scope': BẮT BUỘC chọn 1 trong 3 nhãn sau:
+   - "company_specific": Tin tức tập trung trực tiếp và riêng biệt vào chính mã cổ phiếu / doanh nghiệp mục tiêu.
+   - "sector": Báo cáo phân tích toàn ngành, số liệu tổng hợp đa ngân hàng / đa doanh nghiệp cùng ngành (ví dụ: NIM toàn ngành, CASA 28 ngân hàng, nợ xấu hệ thống).
+   - "macro": Tin tức chính sách vĩ mô, lãi suất điều hành NHNN, tỷ giá, CPI, GDP tác động đến toàn thị trường.
+5. 'numerical_features' (RAW SCALARS CHO MLP/TABULAR):
    Trích xuất các con số định lượng thô (dạng số float/int, nếu không có để null) để tránh hiện tượng vỡ token (BPE fragmentation):
    - "shares_volume": Số lượng cổ phiếu (đăng ký mua/bán, phát hành, thưởng... dạng số).
    - "deal_value_vnd": Tổng giá trị giao dịch / chia cổ tức / dự án tính bằng VNĐ (dạng số).
@@ -130,12 +134,19 @@ QUY TẮC BẮT BUỘC:
    - "yoy_growth_pct": Tốc độ tăng trưởng so với cùng kỳ (% float, ví dụ 17.5).
    - "record_date": Ngày đăng ký cuối cùng (ĐKCC) định dạng "YYYY-MM-DD" (nếu có, không có thì null).
    - "ex_rights_date": Ngày giao dịch không hưởng quyền (GDKHQ) định dạng "YYYY-MM-DD" (nếu có, không có thì null).
-5. 'author': Tên tác giả / phóng viên nếu có ở cuối hoặc đầu bài viết (ví dụ: 'Minh An', 'Hoàng Giang', 'Thu Hương'). Nếu không có tên cụ thể thì để null.
-6. 'summary_vi' (FORMAT B - 3 KHÍA CẠNH, BẮT BUỘC CHO MỌI BÀI BÁO KỂ CẢ KHI is_useful=false):
+6. 'author': Tên tác giả / phóng viên nếu có ở cuối hoặc đầu bài viết (ví dụ: 'Minh An', 'Hoàng Giang', 'Thu Hương'). Nếu không có tên cụ thể thì để null.
+7. 'summary_vi' (FORMAT B - 3 KHÍA CẠNH, BẮT BUỘC CHO MỌI BÀI BÁO KỂ CẢ KHI is_useful=false):
    - 'su_kien_va_thuc_the': Thực thể chính (Doanh nghiệp, tên cá nhân lãnh đạo/cổ đông liên quan kèm thân thế/chức vụ/tỷ lệ sở hữu). Nêu rõ sự việc diễn ra kèm toàn bộ số liệu định lượng (nếu có). Với tin thủ tục/PR/reject, nêu rõ nội dung văn bản, danh hiệu hoặc sự kiện hành chính được đề cập. Tuyệt đối không làm tròn bừa bãi.
    - 'sac_thai_chien_luoc': Động cơ, bối cảnh thực tế đằng sau. Với tin hữu ích: bối cảnh chiến lược, cơ cấu danh mục, bổ sung vốn lưu động, mở rộng kinh doanh... Với tin bị reject: nêu rõ bản chất là hoạt động tuân thủ quy chế định kỳ, quản trị hành chính thông thường hoặc truyền thông thương hiệu, không phản ánh chuyển biến chiến lược kinh doanh cốt lõi. 100% bám sát bài báo, TUYỆT ĐỐI KHÔNG tự suy đoán, KHÔNG chém gió nhận định cá nhân.
    - 'kenh_truyen_dan_thi_truong': Kênh tác động cụ thể. Với tin hữu ích: thay đổi cơ cấu cổ đông, áp lực cung cầu ngắn hạn trên sàn, pha loãng, dòng tiền kinh doanh... Với tin bị reject: ghi rõ không có kênh truyền dẫn tác động trực tiếp hay trọng yếu lên định giá, dòng tiền hay cung cầu cổ phiếu trên thị trường.
-7. 'summary_en': Dịch chính xác 3 khía cạnh trên sang tiếng Anh (event_and_entities, strategic_context, market_transmission_channel).
+   * QUY TẮC BẢO THỦ ĐỐI VỚI BÀI BÁO NGẮN / CÔNG BỐ THÔNG TIN NGHÈO THÔNG TIN (< 150 TỪ): TUYỆT ĐỐI KHÔNG tự suy diễn mở rộng ra sức khỏe tài chính toàn diện, quản trị thanh khoản xuất sắc hay niềm tin nhà đầu tư. Chỉ ghi nhận chính xác sự việc thực tế phát sinh và ghi rõ "bài viết không cung cấp đủ dữ liệu để đánh giá cấu trúc vốn hay sức khỏe tài chính toàn diện".
+8. 'summary_en': Dịch chính xác 3 khía cạnh trên sang tiếng Anh (event_and_entities, strategic_context, market_transmission_channel).
+   * QUY TẮC BẮT BUỘC VỀ ĐƠN VỊ TIỀN TỆ KHI DỊCH SANG EN:
+     - triệu VNĐ -> million VND (10^6)
+     - tỷ VNĐ -> billion VND (10^9)
+     - nghìn tỷ / ngàn tỷ VNĐ -> trillion VND (10^12)
+     - triệu tỷ VNĐ -> quadrillion VND (10^15)
+     TUYỆT ĐỐI KHÔNG dịch "triệu tỷ" thành "trillion" (sai lệch 1.000 lần!).
 
 YÊU CẦU BATCH PROCESSING:
 Bạn nhận được danh sách nhiều bài báo được đánh số [BÀI BÁO 1], [BÀI BÁO 2]... kèm 'article_id'.
@@ -149,6 +160,7 @@ Nhiệm vụ: Trích xuất và tóm tắt Format B ĐẦY ĐỦ CHO TỪNG BÀI
       "is_useful": bool,
       "rejection_reason": str,
       "catalyst_type": str,
+      "relevance_scope": str,
       "numerical_features": {
         "shares_volume": float or null,
         "deal_value_vnd": float or null,

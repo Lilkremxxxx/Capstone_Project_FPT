@@ -32,38 +32,188 @@ import numpy as np
 # 1. CONTENT NORMALIZER & BOILERPLATE REMOVAL (ANTI-SEMANTIC CONTAMINATION)
 # -----------------------------------------------------------------------------
 
+# Known recurring sidebar headlines crawled from Vietstock / CafeF recommendation widgets
+KNOWN_SIDEBAR_HEADLINES = [
+    "Đại gia JC&C tổ chức đại hội bất thường",
+    "Ngành bia Việt Nam khởi sắc",
+    "Vì sao kiểm toán nghi ngờ khả năng hoạt động liên tục của Đại Thiên Lộc",
+    "Chi phí hoạt động gia tăng, Phú Hưng Life báo lỗ",
+    "Dow Jones giảm 3 phiên liên tiếp",
+    "Giá dầu rút khỏi đỉnh trong phiên",
+    "Ba cổ phiếu ngân hàng vào MSCI",
+    "Quỹ ETF NAV hơn 13 ngàn tỷ sẽ mua mạnh",
+    "SACOMBANK CARE - Hoạch định",
+    "VIB 30 năm: Từ số hóa giao dịch",
+    "Chủ tịch bị bắt, Dược Bảo Châu kinh doanh ra sao",
+    "Chủ thương hiệu thuốc ho Bổ phế",
+    "Quản lý kỳ vọng nhà đầu tư: Yếu tố then chốt",
+    "Công ty nông nghiệp của ông Trần Bá Dương còn lỗ",
+    "THACO lãi gần 5.5 ngàn tỷ",
+    "Chủ điện mặt trời Hồng Liêm 3 báo lãi",
+    "TNR Holdings Việt Nam chi hơn 546 tỷ trả lãi",
+    "DFC chốt quyền cổ tức tiền mặt",
+    "VNECO4 vỡ kế hoạch phát hành riêng lẻ",
+    "Vốn chủ âm gần 5.8 ngàn tỷ, kiểm toán nghi ngờ",
+    "Kinh tế khó khăn, công ty thời trang của gia đình ông Jonathan",
+    "Doanh nghiệp du lịch vẫn khó trong quý 2",
+    "Ngành nước quý 2: Nhiều đơn vị bứt phá",
+    "Nhịp đập Thị trường",
+]
+
+def prune_enumerated_listings(lines: List[str], max_items: int = 8) -> List[str]:
+    """Prunes massive directory lists (e.g. IR Awards 459 companies) where individual tickers appear once."""
+    company_line_pat = re.compile(r"(\((?:HOSE|HNX|UPCoM):\s*[A-Z0-9]+\)|^(?:CTCP|Ngân hàng|Tổng công ty|Tập đoàn)\b)", re.I)
+    new_lines = []
+    current_list_block = []
+
+    for l in lines:
+        if company_line_pat.search(l) and len(l) < 130:
+            current_list_block.append(l)
+        else:
+            if len(current_list_block) > max_items:
+                new_lines.extend(current_list_block[:3])
+                new_lines.append(f"[... Đã lược bớt danh sách {len(current_list_block) - 4} doanh nghiệp niêm yết ...]")
+                new_lines.append(current_list_block[-1])
+            else:
+                new_lines.extend(current_list_block)
+            current_list_block = []
+            new_lines.append(l)
+
+    if len(current_list_block) > max_items:
+        new_lines.extend(current_list_block[:3])
+        new_lines.append(f"[... Đã lược bớt danh sách {len(current_list_block) - 4} doanh nghiệp niêm yết ...]")
+        new_lines.append(current_list_block[-1])
+    else:
+        new_lines.extend(current_list_block)
+
+    return new_lines
+
+
 def clean_article_content(text: str, ticker: str = "", title: str = "") -> str:
     """
-    Cleans raw crawled article text by stripping sidebar junk, related news,
-    embedded event listings, and trailing date stamps.
+    Cleans raw crawled article text by:
+    1. Truncating explicit related news / sidebar headings.
+    2. Truncating trailing headline + timestamp widgets (Vietstock/CafeF sidebars).
+    3. Pruning known recurring sidebar headlines.
+    4. Deduplicating pull-quotes repeating body sentences.
+    5. Pruning massive enumerated directories (IR Awards).
     """
     if not text or not isinstance(text, str):
         return ""
 
     cleaned = text
 
-    # Truncate at explicit related news or sidebar section headings
+    # 1. Truncate at explicit related news or sidebar section headings
     cut_patterns = [
-        r"\n\s*(?:Tin liên quan|Bài viết liên quan|Tin cùng chuyên mục|Sự kiện liên quan|Xem thêm|Đọc thêm|CÓ THỂ BẠN QUAN TÂM|TIN CÙNG CHUYÊN MỤC)[\s:]*\n.*",
+        r"\n\s*(?:Tin liên quan|Bài viết liên quan|Tin cùng chuyên mục|Sự kiện liên quan|Xem thêm|Đọc thêm|CÓ THỂ BẠN QUAN TÂM|TIN CÙNG CHUYÊN MỤC|CÁC TIN KHÁC|TIN MỚI NHẤT|TIN NỔI BẬT)[\s:]*\n.*",
         r"\n\s*ĐHĐCĐ thường niên \d{4}\s*\n\s*ĐHĐCĐ\s+[A-Z0-9]{3,5}:.*",
         r"\n\s*[A-Z0-9]{3,5}:\s+.*\n\s*\d{1,2}/\d{1,2}\s+\d{1,2}:\d{1,2}.*",
+        r"\n\s*Link bài gốcLấy link!.*",
+        r"\n\s*Theo Trí Thức Trẻ.*",
+        r"\n\s*Bộ phận Phân tích Kỹ thuật, Phòng Tư vấn Vietstock.*",
     ]
     for pat in cut_patterns:
         cleaned = re.sub(pat, "", cleaned, flags=re.IGNORECASE | re.DOTALL)
 
-    # Filter out standalone lines that look like date stamps: e.g. "27/12 10:09"
+    # 2. Truncate trailing sequence of headline + timestamp (Vietstock/CafeF widgets)
+    time_stamp_regex = r"(?:\d{1,2}/\d{1,2}\s+\d{1,2}:\d{1,2}|\d+\s+(?:giờ|phút|ngày)\s+trước|\d{1,2}/\d{1,2}/\d{4})"
+    trailing_block_pat = rf"\n+([^\n.?!]{{10,250}})\n+\s*{time_stamp_regex}\b.*$"
+    for _ in range(5):
+        m = re.search(trailing_block_pat, cleaned, flags=re.DOTALL)
+        if m:
+            cleaned = cleaned[:m.start()].strip()
+        else:
+            break
+
+    # 3. Truncate known recurring sidebar headlines if they survived
+    for junk in KNOWN_SIDEBAR_HEADLINES:
+        if junk in cleaned:
+            cleaned = cleaned.split(junk)[0].strip()
+
+    # 4. Filter out standalone lines that look like date stamps or relative time
     lines = cleaned.split("\n")
     clean_lines = []
     for line in lines:
         line_s = line.strip()
-        # Drop standalone timestamps from Vietstock / CafeF sidebars
         if re.match(r"^\d{1,2}/\d{1,2}\s+\d{1,2}:\d{1,2}$", line_s):
             continue
-        clean_lines.append(line)
+        if re.match(r"^\d+\s+(?:giờ|phút|ngày)\s+trước$", line_s):
+            continue
+        clean_lines.append(line_s)
+
+    # 5. Prune huge enumerated lists (e.g. IR Awards)
+    clean_lines = prune_enumerated_listings(clean_lines)
+
+    # 6. Deduplicate pull-quotes (quotation blocks that repeat earlier body sentences)
+    deduped_lines = []
+    for l in clean_lines:
+        if not l:
+            deduped_lines.append("")
+            continue
+        is_quote = l.startswith(('\"', '“', '‘', '«'))
+        clean_l = l.strip('\"“”\'«» .').strip()
+        is_dup = False
+        if is_quote and len(clean_l) > 20:
+            for prev in deduped_lines:
+                prev_clean = prev.strip('\"“”\'«» .').strip()
+                if clean_l == prev_clean or clean_l in prev_clean or prev_clean in clean_l:
+                    is_dup = True
+                    break
+                t1 = set(clean_l.lower().split())
+                t2 = set(prev_clean.lower().split())
+                if len(t1) > 5 and len(t1 & t2) / len(t1) > 0.8:
+                    is_dup = True
+                    break
+        if not is_dup:
+            deduped_lines.append(l)
 
     # Normalize excessive blank lines
-    res = re.sub(r"\n{3,}", "\n\n", "\n".join(clean_lines)).strip()
+    res = re.sub(r"\n{3,}", "\n\n", "\n".join(deduped_lines)).strip()
     return res
+
+
+def classify_relevance_scope(
+    ticker: str,
+    title: str,
+    content: str = "",
+    catalyst_type: str = ""
+) -> str:
+    """
+    Classifies an article into:
+    - 'company_specific': Firm-level news directly focused on the ticker.
+    - 'sector': Industry-wide, system-wide, or multi-bank peer news.
+    - 'macro': Macroeconomic indicators, central bank policies, systemic regulations.
+    """
+    t_clean = (ticker or "").strip().upper()
+    title_str = (title or "").strip()
+    title_lower = title_str.lower()
+    title_upper = title_str.upper()
+
+    # 1. Macro indicators
+    macro_kws = [
+        "kinh tế vĩ mô", "ngân hàng nhà nước", "chính sách tiền tệ",
+        "lạm phát", "gdp", "cpi", "tỷ giá trung tâm", "fed",
+        "lãi suất điều hành", "vn-index", "chỉ số giá tiêu dùng"
+    ]
+    if any(k in title_lower for k in macro_kws) and (not t_clean or not re.search(rf"\b{t_clean}\b", title_upper)):
+        return "macro"
+
+    # 2. Sector / Industry indicators
+    sector_kws = [
+        "toàn ngành", "các ngân hàng", "28 ngân hàng", "29 ngân hàng",
+        "ngành thép", "ngành ngân hàng", "ngành bđs", "nhóm ngân hàng",
+        "hệ thống ngân hàng", "ngành bán lẻ", "toàn hệ thống",
+        "nợ xấu ngân hàng", "nim ngân hàng", "casa ngân hàng",
+        "các doanh nghiệp thép", "các công ty chứng khoán"
+    ]
+    if any(k in title_lower for k in sector_kws) and (not t_clean or not re.search(rf"\b{t_clean}\b", title_upper)):
+        return "sector"
+
+    if catalyst_type == "macro_industry" and (not t_clean or not re.search(rf"\b{t_clean}\b", title_upper)):
+        return "sector"
+
+    # 3. Company Specific default for ticker-matched articles
+    return "company_specific"
 
 
 # -----------------------------------------------------------------------------
@@ -668,12 +818,16 @@ def enrich_single_article(
     author_val = extract_author(raw_content, source_val)
     pub_date_val = pub_time[:10] if len(pub_time) >= 10 else causal_time.get("t0_date", "")
 
+    # 7. Relevance Scope (company_specific vs sector vs macro)
+    scope_val = classify_relevance_scope(ticker, title, cleaned_content, catalyst_type)
+
     # Return Frozen ML Schema
     return {
         "news": {
             "article_id": raw_article.get("index"),
             "ticker": ticker,
             "title": title,
+            "relevance_scope": scope_val,
             "publish_time": pub_time,
             "date": pub_date_val,
             "author": author_val,
@@ -691,6 +845,7 @@ def enrich_single_article(
             "metadata": {
                 "raw_content_length": len(raw_content),
                 "cleaned_content_length": len(cleaned_content),
+                "relevance_scope": scope_val,
                 "is_useful": is_useful,
                 "rejection_reason": raw_article.get("rejection_reason", "")
             }
