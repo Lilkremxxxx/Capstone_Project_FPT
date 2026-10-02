@@ -52,6 +52,9 @@ def update_master_parquet():
     df_en["rejection_reason"] = df_en["article_id"].map(df_news["rejection_reason"]).fillna("")
     df_en["summary_vi"] = df_en["article_id"].map(df_news["summary_vi"])
     df_en["summary_en"] = df_en["article_id"].map(df_news["summary_en"])
+    df_en["content"] = df_en["article_id"].map(df_news["content"]).fillna(df_en["content"])
+    df_en["catalyst_type"] = df_en["article_id"].map(df_news["catalyst_type"]).fillna("other")
+    df_en["relevance_scope"] = df_en["article_id"].map(df_news["relevance_scope"]).fillna("company_specific")
     df_en["cluster_id"] = df_en["article_id"].map(df_news["cluster_id"])
     df_en["cluster_size"] = df_en["article_id"].map(df_news["cluster_size"])
     df_en["media_burst_flag"] = df_en["article_id"].map(df_news["media_burst_flag"])
@@ -59,78 +62,83 @@ def update_master_parquet():
     df_en["source_tier_score"] = df_en["article_id"].map(df_news["source_tier_score"])
 
     # 2. Extract and Flatten Provenance Spans
-    logging.info("Flattening financial features and missingness masks...")
-    target_spans = [
-        ("net_profit_vnd", "feat_net_profit_vnd", "mask_net_profit"),
-        ("revenue_vnd", "feat_revenue_vnd", "mask_revenue"),
-        ("pre_tax_profit_vnd", "feat_pre_tax_profit_vnd", "mask_pre_tax_profit"),
-        ("yoy_growth_pct", "feat_yoy_growth_pct", "mask_yoy_growth"),
-        ("cash_dividend_pct", "feat_cash_dividend_pct", "mask_cash_dividend"),
-        ("stock_dividend_pct", "feat_stock_dividend_pct", "mask_stock_dividend"),
-        ("shares_volume", "feat_shares_volume", "mask_shares_volume"),
-        ("deal_value_vnd", "feat_deal_value_vnd", "mask_deal_value"),
-        ("ownership_pct_target", "feat_ownership_pct_target", "mask_ownership_pct_target"),
-        ("ownership_pct_change", "feat_ownership_pct_change", "mask_ownership_pct_change"),
-    ]
+    if "feat_net_profit_vnd" not in df_en.columns:
+        logging.info("Flattening financial features and missingness masks...")
+        target_spans = [
+            ("net_profit_vnd", "feat_net_profit_vnd", "mask_net_profit"),
+            ("revenue_vnd", "feat_revenue_vnd", "mask_revenue"),
+            ("pre_tax_profit_vnd", "feat_pre_tax_profit_vnd", "mask_pre_tax_profit"),
+            ("yoy_growth_pct", "feat_yoy_growth_pct", "mask_yoy_growth"),
+            ("cash_dividend_pct", "feat_cash_dividend_pct", "mask_cash_dividend"),
+            ("stock_dividend_pct", "feat_stock_dividend_pct", "mask_stock_dividend"),
+            ("shares_volume", "feat_shares_volume", "mask_shares_volume"),
+            ("deal_value_vnd", "feat_deal_value_vnd", "mask_deal_value"),
+            ("ownership_pct_target", "feat_ownership_pct_target", "mask_ownership_pct_target"),
+            ("ownership_pct_change", "feat_ownership_pct_change", "mask_ownership_pct_change"),
+        ]
 
-    for raw_k, feat_col, mask_col in target_spans:
-        vals = []
-        masks = []
-        for span_dict in df_en["provenance_spans"]:
-            if isinstance(span_dict, dict) and raw_k in span_dict and span_dict[raw_k] is not None:
-                item = span_dict[raw_k]
-                v = item.get("value") if isinstance(item, dict) else item
-                if v is not None and not pd.isna(v):
-                    vals.append(float(v))
-                    masks.append(1)
+        for raw_k, feat_col, mask_col in target_spans:
+            vals = []
+            masks = []
+            for item_raw in df_en["provenance_spans"]:
+                span_dict = json.loads(item_raw) if isinstance(item_raw, str) else item_raw
+                if isinstance(span_dict, dict) and raw_k in span_dict and span_dict[raw_k] is not None:
+                    item = span_dict[raw_k]
+                    v = item.get("value") if isinstance(item, dict) else item
+                    if v is not None and not pd.isna(v):
+                        vals.append(float(v))
+                        masks.append(1)
+                    else:
+                        vals.append(0.0)
+                        masks.append(0)
                 else:
                     vals.append(0.0)
                     masks.append(0)
-            else:
-                vals.append(0.0)
-                masks.append(0)
-        df_en[feat_col] = vals
-        df_en[mask_col] = masks
+            df_en[feat_col] = vals
+            df_en[mask_col] = masks
 
     # 3. Extract and Flatten Technical Context
-    logging.info("Flattening technical indicators...")
-    tech_keys = [
-        "return_1d_pct", "return_5d_pct", "return_20d_pct",
-        "rsi_14", "vol_ratio_20d", "price_vs_sma20_pct",
-        "volatility_20d", "beta_60d"
-    ]
-    ohlcv_keys = ["open", "high", "low", "close", "volume"]
+    if "tech_return_1d_pct" not in df_en.columns:
+        logging.info("Flattening technical indicators...")
+        tech_keys = [
+            "return_1d_pct", "return_5d_pct", "return_20d_pct",
+            "rsi_14", "vol_ratio_20d", "price_vs_sma20_pct",
+            "volatility_20d", "beta_60d"
+        ]
+        ohlcv_keys = ["open", "high", "low", "close", "volume"]
 
-    for k in tech_keys:
-        col_name = f"tech_{k}"
-        df_en[col_name] = df_en["market_context"].apply(
-            lambda x: x.get("technical_features", {}).get(k) if isinstance(x, dict) and isinstance(x.get("technical_features"), dict) else np.nan
-        )
+        for k in tech_keys:
+            col_name = f"tech_{k}"
+            df_en[col_name] = df_en["market_context"].apply(
+                lambda x: (json.loads(x) if isinstance(x, str) else x).get("technical_features", {}).get(k) if isinstance(x, (dict, str)) else np.nan
+            )
 
-    for k in ohlcv_keys:
-        col_name = f"tech_ohlcv_{k}"
-        df_en[col_name] = df_en["market_context"].apply(
-            lambda x: x.get("ohlcv", {}).get(k) if isinstance(x, dict) and isinstance(x.get("ohlcv"), dict) else np.nan
-        )
+        for k in ohlcv_keys:
+            col_name = f"tech_ohlcv_{k}"
+            df_en[col_name] = df_en["market_context"].apply(
+                lambda x: (json.loads(x) if isinstance(x, str) else x).get("ohlcv", {}).get(k) if isinstance(x, (dict, str)) else np.nan
+            )
 
     # 4. Extract and Flatten Targets
-    logging.info("Flattening targets and labels...")
-    label_keys = [
-        "forward_return_1d", "forward_return_5d", "forward_return_20d",
-        "vnindex_return_5d", "excess_return_5d", "abnormal_return_5d",
-        "risk_adjusted_return_5d", "direction", "reaction_regime"
-    ]
-    for k in label_keys:
-        col_name = f"target_{k}"
-        df_en[col_name] = df_en["labels"].apply(
-            lambda x: x.get(k) if isinstance(x, dict) else None
-        )
+    if "target_forward_return_1d" not in df_en.columns:
+        logging.info("Flattening targets and labels...")
+        label_keys = [
+            "forward_return_1d", "forward_return_5d", "forward_return_20d",
+            "vnindex_return_5d", "excess_return_5d", "abnormal_return_5d",
+            "risk_adjusted_return_5d", "direction", "reaction_regime"
+        ]
+        for k in label_keys:
+            col_name = f"target_{k}"
+            df_en[col_name] = df_en["labels"].apply(
+                lambda x: (json.loads(x) if isinstance(x, str) else x).get(k) if isinstance(x, (dict, str)) else None
+            )
 
     # 5. Extract Impact Dimensions
-    for k in ["fundamental", "short_term_sentiment", "long_term_business"]:
-        df_en[f"dim_{k}"] = df_en["impact_dimensions"].apply(
-            lambda x: x.get(k) if isinstance(x, dict) else None
-        )
+    if "dim_fundamental" not in df_en.columns and "impact_dimensions" in df_en.columns:
+        for k in ["fundamental", "short_term_sentiment", "long_term_business"]:
+            df_en[f"dim_{k}"] = df_en["impact_dimensions"].apply(
+                lambda x: (json.loads(x) if isinstance(x, str) else x).get(k) if isinstance(x, (dict, str)) else None
+            )
 
     # 6. Parse Summaries
     logging.info("Parsing summaries into clean natural text...")
@@ -141,13 +149,40 @@ def update_master_parquet():
     df_en["text_summary_vi"] = [p[3] for p in vi_parsed]
 
     en_parsed = [parse_summary_json(s, lang="en") for s in df_en["summary_en"]]
-    df_en["sum_event_en"] = [p[0] for p in en_parsed]
-    df_en["sum_context_en"] = [p[1] for p in en_parsed]
-    df_en["sum_transmission_en"] = [p[2] for p in en_parsed]
-    df_en["text_summary_en"] = [p[3] for p in en_parsed]
+    raw_ev_en = [p[0] for p in en_parsed]
+    raw_ctx_en = [p[1] for p in en_parsed]
+    raw_trans_en = [p[2] for p in en_parsed]
 
-    # 7. Reorder Columns for Database / SQL Cleanliness
-    id_cols = ["article_id", "ticker", "is_useful", "rejection_reason", "publish_time", "date", "source", "url", "title"]
+    # Apply precision quadrillion fix on English summaries
+    import re
+    def _fix_quad(vi_text, en_text):
+        if not vi_text or not en_text:
+            return en_text
+        vi_matches = re.findall(r"(\d+(?:[.,]\d+)?)\s*triệu\s+tỷ", str(vi_text), flags=re.I)
+        res = str(en_text)
+        for num_str in vi_matches:
+            num_norm = num_str.replace(",", ".")
+            num_pat = re.escape(num_norm).replace(r"\.", r"[.,]")
+            pat = rf"\b({num_pat})\s*trillion\b"
+            res = re.sub(pat, r"\1 quadrillion", res, flags=re.I)
+        return res
+
+    vi_texts = df_en["summary_vi"].tolist()
+    fixed_ev = [_fix_quad(vi_texts[i], raw_ev_en[i]) for i in range(len(df_en))]
+    fixed_ctx = [_fix_quad(vi_texts[i], raw_ctx_en[i]) for i in range(len(df_en))]
+    fixed_trans = [_fix_quad(vi_texts[i], raw_trans_en[i]) for i in range(len(df_en))]
+
+    df_en["sum_event_en"] = fixed_ev
+    df_en["sum_context_en"] = fixed_ctx
+    df_en["sum_transmission_en"] = fixed_trans
+    df_en["text_summary_en"] = [" ".join([p for p in [fixed_ev[i], fixed_ctx[i], fixed_trans[i]] if p]).strip() for i in range(len(df_en))]
+
+    # 7. Reorder Columns for Database / SQL Cleanliness (EXACTLY 79 COLUMNS)
+    id_cols = [
+        "article_id", "ticker", "relevance_scope", "catalyst_type",
+        "is_useful", "rejection_reason", "publish_time", "date",
+        "source", "url", "title"
+    ]
     clean_text_cols = [
         "text_summary_vi", "text_summary_en", 
         "sum_event_vi", "sum_context_vi", "sum_transmission_vi",

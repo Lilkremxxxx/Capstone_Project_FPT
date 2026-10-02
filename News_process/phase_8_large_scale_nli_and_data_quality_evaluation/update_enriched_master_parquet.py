@@ -52,6 +52,9 @@ def update_master_parquet():
     df_en["rejection_reason"] = df_en["article_id"].map(df_news["rejection_reason"]).fillna("")
     df_en["summary_vi"] = df_en["article_id"].map(df_news["summary_vi"])
     df_en["summary_en"] = df_en["article_id"].map(df_news["summary_en"])
+    df_en["content"] = df_en["article_id"].map(df_news["content"]).fillna(df_en["content"])
+    df_en["catalyst_type"] = df_en["article_id"].map(df_news["catalyst_type"]).fillna("other")
+    df_en["relevance_scope"] = df_en["article_id"].map(df_news["relevance_scope"]).fillna("company_specific")
     df_en["cluster_id"] = df_en["article_id"].map(df_news["cluster_id"])
     df_en["cluster_size"] = df_en["article_id"].map(df_news["cluster_size"])
     df_en["media_burst_flag"] = df_en["article_id"].map(df_news["media_burst_flag"])
@@ -141,13 +144,40 @@ def update_master_parquet():
     df_en["text_summary_vi"] = [p[3] for p in vi_parsed]
 
     en_parsed = [parse_summary_json(s, lang="en") for s in df_en["summary_en"]]
-    df_en["sum_event_en"] = [p[0] for p in en_parsed]
-    df_en["sum_context_en"] = [p[1] for p in en_parsed]
-    df_en["sum_transmission_en"] = [p[2] for p in en_parsed]
-    df_en["text_summary_en"] = [p[3] for p in en_parsed]
+    raw_ev_en = [p[0] for p in en_parsed]
+    raw_ctx_en = [p[1] for p in en_parsed]
+    raw_trans_en = [p[2] for p in en_parsed]
 
-    # 7. Reorder Columns for Database / SQL Cleanliness
-    id_cols = ["article_id", "ticker", "is_useful", "rejection_reason", "publish_time", "date", "source", "url", "title"]
+    # Apply precision quadrillion fix on English summaries
+    import re
+    def _fix_quad(vi_text, en_text):
+        if not vi_text or not en_text:
+            return en_text
+        vi_matches = re.findall(r"(\d+(?:[.,]\d+)?)\s*triệu\s+tỷ", str(vi_text), flags=re.I)
+        res = str(en_text)
+        for num_str in vi_matches:
+            num_norm = num_str.replace(",", ".")
+            num_pat = re.escape(num_norm).replace(r"\.", r"[.,]")
+            pat = rf"\b({num_pat})\s*trillion\b"
+            res = re.sub(pat, r"\1 quadrillion", res, flags=re.I)
+        return res
+
+    vi_texts = df_en["summary_vi"].tolist()
+    fixed_ev = [_fix_quad(vi_texts[i], raw_ev_en[i]) for i in range(len(df_en))]
+    fixed_ctx = [_fix_quad(vi_texts[i], raw_ctx_en[i]) for i in range(len(df_en))]
+    fixed_trans = [_fix_quad(vi_texts[i], raw_trans_en[i]) for i in range(len(df_en))]
+
+    df_en["sum_event_en"] = fixed_ev
+    df_en["sum_context_en"] = fixed_ctx
+    df_en["sum_transmission_en"] = fixed_trans
+    df_en["text_summary_en"] = [" ".join([p for p in [fixed_ev[i], fixed_ctx[i], fixed_trans[i]] if p]).strip() for i in range(len(df_en))]
+
+    # 7. Reorder Columns for Database / SQL Cleanliness (EXACTLY 79 COLUMNS)
+    id_cols = [
+        "article_id", "ticker", "relevance_scope", "catalyst_type",
+        "is_useful", "rejection_reason", "publish_time", "date",
+        "source", "url", "title"
+    ]
     clean_text_cols = [
         "text_summary_vi", "text_summary_en", 
         "sum_event_vi", "sum_context_vi", "sum_transmission_vi",
