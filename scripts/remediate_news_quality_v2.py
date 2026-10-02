@@ -2,17 +2,32 @@
 """
 scripts/remediate_news_quality_v2.py
 --------------------------------------------------------------------------------
-Phase 2 Comprehensive Offline Quality Remediation Engine based on review.md.
+Phase 3 Deterministic Quality Remediation Engine based on updated review.md.
 
-Deterministic, zero-LLM-quota remediation addressing:
-1. Stale financial_mechanism & Repeated Title in content (ACB12512).
-2. Scalar/provenance extraction audit for deal_value_vnd (nullifies fee 5500, customer tax debts, celebrity wealth).
-3. Third-party incidental / custodian gate (banks executing tax deduction orders for customers).
-4. Relevance scope reconciliation: sets 'irrelevant' for entity mismatches (Châu Tinh Trì, AIG, Phú Nhuận).
-5. Synchronizes and standardizes all 3 parquet files:
-   - data/news.parquet (61,173 rows x 27 cols)
-   - data/enriched_news_v2.parquet (61,173 rows x 79 cols)
-   - data/train_ready_useful_news_v2.parquet (filtered useful rows x 79 cols)
+Implements the 3 Deterministic Validators:
+1. SCALAR_SEMANTIC_VALIDATOR:
+   - Money != automatically deal_value (strictly excludes fees, customer taxes, commodity prices, profits).
+   - EBT vs EAT Migration (Accounting Sanity):
+     * When provenance sentence says "trước thuế" or field was audited to pre_tax_profit_vnd:
+       Migrate key to provenance_spans["pre_tax_profit_vnd"].
+       Set feat_pre_tax_profit_vnd = val, mask_pre_tax_profit = 1.
+       Set feat_net_profit_vnd = 0.0, mask_net_profit = 0.
+       Set numerical_features["pre_tax_profit_vnd"] = val, net_profit_vnd = None.
+
+2. EVENT_SUBJECT_VALIDATOR:
+   - Target entity role classification (subject, intermediary, counterparty, mismatch).
+   - Bank as Intermediary/Custodian executing tax freeze on third parties -> is_useful=False, catalyst_type='administrative', relevance_scope='incidental_mention'.
+   - Bank as Counterparty (another company's board resolution borrowing at bank) -> is_useful=False, catalyst_type='administrative', relevance_scope='incidental_mention'.
+   - Ticker mismatch / collision (Châu Tinh Trì, AIG, Hòn Ngọc Á Châu, Phú Nhuận) -> is_useful=False, catalyst_type='administrative', relevance_scope='irrelevant'.
+   - Routine administrative bond registration filings (<300 chars, no financials) -> is_useful=False, catalyst_type='administrative', governance.administrative_filing.
+
+3. BACKFILL_CONSISTENCY_VALIDATOR:
+   - Atomic propagation: summary_vi -> sum_event_vi, sum_context_vi, sum_transmission_vi, text_summary_vi.
+   - financial_mechanism = f"{sum_context_vi} | {sum_transmission_vi}".strip(" |")
+   - grounded_evidence = np.array([sum_event_vi], dtype=object)
+   - summary_en -> sum_event_en, sum_context_en, sum_transmission_en, text_summary_en with quadrillion precision.
+   - Secondary catalysts audit: strip false "earnings.guidance_target" unless article contains genuine earnings guidance keywords.
+   - Synchronize dense features, masks, and metadata dict.
 --------------------------------------------------------------------------------
 """
 
@@ -36,7 +51,8 @@ from scripts.offline_enrichment_pipeline import (
     clean_article_content,
     classify_relevance_scope,
     is_obvious_ticker_leak_data,
-    is_third_party_custodian
+    is_third_party_custodian,
+    is_counterparty_lending_resolution
 )
 
 # -----------------------------------------------------------------------------
@@ -89,7 +105,7 @@ def parse_summary_json(json_str: str, lang: str = "vi") -> Tuple[str, str, str, 
     return ev, ctx, trans, full_text
 
 # -----------------------------------------------------------------------------
-# 2. DEAL VALUE AUDIT RULES
+# 2. VALIDATOR 1: SCALAR SEMANTIC VALIDATION RULES
 # -----------------------------------------------------------------------------
 
 DEAL_TRIGGERS = [
@@ -107,7 +123,8 @@ NON_DEAL_TRIGGERS = [
     "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền",
     "xử phạt", "phạt nguội", "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg",
     "vé máy bay", "săn vé", "giá vé", "khối tài sản", "tài sản của", "người giàu", "châu tinh trì",
-    "hút ròng vnd", "bán ngoại tệ"
+    "hút ròng vnd", "bán ngoại tệ", "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế",
+    "lnst", "lntt", "doanh thu"
 ]
 
 def is_valid_deal_value(val: float, title: str, src_sentence: str) -> bool:
@@ -146,7 +163,6 @@ def run_remediation_v2():
     assert len(df_news) == total_rows, f"Row count mismatch: news={len(df_news)}, enriched={len(df_en)}"
     logging.info(f"Loaded {total_rows:,} records across both datasets.")
 
-    # Explicitly map article_id 1:1
     article_ids = df_en["article_id"].values
     df_news["article_id"] = article_ids
     df_news.index = article_ids
@@ -167,55 +183,95 @@ def run_remediation_v2():
     df_en["content"] = cleaned_contents
 
     # -------------------------------------------------------------------------
-    # STEP 2: Sparse Disclosure Grounding & Full Reasoning Synchronization (ACB12512)
+    # STEP 2: Grounding on Sparse Disclosures (ACB12512 & Routine Bond Filings like ACB12601)
     # -------------------------------------------------------------------------
     logging.info("Step 2: Enforcing strict grounding & synchronizing financial_mechanism on sparse disclosures...")
+    
+    # 2A. Case ACB12512
     acb12512_mask = (df_en["title"].str.contains("ACB12512", case=False, na=False)) & (df_en["ticker"] == "ACB")
-    logging.info(f"Identified {acb12512_mask.sum()} ACB12512 records.")
-
-    grounded_vi = {
+    grounded_vi_12512 = {
         "su_kien_va_thuc_the": "Ngân hàng TMCP Á Châu (ACB) công bố hoàn tất tất toán dư nợ đối với lô trái phiếu mã ACB12512.",
         "sac_thai_chien_luoc": "Hoạt động tất toán nghĩa vụ nợ của lô trái phiếu cụ thể theo lịch trình đến hạn; thông báo hành chính định kỳ.",
         "kenh_truyen_dan_thi_truong": "Giảm nghĩa vụ nợ đối với lô trái phiếu ACB12512; bài công bố không cung cấp đủ dữ liệu để đánh giá cấu trúc vốn hay sức khỏe tài chính toàn diện của ngân hàng."
     }
-    grounded_en = {
+    grounded_en_12512 = {
         "event_and_entities": "Asia Commercial Joint Stock Bank (ACB) announced the full settlement of outstanding debt for bond code ACB12512.",
         "strategic_context": "Settlement of debt obligations for the specific bond lot upon maturity; routine administrative disclosure.",
         "market_transmission_channel": "Reduces debt obligations for bond lot ACB12512; the disclosure provides insufficient data to assess the bank's comprehensive capital structure or overall financial health."
     }
-    json_vi_str = json.dumps(grounded_vi, ensure_ascii=False)
-    json_en_str = json.dumps(grounded_en, ensure_ascii=False)
+    json_vi_12512 = json.dumps(grounded_vi_12512, ensure_ascii=False)
+    json_en_12512 = json.dumps(grounded_en_12512, ensure_ascii=False)
 
     for aid in df_en[acb12512_mask]["article_id"]:
-        # Update df_news
-        df_news.loc[aid, "summary_vi"] = json_vi_str
-        df_news.loc[aid, "summary_en"] = json_en_str
+        df_news.loc[aid, "summary_vi"] = json_vi_12512
+        df_news.loc[aid, "summary_en"] = json_en_12512
         df_news.loc[aid, "catalyst_type"] = "administrative"
         df_news.loc[aid, "is_useful"] = False
         df_news.loc[aid, "rejection_reason"] = "Công bố thông tin tất toán dư nợ trái phiếu định kỳ, mang tính thủ tục hành chính và không kèm báo cáo tài chính trọng yếu."
 
-        # Update df_en
-        df_en.loc[df_en["article_id"] == aid, "summary_vi"] = json_vi_str
-        df_en.loc[df_en["article_id"] == aid, "summary_en"] = json_en_str
+        df_en.loc[df_en["article_id"] == aid, "summary_vi"] = json_vi_12512
+        df_en.loc[df_en["article_id"] == aid, "summary_en"] = json_en_12512
         df_en.loc[df_en["article_id"] == aid, "catalyst_type"] = "administrative"
         df_en.loc[df_en["article_id"] == aid, "is_useful"] = False
         df_en.loc[df_en["article_id"] == aid, "rejection_reason"] = "Công bố thông tin tất toán dư nợ trái phiếu định kỳ, mang tính thủ tục hành chính và không kèm báo cáo tài chính trọng yếu."
 
+    # 2B. Routine Bond Registration Filings (e.g. ACB12601 and all similar routine exchange notices)
+    bond_filing_kws = ["đăng ký giao dịch trái phiếu", "hủy bỏ đăng ký giao dịch đối với trái phiếu", "hủy bỏ đăng ký giao dịch", "tạm ngừng giao dịch đối với trái phiếu"]
+    routine_bond_count = 0
+    for idx in range(total_rows):
+        r_title = df_en.iloc[idx]["title"]
+        r_content = df_en.iloc[idx]["content"]
+        r_ticker = df_en.iloc[idx]["ticker"]
+        aid = df_en.iloc[idx]["article_id"]
+        t_low = r_title.lower()
+
+        if any(k in t_low for k in bond_filing_kws) and len(r_content) < 400:
+            routine_bond_count += 1
+            grounded_bond_vi = {
+                "su_kien_va_thuc_the": f"Công bố thông tin về việc đăng ký/hủy bỏ đăng ký giao dịch trái phiếu của {r_ticker}.",
+                "sac_thai_chien_luoc": "Hoạt động công bố thông tin hành chính định kỳ theo quy định niêm yết/đăng ký giao dịch trái phiếu.",
+                "kenh_truyen_dan_thi_truong": "Bài công bố là thủ tục đăng ký giao dịch trái phiếu thông thường, không chứa dữ liệu tài chính trọng yếu tác động trực tiếp lên định giá cổ phiếu."
+            }
+            grounded_bond_en = {
+                "event_and_entities": f"Regulatory disclosure regarding the trading registration/cancellation of bonds of {r_ticker}.",
+                "strategic_context": "Routine administrative disclosure in accordance with exchange bond registration regulations.",
+                "market_transmission_channel": "Standard bond trading registration procedure containing no material financial data directly impacting stock valuation."
+            }
+            j_vi = json.dumps(grounded_bond_vi, ensure_ascii=False)
+            j_en = json.dumps(grounded_bond_en, ensure_ascii=False)
+            rej_msg = "Thông báo thủ tục hành chính định kỳ về việc đăng ký/hủy bỏ đăng ký giao dịch trái phiếu, không chứa thông tin tài chính trọng yếu."
+
+            df_en.at[idx, "summary_vi"] = j_vi
+            df_en.at[idx, "summary_en"] = j_en
+            df_en.at[idx, "is_useful"] = False
+            df_en.at[idx, "catalyst_type"] = "administrative"
+            df_en.at[idx, "rejection_reason"] = rej_msg
+
+            df_news.loc[aid, "summary_vi"] = j_vi
+            df_news.loc[aid, "summary_en"] = j_en
+            df_news.loc[aid, "is_useful"] = False
+            df_news.loc[aid, "catalyst_type"] = "administrative"
+            df_news.loc[aid, "rejection_reason"] = rej_msg
+
+    logging.info(f"Routine Bond Filings: Grounded and reclassified {routine_bond_count} routine bond notices.")
+
     # -------------------------------------------------------------------------
-    # STEP 3: Third-Party Custodian / Intermediary Gate (Tax freeze on customers)
+    # STEP 3: VALIDATOR 2 - EVENT SUBJECT VALIDATOR (Intermediary & Counterparty)
     # -------------------------------------------------------------------------
-    logging.info("Step 3: Enforcing third-party custodian gate (banks executing tax freeze/garnishment on customers)...")
+    logging.info("Step 3: Enforcing Event Subject Validator (Intermediary & Counterparty)...")
     custodian_count = 0
+    counterparty_count = 0
+
     for idx in range(total_rows):
         r_ticker = df_en.iloc[idx]["ticker"]
         r_title = df_en.iloc[idx]["title"]
         r_content = df_en.iloc[idx]["content"]
         aid = df_en.iloc[idx]["article_id"]
 
+        # Intermediary: bank executing tax freeze/garnishment on customers
         if is_third_party_custodian(r_ticker, r_title, r_content):
             custodian_count += 1
             reason = "Doanh nghiệp mục tiêu chỉ đóng vai trò ngân hàng/trung gian thanh toán thực hiện cưỡng chế tài khoản đối với bên thứ ba, không phải đối tượng chịu chế tài tài chính."
-            
             df_en.at[idx, "is_useful"] = False
             df_en.at[idx, "catalyst_type"] = "administrative"
             df_en.at[idx, "relevance_scope"] = "incidental_mention"
@@ -226,7 +282,21 @@ def run_remediation_v2():
             df_news.loc[aid, "relevance_scope"] = "incidental_mention"
             df_news.loc[aid, "rejection_reason"] = reason
 
-    logging.info(f"Third-Party Custodian Gate: Re-classified {custodian_count} custodian/intermediary articles to is_useful=False & relevance_scope='incidental_mention'.")
+        # Counterparty: another company's resolution setting up credit line at target bank
+        elif is_counterparty_lending_resolution(r_ticker, r_title, r_content):
+            counterparty_count += 1
+            reason = "Nghị quyết HĐQT của doanh nghiệp khác về việc thiết lập hạn mức tín dụng/vay vốn tại ngân hàng mục tiêu. Doanh nghiệp mục tiêu chỉ đóng vai trò đối tác cấp tín dụng."
+            df_en.at[idx, "is_useful"] = False
+            df_en.at[idx, "catalyst_type"] = "administrative"
+            df_en.at[idx, "relevance_scope"] = "incidental_mention"
+            df_en.at[idx, "rejection_reason"] = reason
+
+            df_news.loc[aid, "is_useful"] = False
+            df_news.loc[aid, "catalyst_type"] = "administrative"
+            df_news.loc[aid, "relevance_scope"] = "incidental_mention"
+            df_news.loc[aid, "rejection_reason"] = reason
+
+    logging.info(f"Subject Validator: Re-classified {custodian_count} custodian/intermediary articles and {counterparty_count} counterparty lending articles.")
 
     # -------------------------------------------------------------------------
     # STEP 4: Entity Mismatch / Ticker Collision Gate (Châu Tinh Trì, AIG, Phú Nhuận)
@@ -256,60 +326,97 @@ def run_remediation_v2():
     logging.info(f"Entity Mismatch Gate: Reconciled {entity_leak_count} articles to relevance_scope='irrelevant'.")
 
     # -------------------------------------------------------------------------
-    # STEP 5: Strict Audit & Disqualification of Non-Deal `deal_value_vnd`
+    # STEP 5: VALIDATOR 1 - SCALAR SEMANTIC VALIDATOR & EBT MIGRATION
     # -------------------------------------------------------------------------
-    logging.info("Step 5: Auditing deal_value_vnd against non-deal triggers and requiring genuine corporate deal context...")
+    logging.info("Step 5: Executing Scalar Semantic Validator (Audit deal_value_vnd & Migrate EBT vs EAT)...")
     disqualified_deals = 0
     kept_deals = 0
+    ebt_migrated_count = 0
 
     new_feat_deal_val = []
     new_mask_deal_val = []
+    new_feat_net_prof = []
+    new_mask_net_prof = []
+    new_feat_pre_tax = []
+    new_mask_pre_tax = []
     new_prov_spans = []
 
     for idx in range(total_rows):
-        val = df_en.iloc[idx]["feat_deal_value_vnd"]
-        mask = df_en.iloc[idx]["mask_deal_value"]
+        deal_val = df_en.iloc[idx]["feat_deal_value_vnd"]
+        deal_mask = df_en.iloc[idx]["mask_deal_value"]
+        net_val = df_en.iloc[idx]["feat_net_profit_vnd"]
+        net_mask = df_en.iloc[idx]["mask_net_profit"]
+        pre_val = df_en.iloc[idx]["feat_pre_tax_profit_vnd"]
+        pre_mask = df_en.iloc[idx]["mask_pre_tax_profit"]
         title = df_en.iloc[idx]["title"]
         r_scope = df_en.iloc[idx]["relevance_scope"]
         prov = df_en.iloc[idx]["provenance_spans"]
 
-        # Parse provenance spans
         prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
+
+        # --- A. EBT vs EAT Accounting Migration ---
+        np_entry = prov_dict.get("net_profit_vnd") if isinstance(prov_dict, dict) else None
+        if isinstance(np_entry, dict):
+            src_s = str(np_entry.get("source_sentence", "")).lower()
+            field_val = np_entry.get("field", "")
+            # If audited as pre_tax_profit_vnd OR source sentence contains 'trước thuế' without 'sau thuế'
+            if field_val == "pre_tax_profit_vnd" or ("trước thuế" in src_s and "sau thuế" not in src_s):
+                ebt_migrated_count += 1
+                migrated_val = np_entry.get("value", net_val)
+                np_entry["field"] = "pre_tax_profit_vnd"
+                prov_dict["pre_tax_profit_vnd"] = np_entry
+                prov_dict["net_profit_vnd"] = None
+
+                pre_val = float(migrated_val) if migrated_val is not None else 0.0
+                pre_mask = 1 if migrated_val is not None else 0
+                net_val = 0.0
+                net_mask = 0
+
+        # --- B. Deal Value Strict Qualification ---
         src_sentence = ""
         if isinstance(prov_dict, dict) and "deal_value_vnd" in prov_dict and isinstance(prov_dict["deal_value_vnd"], dict):
             src_sentence = prov_dict["deal_value_vnd"].get("source_sentence", "")
 
-        # If relevance_scope is irrelevant or incidental_mention, never assign deal_value_vnd
         if r_scope in ["irrelevant", "incidental_mention"]:
-            valid = False
-        elif mask == 1:
-            valid = is_valid_deal_value(val, title, src_sentence)
+            valid_deal = False
+        elif deal_mask == 1:
+            valid_deal = is_valid_deal_value(deal_val, title, src_sentence)
         else:
-            valid = False
+            valid_deal = False
 
-        if valid:
+        if valid_deal:
             kept_deals += 1
-            new_feat_deal_val.append(val)
+            new_feat_deal_val.append(deal_val)
             new_mask_deal_val.append(1)
-            new_prov_spans.append(prov_dict)
         else:
-            if mask == 1:
+            if deal_mask == 1:
                 disqualified_deals += 1
             new_feat_deal_val.append(0.0)
             new_mask_deal_val.append(0)
             if isinstance(prov_dict, dict) and "deal_value_vnd" in prov_dict:
                 prov_dict["deal_value_vnd"] = None
-            new_prov_spans.append(prov_dict)
+
+        new_feat_net_prof.append(net_val)
+        new_mask_net_prof.append(net_mask)
+        new_feat_pre_tax.append(pre_val)
+        new_mask_pre_tax.append(pre_mask)
+        new_prov_spans.append(prov_dict)
 
     df_en["feat_deal_value_vnd"] = new_feat_deal_val
     df_en["mask_deal_value"] = new_mask_deal_val
+    df_en["feat_net_profit_vnd"] = new_feat_net_prof
+    df_en["mask_net_profit"] = new_mask_net_prof
+    df_en["feat_pre_tax_profit_vnd"] = new_feat_pre_tax
+    df_en["mask_pre_tax_profit"] = new_mask_pre_tax
     df_en["provenance_spans"] = new_prov_spans
-    logging.info(f"Deal Value Audit: Disqualified {disqualified_deals} invalid deal scalars (fees, taxes, wealth, non-deals). Kept {kept_deals} genuine corporate transactions.")
+
+    logging.info(f"Accounting Migration: Migrated {ebt_migrated_count} records from net_profit_vnd -> pre_tax_profit_vnd.")
+    logging.info(f"Deal Value Audit: Disqualified {disqualified_deals} non-deals. Kept {kept_deals} genuine corporate transactions.")
 
     # -------------------------------------------------------------------------
-    # STEP 6: Full Summary & Reasoning Synchronization (Zero Stale Fields)
+    # STEP 6: VALIDATOR 3 - BACKFILL CONSISTENCY & REASONING SYNCHRONIZATION
     # -------------------------------------------------------------------------
-    logging.info("Step 6: Synchronizing all summary and grounded reasoning fields across enriched_news_v2...")
+    logging.info("Step 6: Executing Backfill Consistency Validator (Synchronizing reasoning, catalysts & masks)...")
     vi_parsed = [parse_summary_json(s, lang="vi") for s in df_en["summary_vi"]]
     en_parsed = [parse_summary_json(s, lang="en") for s in df_en["summary_en"]]
 
@@ -341,6 +448,34 @@ def run_remediation_v2():
     df_en["sum_transmission_en"] = fixed_trans_en
     df_en["text_summary_en"] = fixed_text_en
 
+    # Audit & clean secondary catalysts (remove false guidance_target)
+    new_catalysts = []
+    for idx in range(total_rows):
+        cat_item = df_en.iloc[idx]["catalysts"]
+        cat_dict = json.loads(cat_item) if isinstance(cat_item, str) else (cat_item.copy() if isinstance(cat_item, dict) else {})
+        t_low = str(df_en.iloc[idx]["title"]).lower()
+        is_use = df_en.iloc[idx]["is_useful"]
+
+        if not is_use:
+            # Administrative or non-useful filings
+            cat_dict["primary"] = "governance.administrative_filing" if "đăng ký giao dịch" in t_low or "trái phiếu" in t_low else "administrative.general"
+            cat_dict["secondary"] = []
+            if "confidence" in cat_dict and isinstance(cat_dict["confidence"], dict):
+                cat_dict["confidence"] = {cat_dict["primary"]: 0.95}
+        else:
+            # Strip false guidance_target
+            sec = cat_dict.get("secondary", [])
+            if "earnings.guidance_target" in sec:
+                has_guidance = any(k in t_low for k in ["kế hoạch", "mục tiêu", "chỉ tiêu", "đhđcđ"]) and any(k in t_low for k in ["lợi nhuận", "doanh thu", "lãi", "kinh doanh", "kế hoạch năm"])
+                if not has_guidance:
+                    sec = [s for s in sec if s != "earnings.guidance_target"]
+                    cat_dict["secondary"] = sec
+                    if "confidence" in cat_dict and isinstance(cat_dict["confidence"], dict):
+                        cat_dict["confidence"]["earnings.guidance_target"] = None
+
+        new_catalysts.append(cat_dict)
+    df_en["catalysts"] = new_catalysts
+
     # Synchronize metadata dict
     new_metadata = []
     for idx in range(total_rows):
@@ -356,18 +491,19 @@ def run_remediation_v2():
     # STEP 7: Save Scoped data/news.parquet (61,173 rows x 27 cols)
     # -------------------------------------------------------------------------
     logging.info(f"Step 7: Saving updated {news_path}...")
-    # Update df_news numerical_features if deal_value_vnd was removed
     new_num_feats = []
     for idx in range(total_rows):
         nf = df_news.iloc[idx]["numerical_features"]
         nf_dict = json.loads(nf) if isinstance(nf, str) else (nf.copy() if isinstance(nf, dict) else {})
-        if isinstance(nf_dict, dict) and "deal_value_vnd" in nf_dict:
+        if isinstance(nf_dict, dict):
             if df_en.iloc[idx]["mask_deal_value"] == 0:
-                nf_dict.pop("deal_value_vnd", None)
+                nf_dict["deal_value_vnd"] = None
+            if df_en.iloc[idx]["mask_pre_tax_profit"] == 1:
+                nf_dict["pre_tax_profit_vnd"] = df_en.iloc[idx]["feat_pre_tax_profit_vnd"]
+                nf_dict["net_profit_vnd"] = None
         new_num_feats.append(nf_dict)
     df_news["numerical_features"] = new_num_feats
 
-    # Sync relevance_scope, is_useful, catalyst_type, rejection_reason into df_news
     df_news["relevance_scope"] = df_en["relevance_scope"].values
     df_news["is_useful"] = df_en["is_useful"].values
     df_news["catalyst_type"] = df_en["catalyst_type"].values
@@ -429,7 +565,7 @@ def run_remediation_v2():
     # SUMMARY REPORT
     # -------------------------------------------------------------------------
     print("\n" + "=" * 70)
-    print("🏆 PHASE 2 NEWS QUALITY REMEDIATION AUDIT REPORT")
+    print("🏆 PHASE 3 COMPREHENSIVE NEWS QUALITY REMEDIATION AUDIT REPORT")
     print("=" * 70)
     print(f"1. news.parquet:                     {df_news_clean.shape}")
     print(f"2. enriched_news_v2.parquet:         {df_en_clean.shape}")
@@ -437,6 +573,8 @@ def run_remediation_v2():
     print(f"Exact 79-column schema match:        {list(df_en_clean.columns) == list(df_train.columns)}")
     print(f"Relevance Scopes Distribution:\n{df_en_clean['relevance_scope'].value_counts().to_string()}")
     print(f"Deal Values Active (mask=1):         {df_en_clean['mask_deal_value'].sum():,} articles")
+    print(f"Pre-tax Profit Active (mask=1):      {df_en_clean['mask_pre_tax_profit'].sum():,} articles")
+    print(f"Net Profit Active (mask=1):          {df_en_clean['mask_net_profit'].sum():,} articles")
     print("=" * 70)
 
 if __name__ == "__main__":

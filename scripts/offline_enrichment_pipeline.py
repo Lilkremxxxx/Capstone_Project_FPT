@@ -257,6 +257,29 @@ def is_third_party_custodian(ticker: str, title: str, content: str = "") -> bool
     return False
 
 
+def is_counterparty_lending_resolution(ticker: str, title: str, content: str = "") -> bool:
+    """
+    Detects if the target bank is merely a lender/counterparty where another company's
+    board of directors approved a routine borrowing or credit limit resolution.
+    e.g. 'CTS: Nghị quyết HĐQT về việc phê duyệt hạn mức vay vốn tại ACB - Chi nhánh Định Công'
+    """
+    t = (ticker or "").strip().upper()
+    bank_tickers = {
+        'ACB', 'BID', 'CTG', 'TCB', 'VCB', 'VPB', 'MBB', 'STB', 'HDB', 'TPB',
+        'VIB', 'SHB', 'LPB', 'MSB', 'SSB', 'OCB', 'EIB', 'BAB', 'NAB', 'BVB'
+    }
+    if t not in bank_tickers:
+        return False
+
+    title_lower = (title or "").lower()
+    if re.search(r"^[a-z0-9]{3,5}\s*:\s*(?:nghị quyết|thông báo|hđqt)", title_lower):
+        prefix_ticker = title.split(":")[0].strip().upper()
+        if prefix_ticker != t and prefix_ticker != "":
+            if any(k in title_lower for k in ["vay vốn tại", "tín dụng tại", "hạn mức tại", "bảo lãnh tại", "mở tài khoản tại"]):
+                return True
+    return False
+
+
 def classify_relevance_scope(
     ticker: str,
     title: str,
@@ -269,7 +292,7 @@ def classify_relevance_scope(
     - 'company_specific': Firm-level news directly focused on the ticker.
     - 'sector': Industry-wide, system-wide, or multi-bank peer news.
     - 'macro': Macroeconomic indicators, central bank policies, systemic regulations.
-    - 'incidental_mention': Third-party news where target company is only an intermediary/custodian.
+    - 'incidental_mention': Third-party news where target company is only an intermediary/custodian/lender.
     - 'irrelevant': False-positive ticker collisions / entity mismatches.
     """
     t_clean = (ticker or "").strip().upper()
@@ -283,7 +306,7 @@ def classify_relevance_scope(
         return "irrelevant"
 
     # 0b. Check Third-party incidental / custodian / payment intermediary -> 'incidental_mention'
-    if is_third_party_custodian(ticker, title, content):
+    if is_third_party_custodian(ticker, title, content) or is_counterparty_lending_resolution(ticker, title, content):
         return "incidental_mention"
 
     # 1. Macro indicators
@@ -381,7 +404,8 @@ def locate_numerical_provenance(
                         "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền",
                         "xử phạt", "phạt nguội", "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg",
                         "vé máy bay", "săn vé", "giá vé", "khối tài sản", "tài sản của", "người giàu", "châu tinh trì",
-                        "hút ròng vnd", "bán ngoại tệ"
+                        "hút ròng vnd", "bán ngoại tệ", "lợi nhuận", "lãi ròng", "lợi nhuận sau thuế", "lợi nhuận trước thuế",
+                        "lnst", "lntt", "doanh thu"
                     ]
                     deal_kws = [
                         "giá trị giao dịch", "thương vụ", "chuyển nhượng", "mua bán cổ phần",
@@ -409,15 +433,27 @@ def locate_numerical_provenance(
                     elif "sau thuế" in s_lower or "lãi ròng" in s_lower or "lợi nhuận thuần" in s_lower:
                         corrected_field = "net_profit_vnd"
 
-                provenance_results[field] = {
-                    "field": corrected_field,
-                    "original_field": field,
-                    "value": val,
-                    "unit": "VND",
-                    "source_sentence": matched_entry,
-                    "confidence": 0.98 if corrected_field != field else 0.95,
-                    "accounting_audited": True
-                }
+                if corrected_field != field:
+                    provenance_results[corrected_field] = {
+                        "field": corrected_field,
+                        "original_field": field,
+                        "value": val,
+                        "unit": "VND",
+                        "source_sentence": matched_entry,
+                        "confidence": 0.98,
+                        "accounting_audited": True
+                    }
+                    provenance_results[field] = None
+                else:
+                    provenance_results[field] = {
+                        "field": field,
+                        "original_field": field,
+                        "value": val,
+                        "unit": "VND",
+                        "source_sentence": matched_entry,
+                        "confidence": 0.95,
+                        "accounting_audited": True
+                    }
 
         elif "pct" in field:
             # Percentages
@@ -532,16 +568,24 @@ def map_hierarchical_catalyst_multilabel(
         detected_tags.append(("corporate_action.dividend.cash_dividend", 0.95 if "tiền mặt" in title_lower else 0.85))
     if "cổ phiếu quỹ" in t_context or "mua lại" in title_lower:
         detected_tags.append(("corporate_action.treasury_buyback", 0.90 if "cổ phiếu quỹ" in title_lower else 0.80))
-    if any(w in t_context for w in ["trái phiếu", "phát hành trái phiếu", "chào bán trái phiếu"]):
+    is_routine_bond_filing = any(w in title_lower for w in ["đăng ký giao dịch trái phiếu", "hủy bỏ đăng ký giao dịch", "tạm ngừng giao dịch"])
+    if is_routine_bond_filing:
+        detected_tags.append(("governance.administrative_filing", 0.95))
+    elif any(w in t_context for w in ["trái phiếu", "phát hành trái phiếu", "chào bán trái phiếu"]):
         detected_tags.append(("corporate_action.debt_issuance", 0.95 if "trái phiếu" in title_lower else 0.85))
     if any(w in t_context for w in ["tăng vốn", "vốn điều lệ", "chào bán riêng lẻ", "phát hành riêng lẻ", "chào bán cổ phiếu"]):
         detected_tags.append(("corporate_action.capital_increase", 0.90 if any(w in title_lower for w in ["tăng vốn", "chào bán", "phát hành"]) else 0.80))
     if any(w in t_context for w in ["bán vốn", "thoái vốn"]):
         detected_tags.append(("corporate_action.m_and_a_restructuring", 0.90))
 
-    # 2. Earnings & Guidance Actions
-    if any(w in t_context for w in ["kế hoạch", "mục tiêu", "đhđcđ thông qua", "kế hoạch lợi nhuận"]):
-        detected_tags.append(("earnings.guidance_target", 0.90 if "kế hoạch" in title_lower else 0.75))
+    # 2. Earnings & Guidance Actions (Explicitly requires earnings/revenue performance plan context)
+    guidance_kws = [
+        "kế hoạch lợi nhuận", "kế hoạch doanh thu", "kế hoạch kinh doanh",
+        "chỉ tiêu lợi nhuận", "chỉ tiêu doanh thu", "mục tiêu lợi nhuận",
+        "mục tiêu doanh thu", "kế hoạch năm", "đhđcđ thông qua kế hoạch"
+    ]
+    if any(w in t_context for w in guidance_kws) or (any(w in title_lower for w in ["kế hoạch", "mục tiêu"]) and any(w in title_lower for w in ["lợi nhuận", "doanh thu", "lãi", "kinh doanh", "đhđcđ"])):
+        detected_tags.append(("earnings.guidance_target", 0.90 if any(w in title_lower for w in ["kế hoạch", "mục tiêu"]) else 0.80))
 
     net_prof = num_feats.get("net_profit_vnd")
     growth = num_feats.get("yoy_growth_pct")
@@ -932,6 +976,14 @@ def enrich_single_article(
         is_useful = False
         catalyst_type = "administrative"
         rejection_reason = "Doanh nghiệp mục tiêu chỉ đóng vai trò ngân hàng/trung gian thanh toán thực hiện cưỡng chế tài khoản đối với bên thứ ba, không phải đối tượng chịu chế tài tài chính."
+    elif is_counterparty_lending_resolution(ticker, title, cleaned_content):
+        is_useful = False
+        catalyst_type = "administrative"
+        rejection_reason = "Nghị quyết HĐQT của doanh nghiệp khác về việc thiết lập hạn mức tín dụng/vay vốn tại ngân hàng mục tiêu. Doanh nghiệp mục tiêu chỉ đóng vai trò đối tác cấp tín dụng."
+    elif any(w in title.lower() for w in ["đăng ký giao dịch trái phiếu", "hủy bỏ đăng ký giao dịch đối với trái phiếu", "tạm ngừng giao dịch đối với trái phiếu"]) and len(cleaned_content) < 300:
+        is_useful = False
+        catalyst_type = "administrative"
+        rejection_reason = "Thông báo thủ tục hành chính định kỳ về việc đăng ký/hủy bỏ đăng ký giao dịch trái phiếu, không chứa thông tin tài chính trọng yếu."
 
     # 2. Extract Provenance & audit accounting
     provenance = locate_numerical_provenance(num_feats, cleaned_content)
