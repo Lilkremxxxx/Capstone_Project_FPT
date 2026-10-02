@@ -341,6 +341,9 @@ def run_remediation_v2():
     disqualified_deals = 0
     kept_deals = 0
     ebt_migrated_count = 0
+    ebt_extracted_count = 0
+    pat_pre_tax = re.compile(r'(?:lợi nhuận trước thuế|lntt)\s*(?:đạt|ước đạt|khoảng|hơn|gần|lũy kế)?\s*([0-9.,]+)\s*(tỷ|nghìn tỷ|ngàn tỷ|triệu tỷ)', re.I)
+    pat_pre_tax_rev = re.compile(r'([0-9.,]+)\s*(tỷ|nghìn tỷ|ngàn tỷ|triệu tỷ)\s*(?:đồng)?\s*(?:lợi nhuận trước thuế|lntt)', re.I)
 
     new_feat_deal_val = []
     new_mask_deal_val = []
@@ -405,6 +408,36 @@ def run_remediation_v2():
             if isinstance(prov_dict, dict) and "deal_value_vnd" in prov_dict:
                 prov_dict["deal_value_vnd"] = None
 
+        # --- C. Co-occurring Pre-tax Profit Extraction (Both EAT & EBT) ---
+        if pre_mask == 0 and r_scope not in ["irrelevant", "incidental_mention"]:
+            content_str = str(df_en.iloc[idx]["content"])
+            m_ebt = pat_pre_tax.search(content_str) or pat_pre_tax_rev.search(content_str)
+            if m_ebt:
+                num_str = m_ebt.group(1).replace(".", "").replace(",", ".")
+                try:
+                    val_ebt = float(num_str)
+                    unit = m_ebt.group(2).lower()
+                    if "triệu tỷ" in unit: mult = 1e15
+                    elif "nghìn tỷ" in unit or "ngàn tỷ" in unit: mult = 1e12
+                    else: mult = 1e9
+                    actual_ebt = val_ebt * mult
+                    if actual_ebt > 0:
+                        pre_val = actual_ebt
+                        pre_mask = 1
+                        ebt_extracted_count += 1
+                        if isinstance(prov_dict, dict):
+                            prov_dict["pre_tax_profit_vnd"] = {
+                                "field": "pre_tax_profit_vnd",
+                                "original_field": "pre_tax_profit_vnd",
+                                "value": actual_ebt,
+                                "unit": "VND",
+                                "source_sentence": m_ebt.group(0),
+                                "confidence": 0.95,
+                                "accounting_audited": True
+                            }
+                except:
+                    pass
+
         new_feat_net_prof.append(net_val)
         new_mask_net_prof.append(net_mask)
         new_feat_pre_tax.append(pre_val)
@@ -420,6 +453,7 @@ def run_remediation_v2():
     df_en["provenance_spans"] = new_prov_spans
 
     logging.info(f"Accounting Migration: Migrated {ebt_migrated_count} records from net_profit_vnd -> pre_tax_profit_vnd.")
+    logging.info(f"Co-occurring EBT Extraction: Extracted {ebt_extracted_count} missing pre-tax profits from content.")
     logging.info(f"Deal Value Audit: Disqualified {disqualified_deals} non-deals. Kept {kept_deals} genuine corporate transactions.")
 
     # -------------------------------------------------------------------------

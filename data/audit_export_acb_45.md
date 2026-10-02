@@ -24,7 +24,7 @@
 | 20 | 136 | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | ACB: Quyết định về việc thay đổi đăng ký niêm yết |
 | 21 | 110 | `False` | `incidental_mention` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Cơ quan Thuế yêu cầu Vietcombank, Agribank, Techcombank, VPB |
 | 22 | 113 | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Gửi tiền ở ACB, VCBNeo, MBV, BAC A BANK,...: Cần bao nhiêu m |
-| 23 | 115 | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 4,292,000,000,000 (1) | Thu nhập của nhân viên ACB là 81 triệu hay 40 triệu/tháng? |
+| 23 | 115 | `True` | `company_specific` | `earnings_release` | 0 (0) | 10,735,000,000,000 (1) | 4,292,000,000,000 (1) | Thu nhập của nhân viên ACB là 81 triệu hay 40 triệu/tháng? |
 | 24 | 117 | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Chính thức công bố danh sách Đề cử IR Awards 2026 |
 | 25 | 154 | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | ACB cảnh báo 30 kịch bản lừa đảo trực tuyến phổ biến tại Việ |
 | 26 | 159 | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | ACB phát thông báo quan trọng tới khách hàng |
