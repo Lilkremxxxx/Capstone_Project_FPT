@@ -1,0 +1,23 @@
+{
+  "BeautifulSoup4 (Heuristic)": {
+    "text": "Ngày 14/6, Ngân hàng TMCP Á Châu (ACB) đã công bố nghị quyết HĐQT về việc mua lại trái phiếu trước hạn.\nCụ thể, ACB dự kiến mua lại 4 lô trái phiếu mã ACBH2124005, ACBH2124006, ACBH2124011 và ACBH2124012 với tổng mệnh giá 1.000 tỷ đồng.\nNguồn vốn thực hiện mua lại từ nguồn vốn tự có của ngân hàng và các nguồn thu hồi nợ hợp pháp khác.\nThời gian dự kiến tổ chức mua lại từ ngày 23/6 đến ngày 8/7/2023.",
+    "length_chars": 402,
+    "has_ads": false,
+    "has_related_news": false,
+    "latency_ms": 1.07
+  },
+  "Trafilatura (Thô)": {
+    "text": "Ngày 14/6, Ngân hàng TMCP Á Châu (ACB) đã công bố nghị quyết HĐQT về việc mua lại trái phiếu trước hạn.\nCụ thể, ACB dự kiến mua lại 4 lô trái phiếu mã ACBH2124005, ACBH2124006, ACBH2124011 và ACBH2124012 với tổng mệnh giá 1.000 tỷ đồng.\nTin liên quan\nNguồn vốn thực hiện mua lại từ nguồn vốn tự có của ngân hàng và các nguồn thu hồi nợ hợp pháp khác.\nĐọc thêm: Lãi suất tiết kiệm tiếp tục hạ nhiệt\n            Thời gian dự kiến tổ chức mua lại từ ngày 23/6 đến ngày 8/7/2023.",
+    "length_chars": 475,
+    "has_ads": false,
+    "has_related_news": true,
+    "latency_ms": 6.05
+  },
+  "Hybrid LXML + Trafilatura + Regex (Custom của dự án)": {
+    "text": "Ngày 14/6, Ngân hàng TMCP Á Châu (ACB) đã công bố nghị quyết HĐQT về việc mua lại trái phiếu trước hạn.\nCụ thể, ACB dự kiến mua lại 4 lô trái phiếu mã ACBH2124005, ACBH2124006, ACBH2124011 và ACBH2124012 với tổng mệnh giá 1.000 tỷ đồng.\nNguồn vốn thực hiện mua lại từ nguồn vốn tự có của ngân hàng và các nguồn thu hồi nợ hợp pháp khác.\nThời gian dự kiến tổ chức mua lại từ ngày 23/6 đến ngày 8/7/2023.",
+    "length_chars": 402,
+    "has_ads": false,
+    "has_related_news": false,
+    "latency_ms": 1.39
+  }
+}

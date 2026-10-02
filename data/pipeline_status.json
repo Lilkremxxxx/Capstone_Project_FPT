@@ -1,0 +1,14 @@
+{
+  "last_updated": "2026-09-30T23:01:22.004514",
+  "provider": "gemini-multi-key-batch4",
+  "active_keys": 29,
+  "total_target": 4,
+  "processed_in_session": 4,
+  "success_count": 4,
+  "useful_count": 1,
+  "rejected_count": 3,
+  "failed_count": 0,
+  "remaining": 0,
+  "speed_per_min": 4.18,
+  "est_minutes_remaining": 0.0
+}

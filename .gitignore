@@ -13,6 +13,8 @@ data/text/raw_pdf/
 data/text/quarterly_2026/raw_pdf/
 *.pdf
 scratch/
+rac/
+.~lock.*
 
 # System / OS
 .DS_Store
@@ -31,3 +33,10 @@ LiteratureReview.xlsx
 # Internal scratchpads & research proposals
 NEXT_SESSION_TODO.md
 OPENJEV_GUARDRAIL_PROPOSAL.md
+
+# Large dataset parquets & backups
+data/*.parquet
+data/*.jsonl
+data/backup_pre_quality_remediation/
+data/*.csv
+logs/

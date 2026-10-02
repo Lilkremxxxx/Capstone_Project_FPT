@@ -25,45 +25,104 @@ $$\mathbf{H}_0 = [\mathbf{T}_{ts} \; ; \; \mathbf{E}_{text} \; ; \; \mathbf{E}_{
 
 ---
 
-## 📂 2. Cấu trúc Thư mục & Dữ liệu Dự án
+## 📂 2. Cấu trúc Dự Án & Hồ Dữ Liệu Tập Trung (Data Lake Architecture)
+
+Hệ thống tuân thủ nguyên tắc **Single Source of Truth** — loại bỏ hoàn toàn các file dữ liệu phân mảnh để tập trung vào bảng dữ liệu hợp nhất duy nhất:
 
 ```
 CapstoneProject/
-├── stocks_universe.json             # Danh mục 48 cổ phiếu thực nghiệm (Point-in-time & Anti-Survivorship Bias)
-├── Doc Idea.docx                    # Bản thuyết minh chi tiết ý tưởng đồ án
+├── stocks_universe.json               # Danh mục 48 cổ phiếu thực nghiệm (Point-in-time & Anti-Survivorship Bias)
+├── data/
+│   ├── train_ready_useful_news_v2.parquet # 🚀 DATA TRAIN SẠCH 100%: 36.192 bài hữu ích, 75 cột phẳng (feat_*, mask_*, tech_*, target_*)
+│   ├── enriched_news_v2.parquet       # ⭐ MASTER ENRICHED V2: 61.173 bài (2020–2026) với Provenance & Causal Time
+│   └── news.parquet (143 MB)          # 📰 MASTER RAW: 78.006 bài báo (Vietstock, CafeF, TNCK) từ 2016–nay
 │
-├── download_market_data.py          # Script tự động tải giá OHLCV 5 năm và Chỉ số BCTC từ Vnstock
-├── extract_financial_text.py        # Module thuật toán Page-Scoring tự động bóc tách MD&A, Thuyết minh BCTC, ESG
-├── download_and_extract_reports.py  # Script tải BCTN và bóc tách tự động cho toàn bộ danh mục cổ phiếu
-├── summarize_financial_reports.py   # Pipeline Tóm tắt Tài chính Lai (Hybrid Summarizer: Số API + Text LLM)
-├── extract_bctc_sample.py          # Script mẫu kiểm tra kết nối Vnstock và nhận diện PDF scan/digital
+├── News_process/                      # 📜 QUY TRÌNH 8 GIAI ĐOẠN XỬ LÝ DỮ LIỆU TOÀN DIỆN
+│   ├── phase_1_link_crawling/         # Phase 1: Thu thập liên kết báo chí
+│   ├── phase_2_html_extraction/       # Phase 2: Thử nghiệm & trích xuất nội dung HTML
+│   ├── phase_3_llm_filtering_v1/      # Phase 3: Pipeline lọc & gán nhãn Format A
+│   ├── phase_4_jaccard_clustering/    # Phase 4: Phân cụm sự kiện Jaccard & Media Burst
+│   ├── phase_5_format_b_universal/    # Phase 5: Chuẩn hóa Format B song ngữ 3 trụ cột
+│   ├── phase_6_scope_and_dual_role_benchmark/ # Phase 6: Dual-Role SOTA Benchmark 6 mô hình
+│   ├── phase_7_offline_enrichment_and_provenance_v2/ # Phase 7: Gọt semantic rác & Schema V2
+│   ├── phase_8_large_scale_nli_and_data_quality_evaluation/ # Phase 8: Thẩm định diện rộng NLI & Xuất Train-ready
+│   └── README.md                      # Báo cáo tổng thể toàn bộ quy trình 8 Phase
 │
-└── data/
-    ├── processed/                   # ⭐ CÁC FILE DỮ LIỆU TỔNG HỢP (DÙNG ĐỂ GỬI BẠN BÈ / LOAD MODEL)
-    │   ├── all_stocks_prices.csv            # 91.908 dòng giá OHLCV từ 2019 đến 23/09/2026 (4.79 MB) -> Gửi import DB
-    │   ├── all_stocks_prices.parquet        # Bản nén đọc siêu tốc cho PyTorch DataLoader (1.45 MB)
-    │   ├── all_stocks_ratios.csv            # Chỉ số tài chính quý (P/E, EPS, ROE, Margin...) (237 KB)
-    │   ├── all_stocks_ratios.parquet        # Bản Parquet chỉ số BCTC (55 KB)
-    │   ├── all_stocks_financial_texts.csv   # Toàn bộ văn bản BCTN và tóm tắt song ngữ 48 mã (192 báo cáo)
-    │   ├── all_stocks_financial_texts.parquet # Bản Parquet văn bản tài chính (192 báo cáo, 0 nulls)
-    │   ├── all_stocks_summaries.csv         # Toàn bộ 192 bản tóm tắt tài chính song ngữ VI + EN (2.14 MB)
-    │   ├── all_stocks_summaries.parquet     # Bản nén Parquet tóm tắt song ngữ làm đầu vào Text Encoder (1.02 MB)
-    │   ├── all_stocks_quarterly_texts.csv   # Văn bản BCTC & Giải trình các quý lẻ năm 2026 (Q1 & Q2/2026)
-    │   ├── all_stocks_quarterly_texts.parquet # Bản Parquet văn bản quý lẻ 2026
-    │   └── all_stocks_reports_meta.csv      # Metadata trạng thái thu thập tài liệu từng mã
-    │
-    ├── raw/                         # Dữ liệu thô từng mã riêng lẻ
-    │   ├── prices/                  # Từng file CSV giá OHLCV riêng của 48 mã (cập nhật đến 23/09/2026)
-    │   └── ratios/                  # Từng file CSV chỉ số tài chính quý riêng của 48 mã
-    │
-    └── text/                        # Dữ liệu văn bản bóc tách
-        ├── raw_pdf/                 # File PDF Báo cáo thường niên tải về (đã gitignore vì dung lượng lớn)
-        ├── quarterly_2026/          # Tài liệu BCTC & Giải trình quý lẻ năm hiện tại (2026)
-        └── extracted_text/          # Các file .txt text thuần đã bóc tách (2021 - 2025):
-            ├── {TICKER}_{YEAR}_MDA.txt    # Báo cáo đánh giá của Ban Điều hành (MD&A)
-            ├── {TICKER}_{YEAR}_NOTES.txt  # Bản Thuyết minh Báo cáo tài chính (Segment, Vay nợ, Tồn kho...)
-            └── {TICKER}_{YEAR}_ESG.txt    # Báo cáo Phát triển bền vững / ESG
+├── scripts/                           # 🛠️ CÔNG CỤ XỬ LÝ & ĐỐI CHUẨN ĐỊNH LƯỢNG
+│   ├── export_train_ready_dataset.py  # Trích xuất & làm phẳng 75 features ra train-ready dataset
+│   ├── run_full_nli_and_feature_eval_2020_2026.py # Kiểm toán NLI Tiếng Việt Bi-Encoder 61k spans
+│   ├── run_english_nli_and_consensus.py # Kiểm toán DeBERTa-v3 Tiếng Anh & Phân tích đồng thuận
+│   ├── offline_enrichment_pipeline.py # Pipeline làm sạch & gắn nhãn ngoại tuyến
+│   ├── evaluate_dataset_quality.py    # Đo kiểm tính toàn vẹn và phân phối dataset
+│   └── deep_audit_quality_sample.py   # Kiểm toán chất lượng chuyên sâu 4 tầng
 ```
+
+---
+
+## 📊 3. Từ Điển Dữ Liệu Master Table (`data/news.parquet`)
+
+Bảng dữ liệu Master duy nhất gồm **78.006 dòng** với đầy đủ các trường phục vụ toàn diện cho cả 2 nhánh mô hình:
+
+### 3.1. Nhóm Trường Cơ Bản & Nội Dung (Base Metadata & Full Content)
+* `url` *(string, Unique)*: Đường dẫn gốc duy nhất của bài báo (Primary Key).
+* `ticker` *(string)*: Mã cổ phiếu tương ứng trong rổ 48 mã (`HPG`, `FPT`, `ACB`, `VCB`...).
+* `title` *(string)*: Tiêu đề bài viết.
+* `publish_time` *(string)*: Thời gian xuất bản bài viết (`YYYY-MM-DD HH:MM:SS`).
+* `source` *(string)*: Nguồn báo chính thống (`vietstock`, `cafef_search`, `tinnhanhchungkhoan`).
+* `content` *(string)*: Nội dung toàn văn sạch (Full-text Body) đã loại bỏ toàn bộ widget quảng cáo, script, thẻ liên kết.
+
+### 3.2. Nhóm Trường Thẩm Định Ngữ Nghĩa & Tóm Tắt (LLM Filtering & Summaries)
+* `status` *(string)*: Trạng thái xử lý (`'pending'`, `'completed'`, `'invalid_link'`).
+* `is_useful` *(boolean)*: Kết quả thẩm định bởi LLM tài chính (True nếu là sự kiện trọng yếu tác động tới giá/thanh khoản; False nếu là tin rác hành chính).
+* `catalyst_type` *(string, Enum)*: Phân loại sự kiện chuẩn hóa cố định phục vụ đầu ra phụ cho **Multi-Task Learning**:
+  - `earnings_release`: BCTC, doanh thu, lợi nhuận, kết quả kinh doanh.
+  - `ownership_change`: Giao dịch lãnh đạo nội bộ, cổ đông lớn, thoái vốn, mua bán cp quỹ.
+  - `dividend_issuance`: Cổ tức tiền mặt, cổ tức cổ phiếu, ESOP, phát hành quyền mua.
+  - `m_and_a`: Mua bán sáp nhập, thâu tóm, chuyển nhượng dự án, liên doanh.
+  - `legal_penalty`: Khởi tố, thanh tra thuế, xử phạt UBCK, tranh chấp pháp lý.
+  - `macro_industry`: Chính sách ngành, thuế quan, lãi suất, giá hàng hóa.
+  - `operational_expansion`: Khởi công dự án mới, ký kết hợp đồng lớn, mở rộng nhà máy.
+  - `administrative`: Thủ tục hành chính, đổi địa chỉ phòng GD (is_useful=false).
+  - `other`: Tin tức khác.
+* `numerical_features` *(string JSON)*: **Từ điển biến định lượng thô (Raw Scalars)** đưa trực tiếp vào nhánh **Tabular/MLP**, triệt tiêu hoàn toàn hiện tượng vỡ token (BPE fragmentation) trong nhánh Text:
+  - `shares_volume`: Số lượng cổ phiếu giao dịch/phát hành (dạng số nguyên).
+  - `deal_value_vnd`: Giá trị giao dịch/dự án/cổ tức tính bằng VNĐ.
+  - `ownership_pct_target`: Tỷ lệ sở hữu dự kiến sau giao dịch (% float).
+  - `ownership_pct_change`: Tỷ lệ sở hữu thay đổi (% float).
+  - `cash_dividend_pct`, `stock_dividend_pct`: Tỷ lệ cổ tức tiền mặt / cổ phiếu (% float).
+  - `revenue_vnd`, `net_profit_vnd`, `yoy_growth_pct`: Số liệu doanh thu, lợi nhuận và tăng trưởng.
+  - `record_date`, `ex_rights_date`: Ngày ĐKCC và **Ngày GDKHQ** (tự động phân tách và chuẩn hóa theo vi cấu trúc sàn HOSE/HNX: lùi 1 ngày làm việc, nếu thứ Hai thì lùi về thứ Sáu tuần trước).
+* `rejection_reason` *(string)*: Lý do từ chối cụ thể đối với các bài `is_useful = False` (Làm nhãn âm - Negative Labels cho mô hình).
+* `summary_vi` *(string JSON)*: Bản tóm tắt tiếng Việt Format B chuẩn 3 khía cạnh: `su_kien_va_thuc_the`, `sac_thai_chien_luoc`, `kenh_truyen_dan_thi_truong`.
+* `summary_en` *(string JSON)*: Bản tóm tắt tiếng Anh chuẩn CFA: `event_and_entities`, `strategic_context`, `market_transmission_channel`.
+* `model_used` *(string)*: Tên mô hình LLM và mã Key thực thi (`gemini-2.5-flash`, `gemini-flash-latest`, `gemini-3.8-flash`...).
+* `updated_at` *(string)*: Dấu thời gian ghi nhận bản ghi.
+
+### 3.3. Nhóm Trường Động Học Truyền Thông & Phân Cụm Hai Luồng (Two-Stream Features)
+* `cluster_id` *(string)*: Mã định danh cụm sự kiện theo phiên giao dịch (`{Ticker}_{YYYYMMDD}_C{id}`).
+* `is_representative` *(boolean)*: **True** cho đúng 1 bài đại diện chất lượng cao nhất đưa vào **Luồng 1 (Semantic Stream)**; **False** cho các bài trùng lặp/vệ tinh của **Luồng 2 (Media Dynamics)**.
+* `cluster_size` *(int)*: Số lượng bài báo đưa tin về cùng sự kiện này ($M_k$).
+* `log_cluster_size` *(float)*: $\ln(1 + M_k)$ — Chỉ số cường độ chú ý truyền thông đã log-transform phục vụ hồi quy nến giá.
+* `media_burst_flag` *(boolean)*: Đánh dấu sự kiện bùng nổ truyền thông diện rộng ($M_k \ge 3$).
+* `cluster_source_diversity` *(int)*: Số nguồn báo độc lập cùng đưa tin ($1 \to 3$).
+* `cluster_time_span_h` *(float)*: Độ trễ lan truyền thông tin từ bài đầu tiên đến bài cuối cùng trong cụm (giờ).
+* `is_pre_market` *(boolean)*: Bài xuất hiện ngoài giờ giao dịch (15h chiều đến 9h sáng hôm sau), động lực chính tạo bước nhảy Gap Open ATO.
+* `lead_source` *(string)*: Nguồn báo nổ phát súng đầu tiên đưa tin về sự kiện.
+* `source_tier_score` *(float)*: Điểm số trọng số uy tín của nguồn báo.
+
+### 3.4. Tập Dữ Liệu Đích Chuẩn Hóa Schema v2 (`data/enriched_news_v2.parquet`)
+> [!IMPORTANT]
+> **Đây là tập dữ liệu đích chính thức (Multimodal Feature Store) nạp trực tiếp vào DataLoader của mô hình Multimodal Transformer.**  
+> Chi tiết tài liệu hóa 100% các cột, trường con lồng nhau và cơ chế sinh dữ liệu được lưu độc lập tại:  
+> 👉 [**DATA_DICTIONARY_SCHEMA_V2.md (Từ Điển Dữ Liệu Chi Tiết Schema v2)**](DATA_DICTIONARY_SCHEMA_V2.md)
+
+**Cấu trúc 6 khối cốt lõi trong `enriched_news_v2.parquet`:**
+1. **Metadata & Cleaned Content:** `article_id`, `ticker`, `title`, `date`, `author`, `source`, `url`, `content` (loại bỏ 100% rác sidebar).
+2. **Grounded Reasoning:** `grounded_evidence` (1-2 câu sự kiện gốc) và `financial_mechanism` (Động cơ chiến lược & Kênh truyền dẫn).
+3. **Tabular Scalars & Provenance:** `provenance_spans` (21 biến số thực đưa vào Tabular MLP, gắn liền `source_sentence` và kiểm toán EBT/EAT).
+4. **Hierarchical Catalysts & Dimensions:** `catalysts` (`primary`, `secondary`, `confidence`) và `impact_dimensions` (3 chiều: cơ bản, tâm lý ngắn hạn, dài hạn).
+5. **Market Context & Causal Timing:** `causal_time` (khóa ATO/ATC, ngày $T_0$) và `market_context` (nến giá $T_0$, $RSI_{14}$, $Volatility_{20d}$, $Beta_{60d}$).
+6. **Multi-Task Labels:** `labels` (`direction` 3 lớp, `excess_return_5d` hồi quy Alpha liên tục so với VN-Index, `reaction_regime` 5 chế độ thị trường).
 
 ---
 

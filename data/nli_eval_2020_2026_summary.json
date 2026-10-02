@@ -1,0 +1,30 @@
+{
+  "evaluated_at": "2026-10-02T14:10:43",
+  "model_used": "bkai-foundation-models/vietnamese-bi-encoder",
+  "device": "cuda:0",
+  "total_articles_in_scope_2020_2026": 58132,
+  "total_time_seconds": 635.47,
+  "throughput_articles_per_sec": 91.5,
+  "rejection_audit": {
+    "total_rejected": 24130,
+    "true_negatives": 18633,
+    "true_negative_pct": 77.22,
+    "false_negative_candidates": 3134,
+    "false_negative_candidate_pct": 12.99,
+    "mean_margin": -0.0088
+  },
+  "useful_audit": {
+    "total_useful": 34002,
+    "true_positives": 30414,
+    "true_positive_pct": 89.45,
+    "false_positive_candidates": 915,
+    "false_positive_candidate_pct": 2.69,
+    "mean_margin": 0.0528
+  },
+  "feature_verbalization_audit": {
+    "total_spans_evaluated": 61788,
+    "high_confidence_aligned": 36888,
+    "high_confidence_pct": 59.7,
+    "mean_alignment_score": 0.3815
+  }
+}

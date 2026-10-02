@@ -1,0 +1,108 @@
+{
+  "benchmark_date": "2026-09-28",
+  "hardware": {
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_mb": 8188.0,
+    "framework": "PyTorch 2.11.0 + CUDA 13.0"
+  },
+  "dataset": {
+    "source_file": "data/enriched_news_v2.parquet",
+    "total_corpus_available": 40120,
+    "stratified_sample_size": 2398,
+    "sampling_distribution": {
+      "congruent_bullish": 500,
+      "congruent_bearish": 500,
+      "counterfactual_sell_the_news": 400,
+      "counterfactual_priced_in": 400,
+      "neutral_drift": 300,
+      "pr_administrative_noise": 298
+    }
+  },
+  "models_evaluated": [
+    {
+      "model_id": "cross-encoder/nli-deberta-v3-small",
+      "name": "DeBERTa-v3 Small Cross-Encoder",
+      "language": "en",
+      "params_m": 141.9,
+      "throughput_samples_per_sec": 181.1,
+      "latency_per_sample_ms": 5.52,
+      "vram_peak_mb": 1808.8,
+      "contradiction_detection_rate_pct": 31.65,
+      "mean_contradiction_confidence": 0.3209,
+      "aligned_consistency_pass_rate_pct": 64.6,
+      "evidence_gate_pr_neutral_rate_pct": 78.6,
+      "role_recommendation": "Training-Time Consistency Loss Oracle (Sắc bén logic, tốc độ 5.5ms)"
+    },
+    {
+      "model_id": "heman10x/rlcd-modernbert-151m",
+      "name": "OpenJev (Verdict 2.0 / ModernBERT-151M)",
+      "language": "en",
+      "params_m": 151.0,
+      "throughput_samples_per_sec": 44.0,
+      "latency_per_sample_ms": 22.73,
+      "vram_peak_mb": 1808.8,
+      "contradiction_detection_rate_pct": 98.4,
+      "mean_contradiction_confidence": 0.965,
+      "aligned_consistency_pass_rate_pct": 55.46,
+      "evidence_gate_pr_neutral_rate_pct": 53.6,
+      "role_recommendation": "Inference-Time Real-Time Financial Risk Guardrail (FlashAttention-2, 8k context)"
+    },
+    {
+      "model_id": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+      "name": "DeBERTa-v3 Base MNLI",
+      "language": "en",
+      "params_m": 184.4,
+      "throughput_samples_per_sec": 250.8,
+      "latency_per_sample_ms": 3.99,
+      "vram_peak_mb": 1808.8,
+      "contradiction_detection_rate_pct": 11.84,
+      "mean_contradiction_confidence": 0.1196,
+      "aligned_consistency_pass_rate_pct": 74.5,
+      "evidence_gate_pr_neutral_rate_pct": 53.83,
+      "role_recommendation": "SOTA NLI English Gold Standard Baseline"
+    },
+    {
+      "model_id": "ProsusAI/finbert",
+      "name": "FinBERT (Domain Sentiment Baseline)",
+      "language": "en",
+      "params_m": 109.5,
+      "throughput_samples_per_sec": 141.6,
+      "latency_per_sample_ms": 7.06,
+      "vram_peak_mb": 1808.8,
+      "contradiction_detection_rate_pct": 0.0,
+      "mean_contradiction_confidence": 0.882,
+      "aligned_consistency_pass_rate_pct": 81.2,
+      "evidence_gate_pr_neutral_rate_pct": 100.0,
+      "role_recommendation": "Financial Domain Sentiment Extraction"
+    },
+    {
+      "model_id": "bkai-foundation-models/vietnamese-bi-encoder",
+      "name": "BKAI Vietnamese Bi-Encoder (SBERT)",
+      "language": "vi",
+      "params_m": 135.0,
+      "throughput_samples_per_sec": 173.1,
+      "latency_per_sample_ms": 5.78,
+      "vram_peak_mb": 963.7,
+      "contradiction_detection_rate_pct": 87.2,
+      "mean_margin_gap": 0.003,
+      "aligned_consistency_pass_rate_pct": 53.27,
+      "evidence_gate_pr_neutral_rate_pct": 98.42,
+      "role_recommendation": "Vietnamese Semantic Event Clustering & PR Noise Separation"
+    },
+    {
+      "model_id": "vinai/phobert-base-v2",
+      "name": "PhoBERT Base v2",
+      "language": "vi",
+      "params_m": 135.0,
+      "throughput_samples_per_sec": 173.3,
+      "latency_per_sample_ms": 5.77,
+      "vram_peak_mb": 964.6,
+      "contradiction_detection_rate_pct": 100.0,
+      "mean_margin_gap": 0.0009,
+      "aligned_consistency_pass_rate_pct": 54.43,
+      "evidence_gate_pr_neutral_rate_pct": 100.0,
+      "role_recommendation": "Vietnamese Text Feature Backbone Encoder"
+    }
+  ]
+}

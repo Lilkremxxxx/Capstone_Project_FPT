@@ -1,0 +1,28 @@
+[
+  {
+    "model_id": "bkai-foundation-models/vietnamese-bi-encoder",
+    "name": "BKAI Vietnamese Bi-Encoder (SBERT)",
+    "params_m": 135.0,
+    "load_time_s": 3.52,
+    "throughput_samples_per_sec": 173.1,
+    "latency_per_sample_ms": 5.78,
+    "vram_peak_mb": 963.7,
+    "contradiction_detection_rate_pct": 87.2,
+    "mean_margin_gap": 0.003,
+    "aligned_consistency_pass_rate_pct": 53.27,
+    "evidence_gate_pr_neutral_rate_pct": 98.42
+  },
+  {
+    "model_id": "vinai/phobert-base-v2",
+    "name": "PhoBERT Base v2 (Backbone Tiếng Việt)",
+    "params_m": 135.0,
+    "load_time_s": 3.25,
+    "throughput_samples_per_sec": 173.3,
+    "latency_per_sample_ms": 5.77,
+    "vram_peak_mb": 964.6,
+    "contradiction_detection_rate_pct": 100.0,
+    "mean_margin_gap": 0.0009,
+    "aligned_consistency_pass_rate_pct": 54.43,
+    "evidence_gate_pr_neutral_rate_pct": 100.0
+  }
+]
