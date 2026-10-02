@@ -115,14 +115,18 @@ QUY TẮC BẮT BUỘC:
    - "operational_expansion": Khởi công dự án mới, ký kết hợp đồng thương mại lớn, mở rộng nhà máy.
    - "administrative": Thủ tục hành chính, thay đổi địa chỉ phòng GD, thông báo họp, vinh danh PR (thường is_useful=false).
    - "other": Tin khác không thuộc các nhóm trên.
-4. 'relevance_scope': BẮT BUỘC chọn 1 trong 3 nhãn sau:
+   * QUY TẮC CUSTODIAN / THIRD-PARTY INCIDENTAL: Nếu doanh nghiệp mục tiêu (ngân hàng như ACB, BID, CTG...) chỉ đóng vai trò ngân hàng/trung gian thanh toán thực hiện lệnh phong tỏa hoặc trích tiền từ tài khoản của bên thứ ba (khách hàng, người nộp thuế) theo yêu cầu của cơ quan thuế/nhà nước, BẮT BUỘC gán is_useful=false, catalyst_type="administrative", relevance_scope="incidental_mention" (TUYỆT ĐỐI KHÔNG gán legal_penalty vì ngân hàng không phải là đối tượng bị xử phạt).
+4. 'relevance_scope': BẮT BUỘC chọn 1 trong 5 nhãn sau:
    - "company_specific": Tin tức tập trung trực tiếp và riêng biệt vào chính mã cổ phiếu / doanh nghiệp mục tiêu.
    - "sector": Báo cáo phân tích toàn ngành, số liệu tổng hợp đa ngân hàng / đa doanh nghiệp cùng ngành (ví dụ: NIM toàn ngành, CASA 28 ngân hàng, nợ xấu hệ thống).
    - "macro": Tin tức chính sách vĩ mô, lãi suất điều hành NHNN, tỷ giá, CPI, GDP tác động đến toàn thị trường.
+   - "incidental_mention": Sự kiện xảy ra với bên thứ ba (khách hàng, đối tác) và doanh nghiệp mục tiêu chỉ được nhắc tới với vai trò trung gian, lưu ký, ngân hàng mở tài khoản.
+   - "irrelevant": Tin tức ngoại cảnh bị kéo nhầm do trùng khớp từ khóa / alias (ví dụ: diễn viên Châu Tinh Trì, tập đoàn AIG, dự án Hòn Ngọc Á Châu, địa bàn quận Phú Nhuận).
 5. 'numerical_features' (RAW SCALARS CHO MLP/TABULAR):
    Trích xuất các con số định lượng thô (dạng số float/int, nếu không có để null) để tránh hiện tượng vỡ token (BPE fragmentation):
    - "shares_volume": Số lượng cổ phiếu (đăng ký mua/bán, phát hành, thưởng... dạng số).
-   - "deal_value_vnd": Tổng giá trị giao dịch / chia cổ tức / dự án tính bằng VNĐ (dạng số).
+   - "deal_value_vnd": Tổng giá trị giao dịch / thương vụ M&A / chuyển nhượng / phát hành trái phiếu / chia cổ tức tiền mặt tính bằng VNĐ (dạng số).
+     TUYỆT ĐỐI KHÔNG trích xuất: phí dịch vụ / biểu phí chuyển tiền (ví dụ 5.500đ), tiền nợ thuế hoặc tiền bị cưỡng chế của khách hàng cá nhân/doanh nghiệp khác, khối tài sản cá nhân của người nổi tiếng/diễn viên, giá hàng hóa tiêu dùng (giá gas, xăng, heo hơi), giá trị giao dịch bán ròng thị trường nói chung.
    - "ownership_pct_target": Tỷ lệ sở hữu dự kiến sau giao dịch (% float, ví dụ 5.67).
    - "ownership_pct_change": Tỷ lệ sở hữu thay đổi (% float, ví dụ 0.11 hoặc -1.5).
    - "cash_dividend_pct": Tỷ lệ cổ tức tiền mặt (% so với mệnh giá 10.000đ, ví dụ 7.0 = 700đ/cp).

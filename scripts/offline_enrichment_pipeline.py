@@ -167,27 +167,124 @@ def clean_article_content(text: str, ticker: str = "", title: str = "") -> str:
         if not is_dup:
             deduped_lines.append(l)
 
+    # 7. Deduplicate title repeated at the very start of content (even if separated by blank lines)
+    t_clean = (title or "").strip().lower()
+    non_empty_indices = [i for i, l in enumerate(deduped_lines) if l.strip()]
+    while len(non_empty_indices) >= 2:
+        idx0 = non_empty_indices[0]
+        idx1 = non_empty_indices[1]
+        l0 = deduped_lines[idx0].strip().lower()
+        l1 = deduped_lines[idx1].strip().lower()
+        if l0 == l1 or (t_clean and l0 == t_clean and (l1 == t_clean or l1.startswith(t_clean))):
+            deduped_lines = deduped_lines[idx1:]
+            non_empty_indices = [i for i, l in enumerate(deduped_lines) if l.strip()]
+        else:
+            break
+
     # Normalize excessive blank lines
     res = re.sub(r"\n{3,}", "\n\n", "\n".join(deduped_lines)).strip()
     return res
+
+
+def is_obvious_ticker_leak_data(ticker: str, title: str, content: str = "") -> bool:
+    """Identifies false-positive ticker collisions caused by loose alias matching."""
+    t = (ticker or "").strip().upper()
+    title_lower = (title or "").lower()
+    content_lower = (content or "")[:400].lower()
+    combined = f"{title_lower} {content_lower}"
+
+    if t == "ACB":
+        # Loose alias 'Á Châu' matched 'châu Á' / 'Hòn Ngọc Á Châu' / 'AIG'
+        if "châu tinh trì" in combined or "vua hài" in combined:
+            return True
+        if "nguyên liệu á châu" in combined or "nguyên liệu á châu aig" in combined or "tập đoàn nguyên liệu á châu" in combined:
+            return True
+        if "hòn ngọc á châu" in combined:
+            return True
+
+    if t == "PNJ":
+        # Loose alias 'Phú Nhuận' matched district administrative/crime news
+        pn_district_kws = [
+            "quận phú nhuận", "q. phú nhuận", "địa bàn quận phú nhuận",
+            "ở quận phú nhuận", "tại quận phú nhuận", "khu vực quận phú nhuận",
+            "phường ... quận phú nhuận"
+        ]
+        if any(k in combined for k in pn_district_kws) and not any(k in combined for k in ["vàng", "pnj", "trang sức"]):
+            return True
+
+    if t == "BID":
+        if "bid việt nam" in combined or "bidgroup" in combined:
+            return True
+
+    if t == "ITA":
+        if "bồn cầu" in combined or "thiết bị vệ sinh hita" in combined or "bồn cầu 1 khối hita" in combined:
+            return True
+
+    if t == "DGC":
+        if "bệnh viện đức giang" in combined or "bv đức giang" in combined:
+            return True
+
+    if t == "HAH":
+        if "lumira ville" in combined or "mảnh ghép đưa hải an" in combined:
+            return True
+
+    return False
+
+
+def is_third_party_custodian(ticker: str, title: str, content: str = "") -> bool:
+    """
+    Detects if the target bank is merely a custodian / payment intermediary
+    executing a tax enforcement or garnishment order on a customer/taxpayer account.
+    """
+    t = (ticker or "").strip().upper()
+    bank_tickers = {
+        'ACB', 'BID', 'CTG', 'TCB', 'VCB', 'VPB', 'MBB', 'STB', 'HDB', 'TPB',
+        'VIB', 'SHB', 'LPB', 'MSB', 'SSB', 'OCB', 'EIB', 'BAB', 'NAB', 'BVB'
+    }
+    if t not in bank_tickers:
+        return False
+
+    combined = f"{(title or '')} {(content or '')[:600]}".lower()
+    tax_kws = [
+        "cơ quan thuế yêu cầu", "phong toả, trích tiền", "phong tỏa, trích tiền",
+        "trừ tiền từ tài khoản", "cưỡng chế trích tiền", "cưỡng chế phong tỏa",
+        "khẩn trương phong toả", "khẩn trương phong tỏa", "khẩn trương trừ tiền",
+        "trích tiền từ tài khoản được mở tại", "trích tiền từ tài khoản của"
+    ]
+    if any(k in combined for k in tax_kws):
+        return True
+
+    return False
 
 
 def classify_relevance_scope(
     ticker: str,
     title: str,
     content: str = "",
-    catalyst_type: str = ""
+    catalyst_type: str = "",
+    rejection_reason: str = ""
 ) -> str:
     """
     Classifies an article into:
     - 'company_specific': Firm-level news directly focused on the ticker.
     - 'sector': Industry-wide, system-wide, or multi-bank peer news.
     - 'macro': Macroeconomic indicators, central bank policies, systemic regulations.
+    - 'incidental_mention': Third-party news where target company is only an intermediary/custodian.
+    - 'irrelevant': False-positive ticker collisions / entity mismatches.
     """
     t_clean = (ticker or "").strip().upper()
     title_str = (title or "").strip()
     title_lower = title_str.lower()
     title_upper = title_str.upper()
+    reason_lower = (rejection_reason or "").lower()
+
+    # 0. Check False-Positive Ticker Leaks / Entity Mismatches -> 'irrelevant'
+    if is_obvious_ticker_leak_data(ticker, title, content) or any(k in reason_lower for k in ["ngoại cảnh", "không thuộc về doanh nghiệp", "trùng khớp alias", "entity mismatch"]):
+        return "irrelevant"
+
+    # 0b. Check Third-party incidental / custodian / payment intermediary -> 'incidental_mention'
+    if is_third_party_custodian(ticker, title, content):
+        return "incidental_mention"
 
     # 1. Macro indicators
     macro_kws = [
@@ -276,6 +373,34 @@ def locate_numerical_provenance(
 
             if matched_entry:
                 corrected_field = field
+                # Strict audit for deal_value_vnd: Must be genuine corporate deal/transaction
+                if field == "deal_value_vnd":
+                    s_lower = matched_entry.lower()
+                    non_deal_kws = [
+                        "phí dịch vụ", "biểu phí", "phí chuyển", "thu phí", "phí quản lý", "mất phí", "miễn phí",
+                        "nợ thuế", "tiền thuế", "cưỡng chế thuế", "phong toả", "phong tỏa", "trích tiền", "trừ tiền",
+                        "xử phạt", "phạt nguội", "giá gas", "giá xăng", "giá dầu", "giá heo", "heo hơi", "đồng/kg",
+                        "vé máy bay", "săn vé", "giá vé", "khối tài sản", "tài sản của", "người giàu", "châu tinh trì",
+                        "hút ròng vnd", "bán ngoại tệ"
+                    ]
+                    deal_kws = [
+                        "giá trị giao dịch", "thương vụ", "chuyển nhượng", "mua bán cổ phần",
+                        "mua bán sáp nhập", "m&a", "phát hành", "chào bán", "quy mô dự án",
+                        "tổng mức đầu tư", "giá trị hợp đồng", "hợp đồng", "rót vốn", "thoái vốn",
+                        "góp vốn", "dư nợ trái phiếu", "khoản vay", "huy động vốn", "huy động",
+                        "chia cổ tức", "trả cổ tức", "cổ tức", "mua lại cổ phiếu", "cổ phiếu quỹ",
+                        "thâu tóm", "đầu tư", "giao dịch thỏa thuận", "sang tay", "khối lượng giao dịch",
+                        "vay vốn", "giải ngân", "bảo lãnh", "trái phiếu", "chứng quyền"
+                    ]
+                    # Disqualify if negative/zero, non-deal trigger found, sub-50M without security context, or missing deal trigger
+                    if (
+                        val <= 0
+                        or any(k in s_lower for k in non_deal_kws)
+                        or (val < 50_000_000 and not any(k in s_lower for k in ["cổ phiếu", "trái phiếu", "cổ tức", "chào bán"]))
+                        or not any(k in s_lower for k in deal_kws)
+                    ):
+                        continue
+
                 # Accounting sanity check for net_profit vs pre-tax profit
                 if field == "net_profit_vnd":
                     s_lower = matched_entry.lower()
@@ -790,12 +915,23 @@ def enrich_single_article(
     source_val = raw_article.get("source", "Unknown")
     is_useful = raw_article.get("is_useful", True)
     catalyst_type = raw_article.get("catalyst_type", "other")
+    rejection_reason = raw_article.get("rejection_reason", "")
     num_feats = raw_article.get("numerical_features", {})
     sum_vi = raw_article.get("summary_vi", {})
     sum_en = raw_article.get("summary_en", {})
 
     # 1. Clean content
     cleaned_content = clean_article_content(raw_content, ticker, title)
+
+    # 1b. Check ticker leaks and third-party custodian roles
+    if is_obvious_ticker_leak_data(ticker, title, cleaned_content):
+        is_useful = False
+        catalyst_type = "administrative"
+        rejection_reason = f"Tin tức ngoại cảnh bị kéo nhầm do trùng khớp alias ('{ticker}'). Không thuộc về doanh nghiệp mục tiêu."
+    elif is_third_party_custodian(ticker, title, cleaned_content):
+        is_useful = False
+        catalyst_type = "administrative"
+        rejection_reason = "Doanh nghiệp mục tiêu chỉ đóng vai trò ngân hàng/trung gian thanh toán thực hiện cưỡng chế tài khoản đối với bên thứ ba, không phải đối tượng chịu chế tài tài chính."
 
     # 2. Extract Provenance & audit accounting
     provenance = locate_numerical_provenance(num_feats, cleaned_content)
@@ -818,8 +954,8 @@ def enrich_single_article(
     author_val = extract_author(raw_content, source_val)
     pub_date_val = pub_time[:10] if len(pub_time) >= 10 else causal_time.get("t0_date", "")
 
-    # 7. Relevance Scope (company_specific vs sector vs macro)
-    scope_val = classify_relevance_scope(ticker, title, cleaned_content, catalyst_type)
+    # 7. Relevance Scope (company_specific vs sector vs macro vs incidental_mention vs irrelevant)
+    scope_val = classify_relevance_scope(ticker, title, cleaned_content, catalyst_type, rejection_reason)
 
     # Return Frozen ML Schema
     return {

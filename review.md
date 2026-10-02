@@ -1,309 +1,81 @@
-Dataset này cho thấy pipeline đã khá tốt ở phần **lọc relevance + tóm tắt**, nhưng tôi phát hiện vài lỗi thật sự đáng sửa. Quan trọng nhất là: **cleaning chưa ổn định giữa các bài**, có **một lỗi đơn vị ở bản tiếng Anh**, và một số bài quá ngắn đang bị model **suy diễn quá mức**.
+Có cải thiện rõ rệt. Sau khi rà cả batch 22 bài, tôi đánh giá tầng news hiện khoảng **89–92% hoàn thiện**. Những lỗi lớn lần trước đã được sửa, nhưng tôi vẫn thấy **2 lỗi đáng sửa trước khi freeze**, cộng vài lỗi vệ sinh nhỏ.
 
-### Đánh giá từng nhóm mẫu
+Điểm tốt nhất là cleaning Vietstock đã tiến bộ thật. Hai bài NIM và nợ xấu giờ kết thúc ở nội dung bài chính, không còn cụm headline JC&C / ngành bia / Đại Thiên Lộc / Phú Hưng Life như lần trước. Bài NIM cũng không còn đoạn quote lặp mà tôi từng bắt. Pasted text Bài nợ xấu tương tự, nội dung giữ được phần phân tích ngành mà không còn related-news ở đuôi. Pasted text
 
-| Mẫu | Đánh giá | Nhận xét |
-|---|---:|---|
-| ACB – FX ONE | **Tốt** | Reject/low-value hợp lý |
-| NIM ngành ngân hàng | **Khá tốt** | Summary tốt, nhưng raw/clean text vẫn dính sidebar + duplicate |
-| Nợ xấu ngành ngân hàng | **Khá tốt** | Nội dung rất hữu ích, nhưng cũng còn sidebar |
-| CASA 28 ngân hàng | **Tốt nhưng có bug** | Relevance ACB tốt, **dịch sai đơn vị tiếng Anh 1000×** |
-| Các tin phí thẻ/khuyến mại | **Tốt** | Loại noise đúng |
-| IR Awards | **Classifier tốt, cleaning chưa tốt** | ACB chỉ là 1 tên trong danh sách cực dài |
-| ACB12512 hết dư nợ | **Cần xem lại** | Suy luận vượt quá evidence |
-| Châu Tinh Trì | **Reject rất tốt** | Nhưng cho thấy retrieval đầu vào còn false-positive |
+Lỗi scale VI–EN cũng đã sửa đúng. `2,98 triệu tỷ đồng` hiện được dịch thành **VND 2.98 quadrillion**, không còn `2.98 trillion`. Pasted text Đây là một fix quan trọng.
 
-## 1. FX ONE: xử lý đúng
+ACB12512 cũng đã được sửa khá đúng: summary mới không còn khẳng định quá mức rằng việc tất toán chứng minh sức khỏe tài chính toàn ngân hàng, mà nói rõ dữ liệu không đủ để đánh giá cấu trúc vốn/sức khỏe tài chính tổng thể. Pasted text
 
-Đây là ví dụ pipeline hoạt động tốt.
+Tuy nhiên, ở chính record này vẫn còn **stale field cũ**:
 
-Bài thực tế gần như toàn bộ là giới thiệu tính năng, tiện ích, ưu đãi, quản trị ngoại hối cho khách hàng doanh nghiệp. Summary giữ đúng fact:
+> “thể hiện khả năng thanh khoản và quản trị nợ vay… củng cố niềm tin của nhà đầu tư…”
 
-> ACB ra mắt FX Forward và FX ONE.
+nằm trong `financial_mechanism`, dù summary đã được sửa. Ngoài ra title trong `content` vẫn bị lặp hai lần. Pasted text
 
-Sau đó đánh giá đây là phát triển sản phẩm số và không có transmission trọng yếu tới cổ phiếu. Điều đó phù hợp với nội dung bài. Pasted text
+Đây là lỗi dễ xử lý: khi backfill summary bảo thủ, phải **đồng bộ/overwrite luôn `financial_mechanism`**, không chỉ `sum_context`/`sum_transmission`.
 
-Tôi sẽ **không sửa gì đáng kể ở case này**.
-
----
-
-## 2. NIM ngành ngân hàng: summary tốt, nhưng cleaning vẫn còn lỗi
-
-Summary phần NIM khá tốt. Các số:
-
-- NIM bình quân 2,69%
-- 15/28 ngân hàng tăng
-- yield tài sản sinh lãi 6,58% → 7,3%
-- cost of funds 3,9% → 4,5%
-
-đều bám nội dung bài. Diễn giải về áp lực huy động và sự phân hóa cũng có căn cứ trong bài. Pasted text
-
-Nhưng cuối bài vẫn còn:
-
-> Đại gia JC&C...  
-> Ngành bia Việt Nam...  
-> Đại Thiên Lộc...  
-> Phú Hưng Life...
-
-Pasted text
-
-Đó chính xác là **semantic contamination** mà trước đây chúng ta muốn loại.
-
-Ngoài ra còn duplicate quote. Ví dụ ý:
-
-> NIM ổn định hoặc cải thiện nhẹ nhưng phân hóa mạnh
-
-xuất hiện một lần trong paragraph rồi ngay sau đó lặp lại dưới dạng quotation. Pasted text
-
-Vì vậy cleaning hiện mới giải quyết:
+Lỗi quan trọng nhất tôi mới phát hiện nằm ở **scalar/provenance extraction**. Bài thay đổi phí ACB có con số `5.500 đồng` — đó là **phí giao dịch**, nhưng pipeline lại tạo:
 
 ```text
-sidebar removal
+deal_value_vnd = 5,500
 ```
 
-nhưng nên bổ sung:
+với confidence 0.95. Pasted text
+
+Tôi quét cả 22 mẫu và thấy cùng pattern còn xảy ra với:
+
+- `15.914.730 đồng` tiền **nợ thuế của hộ kinh doanh** → `deal_value_vnd`;
+- `8.800 tỷ` **tài sản Châu Tinh Trì** → `deal_value_vnd`;
+- `9.781.783 đồng` **nợ thuế của khách hàng doanh nghiệp** → `deal_value_vnd`.
+
+Điều này cho thấy rule hiện tại gần giống:
 
 ```text
-near-duplicate paragraph / quote removal
+thấy money amount
+→ nếu không biết loại gì
+→ deal_value_vnd
 ```
 
-Nếu không, embedding sẽ vô tình tăng trọng số cho một luận điểm chỉ vì báo viết lại dưới dạng quote.
+Đây không nên xảy ra.
 
----
+Đặc biệt, ba case đầu ít nguy hiểm nếu `is_useful=false` được loại trước train. Nhưng case nợ thuế `9.781.783 đồng` đáng chú ý hơn: bài đó lại được giữ là **`is_useful=true` + `legal_penalty`**, trong khi nội dung nói cơ quan thuế cưỡng chế **khách hàng**, ACB chỉ là ngân hàng thực hiện phong tỏa/trích tiền. Tức ACB không phải đối tượng bị phạt. Đây là một false positive relevance/catalyst rõ ràng.
 
-## 3. Bài nợ xấu: extraction tốt nhưng cũng chứng minh cleaning chưa ổn định
-
-Summary bài này tốt hơn tôi kỳ vọng. Các con số quan trọng được giữ đúng:
-
-- dư nợ 17,49 triệu tỷ
-- nợ xấu 337.566 tỷ
-- NPL 1,8% → 1,93%
-- coverage 91,65% → 84,5%
-
-và phần reasoning về độ trễ tín dụng có cơ sở trực tiếp trong bài. Pasted text
-
-Nhưng cuối bài lại dính **chính cụm sidebar giống bài NIM**:
-
-> Đại gia JC&C...  
-> Ngành bia Việt Nam...  
-> Đại Thiên Lộc...  
-> Phú Hưng Life...
-
-Pasted text
-
-Điểm này khá quan trọng: nó cho thấy boilerplate cleaner không chỉ miss một edge case mà có vẻ **pattern của Vietstock chưa được bắt hoàn toàn**.
-
-Nếu trường bạn đưa cho tôi là `raw_content`, không sao.
-
-Nhưng **nếu đây là `clean_content` thực sự đưa vào transformer**, tôi sẽ chưa gọi cleaning là hoàn tất.
-
----
-
-## 4. CASA: nội dung tiếng Việt tốt, nhưng có lỗi dịch đơn vị nghiêm trọng
-
-Bài này là một sample rất tốt cho ACB vì **ACB thực sự có số liệu riêng**:
-
-> ACB CASA 115.493 tỷ đồng
-
-và bài cũng cung cấp context hệ thống: tổng CASA 2,98 triệu tỷ đồng, giảm 67.000 tỷ, 17/28 ngân hàng giảm. Pasted text
-
-Nhưng bản tiếng Anh trong processed output ghi:
-
-> “System-wide CASA reached **VND 2.98 trillion**”
-
-Trong khi tiếng Việt là:
-
-> **2,98 triệu tỷ đồng**
-
-Tức phải là khoảng:
-
-> **VND 2.98 quadrillion**
-
-không phải trillion.
-
-Đây là sai **1.000 lần**.
-
-Lỗi này đáng quan tâm hơn lỗi văn phong vì nếu bạn train song ngữ:
+Trong 22 bài này có **6 bài được giữ `is_useful=true`**; tôi thấy 1 bài trong số đó chắc chắn nên reject. Vì sample nhỏ nên không nên suy rộng thành tỷ lệ toàn dataset, nhưng nó cho thấy gate relevance vẫn thiếu một rule kiểu:
 
 ```text
-Vietnamese branch: 2.98 quadrillion
-English branch:    2.98 trillion
+event subject != target company
+AND target company only acts as
+bank / custodian / payment intermediary
+→ third_party_incidental
+→ is_useful = false
 ```
 
-model nhận hai representation mâu thuẫn cho cùng một fact.
-
-Tôi khuyên không để LLM tự dịch numerical scale. Hãy normalize trước:
+Một điểm nhỏ nữa: bài Châu Tinh Trì hiện đã được nhận diện đúng là false-positive retrieval và bị reject, rất tốt. Nhưng `relevance_scope` vẫn là `company_specific`, trong khi rejection reason nói rõ “không thuộc doanh nghiệp mục tiêu”. Hai field này đang tự mâu thuẫn. Nên khi reject vì entity mismatch thì set:
 
 ```text
-canonical_value_vnd = 2_980_000_000_000_000
+relevance_scope = irrelevant
 ```
 
-rồi renderer VI/EN sinh cách biểu diễn từ canonical value.
+hoặc `incidental_mention`.
 
----
+Bài IR Awards vẫn giữ nguyên danh sách 459 doanh nghiệp trong `content` dù đã `is_useful=false`. Pasted text Đây không phải vấn đề nếu bạn **hard-filter `is_useful=false` trước khi text encoder nhìn thấy content**. Nếu các rejected article không bao giờ vào train thì tôi thậm chí không khuyên tốn công clean sâu chúng.
 
-## 5. Relevance giữa “ticker news” và “sector news” cần được phân biệt
+Vì vậy tôi sẽ chốt tình trạng như sau:
 
-Hai bài:
-
-- NIM toàn ngành
-- Nợ xấu 29 ngân hàng
-
-được giữ cho ACB là **hợp lý nếu mục tiêu dataset có sector context**.
-
-Nhưng chúng không giống bài:
-
-> ACB có CASA 115.493 tỷ
-
-Bài CASA có dữ kiện trực tiếp về ACB. Pasted text
-
-Trong khi bài NIM chủ yếu nói về cả ngành và thậm chí top NIM được nêu là VPB, KLB, HDB, MBB, TCB. Pasted text
-
-Tôi sẽ không reject sector news, chỉ thêm rất đơn giản:
-
-```text
-relevance_scope:
-    company_specific
-    sector
-    macro
-```
-
-Như vậy sau này bạn không nhầm:
-
-```text
-"news của ACB"
-```
-
-với:
-
-```text
-"news ngành ngân hàng có thể ảnh hưởng ACB"
-```
-
-Đây vẫn hoàn toàn thuộc preprocessing news.
-
----
-
-## 6. IR Awards là case rất hay để kiểm tra cleaner
-
-Classifier hiểu đúng rằng ACB chỉ nằm trong danh sách doanh nghiệp đạt chuẩn.
-
-Nhưng article body chứa danh sách **459 doanh nghiệp**, hàng trăm dòng tên doanh nghiệp từ line 270 trở đi. ACB chỉ là một entry trong số đó. Pasted text
-
-Rồi dữ liệu tiếp tục kéo dài hàng trăm dòng cho đến tận cuối danh sách và lại dính related-news. Pasted text
-
-Nếu bài đã reject thì hậu quả nhỏ.
-
-Nhưng đây là một test case rất tốt cho rule:
-
-```text
-huge enumerated list
-+
-target entity appears once
-→ low relevance
-```
-
-Pipeline classification của bạn đã xử lý đúng ý nghĩa, nhưng **content cleaner không nên coi toàn bộ list đó là semantic content hữu ích cho ACB**.
-
----
-
-## 7. ACB12512: đây là case tôi lo nhất về hallucination/inference
-
-Dữ liệu nguồn mà tôi thấy về bài này thực chất chỉ có:
-
-> “Công bố thông tin hết dư nợ Trái phiếu ACB12512”
-
-Pasted text
-
-Nhưng summary đã phát triển thành:
-
-> “thể hiện khả năng thanh khoản và quản trị nợ vay của ngân hàng”
-
-và:
-
-> “củng cố niềm tin của nhà đầu tư vào sức khỏe tài chính và cấu trúc vốn của ACB.”
-
-Đây là **plausible**, nhưng không grounded từ phần source hiện có.
-
-“Hết dư nợ trái phiếu” có thể đơn giản là:
-
-- đáo hạn bình thường,
-- mua lại,
-- thanh toán đúng lịch,
-- một thủ tục tất toán.
-
-Từ đó nhảy sang “khả năng thanh khoản tốt” hay “củng cố niềm tin nhà đầu tư” là inference khá xa.
-
-Với source nghèo như thế này, tôi muốn output bảo thủ:
-
-```text
-grounded_fact:
-ACB công bố hết dư nợ trái phiếu ACB12512.
-
-possible_implication:
-Giảm nghĩa vụ liên quan đến lô trái phiếu này.
-
-confidence:
-low/medium
-```
-
-Không nên kết luận sức khỏe tài chính toàn ngân hàng.
-
----
-
-## 8. Châu Tinh Trì: downstream filter làm rất tốt, upstream retrieval có vấn đề
-
-Case này buồn cười nhưng cực kỳ hữu ích để audit.
-
-Tin:
-
-> “‘Vua hài châu Á’ Châu Tinh Trì…”
-
-bị kéo vào tập ACB, dù hoàn toàn không liên quan cổ phiếu ACB. Pipeline sau đó nhận ra chính xác rằng đây là entertainment news và không có quan hệ với ACB. Pasted text
-
-Vậy:
-
-**classifier: pass**
-
-**retrieval/query matching: fail**
-
-Tôi nghi có dạng fuzzy/keyword matching kiểu:
-
-```text
-"Á Châu"
-```
-
-→ kéo luôn `"châu Á"`.
-
-Nên entity matching trước crawl nên ưu tiên:
-
-```text
-"Ngân hàng TMCP Á Châu"
-"ACB"
-"HOSE: ACB"
-```
-
-và tránh token matching quá lỏng với `"Á Châu"`.
-
----
-
-# Đánh giá thực tế của batch này
-
-Tôi sẽ hạ một chút so với đánh giá 9/10 trước, bởi batch lớn hơn đã lộ ra edge cases:
-
-| Hạng mục | Đánh giá |
+| Phần | Hiện tại |
 |---|---:|
-| Relevance classification | **9/10** |
-| Vietnamese summarization | **9/10** |
-| Fact preservation | **8.5–9/10** |
-| Boilerplate cleaning | **7.5/10** |
-| Deduplication | **7/10** |
-| Grounding / tránh suy diễn | **8/10** |
-| English numerical consistency | **7.5/10** |
-| Tổng thể news pipeline | **~8.3/10** |
+| Boilerplate/sidebar cleaning | **~95%** |
+| Dedup article body | **~90%** |
+| VI–EN number normalization | **~95%** |
+| Summary grounding | **~92%** |
+| Relevance filtering | **~90%** |
+| Scalar semantic extraction | **~80–85%** |
+| Tổng thể news processing | **~90%** |
 
-Điều tích cực là **các lỗi còn lại rất cụ thể và sửa được bằng deterministic processing**, không cần đổi LLM hay thiết kế lại pipeline.
+Và điều quan trọng: **vẫn không cần rerun toàn bộ LLM**. Tôi chỉ sửa deterministic thêm ba rule:
 
-Ba thứ tôi sẽ ưu tiên sửa ngay là: **Vietstock end-of-article sidebar pattern**, **near-duplicate quote removal**, và **canonical numeric representation trước khi dịch VI→EN**. Sau đó mới xử lý rule bảo thủ cho những bài chỉ có title / rất ít content như ACB12512.
+1. `deal_value_vnd` chỉ được phép xuất hiện khi sentence có semantic trigger kiểu **giá trị giao dịch / thương vụ / mua bán / chuyển nhượng / phát hành / huy động**, không phải cứ có `đồng` là nhận.
+2. Kiểm tra **entity-role ownership** của scalar: số tiền thuộc ACB, khách hàng ACB, hay một người hoàn toàn khác.
+3. Khi backfill summary/reasoning, overwrite đồng bộ mọi field cũ để không còn `financial_mechanism` stale.
 
-Nói cách khác, batch này cho thấy pipeline **không có vấn đề nền tảng**, nhưng nó cũng cho thấy chưa nên tuyên bố “clean 100%”. Các edge case thật bắt đầu xuất hiện khi bạn audit volume lớn hơn.
+Sau ba fix đó, tôi sẽ coi tầng news **khoảng 94–95% và đủ để freeze**. Phần còn lại chủ yếu là audit ngẫu nhiên trên sample lớn hơn, chứ không còn vấn đề thiết kế pipeline nữa.
