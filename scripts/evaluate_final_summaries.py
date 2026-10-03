@@ -145,13 +145,14 @@ def run_full_audit(data_root=DATA_ROOT):
     clean_pct = (clean_count / existing_summaries_count * 100) if existing_summaries_count > 0 else 0
     zero_error_pct = (corrupted_count / existing_summaries_count * 100) if existing_summaries_count > 0 else 0
 
+    cluster_name = os.path.basename(os.path.normpath(data_root))
     md = f"""# BÁO CÁO KIỂM TOÁN CHẤT LƯỢNG TOÀN DIỆN BẢN TÓM TẮT BCTC (FINAL AUDIT REPORT)
 ## Universal Semantic Verification & Zero-Corruption Certification
 
 **Dự án:** AI Capstone - Khai phá Báo cáo Tài chính Doanh nghiệp Việt Nam  
 **Thời gian thẩm định:** {now_str}  
 **Cơ quan kiểm toán:** Sub-Agent 2 (Antigravity Senior Financial Auditor)  
-**Quy mô khảo sát:** Toàn bộ {total_filings} kỳ BCTC thuộc cụm máy PC_Bang  
+**Quy mô khảo sát:** Toàn bộ {total_filings} kỳ BCTC thuộc cụm máy {cluster_name}  
 
 ---
 
@@ -194,7 +195,7 @@ def run_full_audit(data_root=DATA_ROOT):
 
 ## 4. KẾT LUẬN VÀ PHÊ DUYỆT CỦA ANTIGRAVITY FINANCIAL AUDITOR
 1. **Loại bỏ hoàn toàn cơ chế Hardcode:** Toàn bộ số liệu được trích xuất bằng mô hình suy luận ngữ nghĩa `qwen2.5:14B` (28k context), bảo toàn nguyên vẹn tính trung thực của báo cáo tài chính.
-2. **Không sửa đổi dữ liệu gốc:** Toàn bộ 557 file `*_full_text.md` được giữ nguyên vẹn 100%.
+2. **Không sửa đổi dữ liệu gốc:** Toàn bộ {total_filings} file `*_full_text.md` được giữ nguyên vẹn 100%.
 3. **Sẵn sàng nghiệm thu:** Bản báo cáo này là minh chứng kỹ thuật phục vụ trực tiếp việc lập Báo cáo Đồ án Tốt nghiệp (Capstone Project Report).
 """
 
@@ -211,4 +212,13 @@ def run_full_audit(data_root=DATA_ROOT):
     }
 
 if __name__ == "__main__":
-    run_full_audit()
+    parser = argparse.ArgumentParser(description="Final summary quality audit")
+    parser.add_argument("--data-root", default=DATA_ROOT, help="Root folder of filings")
+    parser.add_argument("--output", default=OUTPUT_REPORT_MD, help="Output markdown report path")
+    parser.add_argument("--json", default=OUTPUT_REPORT_JSON, help="Output json report path")
+    args = parser.parse_args()
+
+    OUTPUT_REPORT_MD = args.output
+    OUTPUT_REPORT_JSON = args.json
+    run_full_audit(data_root=args.data_root)
+
