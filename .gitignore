@@ -35,8 +35,15 @@ NEXT_SESSION_TODO.md
 OPENJEV_GUARDRAIL_PROPOSAL.md
 
 # Large dataset parquets & backups
+data/**/*.parquet
 data/*.parquet
+data/**/*.jsonl
 data/*.jsonl
+data/**/backup_pre_quality_remediation/
 data/backup_pre_quality_remediation/
+data/archive/*.parquet
+data/archive/*.jsonl
+data/archive/*.csv
+data/archive/backup_pre_quality_remediation/
 data/*.csv
 logs/

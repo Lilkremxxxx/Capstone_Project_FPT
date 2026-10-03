@@ -393,7 +393,7 @@ Khi đạt các điều kiện này, không cần tiếp tục tối ưu bằng 
 
 *Ngày nghiệm thu: 03/10/2026*  
 *Script thực thi: [`scripts/remediate_news_quality_v2.py`](scripts/remediate_news_quality_v2.py)*  
-*Tập holdout kiểm định độc lập: [`data/holdout_100_diverse.json`](data/holdout_100_diverse.json) (95 bài phủ 19 tickers đa ngành: ACB, BID, CTG, TCB, VCB, VPB, MBB, HPG, FPT, VNM, STB, HDB, SSI, PNJ, DCM, NKG, PDR, DXG, MSN)*
+*Tập holdout kiểm định độc lập: [`data/archive/holdout_100_diverse.json`](data/archive/holdout_100_diverse.json) (95 bài phủ 19 tickers đa ngành: ACB, BID, CTG, TCB, VCB, VPB, MBB, HPG, FPT, VNM, STB, HDB, SSI, PNJ, DCM, NKG, PDR, DXG, MSN)*
 
 | Tiêu chí nghiệm thu Freeze Gate | Mục tiêu | Kết quả thực tế trên Holdout | Đánh giá |
 |:---|:---:|:---:|:---:|

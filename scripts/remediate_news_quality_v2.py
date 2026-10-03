@@ -423,6 +423,8 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
 
 def run_remediation_v2():
     news_path = Path("data/news.parquet")
+    if not news_path.exists():
+        news_path = Path("data/archive/news.parquet")
     enriched_path = Path("data/enriched_news_v2.parquet")
     train_path = Path("data/train_ready_useful_news_v2.parquet")
 
@@ -1070,8 +1072,17 @@ def run_remediation_v2():
         'market_context', 'labels', 'metadata'
     ]
     df_en_clean = df_en[cols_79].copy()
+
+    # Serialize nested dictionary columns to JSON strings to prevent PyArrow from expanding into 327 struct leaf columns
+    nested_cols = ["provenance_spans", "catalysts", "market_context", "labels", "metadata"]
+    for col in nested_cols:
+        if col in df_en_clean.columns:
+            df_en_clean[col] = df_en_clean[col].apply(
+                lambda x: json.dumps(x, ensure_ascii=False) if isinstance(x, (dict, list)) else (x if isinstance(x, str) else "")
+            )
+
     df_en_clean.to_parquet(enriched_path, index=False)
-    logging.info(f"Saved {enriched_path}: shape {df_en_clean.shape}")
+    logging.info(f"Saved {enriched_path}: shape {df_en_clean.shape} (Flat 79 columns, no struct expansion)")
 
     # -------------------------------------------------------------------------
     # STEP 9: Re-export data/train_ready_useful_news_v2.parquet (Exact 79 cols)
@@ -1079,7 +1090,7 @@ def run_remediation_v2():
     logging.info(f"Step 9: Re-exporting {train_path}...")
     df_train = df_en_clean[df_en_clean["is_useful"] == True].copy().reset_index(drop=True)
     df_train.to_parquet(train_path, index=False)
-    logging.info(f"Saved {train_path}: shape {df_train.shape}")
+    logging.info(f"Saved {train_path}: shape {df_train.shape} (Flat 79 columns, no struct expansion)")
 
     # -------------------------------------------------------------------------
     # STEP 10: Export 45-Sample ACB Audit Benchmark Files
@@ -1093,8 +1104,9 @@ def run_remediation_v2():
         "feat_net_profit_vnd", "mask_net_profit",
         "rejection_reason", "financial_mechanism"
     ]
-    acb_45[audit_cols].to_csv("data/audit_export_acb_45.csv", index=False)
-    acb_45[audit_cols].to_json("data/audit_export_acb_45.json", orient="records", force_ascii=False, indent=2)
+    archive_dir = Path("data/archive") if Path("data/archive").exists() else Path("data")
+    acb_45[audit_cols].to_csv(archive_dir / "audit_export_acb_45.csv", index=False)
+    acb_45[audit_cols].to_json(archive_dir / "audit_export_acb_45.json", orient="records", force_ascii=False, indent=2)
 
     md_lines = ["# 45-Sample ACB Quality Audit Benchmark\n\n",
                 "| # | ID | Useful | Scope | Catalyst | Deal VND (Mask) | EBT VND (Mask) | EAT VND (Mask) | Title |\n",
@@ -1105,9 +1117,9 @@ def run_remediation_v2():
         eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({r['mask_net_profit']})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
         t_clean = str(r['title']).replace("|", "\\|")[:60]
         md_lines.append(f"| {i+1} | {r['article_id']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
-    with open("data/audit_export_acb_45.md", "w", encoding="utf-8") as f:
+    with open(archive_dir / "audit_export_acb_45.md", "w", encoding="utf-8") as f:
         f.writelines(md_lines)
-    logging.info("Saved data/audit_export_acb_45.csv, .json, and .md")
+    logging.info(f"Saved {archive_dir}/audit_export_acb_45.csv, .json, and .md")
 
     # -------------------------------------------------------------------------
     # STEP 11: VALIDATOR 7 - HOLDOUT EXPORT (review.md §Freeze Gate)
@@ -1152,12 +1164,12 @@ def run_remediation_v2():
         "feat_ownership_pct_target", "mask_ownership_pct_target",
         "rejection_reason", "financial_mechanism"
     ]
-    holdout[holdout_audit_cols].to_csv("data/holdout_100_diverse.csv", index=False)
-    holdout[holdout_audit_cols].to_json("data/holdout_100_diverse.json", orient="records", force_ascii=False, indent=2)
+    holdout[holdout_audit_cols].to_csv(archive_dir / "holdout_100_diverse.csv", index=False)
+    holdout[holdout_audit_cols].to_json(archive_dir / "holdout_100_diverse.json", orient="records", force_ascii=False, indent=2)
 
     # Also export provenance for verification
     holdout_prov_cols = ["article_id", "ticker", "title", "provenance_spans", "content"]
-    holdout[holdout_prov_cols].to_json("data/holdout_100_provenance.json", orient="records", force_ascii=False, indent=2)
+    holdout[holdout_prov_cols].to_json(archive_dir / "holdout_100_provenance.json", orient="records", force_ascii=False, indent=2)
 
     # Generate markdown
     md_lines_h = ["# 100-Article Diverse Holdout for Freeze Gate\n\n",
@@ -1170,9 +1182,9 @@ def run_remediation_v2():
         eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({int(r['mask_net_profit'])})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
         t_clean = str(r['title']).replace("|", "\\|")[:55]
         md_lines_h.append(f"| {i+1} | {r['article_id']} | {r['ticker']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
-    with open("data/holdout_100_diverse.md", "w", encoding="utf-8") as f:
+    with open(archive_dir / "holdout_100_diverse.md", "w", encoding="utf-8") as f:
         f.writelines(md_lines_h)
-    logging.info(f"Saved holdout_100_diverse.csv/.json/.md: {len(holdout)} articles across {holdout['ticker'].nunique()} tickers")
+    logging.info(f"Saved {archive_dir}/holdout_100_diverse.csv/.json/.md: {len(holdout)} articles across {holdout['ticker'].nunique()} tickers")
 
     # -------------------------------------------------------------------------
     # SUMMARY REPORT
