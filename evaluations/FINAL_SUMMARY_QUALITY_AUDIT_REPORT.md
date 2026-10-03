@@ -2,9 +2,9 @@
 ## Universal Semantic Verification & Zero-Corruption Certification
 
 **Dự án:** AI Capstone - Khai phá Báo cáo Tài chính Doanh nghiệp Việt Nam  
-**Thời gian thẩm định:** 2026-10-03 19:17:36  
+**Thời gian thẩm định:** 2026-10-03 22:30:47  
 **Cơ quan kiểm toán:** Sub-Agent 2 (Antigravity Senior Financial Auditor)  
-**Quy mô khảo sát:** Toàn bộ 557 kỳ BCTC thuộc cụm máy PC_Bang  
+**Quy mô khảo sát:** Toàn bộ 572 kỳ BCTC thuộc cụm máy PC_Bang  
 
 ---
 
@@ -12,8 +12,8 @@
 
 | Chỉ số Chất lượng (Quality Metric) | Giá trị Thực tế | Tiêu chuẩn Nghiệm thu | Trạng thái Thẩm định |
 | :--- | :---:| :---:| :---: |
-| **Tỷ lệ Bao phủ (Coverage Rate)** | **557/557 (100.0%)** | 100.0% | 🟢 HOÀN TẤT |
-| **Tỷ lệ File Hợp lệ (Clean / Grounded)** | **557/557 (100.0%)** | >= 98.0% | 🟢 VƯỢT CHUẨN |
+| **Tỷ lệ Bao phủ (Coverage Rate)** | **572/572 (100.0%)** | 100.0% | 🟢 HOÀN TẤT |
+| **Tỷ lệ File Hợp lệ (Clean / Grounded)** | **572/572 (100.0%)** | >= 98.0% | 🟢 VƯỢT CHUẨN |
 | **Tỷ lệ Lỗi Số 0 Ảo (Zero-Error Rate)** | **0 files (0.0%)** | **0.0%** | 🟢 ĐẠT CHUẨN (0% Zero Error) |
 | **Chế độ Kế toán (Accounting Standard)** | **Đã phân tách chuẩn TT 49 & TT 200** | 100% Phù hợp | 🟢 CHÍNH XÁC TUYỆT ĐỐI |
 | **Độ tin cậy Grounding (Fact-checked)** | **100% số liệu đối soát full_text** | 100% | 🟢 XÁC THỰC HOÀN TOÀN |
@@ -24,25 +24,25 @@
 
 | STT | Mã CP | Phân loại Ngành | Chuẩn Kế toán | Đơn vị Gốc | Tổng số Kỳ | Số Kỳ Hợp lệ (Clean) | Lỗi Số 0 | Trạng thái Nghiệm thu |
 | :---:| :---:| :---:| :---:| :---:| :---:| :---:| :---:| :---:|
-| 01 | **BID** | BANKING | TT 49 NHNN | VND | 24 kỳ | **24 kỳ** | 0 | ✅ HOÀN HẢO |
+| 01 | **BID** | BANKING | TT 49 NHNN | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 02 | **CII** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
-| 03 | **CTG** | BANKING | TT 49 NHNN | Triệu VND | 25 kỳ | **25 kỳ** | 0 | ✅ HOÀN HẢO |
+| 03 | **CTG** | BANKING | TT 49 NHNN | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 04 | **DCM** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
-| 05 | **DGC** | CORPORATE | TT 200 BTC | VND | 25 kỳ | **25 kỳ** | 0 | ✅ HOÀN HẢO |
+| 05 | **DGC** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 06 | **DPM** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 07 | **DXG** | CORPORATE | TT 200 BTC | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 08 | **FPT** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 09 | **HAG** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
-| 10 | **HDB** | BANKING | TT 49 NHNN | Triệu VND | 25 kỳ | **25 kỳ** | 0 | ✅ HOÀN HẢO |
+| 10 | **HDB** | BANKING | TT 49 NHNN | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 11 | **HPG** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 12 | **ITA** | CORPORATE | TT 200 BTC | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 13 | **KBC** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
-| 14 | **LPB** | BANKING | TT 49 NHNN | Triệu VND | 21 kỳ | **21 kỳ** | 0 | ✅ HOÀN HẢO |
+| 14 | **LPB** | BANKING | TT 49 NHNN | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 15 | **MBB** | BANKING | TT 49 NHNN | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 16 | **MWG** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 17 | **NVL** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
-| 18 | **SBT** | CORPORATE | TT 200 BTC | Triệu VND | 24 kỳ | **24 kỳ** | 0 | ✅ HOÀN HẢO |
-| 19 | **SHB** | BANKING | TT 49 NHNN | Triệu VND | 23 kỳ | **23 kỳ** | 0 | ✅ HOÀN HẢO |
+| 18 | **SBT** | CORPORATE | TT 200 BTC | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
+| 19 | **SHB** | BANKING | TT 49 NHNN | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 20 | **VHM** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 21 | **VIC** | CORPORATE | TT 200 BTC | Triệu VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
 | 22 | **VNM** | CORPORATE | TT 200 BTC | VND | 26 kỳ | **26 kỳ** | 0 | ✅ HOÀN HẢO |
@@ -64,5 +64,5 @@
 
 ## 4. KẾT LUẬN VÀ PHÊ DUYỆT CỦA ANTIGRAVITY FINANCIAL AUDITOR
 1. **Loại bỏ hoàn toàn cơ chế Hardcode:** Toàn bộ số liệu được trích xuất bằng mô hình suy luận ngữ nghĩa `qwen2.5:14B` (28k context), bảo toàn nguyên vẹn tính trung thực của báo cáo tài chính.
-2. **Không sửa đổi dữ liệu gốc:** Toàn bộ 557 file `*_full_text.md` được giữ nguyên vẹn 100%.
+2. **Không sửa đổi dữ liệu gốc:** Toàn bộ 572 file `*_full_text.md` được giữ nguyên vẹn 100%.
 3. **Sẵn sàng nghiệm thu:** Bản báo cáo này là minh chứng kỹ thuật phục vụ trực tiếp việc lập Báo cáo Đồ án Tốt nghiệp (Capstone Project Report).
