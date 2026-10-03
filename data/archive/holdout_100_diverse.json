@@ -572,7 +572,7 @@
     "feat_ownership_pct_target":0.0,
     "mask_ownership_pct_target":0,
     "rejection_reason":"",
-    "financial_mechanism":"Công bố thông tin định kỳ theo quy định của pháp luật về kết quả kinh doanh năm, là cơ sở quan trọng để đánh giá hiệu quả hoạt động và định giá cổ phiếu. | Tác động trực tiếp đến kỳ vọng của nhà đầu tư về lợi nhuận, EPS và định giá cổ phiếu VCB trên thị trường chứng khoán."
+    "financial_mechanism":"[hypothesis] Công bố thông tin định kỳ theo quy định của pháp luật về kết quả kinh doanh năm, là cơ sở quan trọng để đánh giá hiệu quả hoạt động và định giá cổ phiếu. | đến kỳ vọng của nhà đầu tư về lợi nhuận, EPS và định giá cổ phiếu VCB trên thị trường chứng khoán"
   },
   {
     "article_id":63588,
@@ -1850,13 +1850,13 @@
     "financial_mechanism":"Hoạt động công bố thông tin thủ tục theo quy định pháp lý nhằm chuẩn bị cho quy trình ra quyết định của cấp thẩm quyền cao nhất trong doanh nghiệp. | Không có kênh truyền dẫn tác động trực tiếp hay trọng yếu lên định giá, dòng tiền hay cung cầu cổ phiếu trên thị trường ở giai đoạn thông báo tài liệu chưa bao gồm nghị quyết chính thức."
   },
   {
-    "article_id":9651,
+    "article_id":10154,
     "ticker":"DCM",
-    "publish_time":"2022-03-12 12:55:03",
-    "title":"Top 10 cổ phiếu tăng\/giảm mạnh nhất tuần: Nhóm cổ phiếu phân bón có hiệu suất vượt trội",
-    "is_useful":true,
+    "publish_time":"2016-10-31 15:12:05",
+    "title":"DCM tổ chức chuỗi hoạt động Chào mừng kỷ niệm 55 năm ngày truyền thống ngành Dầu khí Việt Nam cụm Tây Nam Bộ",
+    "is_useful":false,
     "relevance_scope":"sector",
-    "catalyst_type":"macro_industry",
+    "catalyst_type":"administrative",
     "feat_deal_value_vnd":0.0,
     "mask_deal_value":0,
     "feat_pre_tax_profit_vnd":0.0,
@@ -1871,8 +1871,8 @@
     "mask_shares_volume":0,
     "feat_ownership_pct_target":0.0,
     "mask_ownership_pct_target":0,
-    "rejection_reason":"",
-    "financial_mechanism":"Bối cảnh vĩ mô toàn cầu chịu ảnh hưởng từ căng thẳng địa chính trị Nga - Ukraina, làm gián đoạn nguồn cung phân bón thế giới (Nga và Belarus chiếm gần 50% lượng kali toàn cầu), đẩy giá trị nhập khẩu phân bón của Việt Nam trong 2 tháng đầu năm tăng 80% dù lượng giảm 2,6%. | Biến động cung cầu và giá phân bón thế giới tác động trực tiếp đến kỳ vọng lợi nhuận của doanh nghiệp ngành phân bón (DCM, DPM), thu hút dòng tiền giao dịch ngắn hạn và đẩy giá cổ phiếu tăng mạnh ngược chiều với xu hướng giảm chung của toàn thị trường."
+    "rejection_reason":"Bài báo đề cập đến sự kiện phong trào và hoạt động văn hóa kỷ niệm ngày truyền thống ngành Dầu khí, không liên quan đến thông tin tài chính hoặc kinh doanh của công ty.",
+    "financial_mechanism":"Hoạt động sinh hoạt chính trị, văn hóa và phong trào đoàn thể nội bộ của doanh nghiệp, mang tính chất tuyên truyền và gắn kết tập thể nhân sự, không có cấu phần tác động đến kết quả kinh doanh hay tài chính. | Không có kênh truyền dẫn tác động trực tiếp hay trọng yếu lên định giá, dòng tiền hay cung cầu cổ phiếu DCM trên thị trường chứng khoán."
   },
   {
     "article_id":44006,

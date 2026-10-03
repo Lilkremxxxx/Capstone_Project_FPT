@@ -78,7 +78,7 @@
 | 72 | 9661 | DCM | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 1,095,000,000,000 (1) | 422.0% (1) | DCM lãi ròng trên ngàn tỷ đồng trong quý 4 |
 | 73 | 9523 | DCM | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 230,000,000,000 (1) | -85.0% (1) | Đạm Cà Mau (DCM) báo lãi giảm 85% trong quý 1/2023 |
 | 74 | 9451 | DCM | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | DCM: Tài liệu họp ĐHĐCĐ bất thường năm 2023 |
-| 75 | 9651 | DCM | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Top 10 cổ phiếu tăng/giảm mạnh nhất tuần: Nhóm cổ  |
+| 75 | 10154 | DCM | `False` | `sector` | `administrative` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | DCM tổ chức chuỗi hoạt động Chào mừng kỷ niệm 55 n |
 | 76 | 44006 | NKG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Thị giá NKG leo dốc giữa 'cuộc tháo chạy' của khối |
 | 77 | 43821 | NKG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 2,225,000,000,000 (1) | 0 (0) | Thép Nam Kim (NKG): Năm 2021 lãi kỷ lục 2.225 tỷ đ |
 | 78 | 43921 | NKG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 318,800,000,000 (1) | 0 (0) | Thép Nam Kim (NKG) bán xong 10 triệu cổ phiếu quỹ, |
