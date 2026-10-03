@@ -4,98 +4,98 @@
 
 | # | ID | Ticker | Useful | Scope | Catalyst | Deal (Mask) | EBT (Mask) | EAT (Mask) | Title |
 |:--:|:--:|:------:|:------:|:-----:|:--------:|:-----------:|:----------:|:----------:|:------|
-| 1 | 1834 | ACB | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 6,388,000,000,000 (1) | 0 (0) | Năm 2019, ACB sẽ tiếp tục chia cổ tức bằng cổ phiếu |
-| 2 | 91 | ACB | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Thuế TP.HCM mở rộng ứng dụng AI, ACB tăng giải pháp số  |
-| 3 | 64 | ACB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | Tổng Giám đốc ACB nhận lương hơn 1 tỷ đồng/tháng, Chủ t |
-| 4 | 2096 | ACB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Phiên chiều 28/4: Thị trường vui vẻ, STB bất ngờ bị bán |
+| 1 | 1674 | ACB | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 0 (0) | ACB phân phối hơn 1,14 triệu cổ phiếu ESOP đợt 2 |
+| 2 | 1027 | ACB | `True` | `company_specific` | `earnings_release` | 0 (0) | 15,335,000,000,000 (1) | 0 (0) | Tín dụng tăng 14%, lãi trước thuế 9 tháng ACB đi ngang |
+| 3 | 1344 | ACB | `True` | `company_specific` | `earnings_release` | 0 (0) | 15,000,000,000,000 (1) | 15,000,000,000,000 (1) | ACB duy trì đà tăng trưởng ổn định |
+| 4 | 455 | ACB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Mùa lễ hội gọi tên những chuyến đi mới: Lên tinh thần,  |
 | 5 | 247 | ACB | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | [Infographics] Toàn cảnh kết quả kinh doanh ngân hàng q |
-| 6 | 3048 | BID | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | BIDV tiên phong kết nối hệ thống chuyển mạch ngành chứn |
-| 7 | 4097 | BID | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | BIDV muốn bán đấu giá khoản nợ trị giá 128 tỷ đồng, bảo |
-| 8 | 3696 | BID | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 5,580,000,000,000 (1) | 0 (0) | Sự kiện chứng khoán đáng chú ý ngày 19/2 |
-| 9 | 2792 | BID | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | BID: CBTT về giao dịch với bên có liên quan |
-| 10 | 3149 | BID | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Top 10 cổ phiếu tăng/giảm mạnh nhất tuần: Cặp đôi VIC-V |
-| 11 | 8454 | CTG | `True` | `company_specific` | `earnings_release` | 0 (0) | 12,960,000,000,000 (1) | 0 (0) | VietinBank chuẩn bị họp cổ đông bất thường |
-| 12 | 8812 | CTG | `True` | `company_specific` | `legal_penalty` | 0 (0) | 0 (0) | 0 (0) | "Ôm" full cổ phiếu ngân hàng từ LPB, STB, CTG đến MBB,  |
-| 13 | 8201 | CTG | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | VietinBank “tung” giải pháp đột phá, tạo đà cho nhà đầu |
-| 14 | 7798 | CTG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | VietinBank & TikTok Shop: Mega Training Bootcamp – Hành |
-| 15 | 7841 | CTG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Lãi suất ngân hàng VietinBank mới nhất tháng 2/2026: Mứ |
-| 16 | 62916 | TCB | `True` | `company_specific` | `ownership_change` | 0 (0) | 5,500,000,000,000 (1) | 0 (0) | Techcombank (TCB): Con Chủ tịch đăng ký mua gần 22,5 tr |
-| 17 | 62980 | TCB | `True` | `company_specific` | `other` | 0 (0) | 0 (0) | 0 (0) | 19 mã ngân hàng giảm giá phiên 4/5, giao dịch thỏa thuậ |
-| 18 | 62667 | TCB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Sự kiện chứng khoán đáng chú ý ngày 23/3 |
-| 19 | 61590 | TCB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Ngân hàng TMCP Kỹ thương Việt Nam Báo cáo tình hình tha |
-| 20 | 62851 | TCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Ông Hồ Hùng Anh: Techcombank gần như không có nợ xấu ch |
-| 21 | 63281 | VCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Lãi suất tiết kiệm và cho vay mới nhất tại Vietcombank: |
+| 6 | 3365 | BID | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | BIDV và WMI hợp tác phát triển đội ngũ Private Banker t |
+| 7 | 3852 | BID | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 0 (0) | BID: CBTT phat hanh co phieu de tra co tuc cua BIDV |
+| 8 | 2762 | BID | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | Cả nghìn nhân viên tại Vietcombank, VietinBank, BIDV và |
+| 9 | 2719 | BID | `False` | `incidental_mention` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Cơ quan Thuế yêu cầu Vietcombank, Agribank, BIDV, Vieti |
+| 10 | 3272 | BID | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Vì sao Agribank, VietinBank, BIDV, Vietcombank đồng loạ |
+| 11 | 9028 | CTG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | VNM ETF đã thoái sạch vốn khỏi CTG, KBC và KLS |
+| 12 | 8682 | CTG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | CTG: Báo cáo tài chính riêng lẻ quý 4 năm 2023 |
+| 13 | 8977 | CTG | `True` | `company_specific` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Bán mạnh GAS, CTG trong phiên ATC, VN-Index vẫn tăng gầ |
+| 14 | 8410 | CTG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | CBTT về việc đăng ký giao dịch trái phiếu CTGL2432008 c |
+| 15 | 8239 | CTG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Lãi suất ngân hàng VietinBank mới nhất tháng 3/2025: Kỳ |
+| 16 | 61774 | TCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Một ngân hàng đặt mục tiêu tỷ lệ CASA 30%, "chung mâm"  |
+| 17 | 62052 | TCB | `True` | `company_specific` | `m_and_a` | 0 (0) | 0 (0) | 0 (0) | TCB: Nghị quyết HĐQT về việc phê duyệt giao dịch PSE ch |
+| 18 | 62487 | TCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | S&P Global Rating tiếp tục đánh giá tích cực triển vọng |
+| 19 | 62217 | TCB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Vì sao Techcombank tự tin Sinh Lời Tự Động là khác biệt |
+| 20 | 62322 | TCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Ngân hàng lớn nhất Việt Nam vừa giảm lãi suất tiết kiệm |
+| 21 | 63805 | VCB | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 0 (0) | VCH: UBCKNN xac nhan bao cao ket qua phat hanh co phieu |
 | 22 | 63878 | VCB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | VCB đỡ thị trường ngày 9/1, một mã ngân hàng tăng hơn 6 |
 | 23 | 63153 | VCB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | NGÂN HÀNG TMCP NGOẠI THƯƠNG VIỆT NAM Báo cáo tài chính  |
-| 24 | 63895 | VCB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Cổ phiếu ngân hàng hồi mạnh cuối phiên, VCB tăng ấn tượ |
+| 24 | 63588 | VCB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Vietcombank cảnh báo một điều quan trọng đến khách hàng |
 | 25 | 63488 | VCB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Lãi suất ngân hàng Vietcombank tháng 4/2025: Gửi 24 thá |
-| 26 | 77159 | VPB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | VPB, GEX, TNA, TRC, DHC, TMS, CCI, HTG, EBA, SUM, SMA:  |
-| 27 | 76945 | VPB | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | VPBank hợp tác chiến lược cùng Tập đoàn Nhà Phố Việt Na |
-| 28 | 76652 | VPB | `True` | `company_specific` | `m_and_a` | 0 (0) | 0 (0) | 0 (0) | VPB: Nghị quyết HĐQT về việc thông qua hợp đồng, giao d |
-| 29 | 76674 | VPB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | VPBank mang đến trải nghiệm ẩm thực Michelin xứng tầm đ |
+| 26 | 77114 | VPB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | VPB vừa mở cửa đã "tím", khối ngoại ồ ạt mua vào hơn 23 |
+| 27 | 76273 | VPB | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | VPBank và Rikkeisoft hợp tác vươn tầm quốc tế |
+| 28 | 76066 | VPB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Thành viên HĐQT VPBank đăng ký mua 30 triệu cp VPB |
+| 29 | 77074 | VPB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | VPBank Prime tài trợ chính chương trình "Bài hát hay nh |
 | 30 | 76130 | VPB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | VPBank vừa tiếp tục tăng lãi suất tiết kiệm trên toàn h |
-| 31 | 38252 | MBB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Sự kiện chứng khoán đáng chú ý ngày 7/12 |
-| 32 | 38390 | MBB | `True` | `sector` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | Nhận diện rủi ro tiềm ẩn với ngành ngân hàng |
+| 31 | 38411 | MBB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Sự kiện chứng khoán đáng chú ý ngày 26/3 |
+| 32 | 38549 | MBB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 14,500,000,000,000 (1) | Ngân hàng Quân đội lãi 14.500 tỷ đồng trong 8 tháng đầu |
 | 33 | 37521 | MBB | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | NobleX “bắt tay” Ngân hàng TMCP Quân đội (MB) gỡ nút th |
-| 34 | 38649 | MBB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Giao dịch chứng khoán phiên chiều 3/6: Tiền vào ồ ạt, c |
+| 34 | 37941 | MBB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | CBTT về việc đăng ký giao dịch trái phiếu MBB12513 của  |
 | 35 | 37556 | MBB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Ngân hàng Quân đội (MB) vừa điều chỉnh lãi suất tiết ki |
-| 36 | 27234 | HPG | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Hòa Phát nhận hồ sơ đăng ký mua nhà ở xã hội tại Hưng Y |
-| 37 | 29405 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 8,845,000,000,000 (1) | Hòa Phát: Nợ tăng cùng lợi nhuận |
-| 38 | 28730 | HPG | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Dừng hoạt động 4 lò thép, Hòa Phát chịu tổn thất ra sao |
-| 39 | 28058 | HPG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Khởi công xây dựng dự án Trường Tiểu học Bình Đông do H |
+| 36 | 28469 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 400,000,000,000 (1) | Hòa Phát (HPG): Sản lượng bán thép HRC lên cao nhất kể  |
+| 37 | 29227 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 9,700,000,000,000 (1) | Sơ bộ KQKD quý 2/2021: Nhóm ngân hàng, thép, xăng dầu đ |
+| 38 | 29511 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 7,500,000,000,000 (1) | Hòa Phát (HPG): LNST quý 4 tăng 9%, cả năm vượt 13% kế  |
+| 39 | 27371 | HPG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | HPG: Báo cáo phát triển bền vững năm 2025 |
 | 40 | 27742 | HPG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Ống thép Hòa Phát không bị Mỹ áp thuế chống bán phá giá |
-| 41 | 16154 | FPT | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | FPT và các doanh nghiệp Mỹ hợp tác phát triển giải pháp |
-| 42 | 15711 | FPT | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 374,600,000,000 (1) | FPT Retail sắp phát hành hơn 8,5 triệu cổ phiếu trả cổ  |
-| 43 | 15609 | FPT | `True` | `company_specific` | `earnings_release` | 0 (0) | 308,000,000,000 (1) | 5,055,000,000,000 (1) | 6 tháng đầu năm, FPT báo lãi trước thuế tăng trưởng 18, |
-| 44 | 16236 | FPT | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | FPT: Điều lệ công ty cập nhật |
+| 41 | 17195 | FPT | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 4,460,000,000,000 (1) | ĐHCĐ FPT:  Ra mắt tân Tổng giám đốc |
+| 42 | 15628 | FPT | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | AI doanh nghiệp đang bước vào giai đoạn chuyển từ thử n |
+| 43 | 17263 | FPT | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Có thể giãn tiến độ bán vốn tại NTP, BMP và FPT |
+| 44 | 16770 | FPT | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | FOX: FPT Telecom báo cáo kết quả phát hành cổ phiếu 202 |
 | 45 | 16962 | FPT | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | SSI Research gợi ý 5 cổ phiếu sẽ tạo điểm nhấn tháng 12 |
-| 46 | 74535 | VNM | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Giá đường tăng cao ảnh hưởng tới doanh nghiệp sữa như V |
-| 47 | 74877 | VNM | `True` | `company_specific` | `m_and_a` | 0 (0) | 0 (0) | 9,770,000,000,000 (1) | ĐHCĐ Vinamilk: Bầu HĐQT nhiệm kỳ 2022-2026, chiến lược  |
-| 48 | 74101 | VNM | `True` | `company_specific` | `other` | 0 (0) | 0 (0) | 0 (0) | Phân tích kỹ thuật phiên chiều 12/09: Kéo dài chuỗi  |
-| 49 | 74012 | VNM | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | VNM: Thông báo về ngày đăng ký cuối cùng tổ chức ĐHĐCĐ  |
+| 46 | 74602 | VNM | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Theo dấu dòng tiền cá mập 21/06: Khối ngoại bán ròng VN |
+| 47 | 75107 | VNM | `True` | `company_specific` | `ownership_change` | 1,900,000,000,000 (1) | 0 (0) | 0 (0) | Vinamilk dự chi hàng nghìn tỷ đồng mua cổ phiếu quỹ từ  |
+| 48 | 74966 | VNM | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 2,600,000,000,000 (1) | Platinum Victory tiếp tục đăng ký mua gần 21 triệu cổ p |
+| 49 | 74765 | VNM | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | VNM: Giải trình biến động kết quả kinh doanh quý 3/2022 |
 | 50 | 75035 | VNM | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Thị phần ngành kem Việt Nam: Cuộc chơi của Kido, Unilev |
-| 51 | 60553 | STB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | STB: Báo cáo về thay đổi sở hữu của cổ đông lớn Pyn Eli |
-| 52 | 61052 | STB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | FLCHomes lỗ sau thuế 63 tỷ đồng trong quý 3, còn phải t |
-| 53 | 60205 | STB | `True` | `company_specific` | `earnings_release` | 0 (0) | 7,628,000,000,000 (1) | 0 (0) | Sacombank bất ngờ tổ chức ĐHĐCĐ thường niên ở Phú Thọ,  |
-| 54 | 60980 | STB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Trao thưởng xe Mercedes cho khách hàng tham gia bảo hiể |
+| 51 | 61186 | STB | `True` | `company_specific` | `earnings_release` | 0 (0) | 702,000,000,000 (1) | 0 (0) | Bán xong cổ phiếu STB, Kienlongbank báo lãi quý 1/2021  |
+| 52 | 61122 | STB | `True` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Sacombank (STB) chốt danh sách cổ đông tham dự đại hội  |
+| 53 | 60188 | STB | `True` | `company_specific` | `earnings_release` | 0 (0) | 8,100,000,000,000 (1) | 0 (0) | Sacombank dự kiến đặt mục tiêu lợi nhuận 8.100 tỷ đồng  |
+| 54 | 59937 | STB | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Giá bạc thỏi, bạc miếng sáng 11/9 tại Ancarat, DOJI, Sa |
 | 55 | 60924 | STB | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Lại xuất hiện lệnh bán tháo sau 14h, thị trường lao dốc |
-| 56 | 26037 | HDB | `True` | `company_specific` | `earnings_release` | 0 (0) | 10,068,000,000,000 (1) | 0 (0) | HDBank vào Top 50 doanh nghiệp niêm yết tiêu biểu nhất  |
-| 57 | 26953 | HDB | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | DAG, HDB, APG, TVB, IBC, NLG, SKG, NTL, PXS, SFI, RIC:  |
-| 58 | 26656 | HDB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Chứng khoán Yuanta: NHNN đang xem xét room ngoại cho HD |
-| 59 | 26408 | HDB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | HDB: Thông báo về việc thay đổi địa chỉ trụ sở Phòng Gi |
+| 56 | 25989 | HDB | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 0 (0) | NHNN chấp thuận cho HDBank tăng vốn điều lệ lên 38,594  |
+| 57 | 27001 | HDB | `True` | `company_specific` | `m_and_a` | 0 (0) | 0 (0) | 3,448,000,000,000 (1) | Kỳ vọng sáp nhập vào HDBank sẽ hoàn tất trước tháng 6/2 |
+| 58 | 26798 | HDB | `True` | `company_specific` | `m_and_a` | 0 (0) | 1,800,000,000,000 (1) | 0 (0) | HDBank và Dai-ichi gỡ điều khoản độc quyền bancassuranc |
+| 59 | 26031 | HDB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | HDBank nhận bằng khen của Thủ tướng vì đóng góp tích cự |
 | 60 | 26420 | HDB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | HDBank, Techcombank, Eximbank, Nam A Bank tăng lãi suất |
-| 61 | 59172 | SSI | `True` | `company_specific` | `dividend_issuance` | 100,000,000,000 (1) | 0 (0) | 0 (0) | SSI sắp phát hành ESOP tối đa 10 triệu cp |
-| 62 | 58998 | SSI | `True` | `company_specific` | `earnings_release` | 0 (0) | 1,324,000,000,000 (1) | 0 (0) | Chủ tịch SSI “combat” cực cháy với phiên bản AI, tiết l |
-| 63 | 59290 | SSI | `True` | `macro` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Ngân hàng Nhà nước tăng giá bán USD |
-| 64 | 59146 | SSI | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | SSI: Nghị quyết HĐQT về việc thành lập Trung tâm vận hà |
+| 61 | 58154 | SSI | `True` | `company_specific` | `macro_industry` | 0 (0) | 41,200,000,000,000 (1) | 0 (0) | SSI gọi tên 8 doanh nghiệp đáng chú ý trong nửa cuối nă |
+| 62 | 59123 | SSI | `True` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | SSI: Thông báo về ngày đăng ký cuối cùng để tổ chức ĐHĐ |
+| 63 | 59495 | SSI | `True` | `company_specific` | `earnings_release` | 0 (0) | 1,075,600,000,000 (1) | 0 (0) | 9 tháng, lợi nhuận sau thuế hợp nhất SSI cao nhất lịch  |
+| 64 | 58812 | SSI | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Giám đốc chiến lược Lê Thị Lệ Hằng: SSI kiên định với s |
 | 65 | 59163 | SSI | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Hiệu ứng tháng Giêng khó có thể quay trở lại |
-| 66 | 49695 | PNJ | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Cổ phiếu PNJ 'nóng' trước buổi họp bất thường |
-| 67 | 50598 | PNJ | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 245,000,000,000 (1) | PNJ chi hơn 200 tỷ đồng tạm ứng cổ tức, lên lịch tổ chứ |
-| 68 | 51009 | PNJ | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 837,000,000,000 (1) | PNJ: Lợi nhuận tháng 11/2021 tăng 18% so cùng kỳ, đạt 1 |
-| 69 | 50135 | PNJ | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | PNJ: Thông báo về việc giao dịch chứng khoán thay đổi đ |
+| 66 | 49742 | PNJ | `True` | `company_specific` | `other` | 0 (0) | 0 (0) | 0 (0) | Mở màn tháng 8, PNJ và loạt cổ phiếu 'đua' trần |
+| 67 | 50991 | PNJ | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | PNJ: Báo cáo kết quả chào bán cổ phiếu riêng lẻ |
+| 68 | 49880 | PNJ | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | VinaCapital thoái bớt vốn khỏi PNJ giữa tâm bão, không  |
+| 69 | 50467 | PNJ | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | PNJ: Nghị quyết HĐQT số 503/2024 ngày 18/09/2024 |
 | 70 | 50245 | PNJ | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Bán lẻ hồi phục, cổ phiếu vẫn còn dư địa tăng |
-| 71 | 9803 | DCM | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Phân bón Cà Mau về đích năm sớm 51 ngày |
-| 72 | 9573 | DCM | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 728,000,000,000 (1) | Dragon Capital trở thành cổ đông lớn của DCM |
-| 73 | 9380 | DCM | `True` | `company_specific` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | DCM, PNJ và TLG liệu có khả quan? |
-| 74 | 9448 | DCM | `False` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | DCM: Báo cáo kết quả giao dịch cổ phiếu của người nội b |
+| 71 | 9629 | DCM | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 1,518,000,000,000 (1) | Giá phân bón đạt đỉnh, quý 1 Đạm Cà Mau (DCM) lãi kỷ lụ |
+| 72 | 9661 | DCM | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 1,095,000,000,000 (1) | DCM lãi ròng trên ngàn tỷ đồng trong quý 4 |
+| 73 | 9523 | DCM | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 230,000,000,000 (1) | Đạm Cà Mau (DCM) báo lãi giảm 85% trong quý 1/2023 |
+| 74 | 9451 | DCM | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | DCM: Tài liệu họp ĐHĐCĐ bất thường năm 2023 |
 | 75 | 9331 | DCM | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Dư địa tăng vẫn còn |
-| 76 | 43584 | NKG | `True` | `company_specific` | `dividend_issuance` | 1,579,600,000,000 (1) | 0 (0) | 369,700,000,000 (1) | Thép Nam Kim chào bán cổ phiếu, dự kiến huy động gần 1. |
-| 77 | 43903 | NKG | `True` | `company_specific` | `macro_industry` | 0 (0) | 1,519,000,000,000 (1) | 2,206,000,000,000 (1) | Triển vọng nào ở PET, NKG, KDC? |
-| 78 | 44006 | NKG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Thị giá NKG leo dốc giữa 'cuộc tháo chạy' của khối ngoạ |
-| 79 | 43715 | NKG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | NKG: Thông báo về ngày đăng ký cuối cùng tham dự ĐHĐCĐ  |
+| 76 | 44006 | NKG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Thị giá NKG leo dốc giữa 'cuộc tháo chạy' của khối ngoạ |
+| 77 | 43821 | NKG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 2,225,000,000,000 (1) | Thép Nam Kim (NKG): Năm 2021 lãi kỷ lục 2.225 tỷ đồng,  |
+| 78 | 43921 | NKG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 318,800,000,000 (1) | Thép Nam Kim (NKG) bán xong 10 triệu cổ phiếu quỹ, thu  |
+| 79 | 43643 | NKG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | NKG: Báo cáo kết quả giao dịch cổ phiếu của tổ chức có  |
 | 80 | 43749 | NKG | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Nhu cầu thế giới tăng mạnh, một mặt hàng của Việt Nam k |
-| 81 | 46817 | PDR | `True` | `company_specific` | `legal_penalty` | 0 (0) | 0 (0) | 0 (0) | 2 cá nhân sử dụng 164 tài khoản để thao túng cổ phiếu P |
-| 82 | 47406 | PDR | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Giảm sàn 9 phiên liên tiếp, Chủ tịch Phát Đạt tiếp tục  |
-| 83 | 46687 | PDR | `True` | `company_specific` | `legal_penalty` | 0 (0) | 0 (0) | 0 (0) | Bất động sản Phát Đạt bác bỏ tin Tổng Giám đốc bị tạm h |
-| 84 | 47026 | PDR | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | PDR: Báo cáo thường niên năm 2023 |
+| 81 | 46533 | PDR | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Toan tính của Phát Đạt khi làm dự án BT |
+| 82 | 47327 | PDR | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Thị giá PDR tăng 20% từ đáy, Thành viên HĐQT Phát Đạt k |
+| 83 | 46944 | PDR | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | PDR: Thông báo giao dịch cổ phiếu của người có liên qua |
+| 84 | 46598 | PDR | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | PDR: Giải trình KQKD quý 4/2025 so với cùng kỳ năm trướ |
 | 85 | 47373 | PDR | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Giao dịch chứng khoán sáng 28/11: Niềm tin trở lại, thị |
-| 86 | 14262 | DXG | `True` | `company_specific` | `m_and_a` | 0 (0) | 0 (0) | 0 (0) | DXG: Nghị quyết HĐQT về việc phê duyệt chủ trương chuyể |
-| 87 | 13528 | DXG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Sự kiện chứng khoán đáng chú ý ngày 31/7 |
-| 88 | 14880 | DXG | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 1,483,000,000,000 (1) | Đất Xanh Services (DXS): Giá IPO 32.000 đồng/CP, dự kiế |
-| 89 | 13633 | DXG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | DXG: Nghị quyết HĐQT về việc thông qua dự thảo tài liệu |
-| 90 | 14235 | DXG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Top 10 cổ phiếu tăng/giảm mạnh nhất tuần: Cổ phiếu du l |
-| 91 | 39478 | MSN | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Vì sao cổ phiếu Masan Consumer ngược dòng vượt đỉnh, vố |
-| 92 | 40114 | MSN | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | Theo dấu dòng tiền cá mập 23/05: Khối ngoại tập trung b |
-| 93 | 40681 | MSN | `True` | `company_specific` | `other` | 0 (0) | 0 (0) | 0 (0) | Bộ đôi MSN, TCB tăng kịch trần, VN-Index bứt phá vượt m |
-| 94 | 40017 | MSN | `False` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | MSN: BCTC Hợp nhất quý 3 năm 2023 |
+| 86 | 14771 | DXG | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 0 (0) | SSI, DXG, HDC, NDN, DHC, DDV, SZE, PAS, GKM, CET, UDL,  |
+| 87 | 14437 | DXG | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Đất Xanh (DXG): Cập nhật kế hoạch tái khởi động và đổi  |
+| 88 | 14973 | DXG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | Đất Xanh (DXG), sau soát xét, lợi nhuận sau thuế công t |
+| 89 | 14654 | DXG | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | Dấu ấn hệ sinh thái toàn diện và đẳng cấp của Đất Xanh  |
+| 90 | 14192 | DXG | `True` | `sector` | `earnings_release` | 0 (0) | 0 (0) | 0 (0) | Cơn bĩ cực ngành BĐS nhìn từ các công ty môi giới: Cenl |
+| 91 | 40183 | MSN | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | Masan tiếp tục hút dòng vốn ngoại lên đến 15,000 tỷ đồn |
+| 92 | 39334 | MSN | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 690,000,000,000 (1) | Nóng: Cổ đông và nhân viên Masan sắp được mua cổ phiếu  |
+| 93 | 40759 | MSN | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 6,365,000,000,000 (1) | Tỷ phú Nguyễn Đăng Quang: Không phải ai cũng đồng tình  |
+| 94 | 40042 | MSN | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | CBTT về việc đăng ký giao dịch trái phiếu MSNH2227003 c |
 | 95 | 39457 | MSN | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | Cơn khát vật liệu mới khiến giá khoáng sản chiến lược t |

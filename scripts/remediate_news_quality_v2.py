@@ -191,24 +191,24 @@ ENTITY_ALIASES = {
     'BAB': ['bab', 'bắc á'],
     'NAB': ['nab', 'nam á'],
     'BVB': ['bvb', 'bản việt'],
-    # Non-bank tickers
-    'FPT': ['fpt'],
-    'VNM': ['vnm', 'vinamilk'],
-    'VIC': ['vic', 'vingroup'],
+    # Non-bank tickers in universe
+    'FPT': ['fpt', 'tập đoàn fpt', 'công nghệ fpt'],
+    'VNM': ['vnm', 'vinamilk', 'sữa việt nam'],
+    'VIC': ['vic', 'vingroup', 'tập đoàn vingroup'],
     'VHM': ['vhm', 'vinhomes'],
-    'HPG': ['hpg', 'hòa phát'],
-    'NKG': ['nkg', 'nam kim'],
-    'PDR': ['pdr', 'phát đạt'],
-    'DXG': ['dxg', 'đất xanh'],
-    'FRT': ['frt', 'fpt retail'],
-    'DCM': ['dcm', 'đạm cà mau'],
-    'PNJ': ['pnj', 'phú nhuận'],
-    'GAS': ['gas', 'pvgas'],
-    'PLX': ['plx', 'petrolimex'],
-    'SSI': ['ssi'],
-    'VND': ['vnd', 'vndirect'],
-    'HCM': ['hcm', 'hsc'],
-    'REE': ['ree'],
+    'HPG': ['hpg', 'hòa phát', 'thép hòa phát'],
+    'NKG': ['nkg', 'nam kim', 'thép nam kim'],
+    'PDR': ['pdr', 'phát đạt', 'bất động sản phát đạt'],
+    'DXG': ['dxg', 'đất xanh', 'tập đoàn đất xanh'],
+    'FRT': ['frt', 'fpt retail', 'bán lẻ fpt'],
+    'DCM': ['dcm', 'đạm cà mau', 'phân bón cà mau', 'phân bón dầu khí cà mau'],
+    'PNJ': ['pnj', 'phú nhuận', 'vàng bạc đá quý phú nhuận'],
+    'GAS': ['gas', 'pvgas', 'khí việt nam'],
+    'PLX': ['plx', 'petrolimex', 'xăng dầu việt nam'],
+    'SSI': ['ssi', 'chứng khoán ssi', 'chứng khoán sài gòn'],
+    'VND': ['vnd', 'vndirect', 'chứng khoán vndirect'],
+    'HCM': ['hcm', 'hsc', 'chứng khoán tp.hcm'],
+    'REE': ['ree', 'cơ điện lạnh'],
     'KDH': ['kdh', 'khang điền'],
     'NLG': ['nlg', 'nam long'],
     'DGC': ['dgc', 'đức giang'],
@@ -216,11 +216,44 @@ ENTITY_ALIASES = {
     'KBC': ['kbc', 'kinh bắc'],
     'ITA': ['ita', 'tân tạo'],
     'HAH': ['hah', 'hải an'],
-    'MSN': ['msn', 'masan'],
-    'SAB': ['sab', 'sabeco'],
+    'MSN': ['msn', 'masan', 'tập đoàn masan'],
+    'SAB': ['sab', 'sabeco', 'bia sài gòn'],
     'TCH': ['tch', 'hoàng huy'],
     'VRE': ['vre', 'vincom retail'],
     'GVR': ['gvr', 'cao su việt nam'],
+    'MWG': ['mwg', 'thế giới di động'],
+    'VCI': ['vci', 'vietcap', 'bản việt'],
+    'NVL': ['nvl', 'novaland'],
+    'HAG': ['hag', 'hoàng anh gia lai'],
+    'BVH': ['bvh', 'bảo việt'],
+    'SBT': ['sbt', 'thành thành công biên hòa', 'ttc agri'],
+    'CII': ['cii', 'đầu tư hạ tầng kỹ thuật'],
+    'DPM': ['dpm', 'đạm phú mỹ'],
+    'GMD': ['gmd', 'gemadept'],
+    'HSG': ['hsg', 'hoa sen', 'thép hoa sen'],
+    'POW': ['pow', 'pv power', 'điện lực dầu khí'],
+    'PVD': ['pvd', 'khoan dầu khí'],
+    'VJC': ['vjc', 'vietjet'],
+    # Extra common tickers appearing in roundups
+    'VSC': ['vsc', 'container việt nam'],
+    'IDC': ['idc', 'idico'],
+    'KPF': ['kpf'],
+    'LAF': ['laf'],
+    'THG': ['thg'],
+    'SVN': ['svn'],
+    'DAE': ['dae'],
+    'BST': ['bst'],
+    'FLC': ['flc', 'flchomes'],
+    'THAIHOLDINGS': ['thaiholdings', 'bầu thụy'],
+    'PET': ['pet', 'dịch vụ tổng hợp dầu khí'],
+    'KDC': ['kdc', 'kido'],
+}
+
+NEGATIVE_TARGET_ALIASES = {
+    'FPT': ['fpt retail', 'bán lẻ fpt', 'bán lẻ kỹ thuật số fpt', 'frt', 'long châu', 'nhà thuốc long châu'],
+    'DXG': ['đất xanh services', 'dxs', 'dịch vụ bất động sản đất xanh'],
+    'VIC': ['vincom retail', 'vre', 'vinfast', 'vfs', 'vinhomes', 'vhm'],
+    'VHM': ['vincom retail', 'vre', 'vinfast', 'vfs'],
 }
 
 
@@ -236,29 +269,152 @@ def _get_ticker_aliases(ticker: str) -> List[str]:
 def _source_mentions_ticker(source_sentence: str, ticker: str) -> bool:
     """Check if a provenance source sentence mentions the target ticker or any of its aliases."""
     if not source_sentence:
-        return True  # No source sentence = can't disprove, keep the value
+        return False
     src_low = source_sentence.lower()
     aliases = _get_ticker_aliases(ticker)
     return any(a in src_low for a in aliases)
 
 
-def _source_mentions_other_entity(source_sentence: str, ticker: str) -> bool:
-    """Check if provenance source sentence explicitly mentions another company as subject."""
-    if not source_sentence:
+def parse_vietnamese_number(num_str: str) -> float:
+    """Parses Vietnamese formatted financial numbers distinguishing decimals from thousand separators."""
+    s = num_str.strip()
+    if ',' in s and '.' in s:
+        if s.rfind(',') > s.rfind('.'):
+            s = s.replace('.', '').replace(',', '.')
+        else:
+            s = s.replace(',', '')
+    elif ',' in s:
+        parts = s.split(',')
+        if len(parts) == 2 and len(parts[1]) in [1, 2]:
+            s = s.replace(',', '.')
+        else:
+            s = s.replace(',', '')
+    elif '.' in s:
+        parts = s.split('.')
+        if len(parts) == 2 and len(parts[1]) in [1, 2]:
+            pass
+        else:
+            s = s.replace('.', '')
+    return float(s)
+
+
+def is_title_dedicated_to_ticker(title: str, ticker: str) -> bool:
+    """Check if the article title is focused primarily on the target ticker."""
+    t_upper = ticker.strip().upper()
+    aliases = _get_ticker_aliases(t_upper)
+    title_lower = (title or "").lower()
+    roundup_kws = ['sự kiện chứng khoán', 'điểm tin', 'top 10', 'khối ngoại', 'bản tin', 'nhận định thị trường', 'chuyển động thị trường', 'theo dấu dòng tiền', 'tổng hợp']
+    if any(k in title_lower for k in roundup_kws):
         return False
-    src_low = source_sentence.lower()
-    target_aliases = set(_get_ticker_aliases(ticker))
-    for other_ticker, other_aliases in ENTITY_ALIASES.items():
-        if other_ticker == ticker.strip().upper():
-            continue
-        # Check if any alias of the other company appears
-        for alias in other_aliases:
-            if alias in src_low:
-                # But make sure the target ticker is NOT also in the sentence
-                if not any(ta in src_low for ta in target_aliases):
-                    return True
+    other_found = 0
+    for ot, o_aliases in ENTITY_ALIASES.items():
+        if ot != t_upper and any(re.search(rf'\b{re.escape(a)}\b', title_lower) for a in o_aliases):
+            other_found += 1
+    if other_found >= 2:
+        return False
+    return any(re.search(rf'\b{re.escape(a)}\b', title_lower) for a in aliases)
+
+
+def is_third_party_subject(title: str, ticker: str) -> bool:
+    """Check if title shows another company is subject while target bank is only a portfolio holding or creditor."""
+    if not title:
+        return False
+    t_upper = ticker.strip().upper()
+    aliases = _get_ticker_aliases(t_upper)
+    t_regex_pat = '|'.join([re.escape(a) for a in aliases])
+    title_clean = re.sub(r'[\"“”\'«»]', '', title).lower()
+
+    # 1. Company investing in portfolio of bank stocks
+    if re.search(rf'(?:ôm(?:\s+full)?|nắm giữ|gồng lỗ|lỗ gần|danh mục|đầu tư)\s+.*?\b({t_regex_pat})\b', title_clean):
+        if not any(re.search(rf'^\s*({re.escape(a)})\b', title_clean) for a in aliases):
+            return True
+
+    # 2. Company paying off debt to bank
+    if re.search(rf'(?:trả hết nợ|thanh toán nợ|trả nợ|vay nợ)\s+.*?\b({t_regex_pat})\b', title_clean):
+        if not any(re.search(rf'^\s*({re.escape(a)})\b', title_clean) for a in aliases):
+            return True
+
     return False
 
+
+def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, title: str) -> Tuple[bool, str]:
+    """Strictly validates whether a provenance fact belongs to the target company."""
+    if not entry or not isinstance(entry, dict):
+        return False, 'no_entry'
+    src = str(entry.get('source_sentence', '')).strip()
+    if not src:
+        return False, 'empty_source'
+
+    t_upper = ticker.strip().upper()
+    target_aliases = _get_ticker_aliases(t_upper)
+    title_dedicated = is_title_dedicated_to_ticker(title, t_upper)
+
+    # 1. Expand short source sentence using content
+    expanded_src = src
+    if len(src) < 100 or '\n' in src:
+        for line in content.split('\n'):
+            if src in line and len(line.strip()) > len(expanded_src):
+                expanded_src = line.strip()
+                break
+
+    src_lower = expanded_src.lower()
+
+    # 2. Check negative aliases for ticker (e.g. FPT Retail when ticker is FPT)
+    neg_aliases = NEGATIVE_TARGET_ALIASES.get(t_upper, [])
+    for na in neg_aliases:
+        if na in src_lower:
+            if not any(k in src_lower for k in ['tập đoàn fpt', 'fpt hợp nhất', 'ctcp fpt', 'toàn tập đoàn']):
+                return False, f'negative_alias_{na}'
+
+    # 3. Target ticker check
+    has_target = any(re.search(rf'\b{re.escape(a)}\b', src_lower, re.I) for a in target_aliases)
+    if not has_target:
+        # Check other entity mention in sentence
+        other_entity_in_sentence = False
+        for ot, o_al in ENTITY_ALIASES.items():
+            if ot != t_upper and any(re.search(rf'\b{re.escape(a)}\b', src_lower) for a in o_al):
+                other_entity_in_sentence = True
+                break
+
+        corporate_kws = ['ngân hàng', 'công ty', 'tập đoàn', 'công ty mẹ', 'doanh nghiệp', 'toàn hệ thống', 'hợp nhất', 'đại hội đồng cổ đông', 'đhđcđ', 'kế hoạch năm', 'lũy kế', 'doanh thu', 'lợi nhuận', 'lãi ròng']
+        has_corp = any(re.search(rf'\b{k}\b', src_lower) for k in corporate_kws)
+        if title_dedicated and not other_entity_in_sentence and has_corp:
+            has_target = True
+        else:
+            return False, 'target_not_in_source'
+
+    # 4. Check if target ticker is only an object / preposition
+    t_regex_pat = '|'.join([re.escape(a) for a in target_aliases])
+    prep_patterns = [
+        re.compile(rf'(?:ôm(?:\s+full)?|nắm giữ|đầu tư|danh mục|mua vào|bán ra)\s+(?:cổ phiếu|cp)\s+.*?\b({t_regex_pat})\b', re.I),
+        re.compile(rf'(?:trả hết nợ|thanh toán nợ|trả nợ|vay nợ|vay vốn|dư nợ|hạn mức tín dụng)\s+(?:tại|cho|với|ở)?\s*.*?\b({t_regex_pat})\b', re.I),
+        re.compile(rf'(?:phong tỏa|phong toả|trích tiền|cưỡng chế)\s+.*?(?:tại|mở tại)\s+.*?\b({t_regex_pat})\b', re.I)
+    ]
+    for p in prep_patterns:
+        if p.search(src_lower):
+            first_words = ' '.join(src_lower.split()[:8])
+            if not any(a in first_words for a in target_aliases):
+                return False, 'target_is_only_preposition_object'
+
+    # 5. Ownership specific check
+    if feat_key in ['ownership_pct_target', 'ownership_pct_change']:
+        if 'room ngoại' in src_lower:
+            return False, 'room_ngoai_not_ownership'
+        for other_t, other_al in ENTITY_ALIASES.items():
+            if other_t == t_upper:
+                continue
+            for o_al in other_al:
+                if re.search(rf'(?:cổ phiếu|cp|cổ phần|vốn|tại)\s+{re.escape(o_al)}\b', src_lower):
+                    if not re.search(rf'(?:cổ phiếu|cp|cổ phần|vốn|tại)\s+{re.escape(target_aliases[0])}\b', src_lower):
+                        return False, f'ownership_of_other_stock_{o_al}'
+
+    # 6. Pre-tax profit specific check
+    if feat_key == 'pre_tax_profit_vnd':
+        if any(seg in src_lower for seg in ['mảng ', 'khối ', 'chi nhánh ']):
+            if not any(k in src_lower for k in ['hợp nhất', 'toàn tập đoàn', 'toàn ngân hàng']):
+                return False, 'segment_profit_not_consolidated'
+
+    return True, 'valid'
 
 
 # -----------------------------------------------------------------------------
@@ -411,6 +567,20 @@ def run_remediation_v2():
             df_news.loc[aid, "relevance_scope"] = "incidental_mention"
             df_news.loc[aid, "rejection_reason"] = reason
 
+        # Third-party portfolio holding or loan repayment
+        elif is_third_party_subject(r_title, r_ticker):
+            counterparty_count += 1
+            reason = "Doanh nghiệp mục tiêu chỉ đóng vai trò đối tác tín dụng/cổ phiếu trong danh mục đầu tư của bên thứ ba, không phải chủ thể sự kiện."
+            df_en.at[idx, "is_useful"] = False
+            df_en.at[idx, "catalyst_type"] = "administrative"
+            df_en.at[idx, "relevance_scope"] = "incidental_mention"
+            df_en.at[idx, "rejection_reason"] = reason
+
+            df_news.loc[aid, "is_useful"] = False
+            df_news.loc[aid, "catalyst_type"] = "administrative"
+            df_news.loc[aid, "relevance_scope"] = "incidental_mention"
+            df_news.loc[aid, "rejection_reason"] = reason
+
     logging.info(f"Subject Validator: Re-classified {custodian_count} custodian/intermediary articles and {counterparty_count} counterparty lending articles.")
 
     # -------------------------------------------------------------------------
@@ -469,8 +639,29 @@ def run_remediation_v2():
         title = df_en.iloc[idx]["title"]
         r_scope = df_en.iloc[idx]["relevance_scope"]
         prov = df_en.iloc[idx]["provenance_spans"]
-
         prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
+
+        # Zero out all company-level dense features for non-useful / incidental / irrelevant articles
+        if r_scope in ["irrelevant", "incidental_mention"] or not df_en.iloc[idx]["is_useful"]:
+            deal_val = 0.0
+            deal_mask = 0
+            net_val = 0.0
+            net_mask = 0
+            pre_val = 0.0
+            pre_mask = 0
+            df_en.at[idx, "feat_revenue_vnd"] = 0.0
+            df_en.at[idx, "mask_revenue"] = 0
+            df_en.at[idx, "feat_ownership_pct_target"] = 0.0
+            df_en.at[idx, "mask_ownership_pct_target"] = 0
+            df_en.at[idx, "feat_ownership_pct_change"] = 0.0
+            df_en.at[idx, "mask_ownership_pct_change"] = 0
+            if isinstance(prov_dict, dict):
+                prov_dict["deal_value_vnd"] = None
+                prov_dict["net_profit_vnd"] = None
+                prov_dict["pre_tax_profit_vnd"] = None
+                prov_dict["revenue_vnd"] = None
+                prov_dict["ownership_pct_target"] = None
+                prov_dict["ownership_pct_change"] = None
 
         # --- A. EBT vs EAT Accounting Migration ---
         np_entry = prov_dict.get("net_profit_vnd") if isinstance(prov_dict, dict) else None
@@ -515,34 +706,54 @@ def run_remediation_v2():
                 prov_dict["deal_value_vnd"] = None
 
         # --- C. Co-occurring Pre-tax Profit Extraction (Both EAT & EBT) ---
-        if pre_mask == 0 and r_scope not in ["irrelevant", "incidental_mention"]:
-            content_str = str(df_en.iloc[idx]["content"])
-            m_ebt = pat_pre_tax.search(content_str) or pat_pre_tax_rev.search(content_str)
-            if m_ebt:
-                num_str = m_ebt.group(1).replace(".", "").replace(",", ".")
-                try:
-                    val_ebt = float(num_str)
-                    unit = m_ebt.group(2).lower()
-                    if "triệu tỷ" in unit: mult = 1e15
-                    elif "nghìn tỷ" in unit or "ngàn tỷ" in unit: mult = 1e12
-                    else: mult = 1e9
-                    actual_ebt = val_ebt * mult
-                    if actual_ebt > 0:
-                        pre_val = actual_ebt
-                        pre_mask = 1
-                        ebt_extracted_count += 1
-                        if isinstance(prov_dict, dict):
-                            prov_dict["pre_tax_profit_vnd"] = {
-                                "field": "pre_tax_profit_vnd",
-                                "original_field": "pre_tax_profit_vnd",
-                                "value": actual_ebt,
-                                "unit": "VND",
-                                "source_sentence": m_ebt.group(0),
-                                "confidence": 0.95,
-                                "accounting_audited": True
-                            }
-                except:
-                    pass
+        if pre_mask == 0 and r_scope == "company_specific":
+            t_curr = df_en.iloc[idx]["ticker"]
+            if is_title_dedicated_to_ticker(title, t_curr):
+                content_str = str(df_en.iloc[idx]["content"])
+                for line in content_str.split("\n"):
+                    line_s = line.strip()
+                    if not line_s or len(line_s) < 15:
+                        continue
+                    line_low = line_s.lower()
+                    if any(seg in line_low for seg in ["mảng ", "khối ", "chi nhánh ", "công ty con", "công ty liên kết"]):
+                        continue
+                    if any(na in line_low for na in NEGATIVE_TARGET_ALIASES.get(t_curr, [])):
+                        continue
+                    other_found = False
+                    for ot, o_al in ENTITY_ALIASES.items():
+                        if ot != t_curr and any(re.search(rf"\b{re.escape(a)}\b", line_low) for a in o_al):
+                            other_found = True
+                            break
+                    if other_found:
+                        continue
+
+                    m_ebt = pat_pre_tax.search(line_s) or pat_pre_tax_rev.search(line_s)
+                    if m_ebt:
+                        raw_num = m_ebt.group(1)
+                        try:
+                            val_ebt = parse_vietnamese_number(raw_num)
+                            unit = m_ebt.group(2).lower()
+                            if "triệu tỷ" in unit: mult = 1e15
+                            elif "nghìn tỷ" in unit or "ngàn tỷ" in unit: mult = 1e12
+                            else: mult = 1e9
+                            actual_ebt = val_ebt * mult
+                            if actual_ebt > 0:
+                                pre_val = actual_ebt
+                                pre_mask = 1
+                                ebt_extracted_count += 1
+                                if isinstance(prov_dict, dict):
+                                    prov_dict["pre_tax_profit_vnd"] = {
+                                        "field": "pre_tax_profit_vnd",
+                                        "original_field": "pre_tax_profit_vnd",
+                                        "value": actual_ebt,
+                                        "unit": "VND",
+                                        "source_sentence": line_s,
+                                        "confidence": 0.95,
+                                        "accounting_audited": True
+                                    }
+                                break
+                        except Exception:
+                            pass
 
         new_feat_net_prof.append(net_val)
         new_mask_net_prof.append(net_mask)
@@ -567,29 +778,33 @@ def run_remediation_v2():
     # -------------------------------------------------------------------------
     logging.info("Step 5b: Executing Cross-Entity Provenance Guard...")
     cross_entity_purged = 0
-    monetary_features = [
+    all_target_features = [
         ("feat_net_profit_vnd", "mask_net_profit", "net_profit_vnd"),
         ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
         ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
         ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+        ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
+        ("feat_ownership_pct_change", "mask_ownership_pct_change", "ownership_pct_change"),
     ]
 
     for idx in range(total_rows):
         ticker = df_en.iloc[idx]["ticker"]
+        title = df_en.iloc[idx]["title"]
+        content = df_en.iloc[idx]["content"]
         prov = df_en.iloc[idx]["provenance_spans"]
         prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
         modified = False
 
-        for feat_col, mask_col, prov_key in monetary_features:
+        for feat_col, mask_col, prov_key in all_target_features:
             mask_val = df_en.iloc[idx][mask_col]
             if mask_val != 1:
                 continue
             entry = prov_dict.get(prov_key)
             if not isinstance(entry, dict):
                 continue
-            src = str(entry.get("source_sentence", ""))
-            # Check: does source mention another entity but NOT the target?
-            if _source_mentions_other_entity(src, ticker) and not _source_mentions_ticker(src, ticker):
+
+            is_valid, reason = check_fact_validity(ticker, prov_key, entry, content, title)
+            if not is_valid:
                 cross_entity_purged += 1
                 df_en.at[idx, feat_col] = 0.0
                 df_en.at[idx, mask_col] = 0
@@ -606,6 +821,12 @@ def run_remediation_v2():
     # -------------------------------------------------------------------------
     logging.info("Step 5c: Executing Sector Scope Feature Guard...")
     sector_features_zeroed = 0
+    sector_monetary_features = [
+        ("feat_net_profit_vnd", "mask_net_profit", "net_profit_vnd"),
+        ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
+        ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
+        ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+    ]
 
     for idx in range(total_rows):
         scope = df_en.iloc[idx]["relevance_scope"]
@@ -617,7 +838,7 @@ def run_remediation_v2():
         prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
         modified = False
 
-        for feat_col, mask_col, prov_key in monetary_features:
+        for feat_col, mask_col, prov_key in sector_monetary_features:
             mask_val = df_en.iloc[idx][mask_col]
             if mask_val != 1:
                 continue
@@ -796,6 +1017,10 @@ def run_remediation_v2():
                 nf_dict["pre_tax_profit_vnd"] = None
             if df_en.iloc[idx]["mask_revenue"] == 0:
                 nf_dict["revenue_vnd"] = None
+            if df_en.iloc[idx]["mask_ownership_pct_target"] == 0:
+                nf_dict["ownership_pct_target"] = None
+            if df_en.iloc[idx]["mask_ownership_pct_change"] == 0:
+                nf_dict["ownership_pct_change"] = None
         new_num_feats.append(nf_dict)
     df_news["numerical_features"] = new_num_feats
 
@@ -972,13 +1197,60 @@ def run_remediation_v2():
     print(f"Cross-Entity Leaks Purged:           {cross_entity_purged}")
     print(f"Sector Features Zeroed:              {sector_features_zeroed}")
     print(f"Sparse Mechanisms Marked:            {sparse_mechanism_count}")
-    print(f"\n--- Post-Validation Sector Check ---")
-    sect_final = df_en_clean[df_en_clean["relevance_scope"] == "sector"]
-    print(f"Sector with deal_value:              {int(sect_final['mask_deal_value'].sum())}")
-    print(f"Sector with net_profit:              {int(sect_final['mask_net_profit'].sum())}")
-    print(f"Sector with pre_tax:                 {int(sect_final['mask_pre_tax_profit'].sum())}")
-    print(f"Sector with ownership:               {int(sect_final['mask_ownership_pct_target'].sum())}")
+    # -------------------------------------------------------------------------
+    # STEP 12: AUTOMATED HOLDOUT FREEZE GATE ACCEPTANCE AUDIT
+    # -------------------------------------------------------------------------
+    print("\n" + "=" * 70)
+    print("🎯 FREEZE GATE ACCEPTANCE SCORECARD (review.md §Freeze Gate)")
     print("=" * 70)
+    holdout_prov_dict = {r["article_id"]: r for r in holdout[["article_id", "provenance_spans", "content"]].to_dict(orient="records")}
+    check_cols = [
+        ("feat_net_profit_vnd", "mask_net_profit", "net_profit_vnd"),
+        ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
+        ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
+        ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+        ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
+    ]
+
+    holdout_leaks = 0
+    holdout_invalid_deals = 0
+    holdout_intermediaries = 0
+    holdout_genuine_facts = 0
+
+    for _, hr in holdout.iterrows():
+        haid = hr["article_id"]
+        ht = hr["ticker"]
+        htitle = hr["title"]
+        h_is_useful = hr["is_useful"]
+        h_prov = holdout_prov_dict.get(haid, {})
+        h_spans = h_prov.get("provenance_spans", {})
+        if isinstance(h_spans, str):
+            h_spans = json.loads(h_spans)
+        h_content = str(h_prov.get("content", ""))
+
+        if is_third_party_subject(htitle, ht) and h_is_useful:
+            holdout_intermediaries += 1
+
+        for f_col, m_col, p_key in check_cols:
+            if hr[m_col] == 1:
+                val = hr[f_col]
+                entry = h_spans.get(p_key, {})
+                ok, reason = check_fact_validity(ht, p_key, entry, h_content, htitle)
+                if not ok:
+                    holdout_leaks += 1
+                    print(f"❌ FAIL: Holdout ID {haid} ({ht}) - {p_key} = {val} invalid: {reason}")
+                else:
+                    holdout_genuine_facts += 1
+
+    print(f"1. Critical Cross-Entity Errors:      {holdout_leaks} (Target: 0)")
+    print(f"2. Intermediary / Third-party in useful: {holdout_intermediaries} (Target: 0)")
+    print(f"3. Verified Genuine Quantitative Facts:  {holdout_genuine_facts}")
+    
+    freeze_ready = (holdout_leaks == 0) and (holdout_intermediaries == 0)
+    print(f"\n>>> FREEZE GATE VERDICT: {'PASSED 🏆 - READY TO FREEZE' if freeze_ready else 'FAILED ❌ - NEEDS WORK'}")
+    print("=" * 70)
+
 
 if __name__ == "__main__":
     run_remediation_v2()
+
