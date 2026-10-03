@@ -15,7 +15,7 @@ Dự án đã được phân vùng dữ liệu để **Antigravity** và **OpenC
 
 ## 2. ⚡ Cách Chạy Bằng OpenCode
 
-Chúng tôi đã chuẩn bị sẵn script chạy chuyên dụng [`scripts/process_news_opencode.py`](file:///home/zafkiel/Workspace/CapstoneProject/scripts/process_news_opencode.py).
+Chúng tôi đã chuẩn bị sẵn script chạy chuyên dụng [`scripts/process_news_opencode.py`](scripts/process_news_opencode.py).
 
 ### Cách 1: Chạy trực tiếp qua Terminal của OpenCode
 
@@ -61,7 +61,7 @@ Lệnh này sẽ:
 1. Đọc toàn bộ bài từ `data/processed_news.jsonl` (của Antigravity).
 2. Đọc toàn bộ bài từ `data/processed_news_opencode.jsonl` (của OpenCode).
 3. Tự động loại bỏ trùng lặp URL.
-4. Ghi đè cập nhật an toàn vào file tổng kết chuẩn của dự án: [`data/processed_news.parquet`](file:///home/zafkiel/Workspace/CapstoneProject/data/processed_news.parquet).
+4. Ghi đè cập nhật an toàn vào file tổng kết chuẩn của dự án: [`data/processed_news.parquet`](data/processed_news.parquet).
 
 ---
 

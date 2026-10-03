@@ -41,7 +41,7 @@ Train Model                                     ──>   5. Thiếu định dan
 
 ## 2. KIẾN TRÚC GIẢI PHÁP: OFFLINE ENRICHMENT ENGINE (0 CHI PHÍ TOKEN)
 
-Để khắc phục toàn diện mà không cần xóa bỏ và tốn chi phí gọi lại API cho gần 40.000 bài báo cũ, nhóm nghiên cứu đã xây dựng engine chuẩn hóa ngoại tuyến đa tầng ([scripts/offline_enrichment_pipeline.py](file:///home/zafkiel/Workspace/CapstoneProject/scripts/offline_enrichment_pipeline.py)):
+Để khắc phục toàn diện mà không cần xóa bỏ và tốn chi phí gọi lại API cho gần 40.000 bài báo cũ, nhóm nghiên cứu đã xây dựng engine chuẩn hóa ngoại tuyến đa tầng ([scripts/offline_enrichment_pipeline.py](scripts/offline_enrichment_pipeline.py)):
 
 ```mermaid
 flowchart TD
@@ -144,7 +144,7 @@ Tất cả các bản ghi chuẩn hóa đều tuân thủ cấu trúc 6 khối t
 
 ## 4. KẾT QUẢ THỰC NGHIỆM ĐỊNH LƯỢNG TRÊN TOÀN BỘ 39.512 BÀI BÁO
 
-Triển khai script: [`scripts/run_full_offline_enrichment.py`](file:///home/zafkiel/Workspace/CapstoneProject/scripts/run_full_offline_enrichment.py)
+Triển khai script: [`scripts/run_full_offline_enrichment.py`](scripts/run_full_offline_enrichment.py)
 
 | Chỉ số thực nghiệm | Kết quả định lượng | Ý nghĩa kỹ thuật |
 |---|---|---|

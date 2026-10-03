@@ -28,7 +28,7 @@ import pandas as pd
 from lxml import html
 import trafilatura
 
-OPENCODE_BIN = "/home/zafkiel/.nvm/versions/node/v24.18.0/lib/node_modules/opencode-ai/bin/opencode.exe"
+OPENCODE_BIN = os.getenv("OPENCODE_BIN", "opencode")
 MODEL_ID = "opencode/nemotron-3-ultra-free"
 
 DEFAULT_INPUT_PARQUET = "data/news_links_opencode.parquet"

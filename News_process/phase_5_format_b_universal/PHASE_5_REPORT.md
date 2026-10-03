@@ -35,7 +35,7 @@ flowchart LR
 
 ## 3. Mẫu Bản Ghi Thực Tế Bài Reject Vẫn Được Tóm Tắt Hoàn Hảo
 
-Dưới đây là một trích xuất thực tế từ kho dữ liệu [`data/format_b_results.jsonl`](file:///home/zafkiel/Workspace/CapstoneProject/data/format_b_results.jsonl):
+Dưới đây là một trích xuất thực tế từ kho dữ liệu [`data/format_b_results.jsonl`](data/format_b_results.jsonl):
 
 ```json
 {
@@ -64,5 +64,5 @@ Dưới đây là một trích xuất thực tế từ kho dữ liệu [`data/fo
 > Nhờ có bản tóm tắt này, bài viết dù bị gắn cờ `is_useful = false` nhưng **vẫn giữ trọn vẹn số liệu tỷ giá và tác động vĩ mô**, sẵn sàng phục vụ các bài toán dự báo thị trường chung!
 
 ---
-*Tệp mẫu bản ghi thực tế:* [`sample_format_b_record.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_5_format_b_universal/sample_format_b_record.json)  
-*Mã nguồn Schema Format B:* [`format_b_schema.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_5_format_b_universal/format_b_schema.py)
+*Tệp mẫu bản ghi thực tế:* [`sample_format_b_record.json`](News_process/phase_5_format_b_universal/sample_format_b_record.json)  
+*Mã nguồn Schema Format B:* [`format_b_schema.py`](News_process/phase_5_format_b_universal/format_b_schema.py)

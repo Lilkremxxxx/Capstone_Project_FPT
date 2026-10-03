@@ -15,11 +15,14 @@ import json
 import time
 import requests
 import pandas as pd
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv("/home/zafkiel/Workspace/CapstoneProject/.env")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv()
 keys = [k.strip() for k in os.getenv("GEMINI_API_KEYS", "").split(",") if k.strip()]
-API_KEY = keys[1]  # Key 02 (AIzaSy...Chdw - verified fast & stable)
+API_KEY = keys[0] if keys else os.getenv("GEMINI_API_KEY", "")
 
 PARQUET_FILE = "data/news.parquet"
 

@@ -55,5 +55,5 @@ Nhóm nghiên cứu ban đầu áp dụng thuật toán so khớp từ vựng:
 3. Nhưng để các mô hình Semantic hoạt động hiệu quả với độ trễ thấp và không bị cắt cụt nội dung, chúng ta cần một bản tóm tắt sạch, chuẩn hóa — dẫn tới bước ngoặt ở Phase 5.
 
 ---
-*Tệp thống kê cụm:* [`clustering_stats.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_4_jaccard_clustering/clustering_stats.json)  
-*Mã nguồn phân cụm Jaccard:* [`cluster_jaccard_engine.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_4_jaccard_clustering/cluster_jaccard_engine.py)
+*Tệp thống kê cụm:* [`clustering_stats.json`](News_process/phase_4_jaccard_clustering/clustering_stats.json)  
+*Mã nguồn phân cụm Jaccard:* [`cluster_jaccard_engine.py`](News_process/phase_4_jaccard_clustering/cluster_jaccard_engine.py)

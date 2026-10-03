@@ -82,5 +82,5 @@ Những phát hiện thực nghiệm trên đã định hình 2 quyết định 
 2. Về mặt logic dữ liệu: **Xóa bỏ triết lý "Reject thì không tóm tắt"**, chuyển sang **Format B Toàn Diện** bắt buộc tóm tắt cả bài reject và chuẩn hóa song ngữ (Phase 5).
 
 ---
-*Tệp mẫu dữ liệu Format A:* [`sample_format_a_output.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_3_llm_filtering_v1/sample_format_a_output.json)  
-*Mã nguồn Prompt V1:* [`prompt_format_a.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_3_llm_filtering_v1/prompt_format_a.py)
+*Tệp mẫu dữ liệu Format A:* [`sample_format_a_output.json`](News_process/phase_3_llm_filtering_v1/sample_format_a_output.json)  
+*Mã nguồn Prompt V1:* [`prompt_format_a.py`](News_process/phase_3_llm_filtering_v1/prompt_format_a.py)

@@ -1,7 +1,7 @@
 # BÁO CÁO THỰC NGHIỆM PHASE 1: THU THẬP LIÊN KẾT BÁO CHÍ (LINK CRAWLING)
 
 ## 1. Mục Tiêu & Phạm Vi (Scope)
-* **Mục tiêu:** Xây dựng hệ thống thu thập tự động toàn bộ đường dẫn (URLs) và siêu dữ liệu (metadata: tiêu đề, ngày đăng, mã cổ phiếu) cho rổ danh mục gồm **48 mã cổ phiếu trọng điểm** của thị trường chứng khoán Việt Nam (được định nghĩa trong [`stocks_universe.json`](file:///home/zafkiel/Workspace/CapstoneProject/stocks_universe.json)).
+* **Mục tiêu:** Xây dựng hệ thống thu thập tự động toàn bộ đường dẫn (URLs) và siêu dữ liệu (metadata: tiêu đề, ngày đăng, mã cổ phiếu) cho rổ danh mục gồm **48 mã cổ phiếu trọng điểm** của thị trường chứng khoán Việt Nam (được định nghĩa trong [`stocks_universe.json`](stocks_universe.json)).
 * **Phạm vi thời gian ban đầu:** Đặt mục tiêu bao phủ lịch sử từ **2016 đến nay** nhằm tạo bộ dữ liệu chuỗi thời gian dài hạn phục vụ huấn luyện mô hình đa phương thức (Multimodal Transformer).
 
 ---
@@ -42,5 +42,5 @@ Sau quá trình cào vét và khử trùng lặp (Deduplication), tổng kho d�
    * *Giải pháp:* Gắn nhãn ticker dựa trên query tìm kiếm ban đầu, nhưng cần một bước tiếp theo (Phase 2 & Phase 3) để kiểm tra thực tế xem bài viết có thực sự nói về mã đó hay chỉ đề cập thoáng qua.
 
 ---
-*Tệp mẫu dữ liệu thu thập:* [`sample_links.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_1_link_crawling/sample_links.json)  
-*Mã nguồn thực thi:* [`crawl_vietstock_cafef_tnck.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_1_link_crawling/crawl_vietstock_cafef_tnck.py)
+*Tệp mẫu dữ liệu thu thập:* [`sample_links.json`](News_process/phase_1_link_crawling/sample_links.json)  
+*Mã nguồn thực thi:* [`crawl_vietstock_cafef_tnck.py`](News_process/phase_1_link_crawling/crawl_vietstock_cafef_tnck.py)

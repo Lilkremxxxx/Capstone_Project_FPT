@@ -48,10 +48,10 @@ Thử nghiệm được thực hiện trực tiếp trên phần cứng máy tr�
 
 ## 4. Lộ Trình Triển Khai Kế Tiếp
 1. **Hoàn tất 100% tóm tắt Format B** cho các bài báo giai đoạn 2020–2026 qua pipeline song song 23 API keys.
-2. **Lọc sạch dữ liệu:** Loại bỏ 100% các bài trước 2020, đóng gói Master Dataset [`data/news_clean_2020_2026.parquet`](file:///home/zafkiel/Workspace/CapstoneProject/data/).
+2. **Lọc sạch dữ liệu:** Loại bỏ 100% các bài trước 2020, đóng gói Master Dataset [`data/news_clean_2020_2026.parquet`](data/).
 3. **Chạy Phân Cụm Ngữ Nghĩa Toàn Diện (Semantic Event Clustering):** Sử dụng `BKAI SBERT Bi-Encoder` (hoặc `FinBERT`) để tái cấu trúc lại các trường `cluster_id`, `cluster_size`, `log_cluster_size`.
 4. **Tích hợp Guardrail Consistency Loss:** Đóng băng mô hình `FinBERT` / `DeBERTa-v3` vào vòng lặp huấn luyện của mô hình Transformer chính.
 
 ---
-*Tệp tổng hợp số liệu Benchmark:* [`benchmark_summary.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_6_scope_and_dual_role_benchmark/benchmark_summary.json)  
-*Mã nguồn Benchmark đối chuẩn:* [`benchmark_models.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_6_scope_and_dual_role_benchmark/benchmark_models.py)
+*Tệp tổng hợp số liệu Benchmark:* [`benchmark_summary.json`](News_process/phase_6_scope_and_dual_role_benchmark/benchmark_summary.json)  
+*Mã nguồn Benchmark đối chuẩn:* [`benchmark_models.py`](News_process/phase_6_scope_and_dual_role_benchmark/benchmark_models.py)

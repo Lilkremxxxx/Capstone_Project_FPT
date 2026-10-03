@@ -10,7 +10,7 @@
 
 ## 1. TỔNG QUAN KIẾN TRÚC TẬP DỮ LIỆU ĐÍCH
 
-Tập dữ liệu [`data/enriched_news_v2.parquet`](file:///home/zafkiel/Workspace/CapstoneProject/data/enriched_news_v2.parquet) là điểm đến cuối cùng của toàn bộ pipeline tiền xử lý tin tức. File được thiết kế theo dạng **Feature Store Đa Phương Thức (Multimodal Feature Store)**, chuyển hóa văn bản báo chí phi cấu trúc thành dữ liệu có cấu trúc phục vụ trực tiếp cho mạng nơ-ron sâu:
+Tập dữ liệu [`data/enriched_news_v2.parquet`](data/enriched_news_v2.parquet) là điểm đến cuối cùng của toàn bộ pipeline tiền xử lý tin tức. File được thiết kế theo dạng **Feature Store Đa Phương Thức (Multimodal Feature Store)**, chuyển hóa văn bản báo chí phi cấu trúc thành dữ liệu có cấu trúc phục vụ trực tiếp cho mạng nơ-ron sâu:
 
 ```
 enriched_news_v2.parquet (19 Cột Cấp 1)

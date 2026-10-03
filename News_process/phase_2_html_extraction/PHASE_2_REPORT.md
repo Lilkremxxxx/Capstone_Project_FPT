@@ -20,7 +20,7 @@ Nhóm nghiên cứu đã tiến hành benchmark 4 phương pháp trích xuất p
 | **Trafilatura (Thô)** | 6.05 ms | Rất tốt (nhận diện body chuẩn) | ❌ Dính box tin liên quan | Khá | Thuật toán mạnh nhưng chưa hiểu cấu trúc web Việt |
 | **Hybrid Custom (LXML + Trafilatura + Regex)** | **1.39 ms** | **Xuất sắc (100% ngữ cảnh số)** | **✅ Lọc sạch tuyệt đối** | **✅ Lọc sạch tuyệt đối** | **LỰA CHỌN TỐI ƯU CỦA DỰ ÁN** |
 
-> *Kết quả benchmark chi tiết xem tại:* [`extraction_comparison_result.json`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_2_html_extraction/extraction_comparison_result.json)
+> *Kết quả benchmark chi tiết xem tại:* [`extraction_comparison_result.json`](News_process/phase_2_html_extraction/extraction_comparison_result.json)
 
 ---
 
@@ -47,6 +47,6 @@ flowchart TD
 ---
 
 ## 4. Kết Quả Ứng Dụng Trên Toàn Bộ Kho Dữ Liệu
-* Áp dụng thành công trên toàn bộ **78.006 bài báo** trong [`data/news.parquet`](file:///home/zafkiel/Workspace/CapstoneProject/data/news.parquet).
+* Áp dụng thành công trên toàn bộ **78.006 bài báo** trong [`data/news.parquet`](data/news.parquet).
 * Tỷ lệ trích xuất thành công văn bản đạt **99.4%** (chỉ có ~0.6% bài bị lỗi do link gốc 404 hoặc nội dung video không có chữ).
-* File mã nguồn thực tế: [`custom_vietnamese_extractor.py`](file:///home/zafkiel/Workspace/CapstoneProject/News_process/phase_2_html_extraction/custom_vietnamese_extractor.py).
+* File mã nguồn thực tế: [`custom_vietnamese_extractor.py`](News_process/phase_2_html_extraction/custom_vietnamese_extractor.py).

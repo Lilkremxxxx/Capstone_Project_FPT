@@ -3,7 +3,7 @@
 
 > **Dự án:** Vietnam Stock Multimodal News & Technical Trend Prediction  
 > **Thời gian thực hiện:** Tháng 10/2026  
-> **Quy mô tập dữ liệu thẩm định:** **58,128 bài báo thực tế** (Giai đoạn trọng tâm 2020 – 2026 từ [`data/enriched_news_v2.parquet`](file:///home/zafkiel/Workspace/CapstoneProject_News/data/enriched_news_v2.parquet))  
+> **Quy mô tập dữ liệu thẩm định:** **58,128 bài báo thực tế** (Giai đoạn trọng tâm 2020 – 2026 từ [`data/enriched_news_v2.parquet`](data/enriched_news_v2.parquet))  
 > **Phần cứng thực thi:** NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM) | PyTorch 2.11.0 + CUDA 13.0  
 > **Trạng thái:** **HOÀN THÀNH 100% – ĐẠT CHUẨN SẴN SÀNG HUẤN LUYỆN (PRODUCTION READY)**
 
@@ -104,7 +104,7 @@ Thực nghiệm được thực hiện trên toàn bộ **58,128 bài báo** gia
 
 ## 4. PHÂN TÍCH CHUYÊN SÂU 84 CA NGHI NGỜ LỌC NHẦM (CONFIRMED FALSE NEGATIVES)
 
-Toàn bộ 84 bài báo được cả 2 mô hình gán cờ nghi ngờ đã được trích xuất chi tiết tại [`data/confirmed_data_anomalies_consensus.csv`](file:///home/zafkiel/Workspace/CapstoneProject_News/data/confirmed_data_anomalies_consensus.csv). Khi đối soát thủ công từng trường hợp:
+Toàn bộ 84 bài báo được cả 2 mô hình gán cờ nghi ngờ đã được trích xuất chi tiết tại [`data/confirmed_data_anomalies_consensus.csv`](data/confirmed_data_anomalies_consensus.csv). Khi đối soát thủ công từng trường hợp:
 
 1. **Lỗi Trùng Từ Khóa Ticker Của Crawler:**
    * Bài viết: *"HLV Ten Hag xác nhận Ronaldo chính thức ở lại MU"* (Bài ID `22926`).
@@ -122,22 +122,22 @@ Toàn bộ quy trình kiểm toán diện rộng và bỏ phiếu đồng thuậ
 
 ```bash
 # 1. Kiểm định tổng thể Schema v2 và tỷ lệ Null
-/home/zafkiel/miniconda3/envs/capstone/bin/python scripts/evaluate_dataset_quality.py
+python scripts/evaluate_dataset_quality.py
 
 # 2. Kiểm định Tiếng Việt (BKAI SBERT Bi-Encoder trên 58,132 bài)
-/home/zafkiel/miniconda3/envs/capstone/bin/python scripts/run_full_nli_and_feature_eval_2020_2026.py
+python scripts/run_full_nli_and_feature_eval_2020_2026.py
 
 # 3. Kiểm định Tiếng Anh & Bỏ Phiếu Đồng Thuận (DeBERTa-v3 Cross-Encoder trên 58,128 bài)
-/home/zafkiel/miniconda3/envs/capstone/bin/python scripts/run_english_nli_and_consensus.py
+python scripts/run_english_nli_and_consensus.py
 ```
 
 * **Dữ liệu đầu ra đã lưu trữ:**
-  * Báo cáo tổng hợp JSON: [`data/multi_model_consensus_report.json`](file:///home/zafkiel/Workspace/CapstoneProject_News/data/multi_model_consensus_report.json)
-  * Danh sách 84 ca bất thường: [`data/confirmed_data_anomalies_consensus.csv`](file:///home/zafkiel/Workspace/CapstoneProject_News/data/confirmed_data_anomalies_consensus.csv)
+  * Báo cáo tổng hợp JSON: [`data/multi_model_consensus_report.json`](data/multi_model_consensus_report.json)
+  * Danh sách 84 ca bất thường: [`data/confirmed_data_anomalies_consensus.csv`](data/confirmed_data_anomalies_consensus.csv)
 
 ---
 
 ## 6. KẾT LUẬN CUỐI CÙNG
 
-1. Tập dữ liệu [`data/enriched_news_v2.parquet`](file:///home/zafkiel/Workspace/CapstoneProject_News/data/enriched_news_v2.parquet) (giai đoạn 2020–2026) đạt độ chuẩn hóa và độ tinh khiết cao nhất: **100% bài hữu ích được xác thực trung thực, 0% rác hành chính lọt lưới**.
+1. Tập dữ liệu [`data/enriched_news_v2.parquet`](data/enriched_news_v2.parquet) (giai đoạn 2020–2026) đạt độ chuẩn hóa và độ tinh khiết cao nhất: **100% bài hữu ích được xác thực trung thực, 0% rác hành chính lọt lưới**.
 2. Toàn bộ quá trình tiền xử lý dữ liệu tin tức đã chính thức **HOÀN TẤT VÀ ĐÓNG BĂNG**. Dữ liệu đã sẵn sàng để chuyển sang giai đoạn huấn luyện mô hình Multimodal Transformer.

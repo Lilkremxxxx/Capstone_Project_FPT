@@ -33,9 +33,10 @@ import httpx
 import pandas as pd
 from dotenv import load_dotenv
 
-load_dotenv("/home/zafkiel/Workspace/CapstoneProject/.env")
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv()
+
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 

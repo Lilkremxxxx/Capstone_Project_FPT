@@ -33,9 +33,9 @@ Hệ thống tuân thủ nguyên tắc **Single Source of Truth** — loại b�
 CapstoneProject/
 ├── stocks_universe.json               # Danh mục 48 cổ phiếu thực nghiệm (Point-in-time & Anti-Survivorship Bias)
 ├── data/
-│   ├── train_ready_useful_news_v2.parquet # 🚀 DATA TRAIN SẠCH 100%: 36.192 bài hữu ích, 75 cột phẳng (feat_*, mask_*, tech_*, target_*)
-│   ├── enriched_news_v2.parquet       # ⭐ MASTER ENRICHED V2: 61.173 bài (2020–2026) với Provenance & Causal Time
-│   └── news.parquet (143 MB)          # 📰 MASTER RAW: 78.006 bài báo (Vietstock, CafeF, TNCK) từ 2016–nay
+│   ├── train_ready_useful_news_v2.parquet # 🚀 DATA TRAIN SẠCH: 36.048 bài hữu ích, 78 cột phẳng (feat_*, mask_*, tech_*, target_*)
+│   ├── enriched_news_v2.parquet       # ⭐ MASTER ENRICHED V2: 61.173 bài (2020–2026) với Provenance & Causal Time (78 cột phẳng)
+│   └── archive/news.parquet (124 MB)  # 📰 MASTER RAW: 61.173 bài báo sạch toàn văn (27 cột) từ 2020–2026
 │
 ├── News_process/                      # 📜 QUY TRÌNH 8 GIAI ĐOẠN XỬ LÝ DỮ LIỆU TOÀN DIỆN
 │   ├── phase_1_link_crawling/         # Phase 1: Thu thập liên kết báo chí
@@ -126,9 +126,42 @@ Bảng dữ liệu Master duy nhất gồm **78.006 dòng** với đầy đủ c
 
 ---
 
-## 📊 3. Chi tiết các File Dữ liệu Tổng hợp (`data/processed/`)
+### 3.5. Báo cáo Thực trạng Dữ liệu News & Khuyến nghị Sử dụng Feature (Feature Readiness & Ablation Guide)
 
-### 3.1. `all_stocks_prices.csv` (Giá OHLCV hàng ngày đến ngày hôm nay)
+Theo tinh thần nghiệm thu và phân tích bão hòa tại [`review.md`](review.md), pipeline tiền xử lý tin tức đã đạt **ngưỡng bão hòa kỹ thuật (saturation milestone)**. Toàn bộ 61.173 bài viết đã được làm sạch, kiểm toán kế toán chặt chẽ và chuẩn hóa thành 78 cột phẳng. 
+
+Dưới đây là bức tranh toàn cảnh về thực trạng từng nhóm feature, đánh giá mức độ tin cậy và hướng dẫn sử dụng trong quá trình huấn luyện mô hình:
+
+| Nhóm Feature | Các cột đại diện | Trạng thái kỹ thuật | Khuyến nghị sử dụng khi Train Model |
+|:---|:---|:---:|:---|
+| **1. Văn bản sạch & Tóm tắt 3 trụ cột** | `title`, `content`, `grounded_evidence`, `financial_mechanism`, `summary_vi`, `summary_en` | **RẤT TỐT (Freeze)** <br>• Loại bỏ 100% rác sidebar/quảng cáo.<br>• Khử lặp tiêu đề đầu bài.<br>• Tóm tắt chuẩn CFA, zero hallucination số liệu. | **Sẵn sàng 100%**: Nạp trực tiếp vào Language Model Backbone (Qwen2.5 / LLaMA-3.2) để học biểu diễn ngữ nghĩa và sinh văn bản giải trình. |
+| **2. Lọc nhiễu & Phân loại bài hữu ích** | `is_useful`, `rejection_reason`, `relevance_scope` | **RẤT TỐT (~95%+ Freeze)** <br>• Lọc 583+ thông báo đăng ký giao dịch trái phiếu hành chính định kỳ.<br>• Intermediary Gate: Chặn ngân hàng làm trung gian phong tỏa tài khoản bên thứ 3.<br>• Counterparty Gate: Chặn nghị quyết vay vốn của bên thứ 3.<br>• Tách `fact_scope != article_scope` trong bản tin tổng hợp. | **Sẵn sàng 100%**: Chỉ lấy tập con `is_useful == True` (36.048 bài) để đưa vào tập huấn luyện chính (`train_ready_useful_news_v2.parquet`). Các bài `is_useful == False` dùng làm Negative Samples. |
+| **3. Biến định lượng & Dấu vết nguồn** | `feat_*`, `mask_*`, `provenance_spans` | **ĐỦ DÙNG (Freeze)** <br>• Di trú hạch toán 1.476 ca LNTT sang `feat_pre_tax_profit_vnd`.<br>• Deal Value Audit: Disqualify 9.033 số liệu giả deal (thuế, phí, doanh thu).<br>• Subsidiary Guard: Chặn triệt để leak số liệu công ty con (LGC, CEE, BOT Ninh Thuận...) sang công ty mẹ (CII).<br>• 100% tuân thủ bất biến $\text{mask} = 1 \iff \text{scalar} \neq 0$. | **Sẵn sàng**: Nạp trực tiếp vào Tabular MLP Head. Khi mask=0, giá trị là 0.0 (mô hình học qua cơ chế gating của mask). Không đưa các bài con riêng lẻ vào slot công ty mẹ. |
+| **4. Bối cảnh kỹ thuật chuẩn hóa** | `tech_vol_ratio_20d`, `tech_return_1d_pct`, `tech_rsi_14`, `tech_volatility_20d`, `tech_beta_60d` | **TỐT (Đã chuẩn hóa)** <br>• Nối nhân quả (causal join) tại phiên $T_0$ trước giờ tin ra.<br>• **Đã loại bỏ `tech_ohlcv_volume`** để triệt tiêu trùng lặp với nhánh chuỗi thời gian OHLCV và tránh bias quy mô vốn hóa. | **Khuyên dùng**: Các chỉ báo tỷ lệ như `tech_vol_ratio_20d` ($\frac{\text{Vol}_{T_0}}{\text{MA20}}$) và `tech_volatility_20d` mang tính chuẩn hóa cao, hỗ trợ rất tốt cho bài toán dự báo ngắn hạn. |
+| **5. Phân loại sự kiện & Chất xúc tác** | `catalyst_type`, `catalysts` (`primary`, `secondary`, `confidence`) | **CÒN NHIỄU (Noise)** <br>• Đã sửa các ca quy luật lớn: bond conversion $\to$ `capital_increase`, insider trade $\to$ `insider_sell`, Forbes $\to$ `brand_marketing`.<br>• Tuy nhiên vẫn còn nhiễu ở một số bài tổng hợp nhiều mã, góc nhìn phân tích viên hoặc đảo chiều tăng trưởng. | **BẮT BUỘC ABLATION STUDY**: <br>1. Huấn luyện Model Baseline (Không dùng Catalyst).<br>2. Huấn luyện Model với Catalyst.<br>3. Nếu Catalyst làm giảm hoặc không tăng điểm validation/test $\to$ **Loại bỏ hoàn toàn khỏi Final Model**.<br>4. Ghi rõ limitation này trong luận văn tốt nghiệp. |
+
+---
+
+### 3.6. Cơ cấu & Quản lý Thư mục Lưu trữ (`data/archive/`)
+
+Thư mục `data/archive/` được tinh gọn và quy hoạch rõ ràng theo 2 nhóm mục đích:
+
+1. **Bộ Hồ sơ Kiểm toán Nghiệm thu (Gold Benchmarks - BẮT BUỘC LƯU TRỮ):**
+   * [`audit_export_cii_cases.md`](data/archive/audit_export_cii_cases.md) (`.csv`, `.json`): 12 ca kiểm thử trọng điểm chứng minh khắc phục thành công toàn bộ phản hồi về công ty con, giao dịch nội bộ và bản tin tổng hợp.
+   * [`audit_export_acb_50.md`](data/archive/audit_export_acb_50.md) (`.csv`, `.json`): 50 ca kiểm toán hồi quy của ACB (vượt qua 100% 5 bài test bắt buộc: NII 28 bank, HD Securities/HDBank, Volume toàn sàn, Nợ xấu 27 bank, Hanta virus).
+   * [`holdout_100_diverse.md`](data/archive/holdout_100_diverse.md) (`.csv`, `.json`): 95 bài kiểm thử diện rộng trên 19 mã cổ phiếu khác nhau, chứng minh tính tổng quát hóa (generalization) của toàn bộ validator.
+   * `news.parquet` (124 MB): Bảng dữ liệu tin tức gốc đã làm sạch toàn văn (61.173 bài viết).
+   * `backup_pre_quality_remediation/`: Bản sao lưu dự phòng an toàn trước đợt chuẩn hóa chất lượng.
+
+2. **Dữ liệu Trung gian / Bãi bỏ (Đã dọn dẹp sạch sẽ):**
+   * Đã xóa các file nháp cũ không còn giá trị (`audit_export_acb_45.*`).
+   * Đã xóa hoàn toàn 2 file dump raw text trung gian khổng lồ (`enriched_news_v2.jsonl` 358MB, `format_b_results.jsonl` 132MB), giải phóng 490MB dung lượng đĩa cứng, vì toàn bộ dữ liệu tinh túy đã được kết tinh và kiểm toán trọn vẹn trong `data/enriched_news_v2.parquet` (78 cột phẳng).
+
+---
+
+## 📊 4. Chi tiết các File Dữ liệu Thị trường & Báo cáo Thường niên (`data/processed/`)
+
+### 4.1. `all_stocks_prices.csv` (Giá OHLCV hàng ngày đến ngày hôm nay)
 * **Số lượng bản ghi:** **91.908 dòng** (chuỗi giao dịch liên tục từ **01/01/2019 đến 23/09/2026**).
 * **Cấu trúc cột:**
   * `time`: Ngày giao dịch (`YYYY-MM-DD 07:00:00`)
@@ -166,7 +199,7 @@ Bảng dữ liệu Master duy nhất gồm **78.006 dòng** với đầy đủ c
 
 ---
 
-## 🔍 4. Nguồn Gốc Dữ Liệu & Phân Công Thư Viện / Công Cụ (Data Provenance & Tooling Architecture)
+## 🔍 5. Nguồn Gốc Dữ Liệu & Phân Công Thư Viện / Công Cụ (Data Provenance & Tooling Architecture)
 
 Nhóm **không sử dụng một thư viện duy nhất** cho toàn bộ hệ thống, mà thiết kế một pipeline phân tầng chuyên biệt, kết hợp tối ưu giữa các công cụ xử lý dữ liệu số, crawler văn bản và xử lý ngôn ngữ tự nhiên:
 
@@ -198,7 +231,7 @@ Nhóm **không sử dụng một thư viện duy nhất** cho toàn bộ hệ th
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 4.1. Phân công vai trò Thư viện & Công cụ (Tooling Division)
+### 5.1. Phân công vai trò Thư viện & Công cụ (Tooling Division)
 
 | Tầng chức năng | Thư viện / Công cụ | Vai trò & Lý do lựa chọn |
 | :--- | :--- | :--- |
@@ -210,7 +243,7 @@ Nhóm **không sử dụng một thư viện duy nhất** cho toàn bộ hệ th
 
 ---
 
-### 4.2. Chi tiết Nguồn gốc Pháp lý & Ý nghĩa Từng Cột Dữ Liệu (Data Provenance & Regulatory Basis)
+### 5.2. Chi tiết Nguồn gốc Pháp lý & Ý nghĩa Từng Cột Dữ Liệu (Data Provenance & Regulatory Basis)
 
 Mọi dữ liệu trong đồ án đều có xuất xứ pháp lý minh bạch từ các cơ quan quản lý thị trường chứng khoán Việt Nam:
 
@@ -258,7 +291,7 @@ Mọi dữ liệu trong đồ án đều có xuất xứ pháp lý minh bạch t
 
 ---
 
-## 🚀 5. Hướng dẫn Import dữ liệu vào Database
+## 🚀 6. Hướng dẫn Import dữ liệu vào Database
 
 ### Cách 1: Nạp nhanh bằng Python (Hỗ trợ PostgreSQL, MySQL, SQLite)
 Chạy script sau để tạo bảng và import toàn bộ chỉ trong vài giây:
@@ -298,7 +331,7 @@ COPY stock_prices FROM '/path/to/data/processed/all_stocks_prices.csv' WITH (FOR
 
 ---
 
-## 🛠️ 6. Checklist & To-Do List Các Công Việc Cần Hoàn Thiện Tiếp Theo
+## 🛠️ 7. Checklist & To-Do List Các Công Việc Cần Hoàn Thiện Tiếp Theo
 
 Dưới đây là danh mục các hạng mục còn lại được ghi nhận vào **To-Do List** để hoàn thiện trọn vẹn đề tài:
 
@@ -322,11 +355,11 @@ Dưới đây là danh mục các hạng mục còn lại được ghi nhận v�
   ```bash
   python download_quarterly_explanations_2026.py
   ```
-  Để tự động thu thập các văn bản báo cáo & giải trình của **Quý 1/2026 và Quý 2/2026** vào file tổng hợp [`all_stocks_quarterly_texts.csv`](file:///home/zafkiel/Workspace/CapstoneProject/data/processed/all_stocks_quarterly_texts.csv).
+  Để tự động thu thập các văn bản báo cáo & giải trình của **Quý 1/2026 và Quý 2/2026** vào file tổng hợp [`all_stocks_quarterly_texts.csv`](data/processed/all_stocks_quarterly_texts.csv).
 
 ---
 
-## 💻 7. Môi trường & Cách chạy Scripts
+## 💻 8. Môi trường & Cách chạy Scripts
 
 Môi trường khuyến nghị:
 ```bash

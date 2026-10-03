@@ -131,11 +131,11 @@ News_process/
 
 ## 4. CHI TIẾT TRUY CẬP CÁC BÁO CÁO THÀNH PHẦN
 
-1. [Báo Cáo Phase 1: Thu Thập Liên Kết Báo Chí](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_1_link_crawling/PHASE_1_REPORT.md)
-2. [Báo Cáo Phase 2: Thử Nghiệm Trích Xuất Nội Dung HTML](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_2_html_extraction/PHASE_2_REPORT.md)
-3. [Báo Cáo Phase 3: Pipeline Lọc & Gán Nhãn Ban Đầu (Format A)](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_3_llm_filtering_v1/PHASE_3_REPORT.md)
-4. [Báo Cáo Phase 4: Phân Cụm Sự Kiện Jaccard & Đặc Trưng Truyền Thông](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_4_jaccard_clustering/PHASE_4_REPORT.md)
-5. [Báo Cáo Phase 5: Bước Ngoặt Tóm Tắt Cả Bài Reject & Format B Song Ngữ](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_5_format_b_universal/PHASE_5_REPORT.md)
-6. [Báo Cáo Phase 6: Thu Hẹp Phạm Vi (2020-Nay) & Dual-Role SOTA Benchmark](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_6_scope_and_dual_role_benchmark/PHASE_6_REPORT.md)
-7. [Báo Cáo Phase 7: Chuẩn Hóa Ngoại Tuyến, Kiểm Toán Nguồn Gốc & Đóng Băng Schema v2](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_7_offline_enrichment_and_provenance_v2/PHASE_7_REPORT.md)
-8. [Báo Cáo Phase 8: Đánh Giá Diện Rộng Chất Lượng Dữ Liệu & Đối Chuẩn Đồng Thuận Đa Mô Hình NLI](file:///home/zafkiel/Workspace/CapstoneProject_News/News_process/phase_8_large_scale_nli_and_data_quality_evaluation/PHASE_8_REPORT.md)
+1. [Báo Cáo Phase 1: Thu Thập Liên Kết Báo Chí](News_process/phase_1_link_crawling/PHASE_1_REPORT.md)
+2. [Báo Cáo Phase 2: Thử Nghiệm Trích Xuất Nội Dung HTML](News_process/phase_2_html_extraction/PHASE_2_REPORT.md)
+3. [Báo Cáo Phase 3: Pipeline Lọc & Gán Nhãn Ban Đầu (Format A)](News_process/phase_3_llm_filtering_v1/PHASE_3_REPORT.md)
+4. [Báo Cáo Phase 4: Phân Cụm Sự Kiện Jaccard & Đặc Trưng Truyền Thông](News_process/phase_4_jaccard_clustering/PHASE_4_REPORT.md)
+5. [Báo Cáo Phase 5: Bước Ngoặt Tóm Tắt Cả Bài Reject & Format B Song Ngữ](News_process/phase_5_format_b_universal/PHASE_5_REPORT.md)
+6. [Báo Cáo Phase 6: Thu Hẹp Phạm Vi (2020-Nay) & Dual-Role SOTA Benchmark](News_process/phase_6_scope_and_dual_role_benchmark/PHASE_6_REPORT.md)
+7. [Báo Cáo Phase 7: Chuẩn Hóa Ngoại Tuyến, Kiểm Toán Nguồn Gốc & Đóng Băng Schema v2](News_process/phase_7_offline_enrichment_and_provenance_v2/PHASE_7_REPORT.md)
+8. [Báo Cáo Phase 8: Đánh Giá Diện Rộng Chất Lượng Dữ Liệu & Đối Chuẩn Đồng Thuận Đa Mô Hình NLI](News_process/phase_8_large_scale_nli_and_data_quality_evaluation/PHASE_8_REPORT.md)

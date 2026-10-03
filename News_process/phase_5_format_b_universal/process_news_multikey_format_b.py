@@ -35,7 +35,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv("/home/zafkiel/Workspace/CapstoneProject/.env")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv()
 
 PARQUET_FILE = Path("data/news.parquet")
 

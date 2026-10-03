@@ -1,49 +1,49 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+
+# Virtual environments
 env/
 venv/
 .venv/
+ENV/
 
-# Raw heavy binary PDFs (Download automatically via scripts)
-data/text/raw_pdf/
-data/text/quarterly_2026/raw_pdf/
-*.pdf
-scratch/
-rac/
-.~lock.*
+# Datasets and Archives (Large parquet files, raw/processed data, audit outputs)
+data/
+*.parquet
+*.feather
+*.h5
 
-# System / OS
+# Logs and runtime outputs
+logs/
+*.log
+
+# System / OS files
 .DS_Store
 Thumbs.db
+*~
 
 # Secrets & Environment variables
 .env
 *.env
 
-# Private documents & Office files (Do not push to Git)
+# Private documents & Office files
 *.docx
 *.xlsx
-Doc Idea.docx
-LiteratureReview.xlsx
+*.pptx
+*.pdf
 
-# Internal scratchpads & research proposals
+# Scratchpads & research proposals
+scratch/
+rac/
 NEXT_SESSION_TODO.md
 OPENJEV_GUARDRAIL_PROPOSAL.md
 
-# Large dataset parquets & backups
-data/**/*.parquet
-data/*.parquet
-data/**/*.jsonl
-data/*.jsonl
-data/**/backup_pre_quality_remediation/
-data/backup_pre_quality_remediation/
-data/archive/*.parquet
-data/archive/*.jsonl
-data/archive/*.csv
-data/archive/backup_pre_quality_remediation/
-data/*.csv
-logs/
+# IDEs & Editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
