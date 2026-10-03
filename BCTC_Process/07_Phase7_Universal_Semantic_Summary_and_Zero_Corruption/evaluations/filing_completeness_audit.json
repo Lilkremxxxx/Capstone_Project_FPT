@@ -1,0 +1,222 @@
+[
+  {
+    "ticker": "BID",
+    "raw_pdfs": 24,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "CII",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "CTG",
+    "raw_pdfs": 25,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "DCM",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 22,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "DGC",
+    "raw_pdfs": 25,
+    "full_text": 26,
+    "summary": 25,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "DPM",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 25,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "DXG",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "FPT",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 25,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "HAG",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 20,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "HDB",
+    "raw_pdfs": 25,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "HPG",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 25,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "ITA",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 24,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "KBC",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 21,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "LPB",
+    "raw_pdfs": 21,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "MBB",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "MWG",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 18,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "NVL",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 11,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "SBT",
+    "raw_pdfs": 24,
+    "full_text": 26,
+    "summary": 24,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "SHB",
+    "raw_pdfs": 23,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "VHM",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "VIC",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 26,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  },
+  {
+    "ticker": "VNM",
+    "raw_pdfs": 26,
+    "full_text": 26,
+    "summary": 14,
+    "present_count": 26,
+    "missing_count": 0,
+    "missing_list": [],
+    "extra_list": []
+  }
+]
