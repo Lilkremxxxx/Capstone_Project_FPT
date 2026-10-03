@@ -125,8 +125,11 @@ DEAL_TRIGGERS = [
     "chào mua công khai", "chào bán thêm", "phát hành thêm", "phát hành esop",
     "chuyển nhượng", "phát hành", "chào bán"
 ]
-
 NON_DEAL_TRIGGERS = [
+    # Bank loan / credit facility / borrowing (not M&A equity deal)
+    "khoản vay", "vay vốn", "vay tối đa", "hạn mức tín dụng", "vay tại ngân hàng", "vay ngân hàng", "hạn mức vay", "thấu chi", "hợp đồng tín dụng",
+    # Receivables / payables / debt
+    "khoản phải thu", "phải thu", "phải trả", "nợ phải trả", "công nợ", "khoản nợ", "nợ khó đòi",
     # Dividends / Payouts (must not be generic deal_value_vnd)
     "cổ tức", "chia cổ tức", "trả cổ tức", "chi trả cổ tức", "tạm ứng cổ tức", "thanh toán cổ tức", "tỷ lệ cổ tức", "payout", "trả tiền mặt", "chia thưởng",
     # Secondary market trading / liquidity / foreign flow
@@ -169,24 +172,72 @@ def is_valid_deal_value(val: float, title: str, src_sentence: str, ticker: str =
 # 3. CROSS-ENTITY PROVENANCE GUARD (review.md §1)
 # -----------------------------------------------------------------------------
 
+SECURITIES_ARMS = {
+    'ACB': ['acbs', 'chứng khoán acb'],
+    'BID': ['bsc', 'chứng khoán bidv', 'chứng khoán ngân hàng đầu tư'],
+    'CTG': ['cts', 'chứng khoán vietinbank', 'chứng khoán công thương'],
+    'TCB': ['tcbs', 'chứng khoán kỹ thương', 'chứng khoán techcombank'],
+    'VCB': ['vcbs', 'chứng khoán vietcombank', 'chứng khoán ngoại thương'],
+    'VPB': ['vpbanks', 'chứng khoán vpbank'],
+    'MBB': ['mbs', 'chứng khoán mb', 'chứng khoán quân đội'],
+    'HDB': ['hds', 'hdbs', 'chứng khoán hd', 'chứng khoán hdbank'],
+    'TPB': ['tps', 'chứng khoán tiên phong'],
+    'SHB': ['shbs', 'chứng khoán sài gòn - hà nội'],
+    'SSI': ['ssi research', 'bộ phận phân tích ssi', 'khối nghiên cứu ssi'],
+    'VND': ['vndirect research', 'bộ phận nghiên cứu vndirect'],
+    'VCI': ['vietcap research', 'bộ phận nghiên cứu vietcap'],
+}
+
+def is_broker_analyst_leak(src_text: str, ticker: str) -> bool:
+    """Checks if the target ticker is merely acting as a broker/research analyst for another firm."""
+    if not src_text:
+        return False
+    src_low = src_text.lower()
+    t = ticker.strip().upper()
+    arms = SECURITIES_ARMS.get(t, [])
+    has_arm = any(re.search(rf'\b{re.escape(a)}\b', src_low) for a in arms)
+    if not has_arm:
+        if re.search(rf'(?:báo cáo|nhận định|khuyến nghị|dự báo|ước tính|phân tích)\s+của\s+(?:chứng khoán|ctck)\s+{t.lower()}\b', src_low):
+            has_arm = True
+
+    if has_arm:
+        stock_codes = [m for m in re.findall(r'\b[A-Z]{3}\b', src_text) if m != t and m not in ['VND', 'USD', 'BCTC', 'KQKD', 'HOSE', 'HNX', 'UPCOM', 'ĐHĐCĐ', 'HDQT', 'NII', 'NPL', 'CASA', 'LNTT', 'LNST', 'EBT', 'EAT']]
+        other_subjects = re.findall(r'(?:ctcp|tập đoàn|công ty|ngân hàng|doanh nghiệp)\s+([A-ZÀ-Ỹa-zà-ỹ0-9\s.,-]+?)(?:\s*\((?:hose|hnx|upcom)?\s*:?\s*([a-z]{3})\)|\s+ghi nhận|\s+đạt|\s+báo lãi|\s+ước đạt|\s+dự kiến)', src_text, re.I)
+        if stock_codes or other_subjects:
+            return True
+    return False
+
+def is_other_stock_volume_or_ownership(src_text: str, ticker: str, feat_key: str) -> bool:
+    """Checks if trading volume or equity ownership belongs to a non-target stock (e.g. DXG selling LDG)."""
+    if feat_key not in ['shares_volume', 'ownership_pct_target', 'ownership_pct_change']:
+        return False
+    t_upper = ticker.strip().upper()
+    other_stock_matches = re.findall(r'(?:cổ phiếu|cp|cổ phần|vốn)\s+([A-Z]{3})\b', src_text)
+    for ost in other_stock_matches:
+        if ost != t_upper and ost not in ['VND', 'USD', 'BCTC', 'KQKD', 'HOSE', 'HNX', 'UPCOM', 'ĐHĐCĐ', 'HDQT']:
+            target_stock = re.search(rf'(?:cổ phiếu|cp|cổ phần|vốn)\s+{re.escape(t_upper)}\b', src_text)
+            if not target_stock:
+                return True
+    return False
+
 # Ticker -> list of lowercase aliases that indicate this company is the subject
 ENTITY_ALIASES = {
     'ACB': ['acb', 'á châu', 'ngân hàng á châu', 'asia commercial'],
-    'BID': ['bid', 'bidv', 'ngân hàng đầu tư', 'đầu tư và phát triển'],
-    'CTG': ['ctg', 'vietinbank', 'công thương'],
+    'BID': ['bid', 'bidv', 'ngân hàng đầu tư', 'ngân hàng đầu tư và phát triển', 'ngân hàng tmcp đầu tư và phát triển'],
+    'CTG': ['ctg', 'vietinbank', 'ngân hàng công thương', 'ngân hàng tmcp công thương'],
     'TCB': ['tcb', 'techcombank'],
-    'VCB': ['vcb', 'vietcombank', 'ngoại thương'],
+    'VCB': ['vcb', 'vietcombank', 'ngân hàng ngoại thương', 'ngân hàng tmcp ngoại thương'],
     'VPB': ['vpb', 'vpbank'],
-    'MBB': ['mbb', 'mbbank', 'mb bank', 'quân đội'],
+    'MBB': ['mbb', 'mbbank', 'mb bank', 'ngân hàng quân đội', 'ngân hàng tmcp quân đội'],
     'STB': ['stb', 'sacombank'],
     'HDB': ['hdb', 'hdbank', 'hd bank', 'phát triển tphcm'],
     'TPB': ['tpb', 'tpbank', 'tiên phong'],
-    'VIB': ['vib', 'quốc tế việt nam'],
+    'VIB': ['vib', 'ngân hàng quốc tế', 'ngân hàng quốc tế việt nam', 'ngân hàng tmcp quốc tế'],
     'SHB': ['shb', 'sài gòn - hà nội'],
     'LPB': ['lpb', 'liên việt', 'lienvietpostbank'],
-    'MSB': ['msb', 'hàng hải'],
+    'MSB': ['msb', 'ngân hàng hàng hải', 'ngân hàng tmcp hàng hải'],
     'SSB': ['ssb', 'đông nam á', 'seabank'],
-    'OCB': ['ocb', 'phương đông'],
+    'OCB': ['ocb', 'ngân hàng phương đông', 'ngân hàng tmcp phương đông'],
     'EIB': ['eib', 'eximbank'],
     'BAB': ['bab', 'bắc á'],
     'NAB': ['nab', 'nam á'],
@@ -202,13 +253,13 @@ ENTITY_ALIASES = {
     'DXG': ['dxg', 'đất xanh', 'tập đoàn đất xanh'],
     'FRT': ['frt', 'fpt retail', 'bán lẻ fpt'],
     'DCM': ['dcm', 'đạm cà mau', 'phân bón cà mau', 'phân bón dầu khí cà mau'],
-    'PNJ': ['pnj', 'phú nhuận', 'vàng bạc đá quý phú nhuận'],
-    'GAS': ['gas', 'pvgas', 'khí việt nam'],
-    'PLX': ['plx', 'petrolimex', 'xăng dầu việt nam'],
+    'PNJ': ['pnj', 'vàng bạc đá quý phú nhuận'],
+    'GAS': ['gas', 'pvgas', 'pv gas', 'tổng công ty khí việt nam'],
+    'PLX': ['plx', 'petrolimex', 'tập đoàn xăng dầu'],
     'SSI': ['ssi', 'chứng khoán ssi', 'chứng khoán sài gòn'],
     'VND': ['vnd', 'vndirect', 'chứng khoán vndirect'],
     'HCM': ['hcm', 'hsc', 'chứng khoán tp.hcm'],
-    'REE': ['ree', 'cơ điện lạnh'],
+    'REE': ['ree', 'cơ điện lạnh ree', 'ctcp cơ điện lạnh'],
     'KDH': ['kdh', 'khang điền'],
     'NLG': ['nlg', 'nam long'],
     'DGC': ['dgc', 'đức giang'],
@@ -220,9 +271,9 @@ ENTITY_ALIASES = {
     'SAB': ['sab', 'sabeco', 'bia sài gòn'],
     'TCH': ['tch', 'hoàng huy'],
     'VRE': ['vre', 'vincom retail'],
-    'GVR': ['gvr', 'cao su việt nam'],
+    'GVR': ['gvr', 'tập đoàn công nghiệp cao su việt nam'],
     'MWG': ['mwg', 'thế giới di động'],
-    'VCI': ['vci', 'vietcap', 'bản việt'],
+    'VCI': ['vci', 'vietcap', 'chứng khoán bản việt', 'chứng khoán vietcap'],
     'NVL': ['nvl', 'novaland'],
     'HAG': ['hag', 'hoàng anh gia lai'],
     'BVH': ['bvh', 'bảo việt'],
@@ -386,40 +437,91 @@ def is_sector_or_market_aggregate(src_text: str, ticker: str, feat_key: str, val
     lines = [l.strip() for l in src_low.split('\n') if l.strip()]
     if len(lines) > 1:
         for line in lines:
-            if any(term in line for term in ['trên hose', 'trên hnx', 'toàn sàn', 'toàn thị trường', 'tổng lợi nhuận ngành', 'ngành thép', '28 ngân hàng', '27 ngân hàng']):
+            if any(term in line for term in ['trên hose', 'trên hnx', 'toàn sàn', 'toàn thị trường', 'tổng lợi nhuận ngành', 'ngành thép']) or re.search(r'\b(?:2[0-9]|3[0-9])\s*ngân hàng\b', line):
                 has_t = any(re.search(rf'\b{re.escape(a)}\b', line) for a in aliases)
                 if not has_t:
                     return True, 'aggregate_in_peer_line'
 
-    # 2. Check for presence of aggregate phrases
-    matched = [term for term in MARKET_SECTOR_AGGREGATE_PHRASES if term in src_low]
-    if not matched:
-        return False, "valid"
+    # 2. Check multi-bank aggregate regex
+    if re.search(r'\b(?:2[0-9]|3[0-9])\s*ngân hàng\b', src_low):
+        if not any(f'riêng {a}' in src_low for a in aliases):
+            return True, 'multi_bank_aggregate'
 
-    # 3. Check if company is explicitly singled out
-    company_bound = False
-    for a in aliases:
-        if any(pat in src_low for pat in [
-            f'riêng {a}', f'{a} đạt', f'{a} ghi nhận', f'{a} tăng', f'{a} giảm',
-            f'{a} lãi', f'{a} lỗ', f'{a} doanh thu', f'{a} khớp', f'{a} phát hành',
-            f'cổ phiếu {a}', f'cp {a}', f'lãi ròng của {a}', f'lợi nhuận của {a}',
-            f'doanh thu của {a}', f'lợi nhuận sau thuế của {a}', f'thép {a}', f'ngân hàng {a}'
-        ]):
-            company_bound = True
-            break
+    # 3. Check for presence of aggregate phrases
+    matched = [term for term in MARKET_SECTOR_AGGREGATE_PHRASES if term in src_low]
+    if matched:
+        company_bound = False
+        for a in aliases:
+            if any(pat in src_low for pat in [
+                f'riêng {a}', f'{a} đạt', f'{a} ghi nhận', f'{a} tăng', f'{a} giảm',
+                f'{a} lãi', f'{a} lỗ', f'{a} doanh thu', f'{a} khớp', f'{a} phát hành',
+                f'cổ phiếu {a}', f'cp {a}', f'lãi ròng của {a}', f'lợi nhuận của {a}',
+                f'doanh thu của {a}', f'lợi nhuận sau thuế của {a}', f'thép {a}', f'ngân hàng {a}'
+            ]):
+                company_bound = True
+                break
+        if not company_bound:
+            return True, 'sector_aggregate_not_company'
 
     # 4. Feature-specific rules
     if feat_key == 'shares_volume':
-        if any(term in src_low for term in ['trên hose', 'trên hnx', 'toàn sàn', 'toàn thị trường', 'khối ngoại bán ròng hơn', 'khối ngoại mua ròng hơn']):
-            if not any(k in src_low for k in [f'{a} khớp' for a in aliases] + [f'{a} được mua ròng' for a in aliases] + [f'{a} được giao dịch' for a in aliases] + [f'{a} phát hành' for a in aliases]):
-                return True, 'exchange_volume_not_company'
+        if any(term in src_low for term in ['trên hose', 'trên hnx', 'toàn sàn', 'toàn thị trường', 'khối ngoại bán ròng', 'khối ngoại mua ròng', 'mua ròng', 'bán ròng', 'toàn ngành', 'thanh khoản']):
+            if not any(k in src_low for k in [f'riêng {a}' for a in aliases] + [f'{a} khớp lệnh' for a in aliases] + [f'{a} phát hành' for a in aliases]):
+                return True, 'exchange_or_flow_volume_not_company'
 
     if feat_key in ['net_profit_vnd', 'pre_tax_profit_vnd', 'yoy_growth_pct']:
-        if any(term in src_low for term in ['tổng lợi nhuận ngành', 'lợi nhuận toàn ngành', 'lợi nhuận ngành thép', 'lợi nhuận ngành ngân hàng', 'lợi nhuận ngành bđs', 'ngành vật liệu xây dựng', '28 ngân hàng', '27 ngân hàng', 'toàn ngành']):
+        if any(term in src_low for term in ['tổng lợi nhuận ngành', 'lợi nhuận toàn ngành', 'lợi nhuận ngành thép', 'lợi nhuận ngành ngân hàng', 'lợi nhuận ngành bđs', 'ngành vật liệu xây dựng', 'toàn ngành', 'tổng nợ xấu', 'tổng dư nợ']):
+            company_bound = any(f'riêng {a}' in src_low or f'{a} đạt' in src_low or f'{a} báo lãi' in src_low for a in aliases)
             if not company_bound:
                 return True, 'sector_profit_not_company'
 
     return False, "valid"
+
+
+def should_keep_sector_financial(src_text: str, ticker: str, feat_key: str) -> bool:
+    """Validates whether a financial scalar in a sector article genuinely belongs to the standalone company."""
+    if not src_text:
+        return False
+    src_low = src_text.lower()
+    t = ticker.strip().upper()
+    aliases = _get_ticker_aliases(t)
+
+    # 1. Multi-bank / industry aggregate phrases
+    if re.search(r'\b(?:2[0-9]|3[0-9])\s*ngân hàng\b', src_low):
+        return False
+    if any(k in src_low for k in [
+        'toàn ngành', 'toàn hệ thống', 'toàn sàn', 'toàn thị trường', 'tổng lợi nhuận',
+        'lợi nhuận toàn ngành', 'lợi nhuận ngành', 'doanh thu toàn ngành', 'tổng thu nhập',
+        'nợ xấu ngành', 'dư nợ ngành', 'tín dụng toàn ngành', 'tăng trưởng toàn ngành',
+        'khối ngoại', 'tự doanh', 'thanh khoản', 'vốn hóa', 'bức tranh'
+    ]):
+        return False
+
+    # 2. Comparison phrases where ticker is benchmark
+    if any(k in src_low for k in [f'thấp hơn cả {t.lower()}', f'cao hơn cả {t.lower()}', f'sau {t.lower()}', f'kém {t.lower()}', f'vượt {t.lower()}']):
+        return False
+
+    # 3. Check broker analyst leak
+    if is_broker_analyst_leak(src_text, t):
+        return False
+
+    # 4. Check standalone reporting
+    has_standalone = False
+    for a in aliases:
+        if any(pat in src_low for pat in [
+            f'{a} đạt', f'{a} báo lãi', f'{a} ghi nhận', f'{a} mang về',
+            f'lợi nhuận của {a}', f'lãi ròng của {a}', f'doanh thu của {a}',
+            f'lũy kế cả năm của {a}', f'lợi nhuận trước thuế {a} đạt',
+            f'lợi nhuận {a} đạt', f'kết quả của {a}'
+        ]):
+            has_standalone = True
+            break
+
+    if not has_standalone:
+        if any(src_text.startswith(f'{a}\n') or src_text.startswith(f'{a.upper()}\n') for a in aliases):
+            has_standalone = True
+
+    return has_standalone
 
 
 def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, title: str) -> Tuple[bool, str]:
@@ -444,14 +546,22 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
 
     src_lower = expanded_src.lower()
 
-    # 2. Check negative aliases for ticker (e.g. FPT Retail when ticker is FPT)
+    # 2. Broker / Analyst Report Leak Check (e.g. ACBS analyzing Gemadept)
+    if is_broker_analyst_leak(expanded_src, t_upper):
+        return False, 'broker_analyst_leak'
+
+    # 3. Other stock trading volume / equity ownership leak (e.g. DXG selling LDG shares)
+    if is_other_stock_volume_or_ownership(expanded_src, t_upper, feat_key):
+        return False, 'other_stock_leak'
+
+    # 4. Check negative aliases for ticker (e.g. FPT Retail when ticker is FPT)
     neg_aliases = NEGATIVE_TARGET_ALIASES.get(t_upper, [])
     for na in neg_aliases:
         if na in src_lower:
             if not any(k in src_lower for k in ['tập đoàn fpt', 'fpt hợp nhất', 'ctcp fpt', 'toàn tập đoàn']):
                 return False, f'negative_alias_{na}'
 
-    # 3. Target ticker check
+    # 5. Target ticker check
     has_target = any(re.search(rf'\b{re.escape(a)}\b', src_lower, re.I) for a in target_aliases)
     if not has_target:
         # Check other entity mention in sentence
@@ -468,7 +578,7 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
         else:
             return False, 'target_not_in_source'
 
-    # 4. Check if target ticker is only an object / preposition
+    # 6. Check if target ticker is only an object / preposition
     t_regex_pat = '|'.join([re.escape(a) for a in target_aliases])
     prep_patterns = [
         re.compile(rf'(?:ôm(?:\s+full)?|nắm giữ|đầu tư|danh mục|mua vào|bán ra)\s+(?:cổ phiếu|cp)\s+.*?\b({t_regex_pat})\b', re.I),
@@ -481,10 +591,17 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
             if not any(a in first_words for a in target_aliases):
                 return False, 'target_is_only_preposition_object'
 
-    # 5. Ownership specific check
+    # 7. Deal Value qualification
+    if feat_key == 'deal_value_vnd':
+        if not is_valid_deal_value(entry.get('value'), title, expanded_src, t_upper):
+            return False, 'invalid_deal_value'
+
+    # 8. Ownership specific check
     if feat_key in ['ownership_pct_target', 'ownership_pct_change']:
         if 'room ngoại' in src_lower:
             return False, 'room_ngoai_not_ownership'
+        if 'tổng tài sản' in src_lower and ('%' in src_lower or 'tỷ lệ' in src_lower):
+            return False, 'pct_of_assets_not_ownership'
         for other_t, other_al in ENTITY_ALIASES.items():
             if other_t == t_upper:
                 continue
@@ -493,13 +610,13 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
                     if not re.search(rf'(?:cổ phiếu|cp|cổ phần|vốn|tại)\s+{re.escape(target_aliases[0])}\b', src_lower):
                         return False, f'ownership_of_other_stock_{o_al}'
 
-    # 6. Pre-tax profit specific check
+    # 9. Pre-tax profit specific check
     if feat_key == 'pre_tax_profit_vnd':
         if any(seg in src_lower for seg in ['mảng ', 'khối ', 'chi nhánh ']):
             if not any(k in src_lower for k in ['hợp nhất', 'toàn tập đoàn', 'toàn ngân hàng']):
                 return False, 'segment_profit_not_consolidated'
 
-    # 7. Multi-Sector Market & Industry Aggregate Guard (All 48 tickers)
+    # 10. Multi-Sector Market & Industry Aggregate Guard (All 48 tickers)
     if feat_key in ['yoy_growth_pct', 'shares_volume', 'net_profit_vnd', 'pre_tax_profit_vnd', 'deal_value_vnd', 'revenue_vnd']:
         is_agg, agg_reason = is_sector_or_market_aggregate(expanded_src, t_upper, feat_key, entry.get('value'))
         if is_agg:
@@ -799,25 +916,32 @@ def run_remediation_v2():
 
         # Zero out all company-level dense features for non-useful / incidental / irrelevant articles
         if r_scope in ["irrelevant", "incidental_mention"] or not is_useful[idx]:
-            deal_val = 0.0
-            deal_mask = 0
-            net_val = 0.0
-            net_mask = 0
-            pre_val = 0.0
-            pre_mask = 0
+            feat_deal_val[idx] = 0.0
+            mask_deal_val[idx] = 0
+            feat_net_prof[idx] = 0.0
+            mask_net_prof[idx] = 0
+            feat_pre_tax[idx] = 0.0
+            mask_pre_tax[idx] = 0
             feat_revenue[idx] = 0.0
             mask_revenue[idx] = 0
+            feat_yoy_growth[idx] = 0.0
+            mask_yoy_growth[idx] = 0
+            feat_shares_vol[idx] = 0.0
+            mask_shares_vol[idx] = 0
+            feat_cash_div[idx] = 0.0
+            mask_cash_div[idx] = 0
+            feat_stock_div[idx] = 0.0
+            mask_stock_div[idx] = 0
             feat_own_target[idx] = 0.0
             mask_own_target[idx] = 0
             feat_own_change[idx] = 0.0
             mask_own_change[idx] = 0
             if isinstance(prov_dict, dict):
-                prov_dict["deal_value_vnd"] = None
-                prov_dict["net_profit_vnd"] = None
-                prov_dict["pre_tax_profit_vnd"] = None
-                prov_dict["revenue_vnd"] = None
-                prov_dict["ownership_pct_target"] = None
-                prov_dict["ownership_pct_change"] = None
+                for k in ["deal_value_vnd", "net_profit_vnd", "pre_tax_profit_vnd", "revenue_vnd",
+                          "yoy_growth_pct", "shares_volume", "cash_dividend_pct", "stock_dividend_pct",
+                          "ownership_pct_target", "ownership_pct_change"]:
+                    prov_dict[k] = None
+            continue
 
         # --- A. EBT vs EAT Accounting Migration ---
         np_entry = prov_dict.get("net_profit_vnd") if isinstance(prov_dict, dict) else None
@@ -983,11 +1107,20 @@ def run_remediation_v2():
                 src = str(entry.get("source_sentence", ""))
                 val = entry.get("value")
 
-            # For sector/macro articles, ONLY keep features whose provenance explicitly mentions the target ticker
-            # and does NOT mention sector or market aggregates
-            is_agg, _ = is_sector_or_market_aggregate(src, ticker, prov_key, val)
-            is_company_specific_fact = _source_mentions_ticker(src, ticker) and not is_agg
-            if not is_company_specific_fact:
+            # In sector / macro articles:
+            # 1. Trading volume, deal value, ownership and dividends NEVER belong to company-dense slots
+            if prov_key in ["shares_volume", "deal_value_vnd", "ownership_pct_target", "ownership_pct_change", "cash_dividend_pct", "stock_dividend_pct"]:
+                sector_features_zeroed += 1
+                f_arr[idx] = 0.0
+                m_arr[idx] = 0
+                if isinstance(prov_dict, dict):
+                    prov_dict[prov_key] = None
+                continue
+
+            # 2. Financial results (net profit, pre-tax profit, revenue, yoy growth):
+            # Only keep if genuinely standalone and company is directly reporting
+            keep_fin = should_keep_sector_financial(src, ticker, prov_key)
+            if not keep_fin:
                 sector_features_zeroed += 1
                 f_arr[idx] = 0.0
                 m_arr[idx] = 0
@@ -995,6 +1128,20 @@ def run_remediation_v2():
                     prov_dict[prov_key] = None
 
     logging.info(f"Sector Scope Guard: Zeroed out {sector_features_zeroed} sector-aggregate features from company-level slots.")
+
+    # -------------------------------------------------------------------------
+    # STEP 5e: STRICT INVARIANT ENFORCEMENT ACROSS ALL ROWS
+    # -------------------------------------------------------------------------
+    logging.info("Step 5e: Enforcing strict mask-scalar invariants across all 61,173 rows...")
+    for f_arr, m_arr, prov_key in all_target_features:
+        for idx in range(total_rows):
+            if np.isnan(f_arr[idx]) or abs(f_arr[idx]) == 0.0 or not is_useful[idx] or relevance_scopes[idx] in ["irrelevant", "incidental_mention"]:
+                f_arr[idx] = 0.0
+                m_arr[idx] = 0
+                if isinstance(prov_spans[idx], dict) and prov_key in prov_spans[idx]:
+                    prov_spans[idx][prov_key] = None
+            else:
+                m_arr[idx] = 1
 
     # -------------------------------------------------------------------------
     # STEP 6: VALIDATOR 3 - BACKFILL CONSISTENCY & REASONING SYNCHRONIZATION
@@ -1097,11 +1244,32 @@ def run_remediation_v2():
                     has_guidance = any(k in t_low for k in ["kế hoạch", "mục tiêu", "chỉ tiêu", "đhđcđ"]) and any(k in t_low for k in ["lợi nhuận", "doanh thu", "lãi", "kinh doanh", "kế hoạch năm"])
                     if has_guidance:
                         cleaned_sec.append(s)
-                elif s in ["corporate_action.capital_increase", "corporate_action.m_and_a_restructuring"]:
+                elif s == "corporate_action.capital_increase":
                     has_ticker_action = False
                     for line in content_low.split("\n"):
                         if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
-                            if any(k in line for k in ["tăng vốn", "phát hành", "chào bán", "cổ tức bằng cổ phiếu", "sáp nhập", "thâu tóm", "m&a", "thoái vốn"]):
+                            if any(k in line for k in ["tăng vốn điều lệ", "tăng vốn", "phát hành thêm", "chào bán cổ phiếu", "chào bán riêng lẻ", "cổ tức bằng cổ phiếu", "thưởng cổ phiếu", "esop"]):
+                                other_subject = False
+                                m_cap = re.search(r'(?:tăng vốn(?:\s+điều lệ)?|phát hành|chào bán)\s+(?:của|tại)\s+([a-z0-9\s.,-]+?)(?:\s+lên|\s+để|\s+nhằm|\.|$)', line)
+                                if m_cap:
+                                    target_name = m_cap.group(1).strip()
+                                    if not any(a in target_name for a in t_aliases):
+                                        other_subject = True
+                                for ot, o_al in ENTITY_ALIASES.items():
+                                    if ot != t_upper and any(re.search(rf"\b{re.escape(oa)}\b", line) for oa in o_al):
+                                        if any(k in line for k in ["tăng vốn", "chào bán", "phát hành", "ipo"]):
+                                            other_subject = True
+                                            break
+                                if not other_subject:
+                                    has_ticker_action = True
+                                    break
+                    if has_ticker_action:
+                        cleaned_sec.append(s)
+                elif s == "corporate_action.m_and_a_restructuring":
+                    has_ticker_action = False
+                    for line in content_low.split("\n"):
+                        if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                            if any(k in line for k in ["sáp nhập", "thâu tóm", "m&a", "thoái vốn", "chuyển nhượng phần vốn", "chuyển nhượng cổ phần", "chuyển nhượng dự án"]):
                                 has_ticker_action = True
                                 break
                     if has_ticker_action:
@@ -1111,8 +1279,14 @@ def run_remediation_v2():
                     for line in content_low.split("\n"):
                         if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
                             if any(k in line for k in ["nội bộ", "hđqt", "ban điều hành", "lãnh đạo", "cổ đông lớn", "đăng ký bán", "đăng ký mua", "bán bớt"]):
-                                has_insider = True
-                                break
+                                other_stock = False
+                                for ost in re.findall(r'(?:cổ phiếu|cp|cổ phần|vốn)\s+([A-Z]{3})\b', line):
+                                    if ost != t_upper and ost not in ['VND', 'USD', 'BCTC', 'KQKD', 'HOSE', 'HNX', 'UPCOM', 'ĐHĐCĐ', 'HDQT']:
+                                        other_stock = True
+                                        break
+                                if not other_stock:
+                                    has_insider = True
+                                    break
                     if has_insider:
                         cleaned_sec.append(s)
                 elif s == "macro.sector_dynamics":
@@ -1123,13 +1297,52 @@ def run_remediation_v2():
 
             prim = cat_dict.get("primary", "")
             if prim in ["ownership.insider_sell", "ownership.insider_buy"]:
-                has_insider = any(any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases) and any(k in line for k in ["nội bộ", "hđqt", "ban điều hành", "lãnh đạo", "cổ đông lớn", "đăng ký bán", "đăng ký mua"]) for line in content_low.split("\n"))
+                has_insider = False
+                for line in content_low.split("\n"):
+                    if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                        if any(k in line for k in ["nội bộ", "hđqt", "ban điều hành", "lãnh đạo", "cổ đông lớn", "đăng ký bán", "đăng ký mua", "bán bớt"]):
+                            other_stock = False
+                            for ost in re.findall(r'(?:cổ phiếu|cp|cổ phần|vốn)\s+([A-Z]{3})\b', line):
+                                if ost != t_upper and ost not in ['VND', 'USD', 'BCTC', 'KQKD', 'HOSE', 'HNX', 'UPCOM', 'ĐHĐCĐ', 'HDQT']:
+                                    other_stock = True
+                                    break
+                            if not other_stock:
+                                has_insider = True
+                                break
                 if not has_insider:
-                    cat_dict["primary"] = cleaned_sec[0] if cleaned_sec else "other.general"
-            elif prim in ["corporate_action.capital_increase", "corporate_action.m_and_a_restructuring"]:
-                has_ticker_action = any(any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases) and any(k in line for k in ["tăng vốn", "phát hành", "chào bán", "cổ tức bằng cổ phiếu", "sáp nhập", "thâu tóm", "m&a"]) for line in content_low.split("\n"))
+                    cat_dict["primary"] = cleaned_sec[0] if cleaned_sec else ("earnings_release.general" if catalyst_types[idx] == "earnings_release" else "other.general")
+            elif prim == "corporate_action.capital_increase":
+                has_ticker_action = False
+                for line in content_low.split("\n"):
+                    if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                        if any(k in line for k in ["tăng vốn điều lệ", "tăng vốn", "phát hành thêm", "chào bán cổ phiếu", "chào bán riêng lẻ", "cổ tức bằng cổ phiếu", "thưởng cổ phiếu", "esop"]):
+                            other_subject = False
+                            m_cap = re.search(r'(?:tăng vốn(?:\s+điều lệ)?|phát hành|chào bán)\s+(?:của|tại)\s+([a-z0-9\s.,-]+?)(?:\s+lên|\s+để|\s+nhằm|\.|$)', line)
+                            if m_cap:
+                                target_name = m_cap.group(1).strip()
+                                if not any(a in target_name for a in t_aliases):
+                                    other_subject = True
+                            for ot, o_al in ENTITY_ALIASES.items():
+                                if ot != t_upper and any(re.search(rf"\b{re.escape(oa)}\b", line) for oa in o_al):
+                                    if any(k in line for k in ["tăng vốn", "chào bán", "phát hành", "ipo"]):
+                                        other_subject = True
+                                        break
+                            if not other_subject:
+                                has_ticker_action = True
+                                break
                 if not has_ticker_action:
-                    cat_dict["primary"] = cleaned_sec[0] if cleaned_sec else "other.general"
+                    fallback_cat = cleaned_sec[0] if cleaned_sec else ("operations.business_expansion" if any(k in t_low or k in content_low for k in ["dự án", "hợp tác", "đầu tư"]) else "other.general")
+                    cat_dict["primary"] = fallback_cat
+            elif prim == "corporate_action.m_and_a_restructuring":
+                has_ticker_action = False
+                for line in content_low.split("\n"):
+                    if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                        if any(k in line for k in ["sáp nhập", "thâu tóm", "m&a", "thoái vốn", "chuyển nhượng phần vốn", "chuyển nhượng cổ phần", "chuyển nhượng dự án"]):
+                            has_ticker_action = True
+                            break
+                if not has_ticker_action:
+                    fallback_cat = cleaned_sec[0] if cleaned_sec else "other.general"
+                    cat_dict["primary"] = fallback_cat
 
         new_catalysts.append(cat_dict)
 

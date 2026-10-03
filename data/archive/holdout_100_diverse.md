@@ -11,7 +11,7 @@
 | 5 | 258 | ACB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Moody's nâng triển vọng 6 ngân hàng Việt: Khẳng đị |
 | 6 | 3365 | BID | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | BIDV và WMI hợp tác phát triển đội ngũ Private Ban |
 | 7 | 3852 | BID | `True` | `company_specific` | `dividend_issuance` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | BID: CBTT phat hanh co phieu de tra co tuc cua BID |
-| 8 | 2762 | BID | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 22.1% (1) | Cả nghìn nhân viên tại Vietcombank, VietinBank, BI |
+| 8 | 2762 | BID | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Cả nghìn nhân viên tại Vietcombank, VietinBank, BI |
 | 9 | 2719 | BID | `False` | `incidental_mention` | `administrative` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Cơ quan Thuế yêu cầu Vietcombank, Agribank, BIDV,  |
 | 10 | 3585 | BID | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Tính năng mới trên VNeID mà người có tài khoản tại |
 | 11 | 9028 | CTG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | VNM ETF đã thoái sạch vốn khỏi CTG, KBC và KLS |
@@ -38,7 +38,7 @@
 | 32 | 38549 | MBB | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 14,500,000,000,000 (1) | 45.0% (1) | Ngân hàng Quân đội lãi 14.500 tỷ đồng trong 8 thán |
 | 33 | 37521 | MBB | `True` | `company_specific` | `operational_expansion` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | NobleX “bắt tay” Ngân hàng TMCP Quân đội (MB) gỡ n |
 | 34 | 37941 | MBB | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | CBTT về việc đăng ký giao dịch trái phiếu MBB12513 |
-| 35 | 38524 | MBB | `False` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Công an, quân đội đăng kiểm xe: Giải pháp cấp bách |
+| 35 | 38041 | MBB | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Dòng bank duy trì sức hút |
 | 36 | 28469 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 400,000,000,000 (1) | -23.0% (1) | Hòa Phát (HPG): Sản lượng bán thép HRC lên cao nhấ |
 | 37 | 29227 | HPG | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 9,700,000,000,000 (1) | 50.0% (1) | Sơ bộ KQKD quý 2/2021: Nhóm ngân hàng, thép, xăng  |
 | 38 | 29511 | HPG | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 7,500,000,000,000 (1) | -12.0% (1) | Hòa Phát (HPG): LNST quý 4 tăng 9%, cả năm vượt 13 |
@@ -98,4 +98,4 @@
 | 92 | 39334 | MSN | `True` | `company_specific` | `ownership_change` | 0 (0) | 0 (0) | 690,000,000,000 (1) | 0 (0) | Nóng: Cổ đông và nhân viên Masan sắp được mua cổ p |
 | 93 | 40759 | MSN | `True` | `company_specific` | `earnings_release` | 0 (0) | 0 (0) | 6,365,000,000,000 (1) | 13.0% (1) | Tỷ phú Nguyễn Đăng Quang: Không phải ai cũng đồng  |
 | 94 | 40042 | MSN | `False` | `company_specific` | `administrative` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | CBTT về việc đăng ký giao dịch trái phiếu MSNH2227 |
-| 95 | 39669 | MSN | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Tín hiệu từ đàm phán thương mại mở ra kỳ vọng tăng |
+| 95 | 39750 | MSN | `True` | `sector` | `macro_industry` | 0 (0) | 0 (0) | 0 (0) | 0 (0) | Đang thu chục nghìn tỷ từ bán hàng cho Vinamilk, T |

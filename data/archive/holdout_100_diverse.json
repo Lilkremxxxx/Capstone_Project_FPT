@@ -190,8 +190,8 @@
     "mask_net_profit":0,
     "feat_revenue_vnd":0.0,
     "mask_revenue":0,
-    "feat_yoy_growth_pct":22.1,
-    "mask_yoy_growth":1,
+    "feat_yoy_growth_pct":0.0,
+    "mask_yoy_growth":0,
     "feat_shares_volume":0.0,
     "mask_shares_volume":0,
     "feat_ownership_pct_target":0.0,
@@ -850,11 +850,11 @@
     "financial_mechanism":"Hoạt động công bố thông tin hành chính định kỳ theo quy định niêm yết\/đăng ký giao dịch trái phiếu. | Bài công bố là thủ tục đăng ký giao dịch trái phiếu thông thường, không chứa dữ liệu tài chính trọng yếu tác động trực tiếp lên định giá cổ phiếu."
   },
   {
-    "article_id":38524,
+    "article_id":38041,
     "ticker":"MBB",
-    "publish_time":"2023-03-24 16:32:00",
-    "title":"Công an, quân đội đăng kiểm xe: Giải pháp cấp bách, không phải dài hạn",
-    "is_useful":false,
+    "publish_time":"2025-04-28 12:56:47",
+    "title":"Dòng bank duy trì sức hút",
+    "is_useful":true,
     "relevance_scope":"sector",
     "catalyst_type":"macro_industry",
     "feat_deal_value_vnd":0.0,
@@ -871,8 +871,8 @@
     "mask_shares_volume":0,
     "feat_ownership_pct_target":0.0,
     "mask_ownership_pct_target":0,
-    "rejection_reason":"Bài báo thảo luận về chính sách đăng kiểm xe cơ giới quốc gia, không liên quan đến hoạt động kinh doanh hay tài chính của MBB.",
-    "financial_mechanism":"Thông tin quản lý nhà nước về hạ tầng giao thông, mang tính chất thời sự xã hội. | Không có kênh truyền dẫn tác động trực tiếp hay trọng yếu lên định giá, dòng tiền hay cung cầu cổ phiếu trên thị trường."
+    "rejection_reason":"",
+    "financial_mechanism":"Phản ánh triển vọng và định giá hấp dẫn của nhóm cổ phiếu ngân hàng trong bối cảnh nền kinh tế xoay trục trong nước, các nhà băng định hướng tăng trưởng tín dụng cao (15-21%) và kiểm soát nợ xấu dưới 2%, dù đối mặt áp lực biên lãi ròng (NIM) mỏng hơn và rủi ro thuế quan từ Mỹ. | Tác động tâm lý tích cực đến dòng tiền đầu tư vào nhóm cổ phiếu ngân hàng (CTG, MBB, VPB, TCB) nhờ định giá vùng đáy lịch sử và kỳ vọng cải thiện chất lượng tài sản, dẫn đến khả năng phục hồi và tăng giá ngắn\/trung hạn."
   },
   {
     "article_id":28469,
@@ -1494,8 +1494,8 @@
     "mask_yoy_growth":0,
     "feat_shares_volume":0.0,
     "mask_shares_volume":0,
-    "feat_ownership_pct_target":100.0,
-    "mask_ownership_pct_target":1,
+    "feat_ownership_pct_target":0.0,
+    "mask_ownership_pct_target":0,
     "rejection_reason":"",
     "financial_mechanism":"Mở rộng hệ sinh thái tài chính, tăng cường nhận diện thương hiệu và kết nối với các định chế tài chính quốc tế. | Tác động đến chiến lược tăng trưởng dài hạn, cấu trúc vốn và khả năng mở rộng quy mô hoạt động của tập đoàn."
   },
@@ -2192,8 +2192,8 @@
     "mask_revenue":0,
     "feat_yoy_growth_pct":0.0,
     "mask_yoy_growth":0,
-    "feat_shares_volume":88000000.0,
-    "mask_shares_volume":1,
+    "feat_shares_volume":0.0,
+    "mask_shares_volume":0,
     "feat_ownership_pct_target":0.0,
     "mask_ownership_pct_target":0,
     "rejection_reason":"",
@@ -2350,10 +2350,10 @@
     "financial_mechanism":"Hoạt động công bố thông tin hành chính định kỳ theo quy định niêm yết\/đăng ký giao dịch trái phiếu. | Bài công bố là thủ tục đăng ký giao dịch trái phiếu thông thường, không chứa dữ liệu tài chính trọng yếu tác động trực tiếp lên định giá cổ phiếu."
   },
   {
-    "article_id":39669,
+    "article_id":39750,
     "ticker":"MSN",
-    "publish_time":"2025-04-11 12:00:00",
-    "title":"Tín hiệu từ đàm phán thương mại mở ra kỳ vọng tăng trưởng cho doanh nghiệp tiêu dùng bán lẻ",
+    "publish_time":"2024-11-20 10:54:00",
+    "title":"Đang thu chục nghìn tỷ từ bán hàng cho Vinamilk, TH, True Milk, Masan,..., doanh nghiệp vừa lên sàn chứng khoán bất ngờ muốn đổi nghề",
     "is_useful":true,
     "relevance_scope":"sector",
     "catalyst_type":"macro_industry",
@@ -2372,6 +2372,6 @@
     "feat_ownership_pct_target":0.0,
     "mask_ownership_pct_target":0,
     "rejection_reason":"",
-    "financial_mechanism":"Động thái hạ nhiệt căng thẳng thuế quan từ Mỹ kết hợp với các chỉ số tiêu dùng nội địa tăng trưởng ổn định (CPI quý 1 tăng 3,22%, tổng mức bán lẻ tăng 9,9%) đã giải tỏa tâm lý hoảng loạn của thị trường, mở ra kỳ vọng tăng trưởng khả quan cho các doanh nghiệp bán lẻ như WinCommerce và Masan Consumer trong bối cảnh ít chịu tác động trực tiếp từ thuế quan ngoại thương. | Tạo hiệu ứng lan tỏa mạnh mẽ dòng tiền trên thị trường chứng khoán, đẩy thanh khoản tăng cao và thúc đẩy đà tăng giá trực tiếp trên diện rộng cho toàn bộ nhóm cổ phiếu họ Masan (MSN, MCH, MML, MSR)."
+    "financial_mechanism":"Doanh nghiệp vừa lên sàn UPCoM (11\/11) với giá tham chiếu 63.000 đồng\/cp nhưng giá cổ phiếu đã giảm 18% xuống 51.800 đồng\/cp (vốn hóa bốc hơi gần 2.000 tỷ đồng còn 8.800 tỷ đồng), đồng thời bất ngờ xin thay đổi định hướng ngành nghề kinh doanh và kiện toàn nhân sự cấp cao. | Sự thay đổi về định hướng ngành nghề kinh doanh ngay sau khi lên sàn và đà giảm của giá cổ phiếu tạo áp lực tâm lý ngắn hạn đối với cổ đông và nhà đầu tư theo dõi chuỗi cung ứng nguyên liệu thực phẩm."
   }
 ]
