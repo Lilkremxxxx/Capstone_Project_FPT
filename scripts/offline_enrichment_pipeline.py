@@ -201,6 +201,8 @@ def is_obvious_ticker_leak_data(ticker: str, title: str, content: str = "") -> b
             return True
         if "hòn ngọc á châu" in combined:
             return True
+        if "virus hanta" in combined or "hanta" in combined:
+            return True
 
     if t == "PNJ":
         # Loose alias 'Phú Nhuận' matched district administrative/crime news

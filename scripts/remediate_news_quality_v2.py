@@ -272,7 +272,7 @@ def _source_mentions_ticker(source_sentence: str, ticker: str) -> bool:
         return False
     src_low = source_sentence.lower()
     aliases = _get_ticker_aliases(ticker)
-    return any(a in src_low for a in aliases)
+    return any(re.search(rf"\b{re.escape(a)}\b", src_low) for a in aliases)
 
 
 def parse_vietnamese_number(num_str: str) -> float:
@@ -306,13 +306,19 @@ def is_title_dedicated_to_ticker(title: str, ticker: str) -> bool:
     roundup_kws = ['sự kiện chứng khoán', 'điểm tin', 'top 10', 'khối ngoại', 'bản tin', 'nhận định thị trường', 'chuyển động thị trường', 'theo dấu dòng tiền', 'tổng hợp']
     if any(k in title_lower for k in roundup_kws):
         return False
-    other_found = 0
+    brokers = {'SSI', 'VND', 'HCM', 'VCI', 'MBS', 'BSC', 'BSI', 'CTS', 'SHS', 'FTS', 'AGR', 'VDS', 'TVS', 'ORS', 'APG', 'VIX'}
+    other_peer_found = 0
+    broker_found = 0
     for ot, o_aliases in ENTITY_ALIASES.items():
         if ot != t_upper and any(re.search(rf'\b{re.escape(a)}\b', title_lower) for a in o_aliases):
-            other_found += 1
-    if other_found >= 2:
+            if ot in brokers:
+                broker_found += 1
+            else:
+                other_peer_found += 1
+    if other_peer_found >= 1 or broker_found >= 2:
         return False
     return any(re.search(rf'\b{re.escape(a)}\b', title_lower) for a in aliases)
+
 
 
 def is_third_party_subject(title: str, ticker: str) -> bool:
@@ -414,7 +420,78 @@ def check_fact_validity(ticker: str, feat_key: str, entry: dict, content: str, t
             if not any(k in src_lower for k in ['hợp nhất', 'toàn tập đoàn', 'toàn ngân hàng']):
                 return False, 'segment_profit_not_consolidated'
 
+    # 7. YoY growth specific check: Cannot be sector aggregate
+    if feat_key == 'yoy_growth_pct':
+        if any(w in src_lower for w in ['28 ngân hàng', '27 ngân hàng', '29 ngân hàng', 'toàn ngành', 'toàn hệ thống', 'toàn thị trường', 'toàn khối', 'các ngân hàng']):
+            if not any(k in src_lower for k in [f'riêng {t_upper.lower()}', f'{t_upper.lower()} tăng', f'{t_upper.lower()} đạt']):
+                return False, 'sector_growth_not_company'
+
+    # 8. Shares volume specific check: Cannot be sector trading volume
+    if feat_key == 'shares_volume':
+        if any(w in src_lower for w in ['toàn ngành', 'toàn hệ thống', 'toàn thị trường', 'toàn sàn', 'khối lượng giao dịch của nhóm', 'thanh khoản ngành']):
+            if not any(k in src_lower for k in [f'riêng {t_upper.lower()}', f'{t_upper.lower()} khớp lệnh', f'{t_upper.lower()} đạt']):
+                return False, 'sector_volume_not_company'
+
     return True, 'valid'
+
+
+# -----------------------------------------------------------------------------
+# 2. SECTOR & MACRO SCOPE DETECTOR (review.md §5 & Regression Tests)
+# -----------------------------------------------------------------------------
+
+SECTOR_PHRASES = [
+    # Banking industry aggregates
+    r'toàn ngành ngân hàng', r'hệ thống ngân hàng', r'các ngân hàng', r'nhóm ngân hàng',
+    r'nợ xấu ngân hàng', r'nim ngân hàng', r'casa ngân hàng', r'lãi suất ngân hàng',
+    r'lợi nhuận ngân hàng', r'cổ phiếu ngân hàng', r'kết quả kinh doanh ngân hàng',
+    r'lợi nhuận ngành ngân hàng', r'tín dụng ngân hàng', r'tăng trưởng tín dụng ngân hàng',
+    # Other sector aggregates
+    r'các doanh nghiệp thép', r'ngành thép', r'nhóm thép', r'thị trường thép',
+    r'các công ty chứng khoán', r'ngành chứng khoán', r'nhóm chứng khoán', r'khối tự doanh',
+    r'ngành bất động sản', r'doanh nghiệp bđs', r'nhóm bđs', r'thị trường bđs', r'cơn bĩ cực ngành bđs',
+    r'ngành bán lẻ', r'thị trường bán lẻ', r'ngành phân bón', r'thị trường phân bón',
+    # General market/roundup indicators
+    r'bức tranh lợi nhuận', r'mùa báo cáo tài chính', r'top doanh nghiệp', r'nhóm cổ phiếu',
+    r'toàn ngành', r'toàn hệ thống', r'toàn thị trường',
+    # Multi-bank numbers
+    r'\b(?:2[0-9]|3[0-9])\s*ngân hàng\b'
+]
+PAT_SECTOR = re.compile('|'.join(SECTOR_PHRASES), re.I)
+
+
+def detect_sector_or_macro_scope(ticker: str, title: str, content: str) -> Tuple[bool, str]:
+    """Detects whether an article belongs to sector or macro scope."""
+    title_lower = (title or "").lower()
+    content_lower = (content or "")[:600].lower()
+
+    macro_kws = [
+        "kinh tế vĩ mô", "ngân hàng nhà nước", "chính sách tiền tệ",
+        "lạm phát", "gdp", "cpi", "tỷ giá trung tâm", "fed",
+        "lãi suất điều hành", "vn-index"
+    ]
+    if any(k in title_lower for k in macro_kws) and not is_title_dedicated_to_ticker(title, ticker):
+        return True, "macro"
+
+    if is_title_dedicated_to_ticker(title, ticker):
+        return False, "company_specific"
+
+    peer_count = 0
+    for ot, o_al in ENTITY_ALIASES.items():
+        if any(re.search(rf"\b{re.escape(a)}\b", title_lower) for a in o_al):
+            peer_count += 1
+            if peer_count >= 2:
+                break
+    if peer_count >= 2:
+        return True, "sector"
+
+    if PAT_SECTOR.search(title_lower):
+        return True, "sector"
+
+    if PAT_SECTOR.search(content_lower):
+        if any(w in title_lower for w in ["thị trường", "ngành", "nhóm", "các", "loạt", "phân hóa", "dòng tiền", "thấp hơn cả", "ranh giới", "điểm sáng", "tâm điểm", "dẫn dắt", "kỳ vọng", "bức tranh", "lộ trình"]):
+            return True, "sector"
+
+    return False, "company_specific"
 
 
 # -----------------------------------------------------------------------------
@@ -613,6 +690,28 @@ def run_remediation_v2():
     logging.info(f"Entity Mismatch Gate: Reconciled {entity_leak_count} articles to relevance_scope='irrelevant'.")
 
     # -------------------------------------------------------------------------
+    # STEP 4b: VALIDATOR - SECTOR & MACRO SCOPE GUARD (review.md §5 & §Freeze Gate)
+    # -------------------------------------------------------------------------
+    logging.info("Step 4b: Reconciling relevance_scope for sector and macro articles...")
+    sector_scope_count = 0
+    for idx in range(total_rows):
+        cur_scope = df_en.iloc[idx]["relevance_scope"]
+        if cur_scope in ["irrelevant", "incidental_mention"]:
+            continue
+        ticker = df_en.iloc[idx]["ticker"]
+        title = df_en.iloc[idx]["title"]
+        content = df_en.iloc[idx]["content"]
+        aid = df_en.iloc[idx]["article_id"]
+
+        is_sec, detected_sc = detect_sector_or_macro_scope(ticker, title, content)
+        if is_sec:
+            sector_scope_count += 1
+            df_en.at[idx, "relevance_scope"] = detected_sc
+            df_news.loc[aid, "relevance_scope"] = detected_sc
+
+    logging.info(f"Scope Guard: Reconciled {sector_scope_count} articles to sector/macro scope.")
+
+    # -------------------------------------------------------------------------
     # STEP 5: VALIDATOR 1 - SCALAR SEMANTIC VALIDATOR & EBT MIGRATION
     # -------------------------------------------------------------------------
     logging.info("Step 5: Executing Scalar Semantic Validator (Audit deal_value_vnd & Migrate EBT vs EAT)...")
@@ -785,6 +884,10 @@ def run_remediation_v2():
         ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
         ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
         ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+        ("feat_shares_volume", "mask_shares_volume", "shares_volume"),
+        ("feat_yoy_growth_pct", "mask_yoy_growth", "yoy_growth_pct"),
+        ("feat_cash_dividend_pct", "mask_cash_dividend", "cash_dividend_pct"),
+        ("feat_stock_dividend_pct", "mask_stock_dividend", "stock_dividend_pct"),
         ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
         ("feat_ownership_pct_change", "mask_ownership_pct_change", "ownership_pct_change"),
     ]
@@ -823,16 +926,22 @@ def run_remediation_v2():
     # -------------------------------------------------------------------------
     logging.info("Step 5c: Executing Sector Scope Feature Guard...")
     sector_features_zeroed = 0
-    sector_monetary_features = [
+    all_dense_features_guard = [
         ("feat_net_profit_vnd", "mask_net_profit", "net_profit_vnd"),
         ("feat_pre_tax_profit_vnd", "mask_pre_tax_profit", "pre_tax_profit_vnd"),
         ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
         ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
+        ("feat_shares_volume", "mask_shares_volume", "shares_volume"),
+        ("feat_yoy_growth_pct", "mask_yoy_growth", "yoy_growth_pct"),
+        ("feat_cash_dividend_pct", "mask_cash_dividend", "cash_dividend_pct"),
+        ("feat_stock_dividend_pct", "mask_stock_dividend", "stock_dividend_pct"),
+        ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
+        ("feat_ownership_pct_change", "mask_ownership_pct_change", "ownership_pct_change"),
     ]
 
     for idx in range(total_rows):
         scope = df_en.iloc[idx]["relevance_scope"]
-        if scope != "sector":
+        if scope not in ["sector", "macro"]:
             continue
 
         ticker = df_en.iloc[idx]["ticker"]
@@ -840,40 +949,25 @@ def run_remediation_v2():
         prov_dict = json.loads(prov) if isinstance(prov, str) else (prov.copy() if isinstance(prov, dict) else {})
         modified = False
 
-        for feat_col, mask_col, prov_key in sector_monetary_features:
+        for feat_col, mask_col, prov_key in all_dense_features_guard:
             mask_val = df_en.iloc[idx][mask_col]
             if mask_val != 1:
                 continue
             entry = prov_dict.get(prov_key)
             src = ""
             if isinstance(entry, dict):
-                src = str(entry.get("source_sentence", ""))
+                src = str(entry.get("source_sentence", "")).lower()
 
-            # For sector articles, ONLY keep features whose provenance explicitly mentions the target ticker
-            if not _source_mentions_ticker(src, ticker):
+            # For sector/macro articles, ONLY keep features whose provenance explicitly mentions the target ticker
+            # and does NOT mention sector aggregates (e.g. 28 ngân hàng, toàn ngành, etc.)
+            is_company_specific_fact = _source_mentions_ticker(src, ticker) and not any(
+                w in src for w in ['28 ngân hàng', '27 ngân hàng', '29 ngân hàng', 'toàn ngành', 'toàn hệ thống', 'toàn thị trường', 'toàn khối', 'các ngân hàng', 'thanh khoản ngành']
+            )
+            if not is_company_specific_fact:
                 sector_features_zeroed += 1
                 df_en.at[idx, feat_col] = 0.0
                 df_en.at[idx, mask_col] = 0
                 prov_dict[prov_key] = None
-                modified = True
-
-        # Also zero out ownership features for sector articles where ticker not in provenance
-        for own_feat, own_mask, own_key in [
-            ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
-            ("feat_ownership_pct_change", "mask_ownership_pct_change", "ownership_pct_change"),
-        ]:
-            own_mask_val = df_en.iloc[idx][own_mask]
-            if own_mask_val != 1:
-                continue
-            entry = prov_dict.get(own_key)
-            src = ""
-            if isinstance(entry, dict):
-                src = str(entry.get("source_sentence", ""))
-            if not _source_mentions_ticker(src, ticker):
-                sector_features_zeroed += 1
-                df_en.at[idx, own_feat] = 0.0
-                df_en.at[idx, own_mask] = 0
-                prov_dict[own_key] = None
                 modified = True
 
         if modified:
@@ -960,30 +1054,77 @@ def run_remediation_v2():
     df_en["sum_transmission_en"] = fixed_trans_en
     df_en["text_summary_en"] = fixed_text_en
 
-    # Audit & clean secondary catalysts (remove false guidance_target)
+    # Audit & clean catalysts: Entity-Aware Scope & Catalyst Propagation (review.md §6 & §Freeze Gate)
     new_catalysts = []
     for idx in range(total_rows):
         cat_item = df_en.iloc[idx]["catalysts"]
         cat_dict = json.loads(cat_item) if isinstance(cat_item, str) else (cat_item.copy() if isinstance(cat_item, dict) else {})
         t_low = str(df_en.iloc[idx]["title"]).lower()
+        content_low = str(df_en.iloc[idx]["content"]).lower()
+        r_ticker = df_en.iloc[idx]["ticker"]
+        t_upper = r_ticker.strip().upper()
+        t_aliases = _get_ticker_aliases(t_upper)
         is_use = df_en.iloc[idx]["is_useful"]
+        scope = df_en.iloc[idx]["relevance_scope"]
+        aid = df_en.iloc[idx]["article_id"]
 
-        if not is_use:
+        if not is_use or scope in ["irrelevant", "incidental_mention"]:
             # Administrative or non-useful filings
             cat_dict["primary"] = "governance.administrative_filing" if "đăng ký giao dịch" in t_low or "trái phiếu" in t_low else "administrative.general"
             cat_dict["secondary"] = []
             if "confidence" in cat_dict and isinstance(cat_dict["confidence"], dict):
                 cat_dict["confidence"] = {cat_dict["primary"]: 0.95}
+        elif scope in ["sector", "macro"]:
+            # Sector and macro articles MUST have macro.sector_dynamics as primary, and macro_industry catalyst_type
+            df_en.at[idx, "catalyst_type"] = "macro_industry"
+            df_news.loc[aid, "catalyst_type"] = "macro_industry"
+            cat_dict["primary"] = "macro.sector_dynamics"
+            cat_dict["secondary"] = []
+            cat_dict["confidence"] = {"macro.sector_dynamics": 0.9}
         else:
-            # Strip false guidance_target
+            # Company-specific: Validate that primary & secondary catalysts actually belong to target ticker
             sec = cat_dict.get("secondary", [])
-            if "earnings.guidance_target" in sec:
-                has_guidance = any(k in t_low for k in ["kế hoạch", "mục tiêu", "chỉ tiêu", "đhđcđ"]) and any(k in t_low for k in ["lợi nhuận", "doanh thu", "lãi", "kinh doanh", "kế hoạch năm"])
-                if not has_guidance:
-                    sec = [s for s in sec if s != "earnings.guidance_target"]
-                    cat_dict["secondary"] = sec
-                    if "confidence" in cat_dict and isinstance(cat_dict["confidence"], dict):
-                        cat_dict["confidence"]["earnings.guidance_target"] = None
+            cleaned_sec = []
+            for s in sec:
+                if s == "earnings.guidance_target":
+                    has_guidance = any(k in t_low for k in ["kế hoạch", "mục tiêu", "chỉ tiêu", "đhđcđ"]) and any(k in t_low for k in ["lợi nhuận", "doanh thu", "lãi", "kinh doanh", "kế hoạch năm"])
+                    if has_guidance:
+                        cleaned_sec.append(s)
+                elif s in ["corporate_action.capital_increase", "corporate_action.m_and_a_restructuring"]:
+                    # Verify capital increase belongs to this ticker, not a peer (e.g. HDB in ACB article)
+                    has_ticker_action = False
+                    for line in content_low.split("\n"):
+                        if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                            if any(k in line for k in ["tăng vốn", "phát hành", "chào bán", "cổ tức bằng cổ phiếu", "sáp nhập", "thâu tóm", "m&a", "thoái vốn"]):
+                                has_ticker_action = True
+                                break
+                    if has_ticker_action:
+                        cleaned_sec.append(s)
+                elif s in ["ownership.insider_sell", "ownership.insider_buy", "ownership_change.general"]:
+                    has_insider = False
+                    for line in content_low.split("\n"):
+                        if any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases):
+                            if any(k in line for k in ["nội bộ", "hđqt", "ban điều hành", "lãnh đạo", "cổ đông lớn", "đăng ký bán", "đăng ký mua", "bán bớt"]):
+                                has_insider = True
+                                break
+                    if has_insider:
+                        cleaned_sec.append(s)
+                elif s == "macro.sector_dynamics":
+                    cleaned_sec.append(s)
+                else:
+                    cleaned_sec.append(s)
+            cat_dict["secondary"] = cleaned_sec
+
+            # Validate primary catalyst
+            prim = cat_dict.get("primary", "")
+            if prim in ["ownership.insider_sell", "ownership.insider_buy"]:
+                has_insider = any(any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases) and any(k in line for k in ["nội bộ", "hđqt", "ban điều hành", "lãnh đạo", "cổ đông lớn", "đăng ký bán", "đăng ký mua"]) for line in content_low.split("\n"))
+                if not has_insider:
+                    cat_dict["primary"] = cleaned_sec[0] if cleaned_sec else "other.general"
+            elif prim in ["corporate_action.capital_increase", "corporate_action.m_and_a_restructuring"]:
+                has_ticker_action = any(any(re.search(rf"\b{re.escape(a)}\b", line) for a in t_aliases) and any(k in line for k in ["tăng vốn", "phát hành", "chào bán", "cổ tức bằng cổ phiếu", "sáp nhập", "thâu tóm", "m&a"]) for line in content_low.split("\n"))
+                if not has_ticker_action:
+                    cat_dict["primary"] = cleaned_sec[0] if cleaned_sec else "other.general"
 
         new_catalysts.append(cat_dict)
     df_en["catalysts"] = new_catalysts
@@ -1023,6 +1164,10 @@ def run_remediation_v2():
                 nf_dict["ownership_pct_target"] = None
             if df_en.iloc[idx]["mask_ownership_pct_change"] == 0:
                 nf_dict["ownership_pct_change"] = None
+            if df_en.iloc[idx]["mask_yoy_growth"] == 0:
+                nf_dict["yoy_growth_pct"] = None
+            if df_en.iloc[idx]["mask_shares_volume"] == 0:
+                nf_dict["shares_volume"] = None
         new_num_feats.append(nf_dict)
     df_news["numerical_features"] = new_num_feats
 
@@ -1093,33 +1238,51 @@ def run_remediation_v2():
     logging.info(f"Saved {train_path}: shape {df_train.shape} (Flat 79 columns, no struct expansion)")
 
     # -------------------------------------------------------------------------
-    # STEP 10: Export 45-Sample ACB Audit Benchmark Files
+    # STEP 10: Export 50-Sample ACB Audit Benchmark Files (review.md §Freeze Gate)
     # -------------------------------------------------------------------------
-    logging.info("Step 10: Exporting 45-sample ACB audit benchmark...")
-    acb_45 = df_en_clean[df_en_clean["ticker"] == "ACB"].head(45).copy()
+    logging.info("Step 10: Exporting 50-sample ACB audit benchmark...")
+    acb_50 = df_en_clean[df_en_clean["ticker"] == "ACB"].head(50).copy()
     audit_cols = [
         "article_id", "ticker", "publish_time", "title", "is_useful", "relevance_scope",
         "catalyst_type", "feat_deal_value_vnd", "mask_deal_value",
         "feat_pre_tax_profit_vnd", "mask_pre_tax_profit",
         "feat_net_profit_vnd", "mask_net_profit",
+        "feat_yoy_growth_pct", "mask_yoy_growth",
+        "feat_shares_volume", "mask_shares_volume",
         "rejection_reason", "financial_mechanism"
     ]
     archive_dir = Path("data/archive") if Path("data/archive").exists() else Path("data")
-    acb_45[audit_cols].to_csv(archive_dir / "audit_export_acb_45.csv", index=False)
-    acb_45[audit_cols].to_json(archive_dir / "audit_export_acb_45.json", orient="records", force_ascii=False, indent=2)
+    
+    # Export 50-sample files
+    acb_50[audit_cols].to_csv(archive_dir / "audit_export_acb_50.csv", index=False)
+    acb_50[audit_cols].to_json(archive_dir / "audit_export_acb_50.json", orient="records", force_ascii=False, indent=2)
+    # Also keep 45-sample files for backward compatibility
+    acb_50.head(45)[audit_cols].to_csv(archive_dir / "audit_export_acb_45.csv", index=False)
+    acb_50.head(45)[audit_cols].to_json(archive_dir / "audit_export_acb_45.json", orient="records", force_ascii=False, indent=2)
 
-    md_lines = ["# 45-Sample ACB Quality Audit Benchmark\n\n",
-                "| # | ID | Useful | Scope | Catalyst | Deal VND (Mask) | EBT VND (Mask) | EAT VND (Mask) | Title |\n",
-                "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|\n"]
-    for i, (_, r) in enumerate(acb_45.iterrows()):
-        d_val = f"{r['feat_deal_value_vnd']:,.0f} ({r['mask_deal_value']})" if r['feat_deal_value_vnd'] > 0 else "0 (0)"
-        ebt_val = f"{r['feat_pre_tax_profit_vnd']:,.0f} ({r['mask_pre_tax_profit']})" if r['feat_pre_tax_profit_vnd'] > 0 else "0 (0)"
-        eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({r['mask_net_profit']})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
-        t_clean = str(r['title']).replace("|", "\\|")[:60]
-        md_lines.append(f"| {i+1} | {r['article_id']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
-    with open(archive_dir / "audit_export_acb_45.md", "w", encoding="utf-8") as f:
+    md_lines = ["# 50-Sample ACB Quality Audit Benchmark (Records #1 - #50)\n\n",
+                "| # | ID | Useful | Scope | Catalyst Type | Primary Catalyst | Secondary | Deal VND | EBT VND | EAT VND | YoY% | Vol | Title |\n",
+                "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|\n"]
+    for i, (_, r) in enumerate(acb_50.iterrows()):
+        d_val = f"{r['feat_deal_value_vnd']:,.0f} ({int(r['mask_deal_value'])})" if r['feat_deal_value_vnd'] > 0 else "0 (0)"
+        ebt_val = f"{r['feat_pre_tax_profit_vnd']:,.0f} ({int(r['mask_pre_tax_profit'])})" if r['feat_pre_tax_profit_vnd'] > 0 else "0 (0)"
+        eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({int(r['mask_net_profit'])})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
+        yoy_val = f"{r['feat_yoy_growth_pct']}% ({int(r['mask_yoy_growth'])})" if r['feat_yoy_growth_pct'] != 0 else "0 (0)"
+        vol_val = f"{r['feat_shares_volume']:,.0f} ({int(r['mask_shares_volume'])})" if r['feat_shares_volume'] > 0 else "0 (0)"
+        
+        cat_item = r['catalysts']
+        cat_dict = json.loads(cat_item) if isinstance(cat_item, str) else (cat_item if isinstance(cat_item, dict) else {})
+        prim_c = cat_dict.get('primary', '')
+        sec_c = str(cat_dict.get('secondary', []))
+
+        t_clean = str(r['title']).replace("|", "\\|")[:55]
+        md_lines.append(f"| {i+1} | {r['article_id']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | `{prim_c}` | `{sec_c}` | {d_val} | {ebt_val} | {eat_val} | {yoy_val} | {vol_val} | {t_clean} |\n")
+    
+    with open(archive_dir / "audit_export_acb_50.md", "w", encoding="utf-8") as f:
         f.writelines(md_lines)
-    logging.info(f"Saved {archive_dir}/audit_export_acb_45.csv, .json, and .md")
+    with open(archive_dir / "audit_export_acb_45.md", "w", encoding="utf-8") as f:
+        f.writelines(md_lines[:48])  # header + 45 rows
+    logging.info(f"Saved {archive_dir}/audit_export_acb_50.csv/.json/.md and audit_export_acb_45.*")
 
     # -------------------------------------------------------------------------
     # STEP 11: VALIDATOR 7 - HOLDOUT EXPORT (review.md §Freeze Gate)
@@ -1133,7 +1296,6 @@ def run_remediation_v2():
         t_df = df_en_clean[df_en_clean["ticker"] == t]
         if len(t_df) == 0:
             continue
-        # Try to get diverse samples: useful + not_useful + sector
         useful = t_df[t_df["is_useful"] == True]
         not_useful = t_df[t_df["is_useful"] == False]
         sector = t_df[t_df["relevance_scope"] == "sector"]
@@ -1161,6 +1323,8 @@ def run_remediation_v2():
         "feat_pre_tax_profit_vnd", "mask_pre_tax_profit",
         "feat_net_profit_vnd", "mask_net_profit",
         "feat_revenue_vnd", "mask_revenue",
+        "feat_yoy_growth_pct", "mask_yoy_growth",
+        "feat_shares_volume", "mask_shares_volume",
         "feat_ownership_pct_target", "mask_ownership_pct_target",
         "rejection_reason", "financial_mechanism"
     ]
@@ -1174,14 +1338,15 @@ def run_remediation_v2():
     # Generate markdown
     md_lines_h = ["# 100-Article Diverse Holdout for Freeze Gate\n\n",
                   f"**Total articles**: {len(holdout)} across {holdout['ticker'].nunique()} tickers\n\n",
-                  "| # | ID | Ticker | Useful | Scope | Catalyst | Deal (Mask) | EBT (Mask) | EAT (Mask) | Title |\n",
-                  "|:--:|:--:|:------:|:------:|:-----:|:--------:|:-----------:|:----------:|:----------:|:------|\n"]
+                  "| # | ID | Ticker | Useful | Scope | Catalyst | Deal (Mask) | EBT (Mask) | EAT (Mask) | YoY% (Mask) | Title |\n",
+                  "|:--:|:--:|:------:|:------:|:-----:|:--------:|:-----------:|:----------:|:----------:|:-----------:|:------|\n"]
     for i, (_, r) in enumerate(holdout.iterrows()):
         d_val = f"{r['feat_deal_value_vnd']:,.0f} ({int(r['mask_deal_value'])})" if r['feat_deal_value_vnd'] > 0 else "0 (0)"
         ebt_val = f"{r['feat_pre_tax_profit_vnd']:,.0f} ({int(r['mask_pre_tax_profit'])})" if r['feat_pre_tax_profit_vnd'] > 0 else "0 (0)"
         eat_val = f"{r['feat_net_profit_vnd']:,.0f} ({int(r['mask_net_profit'])})" if r['feat_net_profit_vnd'] > 0 else "0 (0)"
-        t_clean = str(r['title']).replace("|", "\\|")[:55]
-        md_lines_h.append(f"| {i+1} | {r['article_id']} | {r['ticker']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {t_clean} |\n")
+        yoy_val = f"{r['feat_yoy_growth_pct']}% ({int(r['mask_yoy_growth'])})" if r['feat_yoy_growth_pct'] != 0 else "0 (0)"
+        t_clean = str(r['title']).replace("|", "\\|")[:50]
+        md_lines_h.append(f"| {i+1} | {r['article_id']} | {r['ticker']} | `{r['is_useful']}` | `{r['relevance_scope']}` | `{r['catalyst_type']}` | {d_val} | {ebt_val} | {eat_val} | {yoy_val} | {t_clean} |\n")
     with open(archive_dir / "holdout_100_diverse.md", "w", encoding="utf-8") as f:
         f.writelines(md_lines_h)
     logging.info(f"Saved {archive_dir}/holdout_100_diverse.csv/.json/.md: {len(holdout)} articles across {holdout['ticker'].nunique()} tickers")
@@ -1195,7 +1360,7 @@ def run_remediation_v2():
     print(f"1. news.parquet:                     {df_news_clean.shape}")
     print(f"2. enriched_news_v2.parquet:         {df_en_clean.shape}")
     print(f"3. train_ready_useful_news_v2:       {df_train.shape}")
-    print(f"4. audit_export_acb_45:              {acb_45.shape}")
+    print(f"4. audit_export_acb_50:              {acb_50.shape}")
     print(f"5. holdout_100_diverse:              {holdout.shape}")
     print(f"Exact 79-column schema match:        {list(df_en_clean.columns) == list(df_train.columns)}")
     print(f"\nRelevance Scopes Distribution:\n{df_en_clean['relevance_scope'].value_counts().to_string()}")
@@ -1204,14 +1369,63 @@ def run_remediation_v2():
     print(f"Pre-tax Profit Active (mask=1):      {int(df_en_clean['mask_pre_tax_profit'].sum()):,} articles")
     print(f"Net Profit Active (mask=1):          {int(df_en_clean['mask_net_profit'].sum()):,} articles")
     print(f"Revenue Active (mask=1):             {int(df_en_clean['mask_revenue'].sum()):,} articles")
+    print(f"YoY Growth Active (mask=1):          {int(df_en_clean['mask_yoy_growth'].sum()):,} articles")
+    print(f"Shares Volume Active (mask=1):       {int(df_en_clean['mask_shares_volume'].sum()):,} articles")
     print(f"Ownership Active (mask=1):           {int(df_en_clean['mask_ownership_pct_target'].sum()):,} articles")
     print(f"\n--- New Validator Metrics ---")
     print(f"Cross-Entity Leaks Purged:           {cross_entity_purged}")
     print(f"Sector Features Zeroed:              {sector_features_zeroed}")
     print(f"Sparse Mechanisms Marked:            {sparse_mechanism_count}")
+
     # -------------------------------------------------------------------------
     # STEP 12: AUTOMATED HOLDOUT FREEZE GATE ACCEPTANCE AUDIT
     # -------------------------------------------------------------------------
+    print("\n" + "=" * 70)
+    print("🔒 ACB REGRESSION TEST SUITE (review.md Mandatory Gate)")
+    print("=" * 70)
+    # 1. #40 [ID 263] 28-bank NII +17%
+    r40 = df_en_clean[df_en_clean["article_id"] == 263].iloc[0]
+    c40 = json.loads(r40["catalysts"]) if isinstance(r40["catalysts"], str) else r40["catalysts"]
+    pass40 = (r40["relevance_scope"] == "sector" and 
+              r40["feat_yoy_growth_pct"] == 0.0 and r40["mask_yoy_growth"] == 0 and 
+              c40.get("primary") == "macro.sector_dynamics")
+    print(f"Test #40 [ID 263] (28-bank NII +17%): {'PASSED ✅' if pass40 else 'FAILED ❌'}")
+    print(f"   Scope: {r40['relevance_scope']} (expected 'sector') | YoY: {r40['feat_yoy_growth_pct']} (mask={r40['mask_yoy_growth']}, expected 0) | Primary: {c40.get('primary')} (expected 'macro.sector_dynamics')")
+
+    # 2. #45 [ID 241] HDB 112B + ownership 90%
+    r45 = df_en_clean[df_en_clean["article_id"] == 241].iloc[0]
+    c45 = json.loads(r45["catalysts"]) if isinstance(r45["catalysts"], str) else r45["catalysts"]
+    pass45 = (r45["feat_deal_value_vnd"] == 0.0 and r45["mask_deal_value"] == 0 and
+              r45["feat_ownership_pct_target"] == 0.0 and r45["mask_ownership_pct_target"] == 0 and
+              "corporate_action.capital_increase" not in c45.get("secondary", []) and
+              c45.get("primary") == "macro.sector_dynamics")
+    print(f"Test #45 [ID 241] (HDB 112B + own 90%): {'PASSED ✅' if pass45 else 'FAILED ❌'}")
+    print(f"   Deal: {r45['feat_deal_value_vnd']} (expected 0) | Own: {r45['feat_ownership_pct_target']} (expected 0) | Sec: {c45.get('secondary')} (no capital_increase) | Primary: {c45.get('primary')}")
+
+    # 3. #50 [ID 272] 216M shares toàn ngành
+    r50 = df_en_clean[df_en_clean["article_id"] == 272].iloc[0]
+    c50 = json.loads(r50["catalysts"]) if isinstance(r50["catalysts"], str) else r50["catalysts"]
+    pass50 = (r50["relevance_scope"] == "sector" and
+              r50["feat_shares_volume"] == 0.0 and r50["mask_shares_volume"] == 0 and
+              c50.get("primary") == "macro.sector_dynamics")
+    print(f"Test #50 [ID 272] (216M shares banking): {'PASSED ✅' if pass50 else 'FAILED ❌'}")
+    print(f"   Scope: {r50['relevance_scope']} (expected 'sector') | Vol: {r50['feat_shares_volume']} (mask={r50['mask_shares_volume']}, expected 0) | Primary: {c50.get('primary')} (expected 'macro.sector_dynamics')")
+
+    # Bonus: #47 [ID 251] nợ xấu 27 ngân hàng +10.6%
+    r47 = df_en_clean[df_en_clean["article_id"] == 251].iloc[0]
+    c47 = json.loads(r47["catalysts"]) if isinstance(r47["catalysts"], str) else r47["catalysts"]
+    pass47 = (r47["relevance_scope"] == "sector" and
+              r47["feat_yoy_growth_pct"] == 0.0 and r47["mask_yoy_growth"] == 0 and
+              c47.get("primary") == "macro.sector_dynamics")
+    print(f"Test #47 [ID 251] (Nợ xấu 27 bank +10.6%): {'PASSED ✅' if pass47 else 'FAILED ❌'}")
+    print(f"   Scope: {r47['relevance_scope']} (expected 'sector') | YoY: {r47['feat_yoy_growth_pct']} (mask={r47['mask_yoy_growth']}, expected 0) | Primary: {c47.get('primary')}")
+
+    # Bonus: #49 [ID 266] Virus Hanta leak
+    r49 = df_en_clean[df_en_clean["article_id"] == 266].iloc[0]
+    pass49 = (r49["relevance_scope"] == "irrelevant" and r49["is_useful"] == False)
+    print(f"Test #49 [ID 266] (Virus Hanta leak): {'PASSED ✅' if pass49 else 'FAILED ❌'}")
+    print(f"   Scope: {r49['relevance_scope']} (expected 'irrelevant') | Useful: {r49['is_useful']} (expected False)")
+
     print("\n" + "=" * 70)
     print("🎯 FREEZE GATE ACCEPTANCE SCORECARD (review.md §Freeze Gate)")
     print("=" * 70)
@@ -1222,6 +1436,8 @@ def run_remediation_v2():
         ("feat_deal_value_vnd", "mask_deal_value", "deal_value_vnd"),
         ("feat_revenue_vnd", "mask_revenue", "revenue_vnd"),
         ("feat_ownership_pct_target", "mask_ownership_pct_target", "ownership_pct_target"),
+        ("feat_shares_volume", "mask_shares_volume", "shares_volume"),
+        ("feat_yoy_growth_pct", "mask_yoy_growth", "yoy_growth_pct"),
     ]
 
     holdout_leaks = 0
@@ -1258,7 +1474,8 @@ def run_remediation_v2():
     print(f"2. Intermediary / Third-party in useful: {holdout_intermediaries} (Target: 0)")
     print(f"3. Verified Genuine Quantitative Facts:  {holdout_genuine_facts}")
     
-    freeze_ready = (holdout_leaks == 0) and (holdout_intermediaries == 0)
+    regression_all_pass = pass40 and pass45 and pass50 and pass47 and pass49
+    freeze_ready = (holdout_leaks == 0) and (holdout_intermediaries == 0) and regression_all_pass
     print(f"\n>>> FREEZE GATE VERDICT: {'PASSED 🏆 - READY TO FREEZE' if freeze_ready else 'FAILED ❌ - NEEDS WORK'}")
     print("=" * 70)
 
