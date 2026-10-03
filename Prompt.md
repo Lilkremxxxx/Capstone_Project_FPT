@@ -38,6 +38,12 @@ BID CTG HDB LPB MBB SHB
 | 14 | **DGC** | 25 kỳ | 1,065 trang | 94.6% (TS == NV lệch 0) | 2026-10-02 02:46:03 | ✅ 100% HOÀN TẤT |
 | 15 | **DCM** | 26 kỳ | 737 trang | 100% Clean Pass CP05 | 2026-10-02 05:17:43 | ✅ 100% HOÀN TẤT |
 | 16 | **DPM** | 26 kỳ | 1,186 trang | 89.66% (TS == NV lệch 0) | 2026-10-02 09:32:51 | ✅ 100% HOÀN TẤT |
+| 17 | **BID** | 24 kỳ | 827 trang | 100% Coverage, 6/6 KPIs (TS == NV lệch 0) | 2026-10-02 17:58:15 | ✅ 100% HOÀN TẤT |
+| 18 | **CTG** | 25 kỳ | 1,538 trang | 100% Coverage, 25/25 filings | 2026-10-03 00:55:32 | ✅ 100% HOÀN TẤT |
+| 19 | **HDB** | 25 kỳ | 1,304 trang | 100% Coverage, 25/25 filings | 2026-10-03 03:59:15 | ✅ 100% HOÀN TẤT |
+| 20 | **LPB** | 21 kỳ | 1,313 trang | 100% Coverage, 21/21 filings | 2026-10-03 07:14:36 | ✅ 100% HOÀN TẤT |
+| 21 | **MBB** | 26 kỳ | 1,528 trang | 100% Coverage, 100% Rules CP01&03 | 2026-10-03 11:27:10 | ✅ 100% HOÀN TẤT |
+| 22 | **SHB** | 23 kỳ | 967 trang | 100% Coverage, 23/23 filings | 2026-10-03 13:45:04 | ✅ 100% HOÀN TẤT |
 
 ## 2. DATA_ROOT và cấu trúc chuẩn
 
