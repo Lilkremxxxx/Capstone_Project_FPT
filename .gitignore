@@ -67,6 +67,7 @@ xgb_model.ipynb
 !DEPLOYMENT_GUIDE.md
 !prompt_1.md
 !prompt_2.md
+!summary_redo.md
 !BCTC_pipline.md
 !financial_pipeline/README.md
 !evaluations/*.md
