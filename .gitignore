@@ -115,3 +115,9 @@ evaluations/*.png
 latest_evaluation.json
 evaluation_iteration_*.json
 
+# BCTC_Process Research & Capstone Report Documentation
+!BCTC_Process/**
+BCTC_Process/**/crawler_Data/*.csv
+BCTC_Process/**/*.sqlite
+
+

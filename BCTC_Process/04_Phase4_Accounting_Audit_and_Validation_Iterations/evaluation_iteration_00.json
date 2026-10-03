@@ -1,0 +1,123 @@
+{
+  "iteration": 0,
+  "status": "FAIL",
+  "evaluated_at": "2026-09-26T14:55:00+07:00",
+  "corpus": [
+    {
+      "ticker": "HPG",
+      "period": "Q4/2024",
+      "pdf_path": "data/raw/pdf/2024/Q4/HPG/3b32390cb4497d101cababc9c45c29984b520a62a2d25af67e2e0818d5c8d98b.pdf",
+      "total_pages": 32
+    },
+    {
+      "ticker": "FPT",
+      "period": "Q1/2024",
+      "pdf_path": "data/raw/pdf/2024/Q1/FPT/5ba477e7d7fbf45333dad170ce2188382d488e8ae6139cb26317f04092a887bc.pdf",
+      "total_pages": 46
+    }
+  ],
+  "metrics": {
+    "page_coverage": 0.987,
+    "semantic_text_coverage": 0.78,
+    "numeric_cell_accuracy": 0.92,
+    "sign_accuracy": 1.0,
+    "strict_table_cell_accuracy": 0.76,
+    "simple_table_accuracy": 0.94,
+    "complex_table_accuracy": 0.45,
+    "rotated_table_accuracy": 0.82,
+    "headline_kpi_accuracy": 0.95,
+    "accounting_identity_accuracy": 0.917,
+    "summary_grounding_accuracy": 1.0,
+    "hallucination_count": 3,
+    "critical_error_count": 4,
+    "failed_page_count": 1
+  },
+  "critical_failures": [
+    {
+      "corpus_item": "HPG Q4/2024",
+      "page": 29,
+      "type": "PAGE_EXTRACTION_FAILED",
+      "expected": "Bảng đối chiếu biến động vốn chủ sở hữu (Equity movement table) với 8 cột số liệu",
+      "actual": "(Lỗi OCR)",
+      "severity": "critical",
+      "note": "Anomaly detector rejected valid rows containing accounting hyphens (-) and caused fallback to OCR error."
+    },
+    {
+      "corpus_item": "FPT Q1/2024",
+      "page": 8,
+      "type": "TABLE_TRUNCATION_AT_NCI",
+      "expected": "Mã 62 (NCI = 362.234.426.114) và Mã 70/71 (EPS = 1.416)",
+      "actual": "Table cut off at Mã 61 (Parent PAT = 1.798.030.863.528), Mã 62 omitted",
+      "severity": "critical",
+      "note": "Model generated 9 columns with duplicated numbers, blowing up token limit before reaching row 62."
+    },
+    {
+      "corpus_item": "FPT Q1/2024",
+      "page": 37,
+      "type": "COMPLEX_TABLE_DEGENERATION",
+      "expected": "Bảng biến động vốn CSH nhiều cột (Vốn góp, Thặng dư, Quỹ ĐTPT, LNST CPP, NCI, Tổng cộng)",
+      "actual": "24,484 ký tự dạng bảng 4 cột méo mó, lặp dòng rỗng và số trôi nổi (orphan cells)",
+      "severity": "critical",
+      "note": "Wide matrix table collapsed into narrow schema."
+    },
+    {
+      "corpus_item": "FPT Q1/2024",
+      "pages": [14, 15, 20],
+      "type": "SCHEMA_HALLUCINATION_ON_PROSE",
+      "expected": "Văn bản mô tả chính sách kế toán chuẩn",
+      "actual": "Bảng giả 5 cột nhét 'Tài sản ngắn hạn', 'Tài sản dài hạn Mã 200' vào trang văn xuôi",
+      "severity": "critical",
+      "note": "Legacy extraction cache forced prose into table schema."
+    }
+  ],
+  "systematic_patterns": [
+    {
+      "type": "HYPHEN_FALSE_ANOMALY",
+      "description": "Bảng biến động vốn CSH có nhiều ô gạch ngang (-) bị Anomaly Detector đánh giá là dòng trống và ép retry 3 lần dẫn tới OCR Error.",
+      "probable_root_cause": "detect_extraction_anomaly kiểm tra has_digit trong cells nhưng không coi '-' là dữ liệu kế toán hợp lệ.",
+      "suggested_fix": "Cập nhật detect_extraction_anomaly: ô chứa '-' hoặc ký tự chữ mô tả hợp lệ không được tính là ô lỗi rỗng."
+    },
+    {
+      "type": "TABLE_COLUMN_DUPLICATION_AND_TRUNCATION",
+      "description": "Trên trang KQKD có nhiều kỳ (Quý I năm nay/trước, Lũy kế năm nay/trước), VLM nhân đôi các cột dẫn đến vượt quota token và bị cắt ngang ở cuối bảng.",
+      "probable_root_cause": "Thiếu chỉ dẫn cấu trúc cột rõ ràng đối với báo cáo KQKD 4 cột số liệu; repeat_penalty và max_tokens chưa tối ưu.",
+      "suggested_fix": "Thêm hướng dẫn cấu trúc cột chặt chẽ: chỉ trích xuất đúng 4 cột kỳ số liệu (Quý này, cùng kỳ năm trước, lũy kế năm nay, lũy kế năm trước)."
+    },
+    {
+      "type": "PROSE_TO_TABLE_SCHEMA_HALLUCINATION",
+      "description": "Các trang thuyết minh văn bản (nguyên tắc kế toán, chính sách kế toán) bị biến thành bảng giả có heading CĐKT.",
+      "probable_root_cause": "Cache cũ của FPT còn tồn tại từ prompt trước; cần làm mới bằng dynamic page classifier."
+    }
+  ],
+  "regressions": [],
+  "recommended_changes": [
+    {
+      "priority": "P0",
+      "component": "anomaly_detector",
+      "problem": "Trang 29 HPG bị trả về (Lỗi OCR) do nhận định sai các hàng gạch ngang (-) là hàng rỗng",
+      "recommended_change": "Sửa detect_extraction_anomaly trong process_bctc.py: chỉ tính là empty row khi cells hoàn toàn rỗng '', không áp dụng khi có '-' hoặc text mô tả",
+      "acceptance_test": "Trang 29 HPG extract thành công toàn bộ bảng biến động vốn, không bị OCR Error"
+    },
+    {
+      "priority": "P0",
+      "component": "prompt_and_token_budget",
+      "problem": "Trang 8 FPT bị cắt cụt ở dòng 61, mất Mã 62 (NCI) và EPS",
+      "recommended_change": "Tăng num_predict lên 8192 và hướng dẫn VLM trích xuất đúng 4 cột số kỳ thực tế, đảm bảo đọc đến dòng cuối cùng (Mã 71)",
+      "acceptance_test": "FPT Trang 8 có đầy đủ Mã 60, 61, 62, 70, 71 và RULE IS_004 PASS tuyệt đối"
+    },
+    {
+      "priority": "P1",
+      "component": "page_classifier_and_cache",
+      "problem": "Trang 14, 15, 20 FPT bị ảo giác bảng cân đối kế toán",
+      "recommended_change": "Chạy trích xuất lại các trang 14, 15, 20 với prompt trung tính, đảm bảo văn bản prose được xuất dưới dạng markdown paragraphs",
+      "acceptance_test": "Trang 14, 15, 20 không chứa bảng giả CĐKT"
+    },
+    {
+      "priority": "P1",
+      "component": "wide_table_matrix_handler",
+      "problem": "Trang 37 FPT bị suy thoái cấu trúc bảng ma trận vốn CSH",
+      "recommended_change": "Bổ sung hướng dẫn đặc thù cho bảng ma trận vốn: giữ nguyên các cột thành phần vốn CSH",
+      "acceptance_test": "Trang 37 FPT giữ đúng các cột vốn góp, thặng dư, LNST chưa phân phối"
+    }
+  ]
+}
