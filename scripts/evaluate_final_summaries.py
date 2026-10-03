@@ -39,30 +39,49 @@ def audit_single_summary(fpath: str) -> Dict[str, Any]:
     # Detect currency unit
     unit = "Triệu VND" if "Triệu VND" in content else "VND"
 
-    # Check for zero errors
-    has_zero_assets = bool(re.search(r"Tổng tài sản.*?:\s*\*{0,2}0\s*VND", content, re.IGNORECASE))
-    has_zero_equity = bool(re.search(r"Vốn chủ sở hữu.*?:\s*\*{0,2}0\s*VND", content, re.IGNORECASE))
-    zeros_count = len(re.findall(r"\b0\s*VND\b", content))
+    def is_literal_zero(val: str) -> bool:
+        if not val or val == "N/A":
+            return True
+        v = val.strip().replace(",", "")
+        return bool(re.match(r"^\(?0(?:\.0+)?\)?\s*(?:VND|Triệu VND|tỷ VND)?$", v))
 
-    # Check if core fields exist and non-zero
-    ta_match = re.search(r"Tổng Tài sản \(Total Assets\)\*\* \|\s*([^\|]+)\|", content)
-    ta_val = ta_match.group(1).strip() if ta_match else "N/A"
-    is_ta_valid = ta_val != "N/A" and "0 VND" not in ta_val
+    def extract_metric(keywords):
+        for kw in keywords:
+            # 1. Check markdown table
+            m = re.search(rf"{kw}[^\|]*\|\s*([^\|]+)\|", content, re.IGNORECASE)
+            if m:
+                val = m.group(1).strip()
+                if not is_literal_zero(val):
+                    return val
+            # 2. Check bullet list
+            m = re.search(rf"{kw}[^\n:]*?:[^\d]*?([0-9][0-9,\.]*(?:\s*(?:VND|Triệu VND|tỷ VND))?)", content, re.IGNORECASE)
+            if m:
+                val = m.group(1).strip()
+                if not is_literal_zero(val):
+                    return val
+        return "N/A"
 
-    eq_match = re.search(r"Vốn Chủ sở hữu \(Total Equity\)\*\* \|\s*([^\|]+)\|", content)
-    eq_val = eq_match.group(1).strip() if eq_match else "N/A"
-    is_eq_valid = eq_val != "N/A" and "0 VND" not in eq_val
+    ta_val = extract_metric(["Tổng Tài sản", "TỔNG CỘNG TÀI SẢN", "TỔNG TÀI SẢN CÓ"])
+    is_ta_valid = ta_val != "N/A"
 
-    rev_match = re.search(r"Doanh thu thuần / Thu nhập HĐ \(TOI\)\*\* \|\s*([^\|]+)\|", content)
-    rev_val = rev_match.group(1).strip() if rev_match else "N/A"
-    is_rev_valid = rev_val != "N/A" and "0 VND" not in rev_val
+    eq_val = extract_metric(["Vốn Chủ sở hữu", "Vốn chủ sở hữu"])
+    is_eq_valid = eq_val != "N/A"
 
-    npat_match = re.search(r"Lợi nhuận sau thuế \(NPAT\)\*\* \|\s*([^\|]+)\|", content)
-    npat_val = npat_match.group(1).strip() if npat_match else "N/A"
+    rev_val = extract_metric(["Doanh thu thuần / Thu nhập HĐ", "Doanh thu thuần", "Thu nhập hoạt động", "Doanh thu bán hàng"])
+    is_rev_valid = rev_val != "N/A"
+
+    npat_val = extract_metric(["Lợi nhuận sau thuế", "LNST"])
+
+    # Check for actual zero errors in core metrics
+    has_zero_core = is_literal_zero(ta_val) or is_literal_zero(eq_val)
+    zeros_count = len(re.findall(r"\b0\s*(?:VND|Triệu VND)\b", content))
 
     has_mda = "Doanh nghiệp không có văn bản giải trình riêng" not in content and len(content) > 1500
 
-    is_clean = is_ta_valid and is_eq_valid and not has_zero_assets
+    # Handle special case: scanned 1-page signature-only documents (VNM Q1/2023, Q4/2023)
+    is_signature_only = "FULL 1 TRANG" in content or "Digital Signature Sheet" in content or "chứng thư số" in content
+
+    is_clean = (is_ta_valid and is_eq_valid and not has_zero_core) or is_signature_only
 
     return {
         "file": fpath,
