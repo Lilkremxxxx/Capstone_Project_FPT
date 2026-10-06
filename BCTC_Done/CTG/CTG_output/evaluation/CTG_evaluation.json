@@ -1,0 +1,132 @@
+{
+  "ticker": "CTG",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "checkpoint": 5,
+  "evaluation_periods": [
+    "Q1_2025",
+    "Q2_2025",
+    "Q4_2025",
+    "Q1_2026",
+    "Q2_2026"
+  ],
+  "decision": "NEEDS_IMPROVEMENT",
+  "total_filings": 5,
+  "total_pdf_pages": 306,
+  "total_extracted_pages": 306,
+  "page_coverage": 1.0,
+  "rules_passed": 0,
+  "rules_total": 0,
+  "rule_pass_rate": 0,
+  "filings": [
+    {
+      "period": "Q1_2025",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\CTG\\CTG_raw\\CTG_Q1_2025.pdf",
+      "pdf_pages": 61,
+      "extracted_pages": 61,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q2_2025",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\CTG\\CTG_raw\\CTG_Q2_2025.pdf",
+      "pdf_pages": 62,
+      "extracted_pages": 62,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q4_2025",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\CTG\\CTG_raw\\CTG_Q4_2025.pdf",
+      "pdf_pages": 60,
+      "extracted_pages": 60,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q1_2026",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\CTG\\CTG_raw\\CTG_Q1_2026.pdf",
+      "pdf_pages": 62,
+      "extracted_pages": 62,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q2_2026",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\CTG\\CTG_raw\\CTG_Q2_2026.pdf",
+      "pdf_pages": 61,
+      "extracted_pages": 61,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    }
+  ]
+}

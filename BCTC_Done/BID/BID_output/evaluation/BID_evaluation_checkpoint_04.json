@@ -1,0 +1,168 @@
+{
+  "ticker": "BID",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "checkpoint": 4,
+  "evaluation_periods": [
+    "Q1_2024",
+    "Q2_2024",
+    "Q4_2024",
+    "Q1_2025",
+    "Q2_2025"
+  ],
+  "decision": "NEEDS_IMPROVEMENT",
+  "total_filings": 5,
+  "total_pdf_pages": 169,
+  "total_extracted_pages": 169,
+  "page_coverage": 1.0,
+  "rules_passed": 4,
+  "rules_total": 6,
+  "rule_pass_rate": 0.6666666666666666,
+  "filings": [
+    {
+      "period": "Q1_2024",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q1_2024.pdf",
+      "pdf_pages": 32,
+      "extracted_pages": 32,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q2_2024",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q2_2024.pdf",
+      "pdf_pages": 33,
+      "extracted_pages": 33,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q4_2024",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q4_2024.pdf",
+      "pdf_pages": 36,
+      "extracted_pages": 36,
+      "page_coverage": 1.0,
+      "rules_passed": 1,
+      "rules_total": 1,
+      "rule_details": [
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "1,400 (Cổ đông mẹ 61) + 0 (NCI 62) = 1,400\n  Thực tế LNST Mã 60 = 1,500"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2025",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q1_2025.pdf",
+      "pdf_pages": 34,
+      "extracted_pages": 34,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q2_2025",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q2_2025.pdf",
+      "pdf_pages": 34,
+      "extracted_pages": 34,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 5,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": false,
+          "desc": "Tài sản",
+          "body": "2,137,636,829 (Mã 100) + 2,103,191,893 (Mã 200) = 4,240,828,722\n  Thực tế Mã 270 = 588,581,423"
+        },
+        {
+          "rule": "BS_002",
+          "passed": false,
+          "desc": "Nguồn vốn",
+          "body": "1,390,676,647 (Mã 300) + 79,796,341 (Mã 400) = 1,470,472,988\n  Thực tế Mã 440 = 588,581,423"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 588,581,423 == Tổng nguồn vốn (440): 588,581,423"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "671,936,437 (Vay ngắn hạn 320) + 0 (Vay dài hạn 338) = 671,936,437"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 34,074,149 == Thuyết minh Tiền V.1: 34,074,149"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "Failed accounting rules: ['BS_001', 'BS_002']"
+      ]
+    }
+  ]
+}

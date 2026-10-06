@@ -1,0 +1,375 @@
+{
+  "ticker": "NVL",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "checkpoint": 3,
+  "evaluation_periods": [
+    "Q4_2022",
+    "Q1_2023",
+    "Q2_2023",
+    "Q3_2023",
+    "Q4_2023"
+  ],
+  "decision": "NEEDS_IMPROVEMENT",
+  "total_filings": 5,
+  "total_pdf_pages": 388,
+  "total_extracted_pages": 388,
+  "page_coverage": 1.0,
+  "rules_passed": 40,
+  "rules_total": 41,
+  "rule_pass_rate": 0.975609756097561,
+  "filings": [
+    {
+      "period": "Q4_2022",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\NVL\\NVL_raw\\NVL_Q4_2022.pdf",
+      "pdf_pages": 79,
+      "extracted_pages": 79,
+      "page_coverage": 1.0,
+      "rules_passed": 9,
+      "rules_total": 9,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": true,
+          "desc": "Tài sản",
+          "body": "198,276,179,843,700 (Mã 100) + 59,089,178,358,467 (Mã 200) = 257,365,358,202,167\n  Thực tế Mã 270 = 257,365,358,202,167"
+        },
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "212,435,663,936,292 (Mã 300) + 44,929,694,265,875 (Mã 400) = 257,365,358,202,167\n  Thực tế Mã 440 = 257,365,358,202,167"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 257,365,358,202,167 == Tổng nguồn vốn (440): 257,365,358,202,167"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "25,516,580,125,032 (Vay ngắn hạn 320) + 39,060,194,817,382 (Vay dài hạn 338) = 64,576,774,942,414"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "239,063,803,347 (Cổ đông mẹ 61) + 418,526,811 (NCI 62) = 239,482,330,158\n  Thực tế LNST Mã 60 = 239,482,330,158"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-3,262,056,483,324 (HĐKD 20) + -7,458,226,462,812 (HĐĐT 30) + 2,071,112,925,758 (HĐTC 40) = -8,649,170,020,378\n  Thực tế Mã 50 = -8,649,170,020,378"
+        },
+        {
+          "rule": "CF_002",
+          "passed": true,
+          "desc": "Tiền cuối kỳ",
+          "body": "17,249,156,145,556 (Đầu kỳ 60) + -8,649,170,020,378 (LCTT thuần 50) + -44,162,742 (FX 61) = 8,599,941,962,436\n  Thực tế Mã 70 = 8,599,941,962,436"
+        },
+        {
+          "rule": "XRECON_001",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & LCTT",
+          "body": "Tiền CĐKT Mã 110: 8,599,941,962,436 == Tiền cuối kỳ LCTT Mã 70: 8,599,941,962,436"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 8,599,941,962,436 == Thuyết minh Tiền V.1: 8,599,941,962,436"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2023",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\NVL\\NVL_raw\\NVL_Q1_2023.pdf",
+      "pdf_pages": 75,
+      "extracted_pages": 75,
+      "page_coverage": 1.0,
+      "rules_passed": 9,
+      "rules_total": 9,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": true,
+          "desc": "Tài sản",
+          "body": "197,806,114,574,434 (Mã 100) + 58,388,099,948,960 (Mã 200) = 256,194,214,523,394\n  Thực tế Mã 270 = 256,194,214,523,394"
+        },
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "211,786,752,376,697 (Mã 300) + 44,407,462,146,697 (Mã 400) = 256,194,214,523,394\n  Thực tế Mã 440 = 256,194,214,523,394"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 256,194,214,523,394 == Tổng nguồn vốn (440): 256,194,214,523,394"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "29,889,010,184,727 (Vay ngắn hạn 320) + 32,840,144,305,558 (Vay dài hạn 338) = 62,729,154,490,285"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "-377,221,180,946 (Cổ đông mẹ 61) + -33,047,052,522 (NCI 62) = -410,268,233,468\n  Thực tế LNST Mã 60 = -410,268,233,468"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-1,412,332,356,759 (HĐKD 20) + 345,617,739,659 (HĐĐT 30) + -2,169,683,147,843 (HĐTC 40) = -3,236,397,764,943\n  Thực tế Mã 50 = -3,236,397,764,943"
+        },
+        {
+          "rule": "CF_002",
+          "passed": true,
+          "desc": "Tiền cuối kỳ",
+          "body": "8,600,170,523,502 (Đầu kỳ 60) + -3,236,397,764,943 (LCTT thuần 50) + -745,740 (FX 61) = 5,363,772,012,819\n  Thực tế Mã 70 = 5,363,772,012,819"
+        },
+        {
+          "rule": "XRECON_001",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & LCTT",
+          "body": "Tiền CĐKT Mã 110: 5,363,772,012,819 == Tiền cuối kỳ LCTT Mã 70: 5,363,772,012,819"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 5,363,772,012,819 == Thuyết minh Tiền V.1: 5,363,772,012,819"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2023",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\NVL\\NVL_raw\\NVL_Q2_2023.pdf",
+      "pdf_pages": 76,
+      "extracted_pages": 76,
+      "page_coverage": 1.0,
+      "rules_passed": 8,
+      "rules_total": 9,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": false,
+          "desc": "Tài sản",
+          "body": "198,160,029,395,902 (Mã 100) + 0 (Mã 200) = 198,160,029,395,902\n  Thực tế Mã 270 = 257,245,598,369,904"
+        },
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "213,038,966,890,159 (Mã 300) + 44,206,631,479,745 (Mã 400) = 257,245,598,369,904\n  Thực tế Mã 440 = 257,245,598,369,904"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 257,245,598,369,904 == Tổng nguồn vốn (440): 257,245,598,369,904"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "24,281,623,593,450 (Vay ngắn hạn 320) + 37,297,377,597,162 (Vay dài hạn 338) = 61,579,001,190,612"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "-152,640,372,707 (Cổ đông mẹ 61) + -48,189,794,245 (NCI 62) = -200,830,166,952\n  Thực tế LNST Mã 60 = -200,830,166,952"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-1,669,269,135,068 (HĐKD 20) + 582,645,008,530 (HĐĐT 30) + -3,477,927,781,690 (HĐTC 40) = -4,564,551,908,228\n  Thực tế Mã 50 = -4,564,551,908,228"
+        },
+        {
+          "rule": "CF_002",
+          "passed": true,
+          "desc": "Tiền cuối kỳ",
+          "body": "8,600,170,523,502 (Đầu kỳ 60) + -4,564,551,908,228 (LCTT thuần 50) + 28,169 (FX 61) = 4,035,618,643,443\n  Thực tế Mã 70 = 4,035,618,643,443"
+        },
+        {
+          "rule": "XRECON_001",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & LCTT",
+          "body": "Tiền CĐKT Mã 110: 4,035,618,643,443 == Tiền cuối kỳ LCTT Mã 70: 4,035,618,643,443"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 4,035,618,643,443 == Thuyết minh Tiền V.1: 4,035,618,643,443"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "Failed accounting rules: ['BS_001']"
+      ]
+    },
+    {
+      "period": "Q3_2023",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\NVL\\NVL_raw\\NVL_Q3_2023.pdf",
+      "pdf_pages": 79,
+      "extracted_pages": 79,
+      "page_coverage": 1.0,
+      "rules_passed": 6,
+      "rules_total": 6,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": true,
+          "desc": "Tài sản",
+          "body": "199,429,637,838,952 (Mã 100) + 49,891,873,086,709 (Mã 200) = 249,321,510,925,661\n  Thực tế Mã 270 = 249,321,510,925,661"
+        },
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "205,462,075,638,229 (Mã 300) + 43,859,435,287,432 (Mã 400) = 249,321,510,925,661\n  Thực tế Mã 440 = 249,321,510,925,661"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 249,321,510,925,661 == Tổng nguồn vốn (440): 249,321,510,925,661"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "30,108,173,734,110 (Vay ngắn hạn 320) + 28,836,061,936,681 (Vay dài hạn 338) = 58,944,235,670,791"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "170,505,519,957 (Cổ đông mẹ 61) + -33,750,084,526 (NCI 62) = 136,755,435,431\n  Thực tế LNST Mã 60 = 136,755,435,431"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 3,434,802,946,356 == Thuyết minh Tiền V.1: 3,434,802,946,356"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2023",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\NVL\\NVL_raw\\NVL_Q4_2023.pdf",
+      "pdf_pages": 79,
+      "extracted_pages": 79,
+      "page_coverage": 1.0,
+      "rules_passed": 8,
+      "rules_total": 8,
+      "rule_details": [
+        {
+          "rule": "BS_001",
+          "passed": true,
+          "desc": "Tài sản",
+          "body": "191,577,252,376,491 (Mã 100) + 49,799,018,985,733 (Mã 200) = 241,376,271,362,224\n  Thực tế Mã 270 = 241,376,271,362,224"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 241,376,271,362,224 == Tổng nguồn vốn (440): 241,376,271,362,224"
+        },
+        {
+          "rule": "DEBT_001",
+          "passed": true,
+          "desc": "Nợ vay",
+          "body": "26,932,529,196,714 (Vay ngắn hạn 320) + 30,772,270,678,514 (Vay dài hạn 338) = 57,704,799,875,228"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "1,646,480,003,153 (Cổ đông mẹ 61) + -4,117,790,067 (NCI 62) = 1,642,362,213,086\n  Thực tế LNST Mã 60 = 1,642,362,213,086"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-3,181,992,233,925 (HĐKD 20) + 2,710,889,214,600 (HĐĐT 30) + -4,717,321,702,758 (HĐTC 40) = -5,188,424,722,083\n  Thực tế Mã 50 = -5,188,424,722,083"
+        },
+        {
+          "rule": "CF_002",
+          "passed": true,
+          "desc": "Tiền cuối kỳ",
+          "body": "8,600,170,523,502 (Đầu kỳ 60) + -5,188,424,722,083 (LCTT thuần 50) + 348,725,833 (FX 61) = 3,412,094,527,252\n  Thực tế Mã 70 = 3,412,094,527,252"
+        },
+        {
+          "rule": "XRECON_001",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & LCTT",
+          "body": "Tiền CĐKT Mã 110: 3,412,094,527,252 == Tiền cuối kỳ LCTT Mã 70: 3,412,094,527,252"
+        },
+        {
+          "rule": "XRECON_002",
+          "passed": true,
+          "desc": "Đối chiếu Tiền CĐKT & Thuyết minh",
+          "body": "Tiền CĐKT Mã 110: 3,412,094,527,252 == Thuyết minh Tiền V.1: 3,412,094,527,252"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    }
+  ]
+}

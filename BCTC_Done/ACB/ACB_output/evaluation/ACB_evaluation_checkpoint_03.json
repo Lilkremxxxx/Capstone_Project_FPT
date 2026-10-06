@@ -1,0 +1,207 @@
+{
+  "ticker": "ACB",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "checkpoint": 3,
+  "evaluation_periods": [
+    "Q3_2022",
+    "Q4_2022",
+    "Q1_2023",
+    "Q2_2023",
+    "Q3_2023"
+  ],
+  "decision": "PASSED_PRODUCTION_READY",
+  "total_filings": 5,
+  "total_pdf_pages": 150,
+  "total_extracted_pages": 150,
+  "page_coverage": 1.0,
+  "rules_passed": 15,
+  "rules_total": 15,
+  "rule_pass_rate": 1.0,
+  "filings": [
+    {
+      "period": "Q3_2022",
+      "pdf_path": "/home/zafkiel/Workspace/CapstoneProject_BCTC/Capstone_Project_FPT/BCTC_Theo_Ma/Lap_Nam/ACB/ACB_raw/ACB_Q3_2022.pdf",
+      "pdf_pages": 30,
+      "extracted_pages": 30,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "505,378,993 (Mã 300) + 55,734,731 (Mã 400) = 561,113,724\n  Thực tế Mã 440 = 561,113,724"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 561,113,724 == Tổng nguồn vốn (440): 561,113,724"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,474,760 (LNTT 50) - 866,236 (Thuế 51) - 21,532 (Thuế hoãn lại 52) = 3,586,992\n  Thực tế Mã 60 = 3,586,992"
+        }
+      ],
+      "kpis_found": {
+        "net_interest_income": true,
+        "pat": true,
+        "total_assets": true,
+        "customer_deposits": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2022",
+      "pdf_path": "/home/zafkiel/Workspace/CapstoneProject_BCTC/Capstone_Project_FPT/BCTC_Theo_Ma/Lap_Nam/ACB/ACB_raw/ACB_Q4_2022.pdf",
+      "pdf_pages": 30,
+      "extracted_pages": 30,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "549,436,522 (Mã 300) + 58,438,663 (Mã 400) = 607,875,185\n  Thực tế Mã 440 = 607,875,185"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 607,875,185 == Tổng nguồn vốn (440): 607,875,185"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "3,611,083 (LNTT 50) - 692,817 (Thuế 51) - 47,748 (Thuế hoãn lại 52) = 2,870,518\n  Thực tế Mã 60 = 2,870,518"
+        }
+      ],
+      "kpis_found": {
+        "net_interest_income": true,
+        "pat": true,
+        "total_assets": true,
+        "customer_deposits": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2023",
+      "pdf_path": "/home/zafkiel/Workspace/CapstoneProject_BCTC/Capstone_Project_FPT/BCTC_Theo_Ma/Lap_Nam/ACB/ACB_raw/ACB_Q1_2023.pdf",
+      "pdf_pages": 30,
+      "extracted_pages": 30,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "548,693,358 (Mã 300) + 62,530,165 (Mã 400) = 611,223,523\n  Thực tế Mã 440 = 611,223,523"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 611,223,523 == Tổng nguồn vốn (440): 611,223,523"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "5,156,497 (LNTT 50) - 1,109,352 (Thuế 51) + 87,884 (Thuế hoãn lại 52) = 4,135,029\n  Thực tế Mã 60 = 4,135,029"
+        }
+      ],
+      "kpis_found": {
+        "net_interest_income": true,
+        "pat": true,
+        "total_assets": true,
+        "customer_deposits": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2023",
+      "pdf_path": "/home/zafkiel/Workspace/CapstoneProject_BCTC/Capstone_Project_FPT/BCTC_Theo_Ma/Lap_Nam/ACB/ACB_raw/ACB_Q2_2023.pdf",
+      "pdf_pages": 30,
+      "extracted_pages": 30,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "568,025,987 (Mã 300) + 62,867,182 (Mã 400) = 630,893,169\n  Thực tế Mã 440 = 630,893,169"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 630,893,169 == Tổng nguồn vốn (440): 630,893,169"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,832,447 (LNTT 50) - 911,557 (Thuế 51) - 55,044 (Thuế hoãn lại 52) = 3,865,846\n  Thực tế Mã 60 = 3,865,846"
+        }
+      ],
+      "kpis_found": {
+        "net_interest_income": true,
+        "pat": true,
+        "total_assets": true,
+        "customer_deposits": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2023",
+      "pdf_path": "/home/zafkiel/Workspace/CapstoneProject_BCTC/Capstone_Project_FPT/BCTC_Theo_Ma/Lap_Nam/ACB/ACB_raw/ACB_Q3_2023.pdf",
+      "pdf_pages": 30,
+      "extracted_pages": 30,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "581,684,649 (Mã 300) + 66,825,289 (Mã 400) = 648,509,938\n  Thực tế Mã 440 = 648,509,938"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 648,509,938 == Tổng nguồn vốn (440): 648,509,938"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "5,035,481 (LNTT 50) - 996,856 (Thuế 51) - 1,046 (Thuế hoãn lại 52) = 4,037,579\n  Thực tế Mã 60 = 4,037,579"
+        }
+      ],
+      "kpis_found": {
+        "net_interest_income": true,
+        "pat": true,
+        "total_assets": true,
+        "customer_deposits": true
+      },
+      "status": "PASS",
+      "issues": []
+    }
+  ]
+}
