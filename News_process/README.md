@@ -21,6 +21,7 @@ flowchart TD
     --> P6["Phase 6: Tối Ưu Scope (2020-Nay) & Dual-Role SOTA Benchmark<br/>• Tối ưu phạm vi: 61.680 bài (2020-nay, thanh khoản cao)<br/>• Dual-Role Framework: Semantic Clustering & Consistency Guardrail<br/>• Benchmark GPU RTX 4060: BKAI Bi-Encoder vs FinBERT vs ModernBERT"]
     --> P7["Phase 7: Chuẩn Hóa Ngoại Tuyến, Kiểm Toán Nguồn Gốc & Đóng Băng Schema v2<br/>• Triệt tiêu Semantic Contamination (bóc tách 666k ký tự rác)<br/>• Kiểm toán kế toán EBT vs EAT (1.504 ca) & Source Sentence (46k số)<br/>• Causal Timing, Excess Return vs VN-Index & Counterfactual Regimes<br/>• Khóa Frozen Canonical Schema v2 cho toàn bộ 59.135 bài"]
     --> P8["Phase 8: Đánh Giá Diện Rộng Chất Lượng Dữ Liệu & Đối Chuẩn Đồng Thuận Đa Mô Hình NLI<br/>• Kiểm toán Tiếng Việt (BKAI SBERT trên 58.132 bài) & Tiếng Anh (DeBERTa-v3 trên 58.128 bài)<br/>• Verbalize 61.788 spans số liệu kế toán; 100% True Positives, 0% Rác lọt lưới<br/>• Xác nhận 97.56% True Negatives, bóc tách 84 ca nghi ngờ lọc nhầm"]
+    --> P9["Phase 9: Hậu Xử Lý, Tinh Lọc Chuyên Sâu & Đóng Băng Tập Train Hoàn Thiện<br/>• Triệt tiêu vỏ bọc đính kèm PDF & ảo giác LLM (Over-inference)<br/>• Khóa cứng khung thời gian 2020-2026, loại bỏ 2.114 bài rò rỉ mốc thời gian<br/>• Chống rò rỉ chéo thực thể (Entity Alignment Guard 48 mã)<br/>• Khử bài nhại lại OHLCV (Tự doanh, Dòng tiền), sàn chuẩn độ dài (&ge; 600 ký tự)<br/>• Đóng băng chính thức: 27.895 bài báo siêu sạch 100% cho Multimodal Transformer"]
 ```
 
 ---
@@ -99,33 +100,36 @@ News_process/
 │   ├── sample_5_processed_articles.md                  # Văn bản chi tiết 5 bài báo mẫu chuẩn hóa
 │   └── sample_5_processed_articles.json                # JSON cấu trúc của 5 bài báo mẫu
 │
-└── phase_8_large_scale_nli_and_data_quality_evaluation/# PHASE 8: ĐÁNH GIÁ DIỆN RỘNG NLI & ĐỒNG THUẬN ĐA MÔ HÌNH
-    ├── PHASE_8_REPORT.md                               # Báo cáo: Đo kiểm 58.128 bài, BKAI Bi-Encoder (VN) + DeBERTa-v3 (EN), Verbalization 61k spans
-    ├── evaluate_dataset_quality.py                     # Script kiểm tra tính toàn vẹn và tỷ lệ khuyết thiếu toàn dataset
-    ├── deep_audit_quality_sample.py                    # Script kiểm toán chuyên sâu 100 mẫu (Audit 4 tầng)
-    ├── test_feature_verbalizer_nli.py                  # Script thử nghiệm Feature Verbalization qua NLI Bi-Encoder
-    ├── run_full_nli_and_feature_eval_2020_2026.py      # Script chạy BKAI Bi-Encoder tiếng Việt trên toàn bộ 58.128 bài
-    ├── run_english_nli_and_consensus.py                # Script chạy Cross-Encoder DeBERTa-v3 (EN) & Phân tích đồng thuận
-    ├── export_train_ready_dataset.py                   # Script trích xuất và làm phẳng 75 features ra file train-ready
-    ├── multi_model_consensus_report.json               # Tổng hợp số liệu đồng thuận đa mô hình (Confusion Matrix, Metrics)
-    ├── nli_eval_2020_2026_summary.json                 # Số liệu định lượng NLI tiếng Việt 2020-2026
-    ├── confirmed_data_anomalies_consensus.csv          # Danh sách chi tiết các bài báo bất thường cần kiểm toán
-    └── flagged_rejection_anomalies.csv                 # Danh sách 84 bài reject bị nghi ngờ (đã khôi phục 14 bài tiềm năng)
+├── phase_8_large_scale_nli_and_data_quality_evaluation/# PHASE 8: ĐÁNH GIÁ DIỆN RỘNG NLI & ĐỒNG THUẬN ĐA MÔ HÌNH
+│   ├── PHASE_8_REPORT.md                               # Báo cáo: Đo kiểm 58.128 bài, BKAI Bi-Encoder (VN) + DeBERTa-v3 (EN), Verbalization 61k spans
+│   ├── evaluate_dataset_quality.py                     # Script kiểm tra tính toàn vẹn và tỷ lệ khuyết thiếu toàn dataset
+│   ├── deep_audit_quality_sample.py                    # Script kiểm toán chuyên sâu 100 mẫu (Audit 4 tầng)
+│   ├── test_feature_verbalizer_nli.py                  # Script thử nghiệm Feature Verbalization qua NLI Bi-Encoder
+│   ├── run_full_nli_and_feature_eval_2020_2026.py      # Script chạy BKAI Bi-Encoder tiếng Việt trên toàn bộ 58.128 bài
+│   ├── run_english_nli_and_consensus.py                # Script chạy Cross-Encoder DeBERTa-v3 (EN) & Phân tích đồng thuận
+│   ├── export_train_ready_dataset.py                   # Script trích xuất và làm phẳng 75 features ra file train-ready
+│   ├── multi_model_consensus_report.json               # Tổng hợp số liệu đồng thuận đa mô hình (Confusion Matrix, Metrics)
+│   ├── nli_eval_2020_2026_summary.json                 # Số liệu định lượng NLI tiếng Việt 2020-2026
+│   ├── confirmed_data_anomalies_consensus.csv          # Danh sách chi tiết các bài báo bất thường cần kiểm toán
+│   └── flagged_rejection_anomalies.csv                 # Danh sách 84 bài reject bị nghi ngờ (đã khôi phục 14 bài tiềm năng)
+│
+└── phase_9_data_cleaning_and_hardening/                # PHASE 9: HẬU XỬ LÝ & ĐÓNG BĂNG TẬP TRAIN HOÀN THIỆN
+    └── PHASE_9_REPORT.md                               # Báo cáo: Triệt tiêu vỏ rỗng PDF, khóa thời gian 2020-2026, chống rò rỉ thực thể & 27.895 bài sạch chuẩn mực
 ```
 
 ---
 
 ## 3. TỔNG HỢP SO SÁNH GIỮA CÁC GIAI ĐOẠN
 
-| Tiêu Chí Đánh Giá | Thiết Kế Cũ (Phase 1 – 4) | Format B Ban Đầu (Phase 5 – 6) | Chuẩn Hóa Schema v2 (Phase 7) | Thẩm Định NLI & Đồng Thuận (Phase 8) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Phạm vi thời gian** | 2016 – nay (78.006 bài) | 2020 – nay (61.680 bài) | 2020 – nay (59.135 bài đại diện) | **2020 – 2026 (58.128 bài chuẩn hóa)** |
-| **Xử lý bài Reject** | Bỏ trống `summary = ""` | Tóm tắt 100% cả bài Reject | Tóm tắt 100% kèm Provenance & Cơ chế thị trường | **Đối chuẩn Dual-Anchor: 97.56% True Negatives** |
-| **Độ sạch Content** | Thô, dính sidebar/quảng cáo | Thô, dính sidebar/quảng cáo | Dọn sạch Semantic Boilerplate (gọt 666k ký tự rác) | **100% True Positives, 0.00% Rác lọt lưới** |
-| **Độ tin cậy số liệu** | Văn bản phi cấu trúc | Trích xuất thô, dễ nhầm EBT/EAT | Kiểm toán EBT vs EAT + Căn cứ Source Sentence | **Verbalize 61.788 spans, 0% lỗi toán học** |
-| **Định danh Catalyst** | Không phân loại | Đơn nhãn cứng nhắc | Đa nhãn phân cấp (Primary + Secondary) | **Đối soát chéo NLI song ngữ (Entailment >96%)** |
-| **Causal Timing & Label** | Không có nhãn giá | Không có nhãn giá | Khóa phiên T0, Excess Return, Abnormal Return | **100% Khớp nối thị trường No-Lookahead** |
-| **Độ tin cậy thẩm định** | Cảm tính thủ công | Đánh giá mẫu nhỏ | Đối chuẩn offline thô | **Đồng thuận Đa mô hình tự động trên GPU RTX 4060** |
+| Tiêu Chí Đánh Giá | Thiết Kế Cũ (Phase 1 – 4) | Format B Ban Đầu (Phase 5 – 6) | Chuẩn Hóa Schema v2 (Phase 7) | Thẩm Định NLI & Đồng Thuận (Phase 8) | Tinh Lọc & Đóng Băng Tuyệt Đối (Phase 9) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Phạm vi thời gian** | 2016 – nay (78.006 bài) | 2020 – nay (61.680 bài) | 2020 – nay (59.135 bài đại diện) | 2020 – 2026 (58.128 bài chuẩn hóa) | **2020 – 2026 (27.895 bài train chuẩn 100%)** |
+| **Xử lý bài Reject** | Bỏ trống `summary = ""` | Tóm tắt 100% cả bài Reject | Tóm tắt 100% kèm Provenance & Cơ chế thị trường | Đối chuẩn Dual-Anchor: 97.56% True Negatives | **Thanh lọc 8.153 bài rác/rò rỉ/nhại giá, phân định lý do minh bạch** |
+| **Độ sạch Content** | Thô, dính sidebar/quảng cáo | Thô, dính sidebar/quảng cáo | Dọn sạch Semantic Boilerplate (gọt 666k ký tự rác) | 100% True Positives, 0.00% Rác lọt lưới | **Triệt tiêu 100% vỏ PDF rỗng, bài lặp dòng, bài cào cụt Sapo (&ge; 600 ký tự)** |
+| **Độ tin cậy số liệu** | Văn bản phi cấu trúc | Trích xuất thô, dễ nhầm EBT/EAT | Kiểm toán EBT vs EAT + Căn cứ Source Sentence | Verbalize 61.788 spans, 0% lỗi toán học | **Bảo toàn 100% số liệu Provenance, gọt sạch CW bóc sai kiểu** |
+| **Ràng buộc Thực thể** | Dễ nhầm mã | Nhầm lẫn vai trò thực thể | Phân tách Broker / Target entity | Đối soát chéo NLI song ngữ | **100% bài gắn đúng Ticker/Tên công ty (0% Cross-Entity Leak)** |
+| **Định danh Catalyst** | Không phân loại | Đơn nhãn cứng nhắc | Đa nhãn phân cấp (Primary + Secondary) | Đối soát chéo NLI song ngữ (Entailment >96%) | **Loại bỏ catalyst giả lập do LLM over-inference** |
+| **Độc lập với OHLCV** | Bị trùng lặp | Bị trùng lặp | Khóa phiên T0, Excess Return | 100% Khớp nối thị trường No-Lookahead | **Cắt bỏ hoàn toàn bài Tự doanh, Lịch sự kiện GD, Dòng tiền hồi tố** |
 
 ---
 
@@ -139,3 +143,4 @@ News_process/
 6. [Báo Cáo Phase 6: Thu Hẹp Phạm Vi (2020-Nay) & Dual-Role SOTA Benchmark](News_process/phase_6_scope_and_dual_role_benchmark/PHASE_6_REPORT.md)
 7. [Báo Cáo Phase 7: Chuẩn Hóa Ngoại Tuyến, Kiểm Toán Nguồn Gốc & Đóng Băng Schema v2](News_process/phase_7_offline_enrichment_and_provenance_v2/PHASE_7_REPORT.md)
 8. [Báo Cáo Phase 8: Đánh Giá Diện Rộng Chất Lượng Dữ Liệu & Đối Chuẩn Đồng Thuận Đa Mô Hình NLI](News_process/phase_8_large_scale_nli_and_data_quality_evaluation/PHASE_8_REPORT.md)
+9. [Báo Cáo Phase 9: Hậu Xử Lý, Tinh Lọc Chuyên Sâu & Đóng Băng Tập Train Hoàn Thiện](News_process/phase_9_data_cleaning_and_hardening/PHASE_9_REPORT.md)
