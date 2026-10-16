@@ -1,0 +1,64 @@
+{
+  "project": "AI Capstone Project - Vietnam Equities Machine Learning Dataset",
+  "description": "Danh mục 48 cổ phiếu nghiên cứu thực nghiệm chuẩn hóa (Point-in-time & Anti-Survivorship Bias)",
+  "total_symbols": 48,
+  "symbols_list": [
+    "ACB", "BID", "BVH", "CII", "CTG", "DCM", "DGC", "DPM", "DXG", "FPT",
+    "FRT", "GAS", "GMD", "HAG", "HAH", "HDB", "HPG", "HSG", "ITA", "KBC",
+    "KDH", "LPB", "MBB", "MSN", "MWG", "NKG", "NVL", "PDR", "PLX", "PNJ",
+    "POW", "PVD", "SAB", "SBT", "SHB", "SSI", "STB", "TCB", "VCB", "VCI",
+    "VHM", "VIB", "VIC", "VJC", "VND", "VNM", "VPB", "VRE"
+  ],
+  "categories": {
+    "banking": {
+      "name": "Ngân hàng",
+      "count": 12,
+      "symbols": ["VCB", "BID", "CTG", "TCB", "MBB", "ACB", "VPB", "HDB", "STB", "VIB", "SHB", "LPB"]
+    },
+    "real_estate": {
+      "name": "Bất động sản & Xây dựng",
+      "count": 7,
+      "symbols": ["VHM", "VIC", "VRE", "KDH", "PDR", "DXG", "KBC"]
+    },
+    "materials_steel": {
+      "name": "Thép & Vật liệu cơ bản",
+      "count": 3,
+      "symbols": ["HPG", "HSG", "NKG"]
+    },
+    "technology_retail": {
+      "name": "Công nghệ & Bán lẻ",
+      "count": 4,
+      "symbols": ["FPT", "MWG", "FRT", "PNJ"]
+    },
+    "consumer_goods": {
+      "name": "Hàng tiêu dùng & Thực phẩm",
+      "count": 3,
+      "symbols": ["VNM", "MSN", "SAB"]
+    },
+    "energy_oil_gas": {
+      "name": "Năng lượng & Dầu khí",
+      "count": 4,
+      "symbols": ["GAS", "PLX", "POW", "PVD"]
+    },
+    "chemicals_fertilizers": {
+      "name": "Hóa chất & Phân bón",
+      "count": 3,
+      "symbols": ["DGC", "DCM", "DPM"]
+    },
+    "logistics_transport": {
+      "name": "Vận tải biển & Hàng không",
+      "count": 3,
+      "symbols": ["GMD", "HAH", "VJC"]
+    },
+    "securities": {
+      "name": "Chứng khoán",
+      "count": 3,
+      "symbols": ["SSI", "VND", "VCI"]
+    },
+    "survivorship_distressed": {
+      "name": "Nhóm xử lý Survivorship Bias (Từng thuộc top vốn hóa/VN30, từng khủng hoảng/sa sút/bị loại)",
+      "count": 6,
+      "symbols": ["NVL", "HAG", "BVH", "SBT", "CII", "ITA"]
+    }
+  }
+}
