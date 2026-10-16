@@ -1,0 +1,705 @@
+{
+  "timestamp": "2026-10-16T15:50:13.216250",
+  "version": "V2.2",
+  "label_only_columns": [
+    "label_cluster_final_size",
+    "label_cluster_final_n_sources",
+    "label_cluster_final_size_useful",
+    "label_cluster_span_hours"
+  ],
+  "dataset_shapes": {
+    "canonical_before": {
+      "rows": 39397,
+      "cols": 93
+    },
+    "canonical_after": {
+      "rows": 39397,
+      "cols": 103
+    },
+    "train_ready_before": {
+      "rows": 20764,
+      "cols": 82
+    },
+    "train_ready_after": {
+      "rows": 20764,
+      "cols": 86
+    },
+    "context_news": {
+      "rows": 4070,
+      "cols": 87
+    },
+    "media_attention": {
+      "rows": 32444,
+      "cols": 21
+    }
+  },
+  "f2_publish_time": {
+    "canonical_precision": {
+      "second": 37909,
+      "hour": 1466,
+      "day": 22
+    },
+    "train_precision": {
+      "second": 19997,
+      "hour": 761,
+      "day": 6
+    },
+    "canonical_nat_count": 0,
+    "train_nat_count": 0
+  },
+  "f3_multi_ticker_digest": {
+    "canonical_digest_count": 1250,
+    "canonical_digest_with_snippet": 1207,
+    "canonical_digest_without_snippet": 43,
+    "train_ready_digest_count": 1069,
+    "train_ready_digest_with_snippet": 1057,
+    "train_ready_digest_without_snippet": 12,
+    "train_ready_dropped_count": 0
+  },
+  "f4_note": "Bỏ hoàn toàn phụ thuộc BCTC do BCTC bị lẫn đơn vị giữa các quý/mã (ví dụ KDH revenue_ty_vnd 0.70 là nghìn tỷ nhưng npat 154751 là triệu; HAG npat quý 370000). Dùng market_cap (VND) của ticker ở phiên OHLCV gần nhất <= ngày đăng: (a) feat_revenue_vnd < 0 hoặc > 10 x market_cap; (b) |feat_net_profit_vnd| hoặc |feat_pre_tax_profit_vnd| > 1 x market_cap. Giữ nguyên (c)(d)(e)(f).",
+  "f4_plausibility": {
+    "f4_note": "Bỏ hoàn toàn phụ thuộc BCTC do BCTC bị lẫn đơn vị giữa các quý/mã. Dùng market_cap OHLCV phiên gần nhất <= ngày đăng: (a) rev < 0 hoặc > 10x market_cap; (b) |net_profit| hoặc |pre_tax_profit| > 1x market_cap.",
+    "canonical_stats": {
+      "rule_a_revenue": 13,
+      "rule_b_net_profit": 3,
+      "rule_b_pre_tax_profit": 1,
+      "rule_b_combined": 4,
+      "rule_c_deal_value": 109,
+      "rule_d_shares_volume": 144,
+      "rule_e_ownership_pct": 0,
+      "rule_f_cash_dividend": 0,
+      "rule_f_stock_dividend": 0,
+      "total_articles_flagged": 269
+    },
+    "train_ready_stats": {
+      "rule_a_revenue": 13,
+      "rule_b_net_profit": 3,
+      "rule_b_pre_tax_profit": 1,
+      "rule_b_combined": 4,
+      "rule_c_deal_value": 107,
+      "rule_d_shares_volume": 143,
+      "rule_e_ownership_pct": 0,
+      "rule_f_cash_dividend": 0,
+      "rule_f_stock_dividend": 0,
+      "total_articles_flagged": 266
+    },
+    "canonical_by_ticker": {
+      "rule_a_revenue": {
+        "ITA": 5,
+        "NKG": 4,
+        "FRT": 3,
+        "KBC": 1
+      },
+      "rule_b_net_profit": {
+        "HAG": 1,
+        "HPG": 1,
+        "HSG": 1
+      },
+      "rule_b_pre_tax_profit": {
+        "GAS": 1
+      },
+      "rule_c_deal_value": {
+        "CII": 49,
+        "KBC": 16,
+        "DGC": 8,
+        "HPG": 8,
+        "POW": 7,
+        "HAG": 5,
+        "NVL": 3,
+        "VCI": 3,
+        "PDR": 2,
+        "VHM": 2,
+        "DXG": 1,
+        "GMD": 1,
+        "ITA": 1,
+        "SAB": 1,
+        "VIC": 1,
+        "VJC": 1
+      },
+      "rule_d_shares_volume": {
+        "DGC": 29,
+        "VIC": 13,
+        "VND": 13,
+        "MWG": 12,
+        "VNM": 12,
+        "SAB": 8,
+        "GMD": 7,
+        "PNJ": 7,
+        "VCI": 4,
+        "CII": 3,
+        "DXG": 3,
+        "SHB": 3,
+        "CTG": 2,
+        "DPM": 2,
+        "GAS": 2,
+        "HPG": 2,
+        "HSG": 2,
+        "MBB": 2,
+        "NVL": 2,
+        "PLX": 2,
+        "TCB": 2,
+        "VCB": 2,
+        "VIB": 2,
+        "ACB": 1,
+        "BID": 1,
+        "ITA": 1,
+        "LPB": 1,
+        "MSN": 1,
+        "PVD": 1,
+        "SSI": 1,
+        "VHM": 1
+      },
+      "rule_e_ownership_pct": {},
+      "rule_f_cash_dividend": {},
+      "rule_f_stock_dividend": {}
+    },
+    "train_ready_by_ticker": {
+      "rule_a_revenue": {
+        "ITA": 5,
+        "NKG": 4,
+        "FRT": 3,
+        "KBC": 1
+      },
+      "rule_b_net_profit": {
+        "HAG": 1,
+        "HPG": 1,
+        "HSG": 1
+      },
+      "rule_b_pre_tax_profit": {
+        "GAS": 1
+      },
+      "rule_c_deal_value": {
+        "CII": 48,
+        "KBC": 15,
+        "DGC": 8,
+        "HPG": 8,
+        "POW": 7,
+        "HAG": 5,
+        "NVL": 3,
+        "VCI": 3,
+        "PDR": 2,
+        "VHM": 2,
+        "DXG": 1,
+        "GMD": 1,
+        "ITA": 1,
+        "SAB": 1,
+        "VIC": 1,
+        "VJC": 1
+      },
+      "rule_d_shares_volume": {
+        "DGC": 29,
+        "VIC": 13,
+        "MWG": 12,
+        "VND": 12,
+        "VNM": 12,
+        "SAB": 8,
+        "GMD": 7,
+        "PNJ": 7,
+        "VCI": 4,
+        "CII": 3,
+        "DXG": 3,
+        "SHB": 3,
+        "CTG": 2,
+        "DPM": 2,
+        "GAS": 2,
+        "HPG": 2,
+        "HSG": 2,
+        "MBB": 2,
+        "NVL": 2,
+        "PLX": 2,
+        "TCB": 2,
+        "VCB": 2,
+        "VIB": 2,
+        "ACB": 1,
+        "BID": 1,
+        "ITA": 1,
+        "LPB": 1,
+        "MSN": 1,
+        "PVD": 1,
+        "SSI": 1,
+        "VHM": 1
+      },
+      "rule_e_ownership_pct": {},
+      "rule_f_cash_dividend": {},
+      "rule_f_stock_dividend": {}
+    },
+    "spot_check_verification": {
+      "article_27401_hpg_caught": true,
+      "article_27401_flags": "rule_b_net_profit",
+      "article_68183_vic_caught": false,
+      "article_68183_flags": "",
+      "article_68183_note": "market_cap VIC trong OHLCV tại 2026-09-23 là 1.83 triệu tỷ VND > LNST 203.75 nghìn tỷ nên không vượt ngưỡng 1x market_cap",
+      "spot_checks_5_articles": [
+        {
+          "article_id": 68588,
+          "ticker": "VIC",
+          "title": "Vingroup thanh toán hơn 4.100 tỷ đồng gốc, lãi trái phiếu",
+          "feat_sanity_flags": "",
+          "audit_note": "VIC trích nhầm thanh toán trái phiếu thành LNST 35 nghìn tỷ (không vượt 1x market_cap)"
+        },
+        {
+          "article_id": 21859,
+          "ticker": "HAG",
+          "title": "HAG muốn xây dựng vùng trồng cà phê 20,000 ha, IPO công ty con HGI trong năm 2026",
+          "feat_sanity_flags": "",
+          "audit_note": "HAG kế hoạch doanh thu hợp lý so với market_cap (không bị false positive như khi dùng BCTC)"
+        },
+        {
+          "article_id": 27346,
+          "ticker": "HPG",
+          "title": "Hòa Phát (HPG) chi hơn 3.800 tỷ đồng chia cổ tức năm 2025",
+          "feat_sanity_flags": "rule_d_shares_volume",
+          "audit_note": "HPG khối lượng cổ phiếu vượt quá shares_outstanding"
+        },
+        {
+          "article_id": 11322,
+          "ticker": "DGC",
+          "title": "Sự kiện chứng khoán đáng chú ý ngày 24/5",
+          "feat_sanity_flags": "rule_d_shares_volume",
+          "audit_note": "DGC bài điểm tin trích nhầm khối lượng cổ phiếu DXG"
+        },
+        {
+          "article_id": 31780,
+          "ticker": "ITA",
+          "title": "Tân Tạo (ITA) hậu kiểm toán: Lỗ năm 2022 tăng 46%, lợi nhuận 2021 “bốc hơi” hàng trăm tỷ thành lỗ",
+          "feat_sanity_flags": "rule_a_revenue",
+          "audit_note": "ITA doanh thu âm (-1.54 nghìn tỷ) bị bắt bởi rule_a_revenue"
+        }
+      ]
+    }
+  },
+  "f5_train_ready_dropped_columns": [
+    "updated_at",
+    "worker_id",
+    "model_used",
+    "raw_llm_json",
+    "audit_reasoning",
+    "status"
+  ],
+  "f6_catalyst_group": {
+    "threshold": 100,
+    "mapping": {
+      "administrative": "administrative",
+      "business_partnership": "business_partnership",
+      "csr_charity": "other_event",
+      "debt_issuance": "debt_issuance",
+      "debt_redemption": "debt_redemption",
+      "dividend_issuance": "dividend_issuance",
+      "earnings_release": "earnings_release",
+      "equity_issuance": "other_event",
+      "legal_penalty": "legal_penalty",
+      "m_and_a": "m_and_a",
+      "macro_industry": "macro_industry",
+      "management_change": "management_change",
+      "market_wrap": "market_wrap",
+      "operational_expansion": "operational_expansion",
+      "other": "other_event",
+      "ownership_change": "ownership_change",
+      "pr_marketing": "other_event"
+    },
+    "major_classes_count": 13,
+    "minor_classes_grouped_to_other_event": [
+      "csr_charity",
+      "equity_issuance",
+      "other",
+      "pr_marketing"
+    ],
+    "train_ready_distribution": {
+      "earnings_release": 6509,
+      "ownership_change": 4110,
+      "operational_expansion": 3844,
+      "dividend_issuance": 1794,
+      "debt_issuance": 857,
+      "business_partnership": 668,
+      "management_change": 655,
+      "legal_penalty": 593,
+      "m_and_a": 561,
+      "debt_redemption": 481,
+      "macro_industry": 344,
+      "market_wrap": 140,
+      "administrative": 119,
+      "other_event": 89
+    },
+    "canonical_distribution": {
+      "earnings_release": 7312,
+      "operational_expansion": 6349,
+      "market_wrap": 5173,
+      "ownership_change": 4673,
+      "macro_industry": 3824,
+      "other_event": 3186,
+      "dividend_issuance": 1979,
+      "administrative": 1648,
+      "business_partnership": 1240,
+      "debt_issuance": 1012,
+      "legal_penalty": 881,
+      "management_change": 852,
+      "m_and_a": 706,
+      "debt_redemption": 562
+    }
+  },
+  "f7_media_attention_labels": {
+    "columns": [
+      "label_cluster_final_size",
+      "label_cluster_final_n_sources",
+      "label_cluster_final_size_useful",
+      "label_cluster_span_hours"
+    ],
+    "clusters_count": 34474,
+    "size_violations_count": 0,
+    "last_article_cluster_size_mismatches_count": 1,
+    "mismatch_samples": [
+      {
+        "cluster_id_causal": "LPB_causal_20241210_420",
+        "cluster_size_causal": 1,
+        "label_cluster_final_size": 2
+      }
+    ]
+  },
+  "f8_context_news": {
+    "context_news_rows": 4070,
+    "context_type_distribution": {
+      "sector_macro": 2865,
+      "counterparty": 1205
+    },
+    "yearly_distribution": {
+      "2020": 294,
+      "2021": 388,
+      "2022": 525,
+      "2023": 602,
+      "2024": 766,
+      "2025": 806,
+      "2026": 689
+    },
+    "tickers_with_context_news": 48,
+    "ohlcv_coverage": {
+      "total_ohlcv_sessions": 81168,
+      "company_news_sessions": 13432,
+      "company_news_rate": 0.1655,
+      "combined_news_sessions": 16039,
+      "combined_news_rate": 0.1976,
+      "sessions_gained": 2607,
+      "gain_rate": 0.0321,
+      "top_gainers_by_ticker": {
+        "VND": 0.2531,
+        "SSI": 0.149,
+        "ACB": 0.1153,
+        "BID": 0.0656,
+        "HPG": 0.0491
+      }
+    }
+  },
+  "final_checks": {
+    "canonical_article_id_unique": true,
+    "train_ready_article_id_unique": true,
+    "context_news_article_id_unique": true,
+    "train_ready_is_subset_canonical": true,
+    "context_news_is_subset_canonical": true,
+    "nat_publish_time_canonical": 0,
+    "nat_publish_time_train": 0,
+    "nat_publish_time_context": 0
+  },
+  "relabel_rules": {
+    "timestamp": "2026-10-16T15:50:19.822676",
+    "version": "round_2_supervisor_feedback",
+    "rules_applied": [
+      "rule_2",
+      "rule_3",
+      "rule_4",
+      "rule_5"
+    ],
+    "rules_excluded": {
+      "rule_1_plan_vs_actual": "Precision chỉ 30.0% (3/10) trong audit; nguy cơ phá hỏng nhãn BCTC thực tế của ~2.600 bài do từ ngữ kế hoạch trong ngữ cảnh.",
+      "rule_6_vnd_collision": "Precision 0.0% (0/5) trong audit; 5/5 bài đều là tin cổ phiếu VNDirect thật."
+    },
+    "canonical_stats": {
+      "rule_2": 489,
+      "rule_3": 126,
+      "rule_4": 105,
+      "rule_5": 38,
+      "total_fixed": 758
+    },
+    "train_ready_stats": {
+      "rule_2": 431,
+      "rule_3": 126,
+      "rule_4": 101,
+      "rule_5": 34,
+      "total_fixed": 692
+    },
+    "context_stats": {
+      "rule_2": 19,
+      "rule_3": 0,
+      "rule_4": 4,
+      "rule_5": 2,
+      "total_fixed": 25
+    },
+    "catalyst_group_update": {
+      "threshold": 100,
+      "mapping": {
+        "administrative": "administrative",
+        "business_partnership": "business_partnership",
+        "csr_charity": "other_event",
+        "debt_issuance": "debt_issuance",
+        "debt_redemption": "debt_redemption",
+        "dividend_issuance": "dividend_issuance",
+        "earnings_release": "earnings_release",
+        "equity_issuance": "equity_issuance",
+        "legal_penalty": "legal_penalty",
+        "m_and_a": "m_and_a",
+        "macro_industry": "macro_industry",
+        "management_change": "management_change",
+        "market_wrap": "market_wrap",
+        "operational_expansion": "operational_expansion",
+        "other": "other",
+        "ownership_change": "ownership_change",
+        "pr_marketing": "other_event"
+      },
+      "major_classes_count": 15,
+      "minor_classes_grouped_to_other_event": [
+        "csr_charity",
+        "pr_marketing"
+      ],
+      "train_ready_distribution": {
+        "earnings_release": 6509,
+        "ownership_change": 3882,
+        "operational_expansion": 3681,
+        "dividend_issuance": 1794,
+        "debt_issuance": 783,
+        "business_partnership": 668,
+        "management_change": 655,
+        "legal_penalty": 593,
+        "m_and_a": 561,
+        "debt_redemption": 481,
+        "equity_issuance": 437,
+        "macro_industry": 344,
+        "market_wrap": 140,
+        "administrative": 119,
+        "other": 117
+      },
+      "canonical_distribution": {
+        "earnings_release": 7312,
+        "operational_expansion": 6158,
+        "market_wrap": 5173,
+        "ownership_change": 4417,
+        "macro_industry": 3824,
+        "other": 3210,
+        "dividend_issuance": 1979,
+        "administrative": 1648,
+        "business_partnership": 1240,
+        "debt_issuance": 932,
+        "legal_penalty": 881,
+        "management_change": 852,
+        "m_and_a": 706,
+        "debt_redemption": 562,
+        "equity_issuance": 495,
+        "other_event": 8
+      }
+    },
+    "sample_file": "/home/zafkiel/Workspace/CapstoneProject/News/v2/data_v2_2/label_fix_sample.csv"
+  },
+  "label_fixes": {
+    "timestamp": "2026-10-16T15:50:19.822676",
+    "version": "round_2_supervisor_feedback",
+    "rules_applied": [
+      "rule_2",
+      "rule_3",
+      "rule_4",
+      "rule_5"
+    ],
+    "rules_excluded": {
+      "rule_1_plan_vs_actual": "Precision chỉ 30.0% (3/10) trong audit; nguy cơ phá hỏng nhãn BCTC thực tế của ~2.600 bài do từ ngữ kế hoạch trong ngữ cảnh.",
+      "rule_6_vnd_collision": "Precision 0.0% (0/5) trong audit; 5/5 bài đều là tin cổ phiếu VNDirect thật."
+    },
+    "canonical_stats": {
+      "rule_2": 489,
+      "rule_3": 126,
+      "rule_4": 105,
+      "rule_5": 38,
+      "total_fixed": 758
+    },
+    "train_ready_stats": {
+      "rule_2": 431,
+      "rule_3": 126,
+      "rule_4": 101,
+      "rule_5": 34,
+      "total_fixed": 692
+    },
+    "context_stats": {
+      "rule_2": 19,
+      "rule_3": 0,
+      "rule_4": 4,
+      "rule_5": 2,
+      "total_fixed": 25
+    },
+    "catalyst_group_update": {
+      "threshold": 100,
+      "mapping": {
+        "administrative": "administrative",
+        "business_partnership": "business_partnership",
+        "csr_charity": "other_event",
+        "debt_issuance": "debt_issuance",
+        "debt_redemption": "debt_redemption",
+        "dividend_issuance": "dividend_issuance",
+        "earnings_release": "earnings_release",
+        "equity_issuance": "equity_issuance",
+        "legal_penalty": "legal_penalty",
+        "m_and_a": "m_and_a",
+        "macro_industry": "macro_industry",
+        "management_change": "management_change",
+        "market_wrap": "market_wrap",
+        "operational_expansion": "operational_expansion",
+        "other": "other",
+        "ownership_change": "ownership_change",
+        "pr_marketing": "other_event"
+      },
+      "major_classes_count": 15,
+      "minor_classes_grouped_to_other_event": [
+        "csr_charity",
+        "pr_marketing"
+      ],
+      "train_ready_distribution": {
+        "earnings_release": 6509,
+        "ownership_change": 3882,
+        "operational_expansion": 3681,
+        "dividend_issuance": 1794,
+        "debt_issuance": 783,
+        "business_partnership": 668,
+        "management_change": 655,
+        "legal_penalty": 593,
+        "m_and_a": 561,
+        "debt_redemption": 481,
+        "equity_issuance": 437,
+        "macro_industry": 344,
+        "market_wrap": 140,
+        "administrative": 119,
+        "other": 117
+      },
+      "canonical_distribution": {
+        "earnings_release": 7312,
+        "operational_expansion": 6158,
+        "market_wrap": 5173,
+        "ownership_change": 4417,
+        "macro_industry": 3824,
+        "other": 3210,
+        "dividend_issuance": 1979,
+        "administrative": 1648,
+        "business_partnership": 1240,
+        "debt_issuance": 932,
+        "legal_penalty": 881,
+        "management_change": 852,
+        "m_and_a": 706,
+        "debt_redemption": 562,
+        "equity_issuance": 495,
+        "other_event": 8
+      }
+    },
+    "sample_file": "/home/zafkiel/Workspace/CapstoneProject/News/v2/data_v2_2/label_fix_sample.csv"
+  },
+  "adjudication": {
+    "timestamp": "2026-10-16T19:03:32.852658",
+    "candidates_count": 5073,
+    "candidates_covered": 5073,
+    "missing_article_ids": [],
+    "duplicates_count": 0,
+    "conflicts_count": 0,
+    "distribution_adj_source_candidates": {
+      "revenue": {
+        "v2": 2532,
+        "none": 1543,
+        "both": 482,
+        "v1": 308,
+        "model": 208
+      },
+      "net_profit": {
+        "v2": 2306,
+        "none": 1748,
+        "both": 519,
+        "v1": 290,
+        "model": 210
+      },
+      "pre_tax_profit": {
+        "none": 4102,
+        "v2": 600,
+        "both": 244,
+        "model": 80,
+        "v1": 47
+      },
+      "yoy_growth": {
+        "v2": 1763,
+        "none": 1721,
+        "both": 1041,
+        "v1": 292,
+        "model": 256
+      }
+    },
+    "distribution_adj_source_canonical": {
+      "revenue": {
+        "not_adjudicated": 34324,
+        "v2": 2532,
+        "none": 1543,
+        "both": 482,
+        "v1": 308,
+        "model": 208
+      },
+      "net_profit": {
+        "not_adjudicated": 34324,
+        "v2": 2306,
+        "none": 1748,
+        "both": 519,
+        "v1": 290,
+        "model": 210
+      },
+      "pre_tax_profit": {
+        "not_adjudicated": 34324,
+        "none": 4102,
+        "v2": 600,
+        "both": 244,
+        "model": 80,
+        "v1": 47
+      },
+      "yoy_growth": {
+        "not_adjudicated": 34324,
+        "v2": 1763,
+        "none": 1721,
+        "both": 1041,
+        "v1": 292,
+        "model": 256
+      }
+    },
+    "f4_plausibility_adj": {
+      "rule_a_revenue": 9,
+      "rule_b_net_profit": 0,
+      "rule_b_pre_tax_profit": 0,
+      "total_articles_flagged": 9
+    },
+    "changes_vs_v2_2": {
+      "total_articles_changed": 1691,
+      "articles_with_nonzero_to_zero": 973,
+      "articles_with_zero_to_nonzero": 385,
+      "total_nonzero_to_zero_fields": 1926,
+      "total_zero_to_nonzero_fields": 716,
+      "field_level": {
+        "revenue": {
+          "changed_count": 1106,
+          "nonzero_to_zero": 601,
+          "zero_to_nonzero": 217
+        },
+        "net_profit": {
+          "changed_count": 1052,
+          "nonzero_to_zero": 542,
+          "zero_to_nonzero": 195
+        },
+        "pre_tax_profit": {
+          "changed_count": 313,
+          "nonzero_to_zero": 187,
+          "zero_to_nonzero": 71
+        },
+        "yoy_growth": {
+          "changed_count": 1152,
+          "nonzero_to_zero": 596,
+          "zero_to_nonzero": 233
+        }
+      }
+    },
+    "note": "feat_*_adj are INPUT columns, not label-only."
+  }
+}
