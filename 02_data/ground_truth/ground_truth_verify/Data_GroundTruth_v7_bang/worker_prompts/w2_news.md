@@ -1,0 +1,8 @@
+Your files: scripts/v7_feat_news.py, tests/test_v7_news.py, data/work/feat_news.parquet, reports/_log_v7_news.md.
+RESUME: another worker started this task and stopped midway. scripts/v7_feat_news.py already contains part of the work (hist_record_*, hist_story_* and the new precedent phrase). Read the whole file first, keep what is correct, finish what is missing. data/work/feat_news.parquet is OLDER than the code, so the truncation test currently fails: regenerate it.
+Phrase fixes: (a) precedent facts must read like "11/27 lần trước có tin Kết quả kinh doanh, cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 31/10/2024: +0,6 điểm %)" (it is the share of past events where the stock BEAT THE MARKET, never "vượt kỳ vọng"); medians of excess are in "điểm %". (b) figure facts like "Lợi nhuận sau thuế ghi nhận 5.251 tỷ đồng" must say which article date: "Tin ngày 31/10/2024: LNST 5.251 tỷ đồng" (period unknown -> do not invent one).
+HISTORY (new facts, prefix hist_):
+1. Media record: "Số tin trong 5 phiên cao nhất kể từ mm/yyyy" (monotonic stack on the daily company-news count series).
+2. Story persistence: the same catalyst type appearing in >= 3 different sessions in the last 60 sessions ("Chủ đề thay đổi sở hữu xuất hiện ở 5 phiên trong 3 tháng").
+3. Tone trend: share of negative (growth_direction_fixed == negative; legal_penalty with not_applicable counts as negative) company news over the last 20 and 60 sessions vs the ticker's own past (expanding_z on the daily series).
+4. Last time: date and sessions since the most recent legal_penalty / management_change / debt-related news before the current window ("Lần gần nhất có tin pháp lý: 09/2022").

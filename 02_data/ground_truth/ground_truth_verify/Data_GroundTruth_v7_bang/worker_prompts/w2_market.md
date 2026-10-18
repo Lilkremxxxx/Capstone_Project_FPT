@@ -1,0 +1,7 @@
+Your files: scripts/v7_feat_market.py, tests/test_v7_market.py, data/work/feat_market.parquet, reports/_log_v7_market.md.
+ALREADY DONE by the orchestrator (keep it): the salience leak is fixed (the sector table had one row per report and duplicated daily rows; compute() now keeps one row per stock and asserts no duplication); the truncation test runs on 30 samples and passes.
+Phrase fixes: capitalised phrases ("Chỉ số DXY giảm 4,6% trong 20 phiên", "Tỷ giá USD/VND tăng 2,1% trong 20 phiên"); ownership change in "điểm %"; when VN-Index is within 1% of its 252-session peak say "VN-Index đang ở vùng đỉnh 1 năm" instead of "cách đỉnh 0,0%".
+HISTORY (new facts, prefix metrics with hist_):
+1. Market regime memory: detect past VN-Index episodes since 2020 (drawdown from 252-session peak <= -15%; 20-session return <= -10% or >= +10%) and FX shocks (USD/VND 20-session move with expanding_z >= 2). When the CURRENT market is in a similar state, add "Lần gần nhất VN-Index giảm sâu tương tự là mm/yyyy" and how THIS ticker did vs the market during that past episode (its cumulative excess vs the cross-sectional median over the episode window, only if that window ended before t).
+2. Crisis behaviour: the ticker's median excess during past market drawdown windows known at t ("Trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm ít hơn thị trường").
+3. Policy-rate cycle: sessions since the last policy_rate_refi change and its direction, from macro_daily (state the data gap if the series is empty).

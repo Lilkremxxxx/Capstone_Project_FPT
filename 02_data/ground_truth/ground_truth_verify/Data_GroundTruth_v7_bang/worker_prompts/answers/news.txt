@@ -1,0 +1,16 @@
+root agent idle; waiting up to 30m0s for 1 background task(s)
+I will wait for the pytest execution to finish.
+I am waiting for the background test execution to finish.
+I will wait for the final test execution to complete.
+I will wait for the background test execution to complete.
+Result: Completed Wave 2 for module `news` with 4 historical facts, updated precedent & figure phrases, deterministic truncation test, and updated log.
+
+Files changed:
+- [scripts/v7_feat_news.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/scripts/v7_feat_news.py): Implemented 4 `hist_*` features/facts, standardized datetime types to `datetime64[ns]`, updated precedent phrase ("vượt thị trường", "điểm %"), and added figure fact article date prefix.
+- [tests/test_v7_news.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/tests/test_v7_news.py): Upgraded to `test_truncation_30_samples` using `default_rng(0)` asserting values, phrases, and salience; updated precedent and Rule 3 number checks.
+- `data/work/feat_news.parquet`: Regenerated 79,676 rows x 29 columns with 71,496 samples (89.7%) having $\ge 1$ explanation fact.
+- [reports/_log_v7_news.md](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/reports/_log_v7_news.md): Appended section `## 7. Đợt 2` covering changes, split distributions, and 3 audit samples (`VIC_20250312`, `ACB_20230731`, `ACB_20250114`).
+
+Tests:
+- `PYTHONPATH=scripts pytest -v tests/test_v7_news.py`: 8 passed in 75.40s (100% pass rate, zero lookahead).
+exit=0

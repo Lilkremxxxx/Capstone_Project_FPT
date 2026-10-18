@@ -1,0 +1,24 @@
+root agent idle; waiting up to 30m0s for 2 background task(s)
+I have launched `pytest tests/test_v7_bctc.py` and am waiting for the test execution to complete.
+Waiting for test execution to complete.
+Waiting for the test to complete.
+Waiting for task to complete.
+I will wait for the test task to complete.
+Waiting for task 20 to complete.
+Waiting for profiling to complete.
+Waiting for tests to finish.
+Waiting for test completion.
+Waiting for test completion.
+Waiting for tests to finish.
+Result: Completed Wave 2 for BCTC module with historical facts (records, turning points, YoY range, reaction precedents with beats/count, recent reaction, and median reaction), phrase fixes ("điểm %", capitalized, salience >= 0.5 filter), pure vectorized execution, deterministic 30-sample truncation test, and log updated with "## Đợt 2".
+
+Files changed:
+- [scripts/v7_feat_bctc.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/scripts/v7_feat_bctc.py): implemented `hist_*` facts, phrase fixes ("điểm %"), trivial fact filter, and vectorized caching execution.
+- [tests/test_v7_bctc.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/tests/test_v7_bctc.py): updated allowed metrics for `hist_reaction_median` and optimized roundtrip test.
+- [data/work/bctc_filings_v7.parquet](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/data/work/bctc_filings_v7.parquet): regenerated 4,655 filing metric rows.
+- [data/work/feat_bctc.parquet](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/data/work/feat_bctc.parquet): regenerated 79,676 sample rows with updated facts and features.
+- [reports/_log_v7_bctc.md](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/reports/_log_v7_bctc.md): appended section "## Đợt 2" documenting changes, counts (519,090 facts), and 3 examples including `VIC_20250312`.
+
+Tests:
+- `pytest tests/test_v7_bctc.py`: 6 passed in 20.34s, including deterministic truncation test on 30 samples (`default_rng(0)`) verifying exact values, phrases, and salience.
+exit=0

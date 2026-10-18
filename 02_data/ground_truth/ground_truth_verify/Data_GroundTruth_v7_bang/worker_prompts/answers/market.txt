@@ -1,0 +1,17 @@
+root agent idle; waiting up to 30m0s for 1 background task(s)
+I will wait for the test run to finish.
+I have launched the test suite and will wait for it to finish.
+I have launched the truncation test on 30 samples and will wait for it to complete.
+I have launched the pytest suite on the updated module and will wait for it to complete.
+I have started the final test run and will wait for it to complete.
+Result: Completed Wave 2 for `market` module: implemented capitalized phrases, "điểm %" ownership wording, 1-year peak wording, and 3 history facts/features (`hist_regime_memory`, `hist_crisis_behavior`, `hist_policy_sessions`). Regenerated [feat_market.parquet](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/data/work/feat_market.parquet) and appended section `## Đợt 2` to [_log_v7_market.md](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/reports/_log_v7_market.md).
+
+Files changed:
+- [v7_feat_market.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/scripts/v7_feat_market.py#L90-L245): added past episode memory and cumulative excess calculation, phrase capitalization, "điểm %" wording, 1-year peak condition, and 4 `f_market_hist_*` numeric features.
+- [test_v7_market.py](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/tests/test_v7_market.py#L52-L175): expanded contract to 29 features, validated capitalization and history periods, added VIC_20250312 checks, and confirmed 30-sample deterministic truncation test.
+- [feat_market.parquet](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/data/work/feat_market.parquet): recomputed 79,676 rows x 31 columns.
+- [_log_v7_market.md](file:///home/zafkiel/Workspace/CapstoneProject/GroundTruth/reports/_log_v7_market.md#L58-L125): appended section `## Đợt 2` with change summary, coverage statistics (97.28% coverage, 357,219 total facts), and 3 examples (VIC_20250312, ACB_20231031, VNM_20221025).
+
+Tests:
+- `pytest tests/test_v7_market.py`: 7 passed in 78.39s (including 30-sample deterministic truncation test with `default_rng(0)`).
+exit=0
