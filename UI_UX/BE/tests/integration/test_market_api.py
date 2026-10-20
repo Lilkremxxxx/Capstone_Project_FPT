@@ -30,6 +30,13 @@ async def test_overview_and_detail(people) -> None:
     r = await client.get("/api/v1/market/ohlcv/XXX")
     assert r.status_code == 404
 
+    flow = (await client.get("/api/v1/market/foreign-flow?weeks=8")).json()
+    assert len(flow) == 8 and flow[0]["week"] < flow[-1]["week"]
+    assert (await client.get("/api/v1/market/events?limit=3")).json()[0]["name"]
+    news = (await client.get("/api/v1/market/stocks/FPT")).json()["archive"][0]
+    sim = (await client.get(f"/api/v1/market/news/{news['id']}/similar?limit=3")).json()
+    assert len(sim) == 3 and sim[0]["similarity"] >= sim[-1]["similarity"] and all(s["id"] != news["id"] for s in sim)
+
     r = await client.patch("/api/v1/users/me/preferences", json={"watchlist": ["fpt", "XXX"]})
     assert r.status_code == 422
     r = await client.patch("/api/v1/users/me/preferences", json={"watchlist": ["fpt", "hpg"]})

@@ -79,6 +79,7 @@ export type StockDetail = {
   features: Record<string, number | string | null> | null;
   annual: Record<string, number | string | null>[];
   news: (NewsItem & { context: string | null; is_useful: boolean | null })[];
+  archive: (NewsItem & { id: number })[];
   esg: Record<string, number | string | null> | null;
 };
 
@@ -104,3 +105,12 @@ export const useOhlcv = (symbol: string, interval: Interval) =>
   });
 export const useStock = (symbol: string) =>
   useQuery({ queryKey: ["market", "stock", symbol], queryFn: () => marketApi.stock(symbol), staleTime: 60_000 });
+
+export type FlowWeek = { week: string; net: number; buy: number; sell: number };
+export type MacroEvent = { date: string; type: string; name: string; value: number | null; change_pct: number | null };
+export type SimilarNews = NewsItem & { id: number; similarity: number };
+export const useForeignFlow = (weeks = 16) =>
+  useQuery({ queryKey: ["market", "flow", weeks], queryFn: () => apiRequest<FlowWeek[]>(`/market/foreign-flow?weeks=${weeks}`), staleTime: 600_000 });
+export const useMacroEvents = (limit = 8) =>
+  useQuery({ queryKey: ["market", "events", limit], queryFn: () => apiRequest<MacroEvent[]>(`/market/events?limit=${limit}`), staleTime: 600_000 });
+export const fetchSimilar = (id: number) => apiRequest<SimilarNews[]>(`/market/news/${id}/similar?limit=4`);

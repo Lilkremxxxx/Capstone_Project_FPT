@@ -37,3 +37,22 @@ async def ohlcv(
 @router.get("/stocks/{symbol}")
 async def stock_detail(symbol: str, fincap: AsyncConnection = Depends(get_fincap)) -> dict:
     return await service.stock_detail(fincap, symbol)
+
+
+@router.get("/foreign-flow")
+async def foreign_flow(
+    weeks: int = Query(default=16, ge=2, le=104), fincap: AsyncConnection = Depends(get_fincap)
+) -> list:
+    return await service.foreign_flow(fincap, weeks)
+
+
+@router.get("/events")
+async def events(limit: int = Query(default=12, ge=1, le=100), fincap: AsyncConnection = Depends(get_fincap)) -> list:
+    return await service.macro_events(fincap, limit)
+
+
+@router.get("/news/{article_id}/similar")
+async def similar_news(
+    article_id: int, limit: int = Query(default=5, ge=1, le=20), fincap: AsyncConnection = Depends(get_fincap)
+) -> list:
+    return await service.similar_news(fincap, article_id, limit)

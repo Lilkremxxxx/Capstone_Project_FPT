@@ -344,3 +344,20 @@ html[data-reduce-motion="true"] *::after {
     transform: translateX(-50%);
   }
 }
+
+/* "Xuất PDF" = the browser's print dialog (Save as PDF): light colours, no chrome, no clipped scroll areas. */
+@media print {
+  html.dark {
+    --foreground: 222 47% 11%;
+    --muted-foreground: 215 20% 35%;
+    --chrome-ink: 17 24 39;
+    --up: 13 148 118;
+    --down: 220 60 80;
+    --flat: 180 130 20;
+    --chart-grid: rgb(17 24 39 / 0.08);
+  }
+  html, body, #root, #main, #main > div { height: auto !important; overflow: visible !important; background: #fff !important; }
+  aside, nav, .print\:hidden, canvas.bg-canvas { display: none !important; }
+  .surface, .glass-panel, .glass-chrome { background: #fff !important; backdrop-filter: none !important; box-shadow: none !important; border: 1px solid #d4d4d8 !important; break-inside: avoid; }
+  body * { color-scheme: light; }
+}

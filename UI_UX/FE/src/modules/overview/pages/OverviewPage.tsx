@@ -9,6 +9,7 @@ import { SimpleSelect } from "@/components/ui/select";
 import { itemVariants, listVariants } from "@/design/motion";
 import { relativeTime } from "@/lib/utils";
 import { useOverview, useQuotes } from "@/modules/market/api";
+import { FlowAndEventsCards } from "@/modules/market/components/FlowAndEvents";
 import { Kpi } from "@/modules/market/components/Kpi";
 import { Movers } from "@/modules/market/components/Movers";
 import { NewsList } from "@/modules/market/components/NewsList";
@@ -53,6 +54,7 @@ export function OverviewPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" className="print:hidden" onClick={() => window.print()}>Xuất PDF</Button>
           {adding ? (
             <SimpleSelect aria-label="Chọn mã theo dõi" value="" placeholder="Chọn mã…" options={data.stocks.filter((s) => !prefs.watchlist.includes(s.symbol)).map((s) => ({ value: s.symbol, label: `${s.symbol} · ${data.sectors[s.sector]}` }))} onChange={(v) => { toggle(v); setAdding(false); }} className="w-56" />
           ) : (
@@ -90,6 +92,8 @@ export function OverviewPage() {
           <Movers stocks={data.stocks} />
         </motion.article>
       </section>
+
+      <FlowAndEventsCards />
 
       <section className="grid gap-3 lg:grid-cols-3">
         <motion.article variants={itemVariants} className="surface p-4 lg:col-span-2">

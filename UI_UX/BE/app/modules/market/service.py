@@ -331,7 +331,8 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
             await fincap.execute(
                 text(
                     """
-                SELECT title, publish_time, source, catalyst_type, url, sum_event_vi, sum_context_vi, is_useful
+                SELECT title, publish_time, source, catalyst_type, url, sum_event_vi,
+                       sum_context_vi, is_useful
                 FROM news.news_articles_daily WHERE ticker = :s ORDER BY publish_time DESC LIMIT 20
                 """
                 ),
@@ -354,6 +355,21 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
         .mappings()
         .first()
     )
+    archive = (
+        (
+            await fincap.execute(
+                text(
+                    "SELECT a.article_id AS id, a.title, a.publish_time, a.source, a.catalyst_type, a.url, "
+                    "a.sum_event_vi, a.sum_context_vi, a.is_useful FROM news.news_articles a "
+                    "JOIN news.news_embeddings e USING (article_id) WHERE a.ticker = :s "
+                    "ORDER BY a.publish_time DESC LIMIT 10"
+                ),
+                p,
+            )
+        )
+        .mappings()
+        .all()
+    )
     js = lambda r: {k: (v.isoformat() if isinstance(v, (date, datetime)) else v) for k, v in dict(r).items()}  # noqa: E731
     return {
         "symbol": sym,
@@ -364,5 +380,66 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
         "features": js(feats) if feats else None,
         "annual": [js(r) for r in annual],
         "news": [js(r) for r in news],
+        "archive": [js(r) for r in archive],
         "esg": js(esg) if esg else None,
     }
+
+
+async def foreign_flow(fincap: AsyncConnection, weeks: int) -> list[dict[str, Any]]:
+    """Net foreign value (buy - sell, VND) summed over the 48 tickers per ISO week, oldest first."""
+    rows = (
+        await fincap.execute(
+            text(
+                """
+                SELECT date_trunc('week', date)::date w, sum(foreign_buy_val - foreign_sell_val) net,
+                       sum(foreign_buy_val) buy, sum(foreign_sell_val) sell
+                FROM finstar.ohlcv_daily WHERE close IS NOT NULL AND foreign_buy_val IS NOT NULL
+                GROUP BY 1 ORDER BY 1 DESC LIMIT :n
+                """
+            ),
+            {"n": weeks},
+        )
+    ).all()
+    return [{"week": w.isoformat(), "net": n, "buy": b, "sell": s} for w, n, b, s in reversed(rows)]
+
+
+async def macro_events(fincap: AsyncConnection, limit: int) -> list[dict[str, Any]]:
+    rows = (
+        await fincap.execute(
+            text(
+                "SELECT event_date, type, name, value, change_pct FROM finstar.macro_events "
+                "ORDER BY event_date DESC LIMIT :n"
+            ),
+            {"n": limit},
+        )
+    ).all()
+    return [{"date": d.isoformat(), "type": t, "name": n, "value": v, "change_pct": c} for d, t, n, v, c in rows]
+
+
+async def similar_news(fincap: AsyncConnection, article_id: int, limit: int) -> list[dict[str, Any]]:
+    """Nearest archive articles (news.news_articles, embedded up to 2026-09-24) by cosine distance."""
+    rows = (
+        (
+            await fincap.execute(
+                text(
+                    """
+                SELECT a.article_id AS id, a.ticker, a.title, a.publish_time, a.source, a.catalyst_type, a.url,
+                       a.sum_event_vi AS summary, 1 - (e.emb <=> q.emb) AS similarity
+                FROM (SELECT emb FROM news.news_embeddings WHERE article_id = :id) q,
+                     news.news_embeddings e JOIN news.news_articles a ON a.article_id = e.article_id
+                WHERE e.article_id <> :id ORDER BY e.emb <=> q.emb LIMIT :n
+                """
+                ),
+                {"id": article_id, "n": limit},
+            )
+        )
+        .mappings()
+        .all()
+    )
+    return [
+        {
+            **{k: v for k, v in r.items() if k != "publish_time"},
+            "time": r["publish_time"].isoformat() if r["publish_time"] else None,
+        }
+        for r in rows
+    ]

@@ -3,13 +3,31 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { usePreferences } from "@/app/providers/PreferencesProvider";
-import { type Interval, useOhlcv, useOverview, useQuotes, useStock } from "@/modules/market/api";
+import { fetchSimilar, type Interval, type SimilarNews, useOhlcv, useOverview, useQuotes, useStock } from "@/modules/market/api";
 import { CandleChart } from "@/modules/market/components/CandleChart";
 import { NewsList } from "@/modules/market/components/NewsList";
 import { IntervalTabs } from "@/modules/market/components/WatchCard";
 import { applyQuotes, arrow, money, pct, price, tone, toneClass } from "@/modules/market/format";
 
 const TABS = ["Tổng quan", "Kỹ thuật", "Tài chính", "Tin tức", "ESG"] as const;
+
+function Archive({ items }: { items: { id: number; title: string; time: string | null; url: string | null }[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const [sim, setSim] = useState<SimilarNews[]>([]);
+  const find = async (id: number) => { setOpen(id); setSim(await fetchSimilar(id)); };
+  if (!items.length) return null;
+  return (
+    <div className="mt-4 border-t border-foreground/10 pt-3">
+      <h3 className="mb-1 text-sm font-semibold">Kho tin lịch sử · tìm tin tương tự (pgvector)</h3>
+      {items.map((n) => (
+        <div key={n.id} className="py-1 text-sm">
+          <div className="flex gap-2"><span className="min-w-0 flex-1 truncate"><span className="font-mono text-[11px] text-muted-foreground">{(n.time ?? "").slice(0, 10)}</span> {n.title}</span><button onClick={() => find(n.id)} className="shrink-0 text-xs underline">Tương tự</button></div>
+          {open === n.id ? <ul className="ml-4 mt-1 space-y-0.5 text-xs text-muted-foreground">{sim.map((s) => <li key={s.id}><span className="font-mono">{Math.round(s.similarity * 100)}%</span> {s.ticker} · {s.title}</li>)}</ul> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
 type Row = Record<string, number | string | null>;
 
 const DAILY: [string, string, (v: number) => string][] = [
@@ -83,7 +101,7 @@ export function StockDetailPage() {
           <table className="w-full text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="px-2 py-1 text-left">Năm</th>{ANNUAL.map(([k, l]) => <th key={k} className="px-2 py-1 text-right font-medium">{l}</th>)}</tr></thead>
             <tbody>{d.annual.map((r) => <tr key={String(r.year)} className="border-t border-foreground/5"><td className="px-2 py-1 font-semibold">{String(r.year)}{r.is_partial_year ? "*" : ""}</td>{ANNUAL.map(([k, , f]) => <td key={k} className="px-2 py-1 text-right font-mono text-xs">{r[k] == null ? "–" : f(r[k] as number)}</td>)}</tr>)}</tbody></table>
         ) : <p className="text-sm text-muted-foreground">Chưa có tổng kết năm.</p>)}
-        {tab === "Tin tức" && <NewsList items={d.news.map((n) => ({ ...n, ticker: symbol }))} showTicker={false} />}
+        {tab === "Tin tức" && (<><NewsList items={d.news.map((n) => ({ ...n, ticker: symbol }))} showTicker={false} /><Archive items={d.archive.map((n) => ({ id: n.id, title: n.title, time: n.time, url: n.url }))} /></>)}
         {tab === "ESG" && (esg.length ? <><p className="mb-2 text-xs text-muted-foreground">Báo cáo năm {String(d.esg!.fiscal_year)}</p><dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">{esg.map(([k, v]) => <div key={k}><dt className="truncate text-[11px] text-muted-foreground">{k.replace(/^(norm|state|log)_/, "")}</dt><dd className="font-mono">{typeof v === "number" ? v.toFixed(3) : String(v)}</dd></div>)}</dl></> : <p className="text-sm text-muted-foreground">Chưa có dữ liệu ESG.</p>)}
       </section>
     </div>

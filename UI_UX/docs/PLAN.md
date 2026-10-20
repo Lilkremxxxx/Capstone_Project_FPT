@@ -165,3 +165,8 @@ Chốt 1 (hoặc ghép) → ghi `design/DESIGN.md` → FE chỉ đổi token CSS
 - Hostname tunnel (ví dụ `finstar.lilkremxxx.pp.ua`).
 - ~~OK tạo DB `finstar_app` + role `fin_read`~~ → đã OK (19/10), làm ở Phase 1.
 - ~~git init riêng~~ → đã chốt dùng repo cha.
+
+## Bổ sung 20/10 (§4.8)
+- Làm: dòng tiền khối ngoại theo tuần (`/market/foreign-flow`), sự kiện vĩ mô (`/market/events`, thẻ trên Tổng quan), tìm tin tương tự pgvector (`/market/news/{id}/similar`; embedding chỉ phủ `news.news_articles` đến 24/09, hiện ở tab Tin tức mục "Kho tin lịch sử"), xuất PDF qua nút in của trình duyệt.
+- Chưa làm: cảnh báo giá/tín hiệu (cần thiết kế bộ lập lịch + thông báo), demo mode cho giảng viên (mở dữ liệu cho người chưa đăng nhập, cần quyết định bảo mật), light mode theo Ocean (cần nền shader sáng).
+- Intraday live đã kiểm 20/10 09:29: 47 mã có nến hôm nay, giá khớp vnstock, phụ đề Tổng quan hiện "● Intraday 1m".
