@@ -86,6 +86,7 @@ backup/logs/
 Script_auto_crawl/logs/
 
 # Website quản lý capstone: giữ tài liệu thiết kế/plan trong UI_UX
+!UI_UX/docs/
 !UI_UX/**/*.md
 UI_UX/BE/.env.production
 UI_UX/BE/data/artifacts/
