@@ -59,3 +59,12 @@ Xoá hẳn hostname: xoá CNAME `finstar` trong Cloudflare DNS (zone `lilkremxxx
   `https://finstar.taskmanage.pp.ua/api/v1/auth/google/callback`.
 - Không còn tiến trình dev nohup (Vite/uvicorn 8945). Dev UI: `pnpm dev` trong FE cần BE dev riêng; e2e mặc định chạy vào 127.0.0.1:8940.
 - Worker intraday: chu kỳ 120 s (~6.100 lượt/phiên, dưới hạn 10.000/ngày của key free).
+
+## Cập nhật 20/10 (tunnel taskmanage)
+
+- Zone `taskmanage.pp.ua` nằm ở tài khoản Cloudflare khác với cert cloudflared cũ, nên tunnel cũ (`finstar-console` d053904f, zone lilkremxxx) trả lỗi 1033.
+  Đã tạo tunnel mới **remotely managed** `finstar-console` (id `1b0ac0be-7fcd-479a-97a9-a09cbaa0a8da`) trong đúng tài khoản qua API (khoá `CLF_API_KEY` trong `Agent_4_me/.env`),
+  ingress duy nhất `finstar.taskmanage.pp.ua → http://127.0.0.1:8940`, token ở `~/.config/finstar-console/tunnel.token` (600).
+- Unit `finstar-console-cloudflared` chạy bằng `--token-file` (giống Linux Dashboard). `finstar.lilkremxxx.pp.ua` không còn phục vụ; tunnel cũ d053904f và bản ghi
+  `finstar.lilkremxxx.pp.ua` / `finstar.taskmanage.pp.ua.lilkremxxx.pp.ua` có thể xoá tay.
+- Tắt khẩn: `systemctl --user stop finstar-console-cloudflared`. Xoá hẳn: xoá CNAME `finstar` và tunnel trong Cloudflare.
