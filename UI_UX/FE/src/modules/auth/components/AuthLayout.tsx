@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -16,9 +15,7 @@ export function AuthLayout({ title, subtitle, children, footer }: Props) {
         className="glass-card w-full max-w-md rounded-4xl p-7 md:p-9"
       >
         <div className="mb-6 flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-primary/15 text-primary">
-            <TrendingUp className="size-5" aria-hidden />
-          </span>
+          <img src="/logo-128.png" alt="" width={44} height={44} className="size-11 object-contain drop-shadow-[0_0_14px_rgb(62_199_211_/_0.45)]" />
           <div>
             <p className="text-sm font-semibold leading-tight">FinSTAR Console</p>
             <p className="text-xs text-muted-foreground">minipc · 48 mã HOSE</p>

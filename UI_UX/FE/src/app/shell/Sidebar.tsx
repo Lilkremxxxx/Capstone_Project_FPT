@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { LogOut, TrendingUp } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -25,10 +25,10 @@ export function Sidebar() {
   return (
     <aside className="glass-chrome hidden w-[76px] shrink-0 flex-col rounded-4xl p-3 md:flex">
       <div
-        className="grid size-11 shrink-0 place-items-center rounded-2xl border border-ink/20 bg-ink/15"
+        className="grid size-11 shrink-0 place-items-center rounded-2xl border border-ink/20 bg-ink/10"
         title="FinSTAR Console · minipc · 48 mã HOSE"
       >
-        <TrendingUp className="size-5" aria-hidden />
+        <img src="/logo-128.png" alt="" width={28} height={28} className="size-7 object-contain" />
         <span className="sr-only">FinSTAR Console · minipc · 48 mã HOSE</span>
       </div>
 
