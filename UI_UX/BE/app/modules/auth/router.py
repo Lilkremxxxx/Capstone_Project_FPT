@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -256,9 +258,14 @@ def _to_login(error: str | None = None, fragment: str = "") -> RedirectResponse:
 
 
 @router.get("/google/start", dependencies=[Depends(rate_limit("auth_google", limit=20, window_seconds=60))])
-async def google_start() -> RedirectResponse:
+async def google_start(request: Request) -> RedirectResponse:
     if not google.configured():
         return _to_login("google_not_configured")
+    # The state cookie is per host but Google always returns to the WEB_ORIGIN host: start there, or the cookie is lost.
+    canonical = urlsplit(get_settings().web_origin)
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":")[0]
+    if canonical.hostname and host and host != canonical.hostname and get_settings().app_env == "production":
+        return RedirectResponse(f"{canonical.scheme}://{canonical.netloc}{google.COOKIE_PATH}/start", status_code=303)
     url, state_cookie = google.start()
     response = RedirectResponse(url, status_code=303)
     response.set_cookie(
