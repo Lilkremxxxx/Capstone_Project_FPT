@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -77,14 +78,86 @@ async def list_timers() -> list[dict[str, Any]]:
     ]
 
 
-def list_backups() -> dict[str, Any]:
-    d = Path(get_settings().capstone_root) / "backup" / "backups"
-    files = sorted(d.glob("*.dump"), key=lambda p: p.stat().st_mtime, reverse=True) if d.is_dir() else []
-    items = [
+_LOG_LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \[(START|OK|FAIL|SKIP)\] ?(.*)$")
+_KV = re.compile(r"(\w+)=(\S+)")
+BACKUP_STALE_HOURS = 5  # cron runs every 4 h; one missed run is a warning
+
+
+def parse_backup_log(text: str, limit: int = 20) -> list[dict[str, Any]]:
+    """backup/logs/backup.log: `<time> [START|OK|FAIL|SKIP] <detail>`; START lines are dropped, newest first.
+    Times are local (Hồ Chí Minh, the machine's zone)."""
+    out = []
+    for line in text.splitlines():
+        m = _LOG_LINE.match(line)
+        if not m or m.group(2) == "START":
+            continue
+        t, status, rest = m.groups()
+        kv = dict(_KV.findall(rest))
+        out.append(
+            {
+                "time": t.replace(" ", "T") + "+07:00",
+                "status": status,
+                "name": rest.split(" ")[0] if status == "OK" else None,
+                "size": kv.get("size"),
+                "tables": int(kv["tables"]) if kv.get("tables", "").isdigit() else None,
+                "duration": kv.get("duration"),
+                "pruned": int(kv["pruned"]) if kv.get("pruned", "").isdigit() else None,
+                "message": rest[:300] if status in ("FAIL", "SKIP") else None,
+            }
+        )
+    return out[-limit:][::-1]
+
+
+async def backup_schedule() -> str | None:
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "crontab", "-l", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL
+        )
+        raw, _ = await asyncio.wait_for(proc.communicate(), timeout=3)
+    except (OSError, TimeoutError):
+        return None
+    for line in raw.decode(errors="replace").splitlines():
+        if "backup_fin_cap" in line and not line.lstrip().startswith("#"):
+            return " ".join(line.split()[:5])
+    return None
+
+
+def _dumps(d: Path, pattern: str) -> list[dict[str, Any]]:
+    files = sorted(d.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True) if d.is_dir() else []
+    return [
         {"name": p.name, "size": p.stat().st_size, "mtime": datetime.fromtimestamp(p.stat().st_mtime, UTC).isoformat()}
         for p in files
     ]
-    return {"dir": str(d), "count": len(items), "total_size": sum(i["size"] for i in items), "latest": items[:10]}
+
+
+def list_backups() -> dict[str, Any]:
+    root = Path(get_settings().capstone_root) / "backup"
+    items = _dumps(root / "backups", "*.dump")
+    try:
+        history = parse_backup_log((root / "logs" / "backup.log").read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        history = []
+    last_ok = next((h for h in history if h["status"] == "OK"), None)
+    last_fail = next((h for h in history if h["status"] == "FAIL"), None)
+    app_dir = Path.home() / "backups" / "finstar-console"
+    app_items = _dumps(app_dir, "finstar_app-*.dump")
+    return {
+        "dir": str(root / "backups"),
+        "script": str(root / "backup_fin_cap.sh"),
+        "count": len(items),
+        "total_size": sum(i["size"] for i in items),
+        "latest": items[:10],
+        "history": history,
+        "last_ok": last_ok["time"] if last_ok else (items[0]["mtime"] if items else None),
+        "last_fail": last_fail,
+        "stale_hours": BACKUP_STALE_HOURS,
+        "app": {
+            "dir": str(app_dir),
+            "count": len(app_items),
+            "total_size": sum(i["size"] for i in app_items),
+            "latest": app_items[:5],
+        },
+    }
 
 
 async def freshness(fincap: AsyncConnection, session: AsyncSession) -> list[dict[str, Any]]:
@@ -101,11 +174,17 @@ async def freshness(fincap: AsyncConnection, session: AsyncSession) -> list[dict
 
 
 async def status(fincap: AsyncConnection, session: AsyncSession) -> dict[str, Any]:
-    runs, timers, fresh = await asyncio.gather(asyncio.to_thread(read_runs), list_timers(), freshness(fincap, session))
+    runs, timers, fresh, schedule, backups = await asyncio.gather(
+        asyncio.to_thread(read_runs),
+        list_timers(),
+        freshness(fincap, session),
+        backup_schedule(),
+        asyncio.to_thread(list_backups),
+    )
     return {
         "runs": runs,
         "timers": timers,
-        "backups": list_backups(),
+        "backups": backups | {"schedule": schedule},
         "freshness": fresh,
         "now": datetime.now(UTC).isoformat(),
     }

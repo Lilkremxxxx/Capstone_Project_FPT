@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { itemVariants, listVariants } from "@/design/motion";
 import { cn, formatBytes, relativeTime } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
-import { freshnessTone, usePipelineStatus } from "@/modules/pipeline/api";
+import { backupHealth, freshnessTone, usePipelineStatus } from "@/modules/pipeline/api";
 
 const TONE = { up: "bg-up/15 text-up", flat: "bg-flat/15 text-flat", down: "bg-down/15 text-down" } as const;
 const dt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "–");
@@ -58,13 +58,37 @@ export function PipelinePage() {
           </motion.section>
 
           <motion.section variants={itemVariants} className="surface p-4" aria-label="Backup">
-            <h2 className="mb-1 text-sm font-semibold">Backup fin_cap</h2>
-            <p className="mb-2 text-xs text-muted-foreground">{d.backups.count} bản · {formatBytes(d.backups.total_size)} · {d.backups.dir}</p>
-            <ul className="divide-y divide-foreground/5 text-xs">
-              {d.backups.latest.slice(0, 5).map((b) => (
-                <li key={b.name} className="flex justify-between py-1.5 font-mono"><span>{b.name}</span><span className="text-muted-foreground">{formatBytes(b.size)} · {relativeTime(b.mtime)}</span></li>
-              ))}
-            </ul>
+            {(() => {
+              const b = d.backups, health = backupHealth(b, d.now);
+              return (
+                <>
+                  <div className="mb-1 flex flex-wrap items-baseline gap-2">
+                    <h2 className="text-sm font-semibold">Backup fin_cap</h2>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", health === "ok" ? "bg-up/15 text-up" : "bg-down/15 text-down")}>
+                      {health === "ok" ? "OK" : health === "late" ? `Trễ > ${b.stale_hours} giờ` : "Chưa có bản nào"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">lần tốt gần nhất {relativeTime(b.last_ok)}</span>
+                  </div>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    {b.schedule ? <>cron <code className="font-mono">{b.schedule}</code> · </> : null}{b.count} bản · {formatBytes(b.total_size)} · giữ 7 ngày · <code className="break-all font-mono">{b.script}</code>
+                  </p>
+                  {b.last_fail && (!b.last_ok || b.last_fail.time > b.last_ok) ? <p className="mb-2 rounded-lg bg-down/10 px-2 py-1 text-xs text-down">Lỗi gần nhất {dt(b.last_fail.time)}: {b.last_fail.message}</p> : null}
+                  <ul className="divide-y divide-foreground/5 text-xs">
+                    {b.history.slice(0, 6).map((h, i) => (
+                      <li key={i} className="flex flex-wrap justify-between gap-x-2 py-1.5 font-mono">
+                        <span><span className={cn("mr-2 font-semibold", h.status === "OK" ? "text-up" : h.status === "FAIL" ? "text-down" : "text-flat")}>{h.status}</span>{h.name ?? h.message?.slice(0, 40)}</span>
+                        <span className="text-muted-foreground">{h.size ?? ""} {h.duration ? `· ${h.duration}` : ""} · {dt(h.time)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <details className="mt-2 text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">Backup của app (finstar_app) và cách khôi phục</summary>
+                    <p className="mt-1">{b.app.count} bản · {formatBytes(b.app.total_size)} · <code className="break-all font-mono">{b.app.dir}</code>{b.app.latest[0] ? ` · mới nhất ${relativeTime(b.app.latest[0].mtime)}` : ""}</p>
+                    <pre className="mt-1 overflow-x-auto rounded-lg bg-black/30 p-2 font-mono text-[11px]">{`pg_restore -h HOST -U USER -d <db_đích> --clean --if-exists ${b.latest[0]?.name ?? "fin_cap_XXXX.dump"}\n# một bảng: thêm -n <schema> -t <bảng>`}</pre>
+                  </details>
+                </>
+              );
+            })()}
           </motion.section>
 
           <motion.section variants={itemVariants} className="surface p-4" aria-label="Lịch sử chạy">
