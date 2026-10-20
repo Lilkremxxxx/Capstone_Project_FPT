@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Light · FinSTAR Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* T02 Frost Light — nền sáng bokeh, glass trắng alpha cao, viền sáng, sidebar 3 cột, fade-up nhẹ */
+  :root {
+    --bg: #dfe6f3; --ink: 24 32 52; --ink-2: 92 104 132;
+    --accent: #2f6bff; --accent-2: #7a4dff; --up: #0f9d7a; --down: #e0443e; --flat: #b7791f;
+    --glass-blur: 30px; --glass-alpha: 0.50; --glass-chrome: 0.58;
+    --glass-border: rgb(255 255 255 / 0.85); --glass-hi: inset 0 1px 0 rgb(255 255 255 / 1); --glass-shadow: 0 12px 36px rgb(40 60 110 / 0.16); --glass-sheen: 0.6;
+    --grid-line: rgba(20,30,60,0.06); --radius: 20px;
+  }
+  .flat-card { background: rgb(255 255 255 / 0.55); border-color: rgb(255 255 255 / 0.9); }
+  .mini:hover { background: rgb(255 255 255 / 0.85); }
+  .nav-item:hover { background: rgb(20 30 60 / 0.06); }
+  .nav-user, .chip, .tf button.active { background: rgb(20 30 60 / 0.06); }
+  .mv, .news-item { border-color: rgb(20 30 60 / 0.08); }
+  .bar { background: rgb(20 30 60 / 0.08); } .step.pending { background: rgb(20 30 60 / 0.12); }
+  .btn-primary { color: #fff; }
+  .tm-cell { outline-color: #eef2fa; }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="app"></div>
+<script>window.FINSTAR_TEMPLATE = { name: "T02 Frost Light", layout: "sidebar", motion: "fade", watch: ["VCB", "FPT"] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="shared/bg.js"></script>
+<script>FinstarBG.mount("css", { bg: "#e3e9f5", blur: 70, opacity: 0.9, blobs: [{ c: "#b9ccff", x: "15%", y: "20%", s: "70vmax" }, { c: "#ffd6ec", x: "80%", y: "25%", s: "55vmax" }, { c: "#c6f2ea", x: "65%", y: "85%", s: "60vmax" }, { c: "#ffffff", x: "35%", y: "70%", s: "45vmax" }] });</script>
+<script src="shared/core.js"></script>
+</body>
+</html>

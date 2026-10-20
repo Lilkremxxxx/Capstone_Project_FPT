@@ -1,0 +1,42 @@
+"""Reads the real fin_cap through the read-only role (safe: SELECT only)."""
+
+import httpx
+import pytest
+
+from app.core.config import get_settings
+from app.main import app
+from tests.integration.conftest import _client
+
+pytestmark = pytest.mark.skipif(not get_settings().fincap_database_url, reason="FINCAP_DATABASE_URL not set")
+
+
+async def test_overview_and_detail(people) -> None:
+    client = await _client(people["member"])
+    r = await client.get("/api/v1/market/overview")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert len(body["stocks"]) == 48 and body["as_of"]
+    assert len(body["sectors"]) == 10
+
+    r = await client.get("/api/v1/market/ohlcv/FPT?interval=1W&limit=10")
+    assert r.status_code == 200 and len(r.json()["bars"]) == 10
+
+    r = await client.get("/api/v1/market/stocks/FPT")
+    assert r.status_code == 200 and r.json()["daily"]["close"] > 0
+
+    r = await client.get("/api/v1/market/quotes")
+    assert r.status_code == 200 and "quotes" in r.json()
+
+    r = await client.get("/api/v1/market/ohlcv/XXX")
+    assert r.status_code == 404
+
+    r = await client.patch("/api/v1/users/me/preferences", json={"watchlist": ["fpt", "XXX"]})
+    assert r.status_code == 422
+    r = await client.patch("/api/v1/users/me/preferences", json={"watchlist": ["fpt", "hpg"]})
+    assert r.status_code == 200 and r.json()["watchlist"] == ["FPT", "HPG"]
+
+
+async def test_market_requires_login() -> None:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        r = await client.get("/api/v1/market/overview")
+        assert r.status_code == 401

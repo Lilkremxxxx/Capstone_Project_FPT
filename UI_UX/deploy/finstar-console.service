@@ -1,0 +1,14 @@
+[Unit]
+Description=FinSTAR Console (production: API + built UI on 127.0.0.1:8940)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/FPT_Capstone/UI_UX/BE
+EnvironmentFile=%h/FPT_Capstone/UI_UX/BE/.env.production
+ExecStart=%h/FPT_Capstone/UI_UX/BE/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8940 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=5
+MemoryMax=700M
+
+[Install]
+WantedBy=default.target

@@ -77,3 +77,15 @@ temp/
 
 # Cloudflare Worker
 cloudflare/
+
+# DB backup (fin_cap)
+backup/backups/
+backup/logs/
+
+# Script_auto_crawl: log và file khóa (data/ đã bị bỏ qua ở trên)
+Script_auto_crawl/logs/
+
+# Website quản lý capstone: giữ tài liệu thiết kế/plan trong UI_UX
+!UI_UX/**/*.md
+UI_UX/BE/.env.production
+UI_UX/BE/data/artifacts/
