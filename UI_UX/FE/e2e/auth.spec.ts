@@ -18,3 +18,11 @@ test("wrong password is rejected, owner can sign in", async ({ page }) => {
   const errors = await login(page);
   expect(errors).toEqual([]);
 });
+
+test("privacy policy and terms are public", async ({ page }) => {
+  for (const [path, title] of [["/privacy", "Chính sách quyền riêng tư"], ["/terms", "Điều khoản sử dụng"]]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(path));
+  }
+});

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { ProtectedRoute } from "@/modules/auth/components/ProtectedRoute";
 import { LoginPage } from "@/modules/auth/pages/LoginPage";
+import { LegalPage } from "@/modules/legal/LegalPage";
 import { RegisterPage } from "@/modules/auth/pages/RegisterPage";
 
 // Signed-in screens load on demand so the login page stays small.
@@ -36,6 +37,8 @@ export function AppRouter() {
         <Route path="/" element={<Navigate replace to="/app" />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        <Route path="/terms" element={<LegalPage doc="terms" />} />
 
         <Route element={<ProtectedRoute />}>
           <Route

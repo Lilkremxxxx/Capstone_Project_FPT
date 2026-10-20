@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { spring } from "@/design/motion";
 
@@ -27,6 +28,7 @@ export function AuthLayout({ title, subtitle, children, footer }: Props) {
         <p className="mt-1 text-muted-foreground">{subtitle}</p>
         <div className="mt-6">{children}</div>
         {footer ? <p className="mt-6 text-sm text-muted-foreground">{footer}</p> : null}
+        <p className="mt-4 text-xs text-muted-foreground"><Link to="/privacy" className="underline underline-offset-4">Quyền riêng tư</Link> · <Link to="/terms" className="underline underline-offset-4">Điều khoản</Link></p>
       </motion.div>
     </div>
   );
