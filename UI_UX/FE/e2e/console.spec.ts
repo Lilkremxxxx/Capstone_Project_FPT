@@ -29,7 +29,9 @@ test("data explorer browses fin_cap read-only and the owner console runs SELECT"
   await expect(page.getByRole("button", { name: /fin_cap/ })).toBeVisible();
   await page.getByRole("button", { name: /^ohlcv_daily/ }).click();
   await expect(page.locator("table tbody tr").first()).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: /Quay lại/ }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const sql = page.getByRole("textbox").first();
   await sql.fill("select stock_id, close from finstar.ohlcv_daily order by date desc limit 3");
   await page.getByRole("button", { name: /Chạy/ }).click();
