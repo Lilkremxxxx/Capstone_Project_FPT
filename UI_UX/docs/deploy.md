@@ -68,3 +68,12 @@ Xoá hẳn hostname: xoá CNAME `finstar` trong Cloudflare DNS (zone `lilkremxxx
 - Unit `finstar-console-cloudflared` chạy bằng `--token-file` (giống Linux Dashboard). `finstar.lilkremxxx.pp.ua` không còn phục vụ; tunnel cũ d053904f và bản ghi
   `finstar.lilkremxxx.pp.ua` / `finstar.taskmanage.pp.ua.lilkremxxx.pp.ua` có thể xoá tay.
 - Tắt khẩn: `systemctl --user stop finstar-console-cloudflared`. Xoá hẳn: xoá CNAME `finstar` và tunnel trong Cloudflare.
+
+## Cập nhật 20/10 (domain finstar.pp.ua)
+
+- Hostname chính `https://finstar.pp.ua` (zone cùng tài khoản với tunnel). Tunnel `finstar-console` (ingress cấu hình từ xa qua API):
+  `finstar.pp.ua`, `www.finstar.pp.ua`, `finstar.taskmanage.pp.ua` → 127.0.0.1:8940. DNS: CNAME proxied tới `<tunnel-id>.cfargotunnel.com`
+  (đã thay các bản ghi A parking 135.181.41.169 của nhà đăng ký ở gốc và www; bản ghi `*` A và các NS parked còn nguyên).
+- `www.finstar.pp.ua` hiện trả 307 (rule chuyển hướng sẵn có ở Cloudflare, không phải từ app).
+- `WEB_ORIGIN` và `GOOGLE_REDIRECT_URI` dùng finstar.pp.ua. Google Console cần redirect URI `https://finstar.pp.ua/api/v1/auth/google/callback`
+  (giữ cả URI taskmanage nếu muốn dùng song song). Privacy/Terms: `https://finstar.pp.ua/privacy`, `/terms`.
