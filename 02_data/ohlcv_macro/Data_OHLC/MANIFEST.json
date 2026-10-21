@@ -1,0 +1,233 @@
+{
+ "tables": {
+  "ohlcv_daily": {
+   "rows": 81360,
+   "cols": 45,
+   "csv_sha256": "d82a1fc4f88c86a1bc4e4a57c880237e020c46498cba23b99c371e5bfbea5564",
+   "csv_bytes": 26044047
+  },
+  "dim_stock": {
+   "rows": 48,
+   "cols": 6,
+   "csv_sha256": "e8534552212a863f65ffa47b64928611d6dcb82078bf68cbb4e509b4647a25f4",
+   "csv_bytes": 1985
+  },
+  "features_daily": {
+   "rows": 81360,
+   "cols": 27,
+   "csv_sha256": "e9e4405d892dba4074988e08461e2e583c9145e91a81f8c86b035830a7ca053c",
+   "csv_bytes": 17225750
+  },
+  "features_explain": {
+   "rows": 81360,
+   "cols": 14,
+   "csv_sha256": "85d9cc09c1119c3e435fda8d86a84ec25c0b7e30c0c2febcbcd24a67c5080e64",
+   "csv_bytes": 10989273
+  },
+  "labels": {
+   "rows": 76189,
+   "cols": 9,
+   "csv_sha256": "244ed095f085ba13f73da568481476ae22dcc253d0c481432ca835fae9c25934",
+   "csv_bytes": 5371940
+  },
+  "annual_summary": {
+   "rows": 336,
+   "cols": 13,
+   "csv_sha256": "792358b709aba595338486c7ace0a275b2b75d33f87c051194efbd271733cb38",
+   "csv_bytes": 36893
+  },
+  "macro_daily": {
+   "rows": 1695,
+   "cols": 47,
+   "csv_sha256": "fd04035b7550999a0969d4b130bbe7b49d69247ee33246a6f1fcf4c399af9cf4",
+   "csv_bytes": 1201417
+  },
+  "macro_events": {
+   "rows": 369,
+   "cols": 9,
+   "csv_sha256": "35ec5ab4470a1d7bbb4b7dabf00590ddfbe926a49c42485ed98c28d8482b35ee",
+   "csv_bytes": 88405
+  },
+  "macro_series": {
+   "rows": 22831,
+   "cols": 11,
+   "csv_sha256": "0e6e9d8a8f6e4f599c0815954cda3540c36bc1d0d59598a0ecc250fb6587b495",
+   "csv_bytes": 4164364
+  }
+ },
+ "checks": [
+  {
+   "check": "PK duy nhất dim_stock['stock_id']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL dim_stock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất ohlcv_daily['stock_id', 'date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL ohlcv_daily",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất features_daily['stock_id', 'date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL features_daily",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất features_explain['stock_id', 'date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL features_explain",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất labels['stock_id', 'date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL labels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất annual_summary['stock_id', 'year']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL annual_summary",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất macro_daily['date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL macro_daily",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất macro_events['event_date', 'type', 'name']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL macro_events",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "PK duy nhất macro_series['series', 'obs_date']",
+   "ok": true,
+   "detail": "0 trùng"
+  },
+  {
+   "check": "PK không NULL macro_series",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ohlcv_daily: mọi mã có cùng số phiên và đủ mã trong config",
+   "ok": true,
+   "detail": "81360 dòng, 48 mã, mỗi mã 1695–1695 phiên"
+  },
+  {
+   "check": "OHLC hợp lệ (low<=open,close<=high, low>0)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "close trong trần/sàn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "phiên no_trade: giá/volume là NULL (không điền bù)",
+   "ok": true,
+   "detail": "551 dòng"
+  },
+  {
+   "check": "volume > 0 ở phiên có giao dịch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "foreign_owned_pct trong [0,1]",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "FK features_daily -> ohlcv_daily",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "FK features_explain -> ohlcv_daily",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "FK labels -> ohlcv_daily",
+   "ok": true,
+   "detail": "76189 mẫu"
+  },
+  {
+   "check": "labels: label_end_date > date",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "labels: split hợp lệ",
+   "ok": true,
+   "detail": "{'train': 55274, 'test': 14852, 'val': 5123, 'none': 940}"
+  },
+  {
+   "check": "annual_summary FK -> dim_stock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "macro_daily phủ mọi phiên ohlcv",
+   "ok": true,
+   "detail": "1695 ngày"
+  },
+  {
+   "check": "macro_events effective_session thuộc lịch phiên",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "không có ngày tương lai (> 2026-10-20)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chuỗi macro: avail_date >= obs_date",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "source_manifest": {
+  "ohlcv_out_manifest_sha256": "13f5de2675e9d2a53b7846880b8f0a3e5e207d4d079a9d52a1b7fb113645345a"
+ }
+}

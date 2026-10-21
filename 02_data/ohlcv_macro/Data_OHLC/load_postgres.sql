@@ -1,0 +1,10 @@
+-- chạy trong thư mục chứa các file CSV: psql -d <db> -f schema_postgres.sql -f load_postgres.sql
+\copy ohlcv_daily FROM 'ohlcv_daily.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy dim_stock FROM 'dim_stock.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy features_daily FROM 'features_daily.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy features_explain FROM 'features_explain.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy labels FROM 'labels.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy annual_summary FROM 'annual_summary.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy macro_daily FROM 'macro_daily.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy macro_events FROM 'macro_events.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy macro_series FROM 'macro_series.csv' WITH (FORMAT csv, HEADER true, NULL '')
