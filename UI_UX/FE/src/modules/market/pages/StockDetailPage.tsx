@@ -6,6 +6,8 @@ import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { fetchSimilar, type Interval, type SimilarNews, useOhlcv, useOverview, useQuotes, useStock } from "@/modules/market/api";
 import { CandleChart } from "@/modules/market/components/CandleChart";
 import { NewsList } from "@/modules/market/components/NewsList";
+import { FundamentalsPanel } from "@/modules/market/components/FundamentalsPanel";
+import { TechPanels } from "@/modules/market/components/TechPanels";
 import { IntervalTabs } from "@/modules/market/components/WatchCard";
 import { applyQuotes, arrow, money, pct, price, tone, toneClass } from "@/modules/market/format";
 
@@ -90,6 +92,10 @@ export function StockDetailPage() {
         </div>
       </section>
 
+      {interval === "1D" && ohlcv.data?.bars.length ? (
+        <section className="surface p-4"><TechPanels bars={ohlcv.data.bars} index={ohlcv.data.index} /></section>
+      ) : null}
+
       <div className="flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-full border px-4 py-1.5 text-sm ${tab === t ? "border-foreground/40 bg-foreground/15" : "border-foreground/15 hover:bg-foreground/10"}`}>{t}</button>)}
       </div>
@@ -97,6 +103,7 @@ export function StockDetailPage() {
       <section className="surface p-4">
         {tab === "Tổng quan" && (d.daily ? <Grid row={d.daily} fields={DAILY} /> : <p className="text-sm text-muted-foreground">Không có dữ liệu ngày.</p>)}
         {tab === "Kỹ thuật" && (d.features ? <><p className="mb-2 text-xs text-muted-foreground">finstar.features_explain · {String(d.features.date)}</p><Grid row={d.features} fields={FEATS} /></> : <p className="text-sm text-muted-foreground">Chưa có đặc trưng kỹ thuật.</p>)}
+        {tab === "Tài chính" && <div className="mb-6"><FundamentalsPanel symbol={symbol} /></div>}
         {tab === "Tài chính" && (d.annual.length ? (
           <table className="w-full text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="px-2 py-1 text-left">Năm</th>{ANNUAL.map(([k, l]) => <th key={k} className="px-2 py-1 text-right font-medium">{l}</th>)}</tr></thead>
             <tbody>{d.annual.map((r) => <tr key={String(r.year)} className="border-t border-foreground/5"><td className="px-2 py-1 font-semibold">{String(r.year)}{r.is_partial_year ? "*" : ""}</td>{ANNUAL.map(([k, , f]) => <td key={k} className="px-2 py-1 text-right font-mono text-xs">{r[k] == null ? "–" : f(r[k] as number)}</td>)}</tr>)}</tbody></table>

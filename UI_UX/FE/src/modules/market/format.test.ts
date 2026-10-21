@@ -14,7 +14,7 @@ describe("format", () => {
   });
 });
 
-const row = { symbol: "FPT", sector: "technology_retail", last_date: "2026-10-19", open: 1, high: 1, low: 1, close: 57100, prev_close: 58200, ref: 58200, ceiling: 1, floor: 1, change: -1100, pct: -1.89, volume: 1, value: 1, foreign_net_val: 0, market_cap: 1, fown_pct: null, rsi14: null, spark: [1, 2] };
+const row = { symbol: "FPT", sector: "technology_retail", last_date: "2026-10-19", open: 1, high: 1, low: 1, close: 57100, prev_close: 58200, ref: 58200, ceiling: 1, floor: 1, change: -1100, pct: -1.89, volume: 1, rvol: null, value: 1, foreign_net_val: 0, market_cap: 1, fown_pct: null, rsi14: null, spark: [1, 2] };
 const overview: Overview = { as_of: "2026-10-19", unit: "VND", breadth: { up: 0, down: 1, flat: 0, total_value: 1, foreign_net: 0 }, vnindex: [], macro: {}, sectors: {}, stocks: [row], news: [] };
 
 describe("applyQuotes", () => {

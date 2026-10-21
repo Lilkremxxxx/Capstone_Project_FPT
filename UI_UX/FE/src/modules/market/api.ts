@@ -17,6 +17,7 @@ export type StockRow = {
   change: number | null;
   pct: number | null;
   volume: number;
+  rvol: number | null;
   value: number;
   foreign_net_val: number;
   market_cap: number;
@@ -68,7 +69,7 @@ export type Quotes = {
 
 export type Interval = "1m" | "5m" | "15m" | "1D" | "1W";
 export type Bar = { t: string | number; o: number; h: number; l: number; c: number; v: number };
-export type Ohlcv = { symbol: string; interval: Interval; ref: number | null; ceiling: number | null; floor: number | null; bars: Bar[] };
+export type Ohlcv = { symbol: string; interval: Interval; ref: number | null; ceiling: number | null; floor: number | null; bars: Bar[]; index?: { t: string; v: number }[] };
 
 export type StockDetail = {
   symbol: string;
@@ -87,7 +88,7 @@ export const marketApi = {
   overview: () => apiRequest<Overview>("/market/overview"),
   quotes: () => apiRequest<Quotes>("/market/quotes"),
   ohlcv: (symbol: string, interval: Interval, limit = 400) =>
-    apiRequest<Ohlcv>(`/market/ohlcv/${symbol}?interval=${interval}&limit=${limit}`),
+    apiRequest<Ohlcv>(`/market/ohlcv/${symbol}?interval=${interval}&limit=${limit}&with_index=${interval === "1D"}`),
   stock: (symbol: string) => apiRequest<StockDetail>(`/market/stocks/${symbol}`),
 };
 
@@ -107,6 +108,9 @@ export const useStock = (symbol: string) =>
   useQuery({ queryKey: ["market", "stock", symbol], queryFn: () => marketApi.stock(symbol), staleTime: 60_000 });
 
 export type FlowWeek = { week: string; net: number; buy: number; sell: number };
+export type FlowDay = { date: string; net: number; buy: number; sell: number; cum: number };
+export const useForeignFlowDaily = (days = 60) =>
+  useQuery({ queryKey: ["market", "flow-daily", days], queryFn: () => apiRequest<FlowDay[]>(`/market/foreign-flow/daily?days=${days}`), staleTime: 600_000 });
 export type MacroEvent = { date: string; type: string; name: string; value: number | null; change_pct: number | null };
 export type SimilarNews = NewsItem & { id: number; similarity: number };
 export const useForeignFlow = (weeks = 16) =>
@@ -114,3 +118,39 @@ export const useForeignFlow = (weeks = 16) =>
 export const useMacroEvents = (limit = 8) =>
   useQuery({ queryKey: ["market", "events", limit], queryFn: () => apiRequest<MacroEvent[]>(`/market/events?limit=${limit}`), staleTime: 600_000 });
 export const fetchSimilar = (id: number) => apiRequest<SimilarNews[]>(`/market/news/${id}/similar?limit=4`);
+
+export type Fundamentals = {
+  symbol: string;
+  is_bank: boolean;
+  latest: string;
+  public_date: string | null;
+  price: number | null;
+  price_date: string | null;
+  shares: number | null;
+  ttm: { revenue: number | null; npat: number | null; cfo: number | null };
+  ratios: { eps: number | null; bvps: number | null; pe: number | null; pb: number | null; roe: number | null; roa: number | null; debt_to_equity: number | null };
+  yoy_npat_pct: number | null;
+  quarters: {
+    year: number;
+    q: number;
+    revenue: number | null;
+    npat: number | null;
+    cfo: number | null;
+    equity: number | null;
+    assets: number | null;
+    yoy_npat_pct: number | null;
+    roe_ttm: number | null;
+    debt_to_equity: number | null;
+  }[];
+};
+/** One ticker per request; the backend serialises upstream calls, so the screener fills in as each returns. */
+export const fundamentalsQuery = (symbol: string) => ({
+  queryKey: ["market", "fundamentals", symbol],
+  queryFn: () => apiRequest<Fundamentals>(`/market/fundamentals/${symbol}`),
+  staleTime: 3_600_000,
+  retry: false,
+});
+export const useFundamentals = (symbol: string) => useQuery(fundamentalsQuery(symbol));
+export type ValuationDay = { date: string; pe: number | null; pb: number | null };
+export const useValuationHistory = (symbol: string) =>
+  useQuery({ queryKey: ["market", "valuation", symbol], queryFn: () => apiRequest<ValuationDay[]>(`/market/valuation-history/${symbol}`), staleTime: 3_600_000, retry: false });
