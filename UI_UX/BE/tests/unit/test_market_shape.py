@@ -17,6 +17,8 @@ def test_shape_overview_breadth_and_pct() -> None:
             "low": 1,
             "close": 57100.0,
             "ref_price": 58200.0,
+            "volume": 100.0,
+            "adv20": 50.0,
             "matched_value": 100.0,
             "foreign_buy_val": 10.0,
             "foreign_sell_val": 4.0,
@@ -57,6 +59,7 @@ def test_shape_overview_breadth_and_pct() -> None:
     assert by["FPT"]["pct"] == -1.89 and by["FPT"]["sector"] == "technology_retail"
     assert by["HPG"]["ref"] == 25000.0 and by["HPG"]["pct"] == 4.0 and by["HPG"]["spark"] == [25000.0, 26000.0]
     assert by["ACB"]["pct"] == 0.0
+    assert by["FPT"]["rvol"] == 2.0 and by["ACB"]["rvol"] is None  # no 20-session history -> no RVOL
     assert out["breadth"] == {"up": 1, "down": 1, "flat": 1, "total_value": 150.0, "foreign_net": 6.0}
 
 

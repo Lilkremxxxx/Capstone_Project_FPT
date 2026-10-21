@@ -32,6 +32,13 @@ async def test_overview_and_detail(people) -> None:
 
     flow = (await client.get("/api/v1/market/foreign-flow?weeks=8")).json()
     assert len(flow) == 8 and flow[0]["week"] < flow[-1]["week"]
+
+    daily = (await client.get("/api/v1/market/foreign-flow/daily?days=10")).json()
+    assert len(daily) == 10 and daily[0]["date"] < daily[-1]["date"]
+    assert daily[-1]["cum"] - daily[-2]["cum"] == daily[-1]["net"]  # running total adds today's net
+
+    idx = (await client.get("/api/v1/market/ohlcv/FPT?interval=1D&limit=30&with_index=true")).json()["index"]
+    assert len(idx) > 0 and idx[0]["t"] <= idx[-1]["t"]
     assert (await client.get("/api/v1/market/events?limit=3")).json()[0]["name"]
     news = (await client.get("/api/v1/market/stocks/FPT")).json()["archive"][0]
     sim = (await client.get(f"/api/v1/market/news/{news['id']}/similar?limit=3")).json()

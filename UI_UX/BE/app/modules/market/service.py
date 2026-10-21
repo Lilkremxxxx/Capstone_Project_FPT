@@ -62,6 +62,7 @@ def shape_overview(
                 "change": None if not ref else round(r["close"] - ref, 0),
                 "pct": pct(r["close"], ref),
                 "volume": r.get("volume") or 0,
+                "rvol": None if not r.get("adv20") else round((r.get("volume") or 0) / r["adv20"], 2),
                 "value": r.get("matched_value") or 0,
                 "foreign_net_val": (r.get("foreign_buy_val") or 0) - (r.get("foreign_sell_val") or 0),
                 "market_cap": r.get("market_cap") or 0,
@@ -96,10 +97,14 @@ async def overview(fincap: AsyncConnection) -> dict[str, Any]:
         await fincap.execute(
             text(
                 """
-                SELECT DISTINCT ON (o.stock_id) o.*, f.rsi14 FROM finstar.ohlcv_daily o
-                LEFT JOIN finstar.features_explain f ON f.stock_id = o.stock_id AND f.date = o.date
-                WHERE o.close IS NOT NULL
-                ORDER BY o.stock_id, o.date DESC
+                WITH w AS (
+                    SELECT o.*, avg(o.volume) OVER (PARTITION BY o.stock_id ORDER BY o.date
+                                                    ROWS BETWEEN 20 PRECEDING AND 1 PRECEDING) adv20
+                    FROM finstar.ohlcv_daily o WHERE o.close IS NOT NULL
+                )
+                SELECT DISTINCT ON (w.stock_id) w.*, f.rsi14 FROM w
+                LEFT JOIN finstar.features_explain f ON f.stock_id = w.stock_id AND f.date = w.date
+                ORDER BY w.stock_id, w.date DESC
                 """
             )
         )
@@ -215,7 +220,9 @@ async def quotes(session: AsyncSession, fincap: AsyncConnection) -> dict[str, An
     return out
 
 
-async def ohlcv(session: AsyncSession, fincap: AsyncConnection, symbol: str, interval: str, limit: int) -> dict:
+async def ohlcv(
+    session: AsyncSession, fincap: AsyncConnection, symbol: str, interval: str, limit: int, with_index: bool = False
+) -> dict:
     sym = require_symbol(symbol)
     meta = (
         (
@@ -289,6 +296,18 @@ async def ohlcv(session: AsyncSession, fincap: AsyncConnection, symbol: str, int
         ).all()
         bars = [bar(int(r[0].timestamp()), *r[1:]) for r in reversed(rows)]
     out["bars"] = bars
+    # shortcut: only the 1D chart overlays VN-Index for now; 1W and intraday would need their own date alignment.
+    if with_index and interval == "1D" and bars:
+        idx = (
+            await fincap.execute(
+                text(
+                    "SELECT obs_date, value FROM finstar.macro_series "
+                    "WHERE series = 'vnindex' AND obs_date >= :d ORDER BY obs_date"
+                ),
+                {"d": date.fromisoformat(bars[0]["t"])},
+            )
+        ).all()
+        out["index"] = [{"t": d.isoformat(), "v": v} for d, v in idx]
     return out
 
 
@@ -401,6 +420,25 @@ async def foreign_flow(fincap: AsyncConnection, weeks: int) -> list[dict[str, An
         )
     ).all()
     return [{"week": w.isoformat(), "net": n, "buy": b, "sell": s} for w, n, b, s in reversed(rows)]
+
+
+async def foreign_flow_daily(fincap: AsyncConnection, days: int) -> list[dict[str, Any]]:
+    """Net foreign value per session (VND) with a running total from the first session in fin_cap."""
+    rows = (
+        await fincap.execute(
+            text(
+                """
+                SELECT date, net, buy, sell, sum(net) OVER (ORDER BY date) cum FROM (
+                    SELECT date, sum(foreign_buy_val - foreign_sell_val) net,
+                           sum(foreign_buy_val) buy, sum(foreign_sell_val) sell
+                    FROM finstar.ohlcv_daily WHERE close IS NOT NULL AND foreign_buy_val IS NOT NULL GROUP BY date
+                ) d ORDER BY date DESC LIMIT :n
+                """
+            ),
+            {"n": days},
+        )
+    ).all()
+    return [{"date": d.isoformat(), "net": n, "buy": b, "sell": s, "cum": c} for d, n, b, s, c in reversed(rows)]
 
 
 async def macro_events(fincap: AsyncConnection, limit: int) -> list[dict[str, Any]]:
