@@ -1,3 +1,5 @@
+import pytest
+
 from app.modules.market.fundamentals import build, history
 
 
@@ -69,3 +71,23 @@ def test_history_uses_a_report_only_from_its_publication_date() -> None:
     assert [d["date"] for d in out] == ["2026-03-20", "2026-04-28"]
     assert [d["pe"] for d in out] == [25.0, 20.0]
     assert out[0]["pb"] == 5.0  # BVPS = 200 / 10 = 20 -> P/B = 100 / 20
+
+
+async def test_first_request_is_loading_and_the_background_fill_then_serves_from_cache(monkeypatch) -> None:
+    import asyncio
+    import time
+
+    from app.modules.market import fundamentals as f
+
+    async def fake_fill(symbol: str) -> None:  # stands in for the Vietcap fetch; no network in unit tests
+        f._cache[symbol] = (time.monotonic(), ({}, []))
+        f._inflight.pop(symbol, None)
+
+    monkeypatch.setattr(f, "_fill", fake_fill)
+    try:
+        with pytest.raises(f.Loading):
+            await f._raw("ZZZ")
+        await asyncio.sleep(0)  # let the background task finish
+        assert await f._raw("ZZZ") == ({}, [])
+    finally:
+        f._cache.pop("ZZZ", None)

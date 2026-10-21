@@ -144,13 +144,25 @@ export type Fundamentals = {
   }[];
 };
 /** One ticker per request; the backend serialises upstream calls, so the screener fills in as each returns. */
+/** 202 while the backend fetches Vietcap in the background; the query polls until the data arrives. */
+export type Pending = { status: "loading"; symbol: string };
+export const isPending = <T,>(d: T | Pending | undefined): d is Pending => !!d && typeof d === "object" && "status" in d;
+export const readyOnly = <T,>(d: T | Pending | undefined): T | undefined => (d && !isPending(d) ? d : undefined);
+const pollWhilePending = (q: { state: { data: unknown } }) => (isPending(q.state.data) ? 4000 : false);
 export const fundamentalsQuery = (symbol: string) => ({
   queryKey: ["market", "fundamentals", symbol],
-  queryFn: () => apiRequest<Fundamentals>(`/market/fundamentals/${symbol}`),
+  queryFn: () => apiRequest<Fundamentals | Pending>(`/market/fundamentals/${symbol}`),
   staleTime: 3_600_000,
   retry: false,
+  refetchInterval: pollWhilePending,
 });
 export const useFundamentals = (symbol: string) => useQuery(fundamentalsQuery(symbol));
 export type ValuationDay = { date: string; pe: number | null; pb: number | null };
 export const useValuationHistory = (symbol: string) =>
-  useQuery({ queryKey: ["market", "valuation", symbol], queryFn: () => apiRequest<ValuationDay[]>(`/market/valuation-history/${symbol}`), staleTime: 3_600_000, retry: false });
+  useQuery({
+    queryKey: ["market", "valuation", symbol],
+    queryFn: () => apiRequest<ValuationDay[] | Pending>(`/market/valuation-history/${symbol}`),
+    staleTime: 3_600_000,
+    retry: false,
+    refetchInterval: pollWhilePending,
+  });

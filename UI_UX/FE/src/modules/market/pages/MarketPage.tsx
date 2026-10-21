@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { Input } from "@/components/ui/input";
-import { type StockRow, fundamentalsQuery, useOverview, useQuotes } from "@/modules/market/api";
+import { type StockRow, fundamentalsQuery, readyOnly, useOverview, useQuotes } from "@/modules/market/api";
 import { ForeignDailyCard } from "@/modules/market/components/FlowAndEvents";
 import { Sparkline } from "@/modules/market/components/Sparkline";
 import { applyQuotes, money, pct, price, tone, toneClass } from "@/modules/market/format";
@@ -41,7 +41,7 @@ export function MarketPage() {
   const data = ov.data ? applyQuotes(ov.data, quotes.data) : undefined;
   // One request per ticker: each row fills in as its BCTC arrives; the backend serialises the upstream calls.
   const fund = useQueries({ queries: (data?.stocks ?? []).map((s) => fundamentalsQuery(s.symbol)) });
-  const fmap = useMemo(() => new Map((data?.stocks ?? []).map((s, i) => [s.symbol, fund[i]?.data])), [data, fund]);
+  const fmap = useMemo(() => new Map((data?.stocks ?? []).map((s, i) => [s.symbol, readyOnly(fund[i]?.data)])), [data, fund]);
 
   const rows = useMemo<Row[]>(() => {
     if (!data) return [];

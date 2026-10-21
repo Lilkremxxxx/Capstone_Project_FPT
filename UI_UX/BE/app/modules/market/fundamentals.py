@@ -27,6 +27,8 @@ HISTORY_DAYS = 1095  # 3 years of prices fit in one Vietcap page (745 rows measu
 
 _cache: dict[str, tuple[float, tuple[dict[str, list], list[dict]]]] = {}  # raw statements + prices per ticker
 _lock = asyncio.Lock()  # one upstream pass at a time, so parallel requests don't multiply the calls
+_inflight: dict[str, asyncio.Task] = {}  # background fetch per ticker, so requests return at once
+_failed: set[str] = set()
 
 
 def _div(a: float | None, b: float | None) -> float | None:
@@ -171,15 +173,13 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict | None = None) 
     raise AssertionError("unreachable")
 
 
-async def _raw(symbol: str) -> tuple[dict[str, list], list[dict]]:
-    hit = _cache.get(symbol)
-    if hit and time.monotonic() - hit[0] < TTL:
-        return hit[1]
-    async with _lock:
-        hit = _cache.get(symbol)  # another request may have filled it while we waited
-        if hit and time.monotonic() - hit[0] < TTL:
-            return hit[1]
-        try:
+class Loading(Exception):
+    """Raised while the upstream fetch runs in the background; the router answers 202 so no DB session is held."""
+
+
+async def _fill(symbol: str) -> None:
+    try:
+        async with _lock:
             async with httpx.AsyncClient() as client:
                 sections = {}
                 for s in SECTIONS:
@@ -198,11 +198,24 @@ async def _raw(symbol: str) -> tuple[dict[str, list], list[dict]]:
                         "page": 0,
                     },
                 )
-        except (httpx.HTTPError, KeyError, TypeError, ValueError) as e:
-            raise AppError("fundamentals_unavailable", "Không lấy được BCTC từ nguồn ngoài, thử lại sau.", 503) from e
-        raw = (sections, ph["data"]["content"])
-        _cache[symbol] = (time.monotonic(), raw)
-        return raw
+        _cache[symbol] = (time.monotonic(), (sections, ph["data"]["content"]))
+    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+        _failed.add(symbol)  # the next request reports 503 once, then starts a fresh fetch
+    finally:
+        _inflight.pop(symbol, None)
+
+
+async def _raw(symbol: str) -> tuple[dict[str, list], list[dict]]:
+    hit = _cache.get(symbol)
+    if hit and time.monotonic() - hit[0] < TTL:
+        return hit[1]
+    if symbol in _inflight:
+        raise Loading
+    if symbol in _failed:
+        _failed.discard(symbol)
+        raise AppError("fundamentals_unavailable", "Không lấy được BCTC từ nguồn ngoài, thử lại sau.", 503)
+    _inflight[symbol] = asyncio.create_task(_fill(symbol))
+    raise Loading
 
 
 async def load(symbol: str) -> dict[str, Any]:

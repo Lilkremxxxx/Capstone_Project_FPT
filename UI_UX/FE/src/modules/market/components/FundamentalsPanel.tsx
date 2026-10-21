@@ -1,4 +1,4 @@
-import { useFundamentals, useValuationHistory, type ValuationDay } from "@/modules/market/api";
+import { readyOnly, type ValuationDay, useFundamentals, useValuationHistory } from "@/modules/market/api";
 import { money } from "@/modules/market/format";
 
 /** P/E and P/B lines over time on one scale; each value only counts from the BCTC publication date (BE side). */
@@ -90,8 +90,8 @@ export function FundamentalsPanel({ symbol }: { symbol: string }) {
   const f = useFundamentals(symbol);
   const val = useValuationHistory(symbol);
   if (f.isError) return <p className="text-sm text-muted-foreground">Chưa lấy được BCTC. Thử lại sau.</p>;
-  if (!f.data) return <p className="text-sm text-muted-foreground">Đang tải BCTC…</p>;
-  const d = f.data;
+  const d = readyOnly(f.data);
+  if (!d) return <p className="text-sm text-muted-foreground">Đang tải BCTC từ nguồn…</p>;
   const q = d.quarters;
   const labels = q.map((r) => `${String(r.year).slice(2)}Q${r.q}`);
   const cells: [string, string][] = [
@@ -123,7 +123,7 @@ export function FundamentalsPanel({ symbol }: { symbol: string }) {
         </div>
         <div>
           <p className="mb-1 text-xs text-muted-foreground">P/E và P/B theo thời gian (3 năm, theo ngày công bố BCTC)</p>
-          {val.data ? <ValuationLines days={val.data} /> : <p className="text-sm text-muted-foreground">{val.isError ? "Chưa lấy được lịch sử." : "Đang tải lịch sử…"}</p>}
+          {Array.isArray(val.data) ? <ValuationLines days={val.data} /> : <p className="text-sm text-muted-foreground">{val.isError ? "Chưa lấy được lịch sử." : "Đang tải lịch sử…"}</p>}
         </div>
         <div>
           <p className="mb-1 text-xs text-muted-foreground">Tăng trưởng LNST so cùng kỳ năm trước (%)</p>

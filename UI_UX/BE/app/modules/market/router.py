@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from app.db.fincap import get_fincap
@@ -55,14 +56,26 @@ async def foreign_flow_daily(
     return await service.foreign_flow_daily(fincap, days)
 
 
-@router.get("/fundamentals/{symbol}")
-async def fundamentals(symbol: str) -> dict:
-    return await fundamentals_src.load(service.require_symbol(symbol))
+def _loading(symbol: str) -> JSONResponse:
+    return JSONResponse(status_code=202, content={"status": "loading", "symbol": symbol})
 
 
-@router.get("/valuation-history/{symbol}")
-async def valuation_history(symbol: str) -> list:
-    return await fundamentals_src.load_history(service.require_symbol(symbol))
+@router.get("/fundamentals/{symbol}", response_model=None)
+async def fundamentals(symbol: str) -> dict | JSONResponse:
+    sym = service.require_symbol(symbol)
+    try:
+        return await fundamentals_src.load(sym)
+    except fundamentals_src.Loading:
+        return _loading(sym)
+
+
+@router.get("/valuation-history/{symbol}", response_model=None)
+async def valuation_history(symbol: str) -> list | JSONResponse:
+    sym = service.require_symbol(symbol)
+    try:
+        return await fundamentals_src.load_history(sym)
+    except fundamentals_src.Loading:
+        return _loading(sym)
 
 
 @router.get("/events")
