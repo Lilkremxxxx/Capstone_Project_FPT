@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 
 from app.core.exceptions import AppError
 
@@ -47,6 +49,21 @@ def register_exception_handlers(app: FastAPI) -> None:
                 message="The request could not be completed.",
                 details=detail,
                 status_code=exc.status_code,
+            ),
+        )
+
+    @app.exception_handler(DBAPIError)
+    async def handle_db_error(request: Request, exc: DBAPIError) -> JSONResponse:
+        # Without this a DB error (e.g. a revoked grant) surfaces as a plain-text 500 that the SPA cannot parse.
+        logging.getLogger(__name__).error("database error", exc_info=exc)
+        return JSONResponse(
+            status_code=503,
+            content=_error_body(
+                request=request,
+                code="database_unavailable",
+                message="Dữ liệu tạm thời không khả dụng, thử lại sau.",
+                details=None,
+                status_code=503,
             ),
         )
 
