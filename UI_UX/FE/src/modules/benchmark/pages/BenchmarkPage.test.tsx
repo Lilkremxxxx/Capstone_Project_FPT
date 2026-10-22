@@ -13,7 +13,12 @@ describe("BenchmarkPage", () => {
     const detail = row.nextElementSibling as HTMLElement;
     expect((await within(detail).findAllByText(/Luận điểm chính:/)).length).toBeGreaterThan(0);
     expect(within(detail).getAllByText(/<b>đặc biệt<\/b>/).length).toBeGreaterThan(0); // text, not parsed HTML
+    expect(open.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(open);
+    expect(row.nextElementSibling?.querySelector("section")).toBeNull();
+    expect(open.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(open);
+    fireEvent.click(await screen.findByText("▲ Thu gọn"));
     expect(row.nextElementSibling?.querySelector("section")).toBeNull();
   });
 });

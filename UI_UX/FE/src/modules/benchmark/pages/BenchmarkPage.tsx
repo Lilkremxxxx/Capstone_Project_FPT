@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
@@ -176,12 +177,12 @@ function OverviewRow({ r, active, onOpen }: { r: Row; active: boolean; onOpen: (
   return (
     <>
     <tr className={cn("cursor-pointer border-t border-foreground/5 hover:bg-foreground/5", active && "bg-foreground/5")} onClick={onOpen}>
-      <td className="p-2 font-mono font-medium"><button className="underline-offset-2 hover:underline" aria-expanded={active}>{r.ticker}</button></td>
+      <td className="p-2 font-mono font-medium"><button className="flex items-center gap-1" aria-expanded={active}><ChevronRight aria-hidden className={cn("size-4 text-muted-foreground transition-transform", active && "rotate-90")} />{r.ticker}</button></td>
       <td className="p-2"><Chip label={r.agent_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.agent_label, r.agent_p_up, r.agent_p_down, r.agent_p_flat).split(" ").pop()}</span> <Mark label={r.agent_label} outcome={r.outcome} /></td>
       <td className="p-2">{r.team_label ? <><Chip label={r.team_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.team_label, r.team_p_up, r.team_p_down, r.team_p_flat).split(" ").pop()}</span> <Mark label={r.team_label} outcome={r.outcome} /></> : <span className="text-xs text-muted-foreground">chưa có</span>}</td>
       <td className="p-2">{r.outcome ? <><Chip label={r.outcome} /> <span className="font-mono text-xs">{num(r.excess_pct)}%</span></> : <span className="text-xs text-muted-foreground">chờ kết quả (dự kiến {expectedResultDate(r.session)})</span>}</td>
     </tr>
-    {active ? <tr><td colSpan={4} className="p-2"><Compare session={r.session} ticker={r.ticker} /></td></tr> : null}
+    {active ? <tr><td colSpan={4} className="p-2"><Compare session={r.session} ticker={r.ticker} onClose={onOpen} /></td></tr> : null}
     </>
   );
 }
@@ -200,14 +201,14 @@ function Transparency({ d }: { d: SessionDetail }) {
   );
 }
 
-function Compare({ session, ticker }: { session: string; ticker: string }) {
+function Compare({ session, ticker, onClose }: { session: string; ticker: string; onClose: () => void }) {
   const q = useTicker(session, ticker);
   const d = q.data;
   if (q.error) return <p role="alert" className="text-sm text-destructive">{errorText(q.error)}</p>;
   if (!d) return <div className="surface h-24 animate-pulse" aria-hidden />;
   return (
     <section className="surface space-y-3 p-4" aria-label={`So sánh ${ticker}`}>
-      <h2 className="text-sm font-semibold">{ticker} · phiên {dmy(session)}</h2>
+      <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">{ticker} · phiên {dmy(session)}</h2><button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground">▲ Thu gọn</button></div>
       <div className="grid gap-4 md:grid-cols-2">
         <Side title={systemName("gemini")} label={d.agent_label} p={[d.agent_p_up, d.agent_p_flat, d.agent_p_down]} text={d.agent_explanation} empty="Không có lời giải thích" />
         <Side title={systemName("team")} label={d.team_label} p={[d.team_p_up, d.team_p_flat, d.team_p_down]} text={d.team_explanation} empty={d.team_label ? "Không có lời giải thích" : TEAM_PENDING} />
