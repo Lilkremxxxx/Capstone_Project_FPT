@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+
+import { dmy, expectedResultDate, num, parseExplanation, significant, topProb } from "./api";
+
+describe("benchmark helpers", () => {
+  it("formats vi numbers and dates", () => {
+    expect(num(12.5, 1)).toBe("12,5");
+    expect(dmy("2026-10-22")).toBe("22/10/2026");
+    expect(num(null)).toBe("–");
+  });
+  it("flags significance only when the CI excludes 0", () => {
+    expect(significant(0.1, 0.4)).toBe(true);
+    expect(significant(-0.4, -0.1)).toBe(true);
+    expect(significant(-0.1, 0.2)).toBe(false);
+    expect(significant(null, null)).toBe(false);
+  });
+  it("skips weekends for the expected result date", () => {
+    expect(expectedResultDate("2026-10-22")).toBe("29/10/2026"); // Thu + 5 trading days
+  });
+  it("parses explanation sections and keeps text raw", () => {
+    const parts = parseExplanation("[DỰ BÁO 5 PHIÊN: TĂNG]\nLuận điểm chính: a <b>x</b>\n\nKết luận: ok");
+    expect(parts).toEqual([
+      { head: "[DỰ BÁO 5 PHIÊN: TĂNG]", body: "" },
+      { head: "Luận điểm chính:", body: "a <b>x</b>" },
+      { head: "Kết luận:", body: "ok" },
+    ]);
+  });
+  it("shows the top class probability", () => {
+    expect(topProb("UP", 0.45, 0.2, 0.35)).toBe("TĂNG 45,0%");
+    expect(topProb(null, null, null, null)).toBe("–");
+  });
+});

@@ -1,5 +1,6 @@
 import {
   Brain,
+  Scale,
   ChartCandlestick,
   Cpu,
   Database,
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/app", label: "Tổng quan", icon: LayoutDashboard, end: true },
   { to: "/app/market", label: "Thị trường", icon: ChartCandlestick },
   { to: "/app/predictions", label: "Dự báo", icon: Brain },
+  { to: "/app/benchmark", label: "Benchmark", icon: Scale },
   { to: "/app/mlops", label: "MLOps", icon: Cpu },
   { to: "/app/data", label: "Dữ liệu", icon: Database },
   { to: "/app/pipeline", label: "Pipeline", icon: Workflow },

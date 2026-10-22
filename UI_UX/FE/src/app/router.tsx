@@ -12,6 +12,7 @@ const OverviewPage = lazy(() => import("@/modules/overview/pages/OverviewPage").
 const MarketPage = lazy(() => import("@/modules/market/pages/MarketPage").then((m) => ({ default: m.MarketPage })));
 const StockDetailPage = lazy(() => import("@/modules/market/pages/StockDetailPage").then((m) => ({ default: m.StockDetailPage })));
 const PredictionsPage = lazy(() => import("@/modules/predictions/pages/PredictionsPage").then((m) => ({ default: m.PredictionsPage })));
+const BenchmarkPage = lazy(() => import("@/modules/benchmark/pages/BenchmarkPage").then((m) => ({ default: m.BenchmarkPage })));
 const MlopsPage = lazy(() => import("@/modules/mlops/pages/MlopsPage").then((m) => ({ default: m.MlopsPage })));
 const DataPage = lazy(() => import("@/modules/data/pages/DataPage").then((m) => ({ default: m.DataPage })));
 const PipelinePage = lazy(() => import("@/modules/pipeline/pages/PipelinePage").then((m) => ({ default: m.PipelinePage })));
@@ -24,6 +25,7 @@ const PAGES = [
   { path: "market", Page: MarketPage },
   { path: "market/:symbol", Page: StockDetailPage },
   { path: "predictions", Page: PredictionsPage },
+  { path: "benchmark", Page: BenchmarkPage },
   { path: "mlops", Page: MlopsPage },
   { path: "data", Page: DataPage },
   { path: "pipeline", Page: PipelinePage },
@@ -38,6 +40,10 @@ export function AppRouter() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        {/* Dev only: unauthenticated preview of the benchmark page with mock data (VITE_BENCHMARK_MOCK=1). */}
+        {import.meta.env.VITE_BENCHMARK_MOCK === "1" ? (
+          <Route path="/benchmark-preview" element={<Suspense fallback={null}><BenchmarkPage /></Suspense>} />
+        ) : null}
         <Route path="/terms" element={<LegalPage doc="terms" />} />
 
         <Route element={<ProtectedRoute />}>
