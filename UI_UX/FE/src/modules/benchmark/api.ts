@@ -26,8 +26,9 @@ export type SessionDetail = {
   runs: { system: string; started_at: string; sha: string | null }[]; rows: Row[];
 };
 
-// Dev only: VITE_BENCHMARK_MOCK=1 serves src/modules/benchmark/mock/benchmark.json instead of the API.
-const MOCK = import.meta.env.VITE_BENCHMARK_MOCK === "1";
+// TEMPORARY: serves mock/benchmark.json instead of the API. After the first real session is sealed (22/10 night),
+// set this to false (and delete the mock/ folder together with its two imports in this file and BenchmarkPage).
+export const MOCK = true;
 const get = <T,>(path: string, fake: () => T) => (MOCK ? Promise.resolve(fake()) : apiRequest<T>(`/benchmark${path}`));
 const details = mock.details as unknown as Record<string, SessionDetail>;
 const explanations = mock.explanations as Record<string, string>;

@@ -40,10 +40,6 @@ export function AppRouter() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/privacy" element={<LegalPage doc="privacy" />} />
-        {/* Dev only: unauthenticated preview of the benchmark page with mock data (VITE_BENCHMARK_MOCK=1). */}
-        {import.meta.env.VITE_BENCHMARK_MOCK === "1" ? (
-          <Route path="/benchmark-preview" element={<Suspense fallback={null}><BenchmarkPage /></Suspense>} />
-        ) : null}
         <Route path="/terms" element={<LegalPage doc="terms" />} />
 
         <Route element={<ProtectedRoute />}>

@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import {
-  dmy, expectedResultDate, interval, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
+  dmy, expectedResultDate, MOCK, interval, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
   useLeaderboard, useSession, useSessions, useStatus, useTicker,
   type Detail, type Label, type Row, type SessionDetail,
 } from "@/modules/benchmark/api";
@@ -33,6 +33,7 @@ export function BenchmarkPage() {
         title="Benchmark: Agent vs FinSTAR"
         description="So sánh hằng ngày hai cách dự báo diễn biến 5 phiên tới của 47 cổ phiếu, mỗi bên kèm lời giải thích: Agent AI có web (Gemini 3.8 Flash, tự tìm tin trên mạng) và FinSTAR, model của nhóm chạy cục bộ (LightGBM đoán xu hướng, Qwen2.5-1.5B LoRA viết lời giải thích). Hai mốc ngây thơ dùng để đối chiếu."
       />
+      {MOCK ? <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">Đang hiển thị dữ liệu mẫu (chưa phải dữ liệu thật).</p> : null}
       {err ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(err)}</p> : null}
       <p className="text-sm text-muted-foreground">
         {s && s.n_sealed > 0
