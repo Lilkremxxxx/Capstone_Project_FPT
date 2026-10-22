@@ -168,19 +168,21 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
           </tbody>
         </table>
       </div>
-      {ticker && current ? <Compare session={current} ticker={ticker} /> : null}
     </section>
   );
 }
 
 function OverviewRow({ r, active, onOpen }: { r: Row; active: boolean; onOpen: () => void }) {
   return (
+    <>
     <tr className={cn("cursor-pointer border-t border-foreground/5 hover:bg-foreground/5", active && "bg-foreground/5")} onClick={onOpen}>
       <td className="p-2 font-mono font-medium"><button className="underline-offset-2 hover:underline" aria-expanded={active}>{r.ticker}</button></td>
       <td className="p-2"><Chip label={r.agent_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.agent_label, r.agent_p_up, r.agent_p_down, r.agent_p_flat).split(" ").pop()}</span> <Mark label={r.agent_label} outcome={r.outcome} /></td>
       <td className="p-2">{r.team_label ? <><Chip label={r.team_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.team_label, r.team_p_up, r.team_p_down, r.team_p_flat).split(" ").pop()}</span> <Mark label={r.team_label} outcome={r.outcome} /></> : <span className="text-xs text-muted-foreground">chưa có</span>}</td>
       <td className="p-2">{r.outcome ? <><Chip label={r.outcome} /> <span className="font-mono text-xs">{num(r.excess_pct)}%</span></> : <span className="text-xs text-muted-foreground">chờ kết quả (dự kiến {expectedResultDate(r.session)})</span>}</td>
     </tr>
+    {active ? <tr><td colSpan={4} className="p-2"><Compare session={r.session} ticker={r.ticker} /></td></tr> : null}
+    </>
   );
 }
 
