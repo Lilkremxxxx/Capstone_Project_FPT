@@ -25,6 +25,14 @@ describe("benchmark helpers", () => {
       { head: "Kết luận:", body: "ok" },
     ]);
   });
+  it("splits sections written on a single line (real Gemini output)", () => {
+    expect(parseExplanation("[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: a. Bằng chứng: b. Kết luận: c.")).toEqual([
+      { head: "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]", body: "" },
+      { head: "Luận điểm chính:", body: "a." },
+      { head: "Bằng chứng:", body: "b." },
+      { head: "Kết luận:", body: "c." },
+    ]);
+  });
   it("shows the top class probability", () => {
     expect(topProb("UP", 0.45, 0.2, 0.35)).toBe("TĂNG 45,0%");
     expect(topProb(null, null, null, null)).toBe("–");

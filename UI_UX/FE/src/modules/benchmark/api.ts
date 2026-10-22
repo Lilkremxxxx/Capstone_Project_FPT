@@ -2,8 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiRequest } from "@/shared/api/http";
 
-import mock from "./mock/benchmark.json";
-
 export type Label = "UP" | "DOWN" | "FLAT";
 export type Status = { n_sealed: number; first: string | null; last: string | null; n_scored: number };
 export type Cumulative = {
@@ -23,28 +21,20 @@ export type Row = {
 export type Detail = Row & { agent_explanation: string | null; team_explanation: string | null };
 export type SessionDetail = {
   session: string; sealed_at: string; files: Record<string, string>;
-  runs: { system: string; started_at: string; sha: string | null }[]; rows: Row[];
+  runs: { system: string; started_at: string | null; sha: string | null }[]; rows: Row[];
 };
 
-// TEMPORARY: serves mock/benchmark.json instead of the API. After the first real session is sealed (22/10 night),
-// set this to false (and delete the mock/ folder together with its two imports in this file and BenchmarkPage).
-export const MOCK = true;
-const get = <T,>(path: string, fake: () => T) => (MOCK ? Promise.resolve(fake()) : apiRequest<T>(`/benchmark${path}`));
-const details = mock.details as unknown as Record<string, SessionDetail>;
-const explanations = mock.explanations as Record<string, string>;
+const get = <T,>(path: string) => apiRequest<T>(`/benchmark${path}`);
 
-export const useStatus = () => useQuery({ queryKey: ["benchmark", "status"], queryFn: () => get<Status>("/status", () => mock.status) });
+export const useStatus = () => useQuery({ queryKey: ["benchmark", "status"], queryFn: () => get<Status>("/status") });
 export const useLeaderboard = () =>
-  useQuery({ queryKey: ["benchmark", "leaderboard"], queryFn: () => get<{ cumulative: Cumulative[]; paired: Paired[] }>("/leaderboard", () => mock.leaderboard) });
+  useQuery({ queryKey: ["benchmark", "leaderboard"], queryFn: () => get<{ cumulative: Cumulative[]; paired: Paired[] }>("/leaderboard") });
 export const useSessions = () =>
-  useQuery({ queryKey: ["benchmark", "sessions"], queryFn: () => get<SessionItem[]>("/sessions?limit=30", () => mock.sessions) });
+  useQuery({ queryKey: ["benchmark", "sessions"], queryFn: () => get<SessionItem[]>("/sessions?limit=30") });
 export const useSession = (session: string | null) =>
-  useQuery({ queryKey: ["benchmark", "session", session], enabled: !!session, queryFn: () => get<SessionDetail>(`/sessions/${session}`, () => details[session!]) });
+  useQuery({ queryKey: ["benchmark", "session", session], enabled: !!session, queryFn: () => get<SessionDetail>(`/sessions/${session}`) });
 export const useTicker = (session: string | null, ticker: string | null) =>
-  useQuery({
-    queryKey: ["benchmark", "ticker", session, ticker], enabled: !!session && !!ticker,
-    queryFn: () => get<Detail>(`/sessions/${session}/${ticker}`, () => ({ ...details[session!].rows.find((r) => r.ticker === ticker)!, agent_explanation: explanations[`${session}/${ticker}/agent`] ?? null, team_explanation: explanations[`${session}/${ticker}/team`] ?? null })),
-  });
+  useQuery({ queryKey: ["benchmark", "ticker", session, ticker], enabled: !!session && !!ticker, queryFn: () => get<Detail>(`/sessions/${session}/${ticker}`) });
 
 export const SYSTEM_NAME: Record<string, string> = {
   gemini: "Agent AI có web (Gemini 3.8 Flash)", team: "FinSTAR (model của nhóm)",
@@ -77,11 +67,12 @@ export function expectedResultDate(session: string): string {
   return dmy(d.toISOString());
 }
 
-const SECTION = /^(\[DỰ BÁO 5 PHIÊN:[^\]]*\]|Luận điểm chính:|Bằng chứng:|Bối cảnh:|Yếu tố ngược chiều:|Kết luận:)\s*(.*)$/;
-/** One entry per line; `head` is the fixed section label (rendered bold) when the line starts with one. */
+// Capturing group: split() keeps the labels, giving [before, head, body, head, body, …].
+const SECTION = /(\[DỰ BÁO 5 PHIÊN:[^\]]*\]|Luận điểm chính:|Bằng chứng:|Bối cảnh:|Yếu tố ngược chiều:|Kết luận:)/;
+/** One entry per fixed section, whether the text puts them on separate lines or runs them together on one. */
 export function parseExplanation(text: string): { head: string | null; body: string }[] {
-  return text.split("\n").filter((l) => l.trim()).map((l) => {
-    const m = SECTION.exec(l.trim());
-    return m ? { head: m[1], body: m[2] } : { head: null, body: l };
-  });
+  const parts = text.split(SECTION);
+  const out: { head: string | null; body: string }[] = parts[0].trim() ? [{ head: null, body: parts[0].trim() }] : [];
+  for (let i = 1; i < parts.length; i += 2) out.push({ head: parts[i], body: parts[i + 1].trim() });
+  return out;
 }
