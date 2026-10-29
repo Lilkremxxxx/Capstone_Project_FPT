@@ -12,11 +12,11 @@ import { confusion, GROUPS, labelText, labelTone, useGroundTruth, useGtDates, us
 const ret = (v: number | null | undefined) => (v == null ? "–" : pct(v)); // ground truth returns are already in %
 
 function ProbBars({ p }: { p: { p_flat: number; p_down: number; p_up: number } }) {
-  const rows: [string, number, "flat" | "down" | "up"][] = [["TĂNG", p.p_up, "up"], ["ĐI NGANG", p.p_flat, "flat"], ["GIẢM", p.p_down, "down"]];
+  const rows: [string, number, "flat" | "down" | "up"][] = [["MẠNH HƠN", p.p_up, "up"], ["NGANG", p.p_flat, "flat"], ["YẾU HƠN", p.p_down, "down"]];
   return (
     <div className="space-y-1.5">
       {rows.map(([l, v, t]) => (
-        <div key={l} className="flex items-center gap-2 text-xs"><span className="w-16 text-muted-foreground">{l}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full bg-${t}`} style={{ width: `${Math.round(v * 100)}%` }} /></div><span className={`w-10 text-right font-mono ${toneClass[t]}`}>{Math.round(v * 100)}%</span></div>
+        <div key={l} className="flex items-center gap-2 text-xs"><span className="w-20 text-muted-foreground">{l}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10"><div className={`h-full bg-${t}`} style={{ width: `${Math.round(v * 100)}%` }} /></div><span className={`w-10 text-right font-mono ${toneClass[t]}`}>{Math.round(v * 100)}%</span></div>
       ))}
     </div>
   );
@@ -62,7 +62,7 @@ export function PredictionsPage() {
   const stocks = ov.data?.stocks ?? [];
   return (
     <div className="space-y-4 p-4 md:p-6">
-      <PageHeader eyebrow="Dự báo" title="Dự báo & giải thích" description="Hướng 5 phiên (TĂNG / GIẢM / ĐI NGANG) và lợi suất vượt trội: model bên trái, ground truth bên phải." />
+      <PageHeader eyebrow="Dự báo" title="Dự báo & giải thích" description="Mã so với thị trường trong 5 phiên tới (MẠNH HƠN / YẾU HƠN / NGANG, so với trung vị 48 mã HOSE, không phải giá tuyệt đối): model bên trái, ground truth bên phải." />
       <div className="flex flex-wrap items-end gap-3">
         <SimpleSelect aria-label="Mã" value={ticker} onChange={(v) => { set("ticker", v); set("date", ""); }} options={stocks.map((s) => ({ value: s.symbol, label: s.symbol }))} className="w-28" />
         <SimpleSelect aria-label="Run" value={runId} placeholder="Ground truth" onChange={(v) => set("run", v)} options={(runs.data ?? []).map((r) => ({ value: r.id, label: `${r.name}${r.val?.mcc != null ? ` · MCC ${r.val.mcc.toFixed(3)}` : ""}` }))} className="w-64" />
@@ -79,7 +79,7 @@ export function PredictionsPage() {
             <div>
               <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Model{pred ? "" : " (chưa có)"}</div>
               <div className={`text-xl font-bold ${toneClass[labelTone(pred?.pred_label)]}`}>{pred ? labelText(pred.pred_label) : "–"}</div>
-              <div className="font-mono text-xs text-muted-foreground">excess dự đoán {ret(pred?.pred_excess)}</div>
+              <div className="font-mono text-xs text-muted-foreground" title="Cột pred_excess của run. Server chỉ dùng thứ tự của nó để tính IC; với FinSTAR đây là điểm xếp hạng head 1 trừ 0,5, không phải lợi suất.">điểm xếp hạng {pred?.pred_excess == null ? "–" : pred.pred_excess.toFixed(3)}</div>
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Thực tế</div>
@@ -119,8 +119,8 @@ export function PredictionsPage() {
         <section className="surface p-4">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-sm font-semibold">Lịch sử dự đoán {ticker} · run này</h2><span className="text-xs text-muted-foreground">{conf.n} mẫu · đúng {conf.accuracy == null ? "–" : Math.round(conf.accuracy * 100) + "%"}</span></div>
           <div className="grid gap-4 md:grid-cols-[auto_1fr]">
-            <table className="text-xs"><thead><tr><th className="p-1 text-muted-foreground">thực \ dự đoán</th>{["NGANG", "GIẢM", "TĂNG"].map((l) => <th key={l} className="p-1 font-mono">{l}</th>)}</tr></thead>
-              <tbody>{conf.matrix.map((row, i) => <tr key={i}><th className="p-1 text-left font-mono text-muted-foreground">{["NGANG", "GIẢM", "TĂNG"][i]}</th>{row.map((v, j) => <td key={j} className={`p-1 text-center font-mono ${i === j ? "text-up" : ""}`}>{v}</td>)}</tr>)}</tbody></table>
+            <table className="text-xs"><thead><tr><th className="p-1 text-muted-foreground">thực \ dự đoán</th>{["NGANG", "YẾU HƠN", "MẠNH HƠN"].map((l) => <th key={l} className="p-1 font-mono">{l}</th>)}</tr></thead>
+              <tbody>{conf.matrix.map((row, i) => <tr key={i}><th className="p-1 text-left font-mono text-muted-foreground">{["NGANG", "YẾU HƠN", "MẠNH HƠN"][i]}</th>{row.map((v, j) => <td key={j} className={`p-1 text-center font-mono ${i === j ? "text-up" : ""}`}>{v}</td>)}</tr>)}</tbody></table>
             <div className="max-h-56 overflow-y-auto">
               <table className="w-full text-xs"><thead className="text-muted-foreground"><tr><th className="p-1 text-left">Ngày</th><th className="p-1">Dự đoán</th><th className="p-1">Thực tế</th><th className="p-1 text-right">p↑/–/↓</th><th className="p-1 text-right">excess</th></tr></thead>
                 <tbody>{preds.data.slice(0, 200).map((p) => <tr key={p.sample_id} className="cursor-pointer border-t border-foreground/5 hover:bg-foreground/5" onClick={() => set("date", p.date)}><td className="p-1 font-mono">{p.date}</td><td className={`p-1 text-center ${toneClass[labelTone(p.pred_label)]}`}>{labelText(p.pred_label)}</td><td className={`p-1 text-center ${toneClass[labelTone(p.label_direction)]}`}>{labelText(p.label_direction)}</td><td className="p-1 text-right font-mono text-muted-foreground">{Math.round(p.p_up * 100)}/{Math.round(p.p_flat * 100)}/{Math.round(p.p_down * 100)}</td><td className="p-1 text-right font-mono">{ret(p.excess_return_5d)}</td></tr>)}</tbody></table>

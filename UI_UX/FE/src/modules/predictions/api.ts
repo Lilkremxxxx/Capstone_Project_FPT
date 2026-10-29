@@ -16,7 +16,8 @@ export type ModelPrediction = {
 };
 export type RunRow = { id: string; name: string; status: string; experiment: { name: string; encoder: string | null } | null; val: { mcc: number | null } | null };
 
-export const LABEL = { "-1": "ĐI NGANG", "0": "GIẢM", "1": "TĂNG" } as const;
+// nhãn là mã so với trung vị 48 mã HOSE, không phải giá tuyệt đối
+export const LABEL = { "-1": "NGANG", "0": "YẾU HƠN", "1": "MẠNH HƠN" } as const;
 export const labelText = (v: number | null | undefined) => (v == null ? "–" : LABEL[String(v) as keyof typeof LABEL]);
 export const labelTone = (v: number | null | undefined): "up" | "down" | "flat" => (v === 1 ? "up" : v === 0 ? "down" : "flat");
 export const GROUPS: [string, string][] = [["ohlcv", "Giá & khối lượng"], ["market", "Thị trường chung"], ["news", "Tin tức"], ["bctc", "Báo cáo tài chính"], ["sector", "Ngành"], ["esg", "ESG"], ["memory", "Bộ nhớ dài hạn"]];

@@ -3,8 +3,8 @@ import { expect, it } from "vitest";
 import { confusion, labelText, labelTone } from "@/modules/predictions/api";
 
 it("maps labels and counts the confusion matrix", () => {
-  expect(labelText(1)).toBe("TĂNG");
-  expect(labelText(-1)).toBe("ĐI NGANG");
+  expect(labelText(1)).toBe("MẠNH HƠN");
+  expect(labelText(-1)).toBe("NGANG");
   expect(labelTone(0)).toBe("down");
   const c = confusion([{ label_direction: 1, pred_label: 1 }, { label_direction: 0, pred_label: 1 }, { label_direction: -1, pred_label: -1 }, { label_direction: null, pred_label: 0 }]);
   expect(c.n).toBe(3);
