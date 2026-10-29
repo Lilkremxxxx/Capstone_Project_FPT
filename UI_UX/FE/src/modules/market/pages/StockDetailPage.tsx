@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { ForecastCard } from "@/modules/benchmark/components/ForecastCard";
 import { fetchSimilar, type Interval, type SimilarNews, useOhlcv, useOverview, useQuotes, useStock } from "@/modules/market/api";
 import { CandleChart } from "@/modules/market/components/CandleChart";
 import { NewsList } from "@/modules/market/components/NewsList";
@@ -91,6 +92,8 @@ export function StockDetailPage() {
           {ohlcv.data?.bars.length ? <CandleChart bars={ohlcv.data.bars} interval={interval} refPrice={ohlcv.data.ref} ceiling={ohlcv.data.ceiling} floor={ohlcv.data.floor} visible={interval === "1W" ? 80 : 120} className="h-full" /> : <div className="grid h-full place-items-center text-sm text-muted-foreground">{ohlcv.isLoading ? "Đang tải…" : "Chưa có dữ liệu khung này"}</div>}
         </div>
       </section>
+
+      <ForecastCard symbol={symbol} />
 
       {interval === "1D" && ohlcv.data?.bars.length ? (
         <section className="surface p-4"><TechPanels bars={ohlcv.data.bars} index={ohlcv.data.index} /></section>
