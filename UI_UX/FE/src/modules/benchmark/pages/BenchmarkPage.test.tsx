@@ -15,7 +15,7 @@ const API: Record<string, unknown> = {
   "/benchmark/sessions?limit=30": [{ session: "2026-10-22", sealed_at: "2026-10-22T15:14:38Z", n_systems: 3 }],
   "/benchmark/sessions/2026-10-22": {
     session: "2026-10-22", sealed_at: "2026-10-22T15:14:38Z", files: { "gemini.json": "46f0a46256d82bb4" },
-    runs: [{ system: "gemini", started_at: "2026-10-22T14:53:41Z", sha: "46f0" }, { system: "naive_flat", started_at: null, sha: "1b41" }],
+    runs: [{ system: "gemini", started_at: "2026-10-22T14:53:41Z", sha: "46f0" }, { system: "naive_flat", started_at: null, sha: "1b41" }, { system: "team", started_at: null, sha: "8a72" }],
     rows: [row],
   },
   "/benchmark/sessions/2026-10-22/FPT": {
@@ -48,5 +48,7 @@ describe("BenchmarkPage", () => {
     render(<QueryClientProvider client={new QueryClient()}><BenchmarkPage /></QueryClientProvider>);
     expect(await screen.findByText(/bắt đầu chạy lúc/)).toBeTruthy();
     expect(screen.queryByText(/1970/)).toBeNull();
+    expect(screen.getByText(/FinSTAR \(model của nhóm\): file phiên này không ghi giờ chạy/)).toBeTruthy();
+    expect(screen.queryByText(/Mốc: luôn ĐI NGANG:/)).toBeNull();
   });
 });

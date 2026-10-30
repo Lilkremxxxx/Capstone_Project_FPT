@@ -191,11 +191,12 @@ function Transparency({ d }: { d: SessionDetail }) {
   return (
     <div className="surface space-y-1 p-3 text-xs text-muted-foreground" aria-label="Minh bạch">
       <p>Dự đoán được ghi, băm sha256 và lưu git + máy chủ trước khi có kết quả; mỗi phiên chỉ niêm phong một lần. Niêm phong lúc <b>{dt(d.sealed_at)}</b>.</p>
-      {d.runs.map((r) => (r.started_at ? <p key={r.system}>{systemName(r.system)} bắt đầu chạy lúc {dt(r.started_at)}</p> : null))}
+      {d.runs.map((r) => (r.started_at ? <p key={r.system}>{systemName(r.system)} bắt đầu chạy lúc {dt(r.started_at)}</p>
+        : r.system === "team" ? <p key={r.system}>{systemName(r.system)}: file phiên này không ghi giờ chạy (có từ phiên 29/10)</p> : null))}
       {Object.entries(d.files).map(([name, sha]) => (
         <p key={name} className="font-mono">{name}: <button className="underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? sha : `${sha.slice(0, 12)}…`}</button></p>
       ))}
-      <p>Khác biệt thông tin: agent đọc web đến lúc chạy (buổi tối); FinSTAR dùng dữ liệu thu thập của nhóm (giá đến hết phiên, tin tức). Khi chạy bù, FinSTAR được cắt tin tại đúng giờ agent chạy.</p>
+      <p>Khác biệt thông tin: FinSTAR chỉ dùng dữ liệu nhóm thu thập (giá đến hết phiên, tin tức đến 14:15 của phiên). Agent tự tìm web đến lúc bắt đầu chạy (giờ ghi ở trên, thường 07:30 sáng phiên kế tiếp), nên thấy thêm tin ra sau giờ đóng cửa; lợi thế này nghiêng về agent.</p>
     </div>
   );
 }
