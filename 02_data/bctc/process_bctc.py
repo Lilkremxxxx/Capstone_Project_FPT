@@ -18,8 +18,8 @@ import time
 import base64
 import argparse
 import unicodedata
-import concurrent.futures
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, List, Optional, Tuple
 
 import fitz  # PyMuPDF
@@ -100,8 +100,9 @@ def build_extraction_prompt(is_landscape: bool = False, retry_attempt: int = 0,
             "   - Cột 3 là 'Thuyết minh' (nếu có).\n"
             "   - Các cột tiếp theo là các kỳ số liệu tương ứng.\n"
             "   - TIÊU ĐỀ BẢNG NHIỀU TẦNG: Nếu tiêu đề bảng có 2 tầng (ví dụ tầng trên: 'QUÝ I' và 'Lũy kế từ đầu năm...', tầng dưới: 'Năm nay' và 'Năm trước'), hãy gộp thành một hàng tiêu đề duy nhất thể hiện rõ kỳ số liệu: | Chỉ tiêu | Mã số | Thuyết minh | Quý này Năm nay | Quý này Năm trước | Lũy kế Năm nay | Lũy kế Năm trước |. TUYỆT ĐỐI KHÔNG tách chữ 'QUÝ I' hay 'Lũy kế' thành các cột số liệu riêng biệt.\n"
-            "   - BẢO TOÀN TỪNG CỘT SỐ LIỆU ĐỘC LẬP: Cột Kỳ này (Quý này/Năm nay) và Cột Kỳ trước (Cùng kỳ/Năm trước) có số liệu khác nhau. TUYỆT ĐỐI KHÔNG copy số liệu của Cột 2 (Kỳ trước) dán sang Cột 1 (Kỳ này). Mọi ô phải đọc đúng số in tại cột đó.\n"
-            "   - ĐỐI VỚI BẢNG CÂN ĐỐI KẾ TOÁN: Gióng hàng theo chiều ngang chuẩn xác từng dòng. Dòng C. NỢ PHẢI TRẢ (Mã 300) ghi đúng số in tại dòng 300, dòng I. Nợ ngắn hạn (Mã 310) ghi đúng số in tại dòng 310, dòng D. VỐN CHỦ SỞ HỮU (Mã 400) ghi đúng số in tại dòng 400. BẮT BUỘC phải trích xuất dòng cuối cùng TỔNG CỘNG NGUỒN VỐN (Mã 440) ở chân bảng trước phần chữ ký.\n"
+            "   - TUYỆT ĐỐI KHÔNG lặp lại các cột số liệu giống hệt nhau nhiều lần trong cùng một hàng. Mỗi cột số liệu trong bảng in chỉ xuất hiện đúng một lần trong bảng Markdown.\n"
+            "   - BẮT BUỘC trích xuất ĐẦY ĐỦ số liệu cho TẤT CẢ các dòng, bao gồm các dòng tổng và dòng lợi nhuận, TUYỆT ĐỐI KHÔNG để trống các ô số liệu.\n"
+            "   - ĐẶC BIỆT CHÚ Ý DÒNG TIÊU ĐỀ MÃ 100 (TÀI SẢN NGẮN HẠN), 200 (TÀI SẢN DÀI HẠN), 300 (NỢ PHẢI TRẢ), 400 (VỐN CHỦ SỞ HỮU): Nếu trên bản in có in số tiền ở dòng tiêu đề Mã 100, 200, 300, 400, BẮT BUỘC phải điền số tiền đó ngay tại dòng Mã 100, 300; TUYỆT ĐỐI KHÔNG để trống ô số liệu ở dòng 100, 300 rồi đẩy số tiền xuống dòng con 110, 310.\n"
             "   - Với Báo cáo kết quả kinh doanh (KQKD), BẮT BUỘC phải trích xuất đầy đủ đến hết bảng, bao gồm: Mã 60 (Lợi nhuận sau thuế), Mã 61 (Lợi nhuận của CĐ mẹ), Mã 62 (Lợi ích CĐ không kiểm soát), Mã 70 & 71 (Lãi trên cổ phiếu). Tuyệt đối không dừng lại giữa chừng.\n"
             "   - Với bảng rộng nhiều cột (như biến động vốn chủ sở hữu, thuyết minh TSCĐ, phụ lục danh sách công ty con), BẮT BUỘC giữ đầy đủ tất cả các cột dữ liệu theo đúng số cột gốc, không được gộp cột.\n"
             "4. SỐ LIỆU CHÍNH XÁC: Giữ nguyên từng chữ số, mã số chỉ tiêu, dấu phân cách và dấu ngoặc âm (số âm trong ngoặc đơn).\n"
@@ -150,7 +151,6 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
             return True, f"EXCESSIVE_REPEATED_LINE ({top_count}/{len(lines)} lines)"
 
     # Check for unparsed financial statements (missing markdown table pipes)
-    upper_text = text.upper()
     norm_text = unicodedata.normalize('NFKD', text).encode('ASCII', 'ignore').decode('utf-8').lower()
     if "muc luc" not in norm_text and any(k in norm_text for k in ["ket qua", "can doi", "luu chuyen", "tai san", "nguon von", "doanh thu"]):
         pipe_count = text.count("|")
@@ -167,22 +167,8 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
     # Check if text ends abruptly with an unclosed or cut-off table row
     if lines:
         last_line = lines[-1].strip()
-        if last_line.startswith("|") and not last_line.endswith("|"):
-            bottom_table = []
-            for l in reversed(lines):
-                if l.strip().startswith("|"):
-                    bottom_table.append(l.strip())
-                else:
-                    break
-            bottom_table.reverse()
-
-            header_lines = [l for l in bottom_table if not bool(re.match(r"^\|?(\s*:?-+:?\s*\|)+\s*$", l))]
-            if header_lines:
-                header_cols = len([c for c in header_lines[0].strip().strip("|").split("|") if c.strip()])
-                last_cols = len([c for c in last_line.strip().strip("|").split("|")])
-                if last_cols < header_cols:
-                    return True, "TRUNCATED_TABLE_ROW_AT_BOTTOM"
-            else:
+        if last_line.startswith("|"):
+            if not last_line.endswith("|") or re.search(r"\|\s*\d[\d\.\,]*\s*$", last_line):
                 return True, "TRUNCATED_TABLE_ROW_AT_BOTTOM"
 
     table_lines = [l for l in lines if l.startswith("|") and not l.startswith("|---")]
@@ -222,7 +208,7 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
         if total_cells > 0 and (blank_cells / total_cells) > 0.85:
             return True, f"EMPTY_TABLE_DEGENERATION ({blank_cells}/{total_cells} blank cells)"
 
-    # Check for Primary Income Statement truncation (only if page reaches row 50 PBT)
+    # Check for Primary Income Statement truncation (KQKD must contain row 60/61)
     if "THUYẾT MINH BÁO CÁO TÀI CHÍNH" not in upper_text and "BẢN THUYẾT MINH" not in upper_text:
         is_primary_kqkd = False
         if re.search(r"(?:^|\n)\s*#*\s*(?:BÁO CÁO\s+)?KẾT QUẢ HOẠT ĐỘNG KINH DOANH", text, re.IGNORECASE) or "MẪU SỐ B 02" in upper_text or "MẪU B 02" in upper_text:
@@ -231,19 +217,10 @@ def detect_extraction_anomaly(text: str) -> Tuple[bool, str]:
             is_primary_kqkd = True
 
         if is_primary_kqkd:
-            has_pbt = bool(re.search(r"\|\s*50\s*\|", text) or "kế toán trước thuế" in text.lower())
-            if has_pbt:
-                has_npat = bool(re.search(r"\|\s*60\s*\|", text) or "sau thuế" in text.lower())
-                if not has_npat:
-                    return True, "TRUNCATED_INCOME_STATEMENT (missing row 60 NPAT after row 50 PBT)"
-
-        # Check for Primary Balance Sheet missing row 440 (Total Resources) before signatures
-        is_primary_bs_equity = ("VỐN CHỦ SỞ HỮU" in upper_text or "| 400 |" in text) and ("NGUỒN VỐN" in upper_text or "NỢ PHẢI TRẢ" in upper_text)
-        has_signatures = any(k in text.lower() for k in ["người lập", "kế toán trưởng", "tổng giám đốc", "giám đốc"])
-        if is_primary_bs_equity and has_signatures:
-            has_row_440 = bool(re.search(r"\|\s*440\s*\|", text) or "tổng cộng nguồn vốn" in text.lower())
-            if not has_row_440:
-                return True, "TRUNCATED_BALANCE_SHEET (missing row 440 Total Resources before signatures)"
+            has_npat = bool(re.search(r"\|\s*60\s*\|", text) or "Lợi nhuận sau thuế" in text)
+            has_parent_or_nci = bool(re.search(r"\|\s*6[12]\s*\|", text))
+            if not (has_npat and has_parent_or_nci):
+                return True, "TRUNCATED_INCOME_STATEMENT (missing row 60/61/62)"
 
     return False, "OK"
 
@@ -542,7 +519,6 @@ def process_single_pdf(
     output_dir: str = "output",
     cache_dir: str = ".cache_ocr",
     dpi: int = 130,
-    workers: int = 2,
     max_pages: Optional[int] = None,
     force_refresh: bool = False,
     force_pages: Optional[List[int]] = None,
@@ -589,10 +565,7 @@ def process_single_pdf(
     pages_to_vlm = []
     t_start = time.time()
 
-    cache_lock = threading.Lock()
-    print_lock = threading.Lock()
-
-    vlm_tasks = []
+    # Pha 1: Quét siêu nhanh để phân loại trang (Cache vs Native Text vs VLM)
     for idx in range(process_pages):
         pno = idx + 1
         pno_str = str(pno)
@@ -640,30 +613,33 @@ def process_single_pdf(
             print(f"  [Trang {pno:02d}/{total_pages:02d}] ⚡ NATIVE: {len(native_text)} ký tự")
             continue
 
-        rot_tag = f"🔄 AUTO-ROTATE {needed_rot}°" if is_landscape else "⬆️ UPRIGHT"
-        vlm_tasks.append((pno, idx, is_landscape, needed_rot, rot_tag, native_text))
+        pages_to_vlm.append((pno, is_landscape, needed_rot, native_text))
 
     doc.close()
 
-    def _extract_page_vlm(task_tuple, is_parallel=False):
-        pno, idx, is_landscape, needed_rot, rot_tag, native_text = task_tuple
-        suffix = " (Parallel)..." if is_parallel else "..."
-        with print_lock:
-            print(f"  [Trang {pno:02d}/{total_pages:02d}] 🖼️ {rot_tag} -> Calling {model}{suffix}", flush=True)
+    # Pha 2: Xử lý VLM (Hỗ trợ song song Multi-threading)
+    def _process_single_vlm_page(task_info: Tuple[int, bool, int, str]):
+        pno, is_landscape, needed_rot, fallback_text = task_info
+        pno_str = str(pno)
+        rot_tag = f"🔄 AUTO-ROTATE {needed_rot}°" if is_landscape else "⬆️ UPRIGHT"
 
-        with fitz.open(pdf_path) as th_doc:
-            th_page = th_doc[idx]
+        # Mở doc riêng trong từng worker thread để thread-safe
+        with fitz.open(pdf_path) as local_doc:
+            local_page = local_doc[pno - 1]
             if is_landscape:
-                orig_rot = th_page.rotation
-                th_page.set_rotation((orig_rot + needed_rot) % 360)
-                pix = th_page.get_pixmap(dpi=dpi)
+                orig_rot = local_page.rotation
+                local_page.set_rotation((orig_rot + needed_rot) % 360)
+                highres_pix = local_page.get_pixmap(dpi=dpi)
+                local_page.set_rotation(orig_rot)
             else:
-                pix = th_page.get_pixmap(dpi=dpi)
-            b64_img = base64.b64encode(pix.tobytes("jpeg")).decode("utf-8")
-            del pix
+                highres_pix = local_page.get_pixmap(dpi=dpi)
+
+            b64_img = base64.b64encode(highres_pix.tobytes("jpeg")).decode("utf-8")
+            del highres_pix
 
         success = False
-        extracted = ""
+        print(f"  [Trang {pno:02d}/{total_pages:02d}] 🖼️ {rot_tag} -> Calling {model} (Parallel)...", flush=True)
+
         for attempt in range(3):
             t0 = time.time()
             try:
@@ -682,45 +658,37 @@ def process_single_pdf(
 
                 is_anomaly, anomaly_reason = detect_extraction_anomaly(extracted)
                 if is_anomaly:
-                    with print_lock:
-                        print(f"  [Trang {pno:02d}/{total_pages:02d}] ⚠️ [Bị lỗi: {anomaly_reason} -> Thử lại {attempt+1}/3...]", flush=True)
-                    time.sleep(2)
+                    print(f"  [Trang {pno:02d}] [Bị lỗi: {anomaly_reason} -> Thử lại {attempt+1}/3...]", flush=True)
+                    time.sleep(1)
                     continue
 
                 extracted = clean_and_balance_markdown_tables(extracted)
-                with print_lock:
-                    print(f"  [Trang {pno:02d}/{total_pages:02d}] ✅ Xong trong {dur:5.2f}s | {len(extracted)} ký tự", flush=True)
+                with cache_lock:
+                    pages_extracted[pno] = extracted
+                    cache[pno_str] = extracted
+                    with open(cache_file, "w", encoding="utf-8") as f:
+                        json.dump(cache, f, ensure_ascii=False, indent=2)
+                print(f"  [Trang {pno:02d}/{total_pages:02d}] ✅ Xong trong {dur:5.2f}s | {len(extracted)} ký tự", flush=True)
                 success = True
                 break
             except Exception as e:
-                with print_lock:
-                    print(f"  [Trang {pno:02d}/{total_pages:02d}] ❌ [Lỗi {attempt+1}/3: {e}]", flush=True)
-                time.sleep(3)
+                print(f"  [Trang {pno:02d}] [Lỗi {attempt+1}/3: {e}]", flush=True)
+                time.sleep(2)
 
         if not success:
-            extracted = native_text or "(Lỗi OCR)"
+            with cache_lock:
+                pages_extracted[pno] = fallback_text or "(Lỗi OCR)"
 
-        with cache_lock:
-            pages_extracted[pno] = extracted
-            cache[str(pno)] = extracted
-            try:
-                with open(cache_file, "w", encoding="utf-8") as f:
-                    json.dump(cache, f, ensure_ascii=False, indent=2)
-            except Exception:
-                pass
-
-        return pno, extracted
-
-    if vlm_tasks:
-        if workers > 1 and len(vlm_tasks) > 1:
-            print(f"\n[*] Kích hoạt ThreadPoolExecutor với {workers} luồng song song cho {len(vlm_tasks)} trang VLM...\n", flush=True)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-                futures = [executor.submit(_extract_page_vlm, task, True) for task in vlm_tasks]
-                for future in concurrent.futures.as_completed(futures):
-                    future.result()
+    if pages_to_vlm:
+        active_workers = min(workers, len(pages_to_vlm)) if workers > 1 else 1
+        if active_workers > 1:
+            print(f"[*] Kích hoạt ThreadPoolExecutor với {active_workers} luồng song song cho {len(pages_to_vlm)} trang VLM...")
+            with ThreadPoolExecutor(max_workers=active_workers) as executor:
+                list(executor.map(_process_single_vlm_page, pages_to_vlm))
         else:
-            for task in vlm_tasks:
-                _extract_page_vlm(task, False)
+            for task in pages_to_vlm:
+                _process_single_vlm_page(task)
+
     ocr_duration = time.time() - t_start
     print("\n" + "-" * 80)
     print(f"[+] Hoàn tất trích xuất {process_pages}/{total_pages} trang trong {ocr_duration:.2f}s ({ocr_duration/60:.2f} phút)!")
@@ -1007,7 +975,7 @@ def main():
     parser.add_argument("--batch-dir", type=str, default=None, help="Thư mục chứa nhiều PDF để chạy hàng loạt")
     parser.add_argument("--max-pages", type=int, default=None, help="Giới hạn số trang tối đa để xử lý (phù hợp test nhanh)")
     parser.add_argument("--dpi", type=int, default=130, help="Độ phân giải DPI khi render ảnh trang (mặc định 130)")
-    parser.add_argument("--workers", type=int, default=2, help="Số luồng song song trích xuất trang VLM (mặc định 2)")
+    parser.add_argument("--workers", type=int, default=2, help="Số luồng song song gọi VLM (mặc định 2)")
     parser.add_argument("--force-refresh", action="store_true", help="Bỏ qua cache và trích xuất lại toàn bộ các trang")
     parser.add_argument("--force-pages", type=str, default=None, help="Danh sách các trang cần ép buộc trích xuất lại (VD: '5,6')")
 
@@ -1030,7 +998,6 @@ def main():
                     host=args.host,
                     output_dir=args.output_dir,
                     dpi=args.dpi,
-                    workers=args.workers,
                     max_pages=args.max_pages,
                     force_refresh=args.force_refresh,
                     force_pages=force_pages_list,
@@ -1048,7 +1015,6 @@ def main():
             host=args.host,
             output_dir=args.output_dir,
             dpi=args.dpi,
-            workers=args.workers,
             max_pages=args.max_pages,
             force_refresh=args.force_refresh,
             force_pages=force_pages_list,
