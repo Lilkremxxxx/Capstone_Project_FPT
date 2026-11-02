@@ -57,6 +57,20 @@ def test_merge_recent_logs_price_revision_and_keeps_old_value(tmp_path):
     assert '"field": "closePrice"' in rev.read_text(encoding="utf-8")
 
 
+def test_merge_recent_fills_blank_cell_of_newest_session_only(tmp_path):
+    cp = _write_csv(tmp_path / "DCM.csv", pd.DataFrame({
+        "tradingDate": ["30/10/2026", "02/11/2026"], "foreignBuyVolTotal": [None, None], "closePrice": [33300.0, 32200.0]}))
+    new = pd.DataFrame({"tradingDate": ["30/10/2026", "02/11/2026"], "foreignBuyVolTotal": [38011.0, 764700.0],
+                        "closePrice": [33300.0, 32200.0]})
+    rev = tmp_path / "revisions.jsonl"
+    added, n_rev = incremental.merge_recent(cp, new, "ssi", incremental.SSI_OUT, incremental.SSI_OUT, "DCM",
+                                            date(2026, 11, 2), str(rev), apply_revisions=False)
+    out = pd.read_csv(cp)
+    assert (added, n_rev) == (0, 0) and not rev.exists()
+    assert pd.isna(out["foreignBuyVolTotal"].iloc[0]) and out["foreignBuyVolTotal"].iloc[1] == 764700.0
+    assert out["tradingDate"].tolist() == ["30/10/2026", "02/11/2026"]
+
+
 def test_merge_recent_adjusted_change_requests_full_refetch(tmp_path):
     cp = _write_csv(tmp_path / "ACB.csv", pd.DataFrame({
         "tradingDate": ["2026-10-01T00:00:00"], "closePrice": [10.0], "closePriceAdjusted": [9.0]}))

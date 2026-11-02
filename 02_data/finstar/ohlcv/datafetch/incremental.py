@@ -73,14 +73,24 @@ def merge_recent(cp, new, src, parse_fmt, out_fmt, sym, today, rev_path, apply_r
         with open(rev_path, "a", encoding="utf-8") as f:
             for r in revs:
                 f.write(json.dumps(r) + "\n")
+    # Nguồn có thể công bố muộn một phần (SSI 18:00 02/11/2026: DCM chưa có khối ngoại): lấp ô trống của phiên mới nhất.
+    # Ô đã có số vẫn theo luật revision ở trên; phiên cũ giữ nguyên để không đổi dữ liệu quá khứ khi benchmark đang chạy.
+    fresh = new[new["_key"] == new["_key"].max()].drop_duplicates("_key").set_index("_key")
+    filled = 0
+    for c in num:
+        vals = old.loc[old[c].isna(), "_key"].map(fresh[c]).astype(float).dropna()
+        old.loc[vals.index, c] = vals
+        filled += len(vals)
+    if filled:
+        print(f"[{sym}] {src}: lấp {filled} ô trống", flush=True)
     added = new[~new["_key"].isin(old["_key"])].copy()
     added["tradingDate"] = added["_key"].dt.strftime(out_fmt)
     if apply_revisions and revs:
         base = old[~old["_key"].isin(new["_key"])]
         replaced = new.assign(tradingDate=new["_key"].dt.strftime(out_fmt))
         merged = pd.concat([base, replaced], ignore_index=True)
-    elif len(added):
-        merged = pd.concat([old, added], ignore_index=True)
+    elif len(added) or filled:
+        merged = pd.concat([old, added], ignore_index=True) if len(added) else old
     else:
         return 0, len(revs)
     merged = merged.sort_values("_key").drop(columns="_key")
