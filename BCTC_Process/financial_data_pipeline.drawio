@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  
+  <!-- ========================================== -->
+  <!-- TAB 1: TIẾN HÓA CÁC PHƯƠNG PHÁP (MINIMAL)  -->
+  <!-- ========================================== -->
+  <diagram id="tab_evolution" name="1. Tien Hoa Phuong Phap">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="t1_title" value="TIẾN HÓA CÁC PHƯƠNG PHÁP XỬ LÝ BÁO CÁO TÀI CHÍNH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="40" width="1800" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- INPUT NODE -->
+        <mxCell id="t1_input" value="BCTC Scan PDF (1.191 files)&#xa;• Bảng scan ngang 90°/270°&#xa;• Dấu đỏ chèn số, mờ photocopy" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=2;fontColor=#0F172A;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="290" width="220" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- METHOD 1: OCR Truyền thống -->
+        <mxCell id="t1_m1" value="PaddleOCR / Tesseract&#xa;&#xa;❌ THẤT BẠI&#xa;• Vỡ cột bảng cân đối&#xa;• Mất số âm ngoặc đơn&#xa;• Khớp kế toán &lt; 15%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=2;fontColor=#991B1B;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="360" y="130" width="250" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- METHOD 2: PDF Stream -->
+        <mxCell id="t1_m2" value="pdfplumber / Camelot&#xa;&#xa;❌ THẤT BẠI&#xa;• 85% file là scan giấy&#xa;• Không có text stream&#xa;• Độ phủ &lt; 20%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#F97316;strokeWidth=2;fontColor=#C2410C;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="360" y="295" width="250" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- METHOD 3: Cloud LLM API -->
+        <mxCell id="t1_m3" value="API, Model Cloud (GPT / Claude)&#xa;&#xa;⚠ RÀO CẢN CHI PHÍ &amp; TỐC ĐỘ&#xa;• Mất context file scan dài&#xa;• Nghẽn tốc độ &amp; Rate Limit 429&#xa;• Chi phí cấm đoán (&gt; 22 tr VNĐ)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCE8;strokeColor=#EAB308;strokeWidth=2;fontColor=#854D0E;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="360" y="450" width="250" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- METHOD 4: Hybrid Local VLM (CHỌN) -->
+        <mxCell id="t1_m4" value="HYBRID LOCAL VLM + VAS AUDIT (CHỌN)&#xa;&#xa;✔ THÀNH CÔNG HOÀN TOÀN&#xa;• Auto-Rotate 90°/270° (cv2)&#xa;• Qwen2.5-VL:7B (Ollama Local, 14.2s/trang)&#xa;• Kiểm toán đẳng thức VAS: Assets = Liab + Equity&#xa;• Chi phí: 0 VNĐ | Cân đối kế toán: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=3;fontColor=#166534;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="720" y="260" width="360" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- ================= DUAL AGENT CLOSED-LOOP ================= -->
+        <!-- AGENT 1: RUNNER -->
+        <mxCell id="t1_ag1" value="AGENT 1: RUNNER&#xa;&#xa;• PyMuPDF (DPI 200–300)&#xa;• Qwen2.5-VL OCR Batch&#xa;• Trích xuất Markdown bảng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="190" width="230" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- AGENT 2: EVALUATOR -->
+        <mxCell id="t1_ag2" value="AGENT 2: EVALUATOR&#xa;&#xa;• Đánh giá chất lượng OCR&#xa;• Gắn flag file lỗi / lệch cột&#xa;• Sửa trực tiếp code &amp; prompt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=2;fontColor=#991B1B;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="390" width="230" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- FINAL DATASET OUTPUT -->
+        <mxCell id="t1_out" value="OUTPUT DATASET&#xa;• 48 Mã CP | 1.226 Quý&#xa;• Parquet (1.38 MB)&#xa;• Postgres DB sạch 100%" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2.5;fontColor=#166534;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="290" width="230" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- SUMMARY KEY TAKEAWAY -->
+        <mxCell id="t1_summary" value="KẾT LUẬN THỰC NGHIỆM: Mô hình Dual-Agent (Runner thực thi + Evaluator gắn flag &amp; sửa code lặp) kết hợp kiểm toán VAS giúp hoàn thiện 100% dữ liệu sạch." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontColor=#334155;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="670" width="1800" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- CONNECTING EDGES -->
+        <!-- Input to Methods -->
+        <mxCell id="e_in_m1" value="Cách 1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EF4444;strokeWidth=1.5;fontColor=#991B1B;fontSize=11;fontStyle=1;" edge="1" parent="1" source="t1_input" target="t1_m1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_in_m2" value="Cách 2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#F97316;strokeWidth=1.5;fontColor=#C2410C;fontSize=11;fontStyle=1;" edge="1" parent="1" source="t1_input" target="t1_m2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_in_m3" value="Cách 3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EAB308;strokeWidth=1.5;fontColor=#854D0E;fontSize=11;fontStyle=1;" edge="1" parent="1" source="t1_input" target="t1_m3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Methods to Hybrid Box -->
+        <mxCell id="e_m1_m4" edge="1" parent="1" source="t1_m1" target="t1_m4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94A3B8;strokeWidth=1.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_m4" edge="1" parent="1" source="t1_m2" target="t1_m4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94A3B8;strokeWidth=1.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3_m4" edge="1" parent="1" source="t1_m3" target="t1_m4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#94A3B8;strokeWidth=1.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Hybrid Box to Dual Agent System -->
+        <mxCell id="e_m4_ag1" value="Kích hoạt Pipeline" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=2.5;fontColor=#1E40AF;fontSize=11;fontStyle=1;" edge="1" parent="1" source="t1_m4" target="t1_ag1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Runner to Evaluator -->
+        <mxCell id="e_ag1_ag2" value="Kết quả OCR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EF4444;strokeWidth=2;fontColor=#991B1B;fontSize=11;fontStyle=1;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_ag1" target="t1_ag2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Evaluator Feedback / Fix Code Loop to Runner -->
+        <mxCell id="e_ag2_ag1" value="Gắn flag &amp; Fix code lặp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;dashed=1;fontColor=#166534;fontSize=11;fontStyle=1;exitX=0.7;exitY=0;exitDx=0;exitDy=0;entryX=0.7;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_ag2" target="t1_ag1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Dual Agent to Final Dataset Output -->
+        <mxCell id="e_ag_out" value="Dữ liệu nghiệm thu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2.5;fontColor=#166534;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_ag1" target="t1_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ========================================== -->
+  <!-- TAB 2: PIPELINE SẢN XUẤT NÂNG CAO (2 TẦNG) -->
+  <!-- ========================================== -->
+  <diagram id="tab_pipeline" name="2. Pipeline San Xuat">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="p0" />
+        <mxCell id="p1" parent="p0" />
+
+        <!-- Title Banner -->
+        <mxCell id="p_title" value="FINSTAR END-TO-END BCTC DATA PIPELINE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;arcSize=6;" vertex="1" parent="p1">
+          <mxGeometry x="60" y="40" width="1800" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ================= GIAI ĐOẠN 1: INGESTION ================= -->
+        <mxCell id="c1" value="1. CRAWL &amp; TIỀN XỬ LÝ" style="swimlane;startSize=36;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#1E3A8A;fontSize=13;fontStyle=1;rounded=1;arcSize=6;collapsible=0;" vertex="1" parent="p1">
+          <mxGeometry x="60" y="140" width="320" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1_sub1" value="Crawl Đa Nguồn&#xa;• Vietstock, Vietcap, HOSE&#xa;• 48 mã CP | 1.191 PDF gốc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#BFDBFE;strokeWidth=1.5;fontColor=#1E40AF;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c1">
+          <mxGeometry x="25" y="55" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1_sub2" value="PyMuPDF Rasterizer&#xa;• Render PDF sang RGB ảnh&#xa;• Độ phân giải chuẩn 200 DPI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#BFDBFE;strokeWidth=1.5;fontColor=#1E40AF;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c1">
+          <mxGeometry x="25" y="145" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1_sub3" value="Auto-Orientation (cv2)&#xa;• Nhận diện dòng chữ ngang&#xa;• Tự động xoay 0° / 90° / 270°" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#93C5FD;strokeWidth=2;fontColor=#1E3A8A;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c1">
+          <mxGeometry x="25" y="235" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c1_gate" value="GATE 1: 100% Ảnh Đọc Đúng Chiều" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BFDBFE;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c1">
+          <mxGeometry x="25" y="335" width="270" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ce_1_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=1.5;" edge="1" parent="c1" source="c1_sub1" target="c1_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_1_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=1.5;" edge="1" parent="c1" source="c1_sub2" target="c1_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_1_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=1.5;dashed=1;" edge="1" parent="c1" source="c1_sub3" target="c1_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ================= GIAI ĐOẠN 2: VLM OCR (DUAL AGENT) ================= -->
+        <mxCell id="c2" value="2. VLM OCR ENGINE (DUAL-AGENT)" style="swimlane;startSize=36;fillColor=#F5F3FF;strokeColor=#8B5CF6;strokeWidth=2;fontColor=#5B21B6;fontSize=13;fontStyle=1;rounded=1;arcSize=6;collapsible=0;" vertex="1" parent="p1">
+          <mxGeometry x="425" y="140" width="320" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2_sub1" value="Agent 1: Pipeline Runner&#xa;• PyMuPDF (DPI 200–300)&#xa;• Qwen2.5-VL:7B qua Ollama" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DDD6FE;strokeWidth=1.5;fontColor=#6D28D9;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c2">
+          <mxGeometry x="25" y="55" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2_sub2" value="Agent 2: Evaluator &amp; Fixer&#xa;• Đánh giá bảng &amp; gắn flag lỗi&#xa;• Sửa trực tiếp code &amp; prompt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DDD6FE;strokeWidth=1.5;fontColor=#6D28D9;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c2">
+          <mxGeometry x="25" y="145" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2_sub3" value="Strict Markdown Table&#xa;• Ép chuẩn Markdown 4 cột&#xa;• Khử mất số âm &amp; lệch dòng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#C4B5FD;strokeWidth=2;fontColor=#5B21B6;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c2">
+          <mxGeometry x="25" y="235" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2_gate" value="GATE 2: Chuẩn Cấu Trúc Bảng 4 Cột" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDD6FE;strokeColor=#A78BFA;strokeWidth=1.5;fontColor=#5B21B6;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c2">
+          <mxGeometry x="25" y="335" width="270" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ce_2_1" value="Kết quả" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8B5CF6;strokeWidth=1.5;fontSize=10;fontColor=#6D28D9;" edge="1" parent="c2" source="c2_sub1" target="c2_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_2_2" value="Gắn flag &amp; Fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8B5CF6;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#6D28D9;" edge="1" parent="c2" source="c2_sub2" target="c2_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_2_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=1.5;dashed=1;" edge="1" parent="c2" source="c2_sub3" target="c2_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ================= GIAI ĐOẠN 3: VAS AUDIT ================= -->
+        <mxCell id="c3" value="3. KIỂM TOÁN VAS TẤT ĐỊNH" style="swimlane;startSize=36;fillColor=#FEFCE8;strokeColor=#EAB308;strokeWidth=2;fontColor=#854D0E;fontSize=13;fontStyle=1;rounded=1;arcSize=6;collapsible=0;" vertex="1" parent="p1">
+          <mxGeometry x="790" y="140" width="320" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c3_sub1" value="Quy Chuẩn TT 200 &amp; TT 49&#xa;• Phân loại chuẩn 4 nhóm ngành&#xa;• Doanh nghiệp / Ngân hàng / Bảo hiểm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FEF08A;strokeWidth=1.5;fontColor=#A16207;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c3">
+          <mxGeometry x="25" y="55" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c3_sub2" value="Đẳng Thức Bắt Buộc&#xa;• Assets = Liabilities + Equity&#xa;• Gross Profit = Rev - COGS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FEF08A;strokeWidth=1.5;fontColor=#A16207;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c3">
+          <mxGeometry x="25" y="145" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c3_sub3" value="Auto-Fix Thuật Toán&#xa;• Phục hồi số âm: (x) ➔ -x&#xa;• Chuẩn hóa đơn vị Triệu / Tỷ VNĐ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#FDE047;strokeWidth=2;fontColor=#854D0E;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c3">
+          <mxGeometry x="25" y="235" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c3_gate" value="GATE 3: 100% Cân Đối | 0% Nợ Âm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF08A;strokeColor=#FACC15;strokeWidth=1.5;fontColor=#854D0E;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c3">
+          <mxGeometry x="25" y="335" width="270" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ce_3_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EAB308;strokeWidth=1.5;" edge="1" parent="c3" source="c3_sub1" target="c3_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_3_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EAB308;strokeWidth=1.5;" edge="1" parent="c3" source="c3_sub2" target="c3_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_3_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#CA8A04;strokeWidth=1.5;dashed=1;" edge="1" parent="c3" source="c3_sub3" target="c3_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ================= GIAI ĐOẠN 4: DISTRIBUTED & SUMMARY ================= -->
+        <mxCell id="c4" value="4. PHÂN TÁN &amp; TÓM TẮT" style="swimlane;startSize=36;fillColor=#F0FDF4;strokeColor=#22C55E;strokeWidth=2;fontColor=#166534;fontSize=13;fontStyle=1;rounded=1;arcSize=6;collapsible=0;" vertex="1" parent="p1">
+          <mxGeometry x="1155" y="140" width="320" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4_sub1" value="Cụm 3 Node Phân Tán&#xa;• PC_Bang + PC_Tuan + Lap_Nam&#xa;• Tăng tốc độ toàn mạng 3.2x" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#BBF7D0;strokeWidth=1.5;fontColor=#15803D;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c4">
+          <mxGeometry x="25" y="55" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4_sub2" value="Qwen2.5:14B MD&amp;A&#xa;• Trích xuất rủi ro, tỷ giá, triển vọng&#xa;• Cấu trúc tóm tắt 5 phần chuẩn" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#BBF7D0;strokeWidth=1.5;fontColor=#15803D;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c4">
+          <mxGeometry x="25" y="145" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4_sub3" value="Zero-Corruption Gate&#xa;• Đối chiếu số trong summary với audit&#xa;• Triệt tiêu hoàn toàn số 0 ảo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#86EFAC;strokeWidth=2;fontColor=#166534;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c4">
+          <mxGeometry x="25" y="235" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c4_gate" value="GATE 4: Zero Hallucination Số Liệu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBF7D0;strokeColor=#4ADE80;strokeWidth=1.5;fontColor=#166534;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c4">
+          <mxGeometry x="25" y="335" width="270" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ce_4_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#22C55E;strokeWidth=1.5;" edge="1" parent="c4" source="c4_sub1" target="c4_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_4_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#22C55E;strokeWidth=1.5;" edge="1" parent="c4" source="c4_sub2" target="c4_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_4_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=1.5;dashed=1;" edge="1" parent="c4" source="c4_sub3" target="c4_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ================= GIAI ĐOẠN 5: PRODUCTION OUTPUT ================= -->
+        <mxCell id="c5" value="5. OUTPUT SẢN XUẤT" style="swimlane;startSize=36;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;fontColor=#0F172A;fontSize=13;fontStyle=1;rounded=1;arcSize=6;collapsible=0;" vertex="1" parent="p1">
+          <mxGeometry x="1520" y="140" width="340" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c5_sub1" value="Parquet: 1.38 MB&#xa;• 1.226 kỳ BCTC quý đầy đủ&#xa;• Nén Snappy tối ưu Train AI" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;fontColor=#334155;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c5">
+          <mxGeometry x="35" y="55" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c5_sub2" value="PostgreSQL Warehouse&#xa;• Bảng financial_reports_quarterly&#xa;• UPSERT khóa (symbol, year, quarter)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;fontColor=#334155;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c5">
+          <mxGeometry x="35" y="145" width="270" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c5_sub3" value="Hạ Tầng Ứng Dụng FinStar&#xa;• Multi-Agent Debate truy vấn chỉ số&#xa;• RAG tra cứu thuyết minh &amp; rủi ro" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;strokeWidth=2;fontColor=#0F172A;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c5">
+          <mxGeometry x="35" y="240" width="270" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c5_gate" value="GATE 5: Sẵn Sàng Vận Hành Trading Bot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CBD5E1;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="c5">
+          <mxGeometry x="35" y="335" width="270" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ce_5_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="c5" source="c5_sub1" target="c5_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_5_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="c5" source="c5_sub2" target="c5_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce_5_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;dashed=1;" edge="1" parent="c5" source="c5_sub3" target="c5_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ================= LIÊN KẾT LIÊN CONTAINER (CROSS-STAGE EDGES) ================= -->
+        <mxCell id="p_e12" value="Ảnh Chuẩn Đọc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=2.5;fontColor=#1E40AF;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="p1" source="c1_sub3" target="c2_sub1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p_e23" value="Markdown Bảng Biểu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8B5CF6;strokeWidth=2.5;fontColor=#5B21B6;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="p1" source="c2_sub3" target="c3_sub2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p_e34" value="Chỉ Số Đã Kiểm Toán" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EAB308;strokeWidth=2.5;fontColor=#854D0E;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="p1" source="c3_sub3" target="c4_sub3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p_e45" value="Hợp Nhất Đa Phương Thức" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#22C55E;strokeWidth=2.5;fontColor=#166534;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="p1" source="c4_sub3" target="c5_sub1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- FOOTER METRICS BAR -->
+        <mxCell id="p_footer" value="QUY MÔ: 48 Mã Cổ Phiếu | 1.226 Quý BCTC | &gt;60.000 Trang Scan  ●  CHẤT LƯỢNG: 100% Cân Đối VAS | 0% Nợ Âm  ●  CHI PHÍ: 0 VNĐ API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#020617;fontColor=#F8FAFC;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="p1">
+          <mxGeometry x="60" y="580" width="1800" height="45" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
