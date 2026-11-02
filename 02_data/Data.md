@@ -6,7 +6,7 @@
 > **Cấu trúc Dữ liệu Đích:** Single Source of Truth (SSOT) cho Kiến trúc Knowledge OS, Feature Stores & PyTorch Multimodal DataLoader  
 > **Phạm vi Dữ liệu:** 48 Mã Cổ phiếu Trọng điểm (HOSE & HNX) × 7 Năm (2020 – 2026)  
 > **Trạng thái Dữ liệu:** **PRODUCTION READY & HARDENED (Đóng băng dữ liệu cấp độ sản xuất)**  
-> **Cơ sở Dữ liệu Sản xuất:** PostgreSQL `100.82.138.69:5432/fin_cap`  
+> **Cơ sở Dữ liệu Sản xuất:** PostgreSQL `<HOST>:5432/fin_cap`  
 
 ---
 
@@ -40,7 +40,7 @@ flowchart TD
         FS5["train_ready_useful_news_v2.parquet<br/>(28.321 bài sạch x 78 cột phẳng)"]
     end
 
-    subgraph ProductionStore ["PostgreSQL Production Database (100.82.138.69:5432/fin_cap)"]
+    subgraph ProductionStore ["PostgreSQL Production Database (<HOST>:5432/fin_cap)"]
         DB1["financial_reports_quarterly (1.226 rows)"]
         DB2["esg_metrics_yearly (293 rows)"]
         DB3["esg_addon & finstar.esg_addon (283 rows x 41 cols)"]
@@ -293,7 +293,7 @@ Kiến trúc 3 tầng phân định rạch ròi giữa văn bản, chỉ số đ
 * Đối soát hai chiều thu hồi **55 False Nulls**, ghi nhận **1.518 phát hiện** vào sổ cái `audit_discrepancy_matrix.json` chuẩn Draft-7 JSON Schema.
 
 ### 6.5. Tích Hợp PostgreSQL Production
-Dữ liệu được nạp trực tiếp vào cơ sở dữ liệu `100.82.138.69:5432/fin_cap`:
+Dữ liệu được nạp trực tiếp vào cơ sở dữ liệu `<HOST>:5432/fin_cap`:
 * `public.esg_metrics_yearly`: 293 hàng (mở rộng từ 87 hàng gốc).
 * `public.esg_addon`: 283 hàng $	imes$ 41 cột.
 * `finstar.esg_addon`: VIEW phục vụ mô hình downstream.
@@ -377,7 +377,7 @@ $$\mathbf{Z}_t = [\mathbf{P}_{	ext{OHLCV}} \, \Vert \, \mathbf{F}_{	ext{Macro}} 
 | **News** | `data/enriched_news_v2.parquet` | 61.173 dòng $	imes$ 55 cột | Parquet | Master Enriched toàn bộ bài báo 2020–2026 |
 
 ### 9.2. PostgreSQL Production Schema DDL
-Toàn bộ dữ liệu BCTC và ESG đã được nạp vào cơ sở dữ liệu `100.82.138.69:5432/fin_cap`. Dưới đây là lược đồ DDL chính thức:
+Toàn bộ dữ liệu BCTC và ESG đã được nạp vào cơ sở dữ liệu `<HOST>:5432/fin_cap`. Dưới đây là lược đồ DDL chính thức:
 
 ```sql
 -- 1. BẢNG BÁO CÁO TÀI CHÍNH QUÝ (BCTC)
