@@ -1,49 +1,20 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-
-# Virtual environments
-env/
-venv/
 .venv/
-ENV/
-
-# Datasets and Archives (Large parquet files, raw/processed data, audit outputs)
-data/
-*.parquet
-*.feather
-*.h5
-
-# Logs and runtime outputs
-logs/
-*.log
-
-# System / OS files
-.DS_Store
-Thumbs.db
-*~
-
-# Secrets & Environment variables
+venv/
 .env
+.env.*
+!.env.example
 *.env
-
-# Private documents & Office files
-*.docx
-*.xlsx
-*.pptx
-*.pdf
-
-# Scratchpads & research proposals
-scratch/
-rac/
-NEXT_SESSION_TODO.md
-OPENJEV_GUARDRAIL_PROPOSAL.md
-
-# IDEs & Editors
+!*.env.example
+node_modules/
+dist/
+*.tsbuildinfo
+.pytest_cache/
+unsloth_compiled_cache/
+*.log
+runs/
+outputs/
+.claude/
 .vscode/
 .idea/
-*.sublime-project
-*.sublime-workspace
