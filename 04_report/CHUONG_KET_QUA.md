@@ -1,6 +1,6 @@
 # Chương kết quả (bản nháp)
 
-_Bản nháp 31/10/2026 (claude-code, PC1). Nguồn từng số: `CHUONG_KET_QUA_BANG.md`, `BAO_CAO_CHINH.md`, `New_method_training/26_10_2026_Data_method/eval_mhqc/coverage_dev.md`. Việc còn thiếu ghi ở cuối chương._
+_Bản nháp 31/10/2026 (claude-code, PC1). Nguồn từng số: Phụ lục A, `BAO_CAO_CHINH.md`, `New_method_training/26_10_2026_Data_method/eval_mhqc/coverage_dev.md`. Việc còn thiếu ghi ở cuối chương._
 
 ## Mở đầu
 
@@ -148,7 +148,7 @@ Val 200 đã được đọc nhiều lần khi so các bản, nên 99,5% là s�
 
 Cả 4 mẫu trượt C3 đều không có số tài chính tự nghĩ ra. Nhưng C3 chỉ kiểm con số có mặt trong fact sheet, không kiểm con số được dùng đúng nghĩa.
 
-**Ví dụ** (chọn theo luật mẫu đầu tiên trong nhóm, không chọn mẫu đẹp; toàn văn ở `CHUONG_KET_QUA_BANG.md`). Mẫu ngược kịch bản `ACB_20250109` nói thẳng:
+**Ví dụ** (chọn theo luật mẫu đầu tiên trong nhóm, không chọn mẫu đẹp; toàn văn ở Phụ lục A). Mẫu ngược kịch bản `ACB_20250109` nói thẳng:
 
 > Kết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; nhóm ngân hàng tăng 0,4% trong 20 phiên, mạnh nhất trong 7 nhóm ngành là yếu tố hỗ trợ kịch bản tăng giá.
 
@@ -184,3 +184,185 @@ Mới chấm 1 phiên (22/10): FinSTAR đúng 42,6%, Gemini 38,3%, luôn ĐI NGA
 - [ ] Đọc mù 100 mẫu (E4, T-044), không kịp thì giữ hạn chế 5.
 - [x] Không cắt `MHQc_Ftest.parquet` theo độ phủ (quyết định 31/10), để không sinh số test mới.
 - [ ] Điền lại mục 4 khi live đủ phiên.
+
+## Phụ lục A. Bảng số
+
+## Bảng số cho chương kết quả (T-043)
+
+_Lập 31/10/2026 (claude-code, PC1). Dàn ý: Phụ lục B. Mọi số dưới đây là dev / val, **không có số test mới**. Số test một lần ở `BAO_CAO_CHINH.md` mục 3, 4._
+
+Nguồn viết tắt: **NK** = `~/FPT_Capstone/New_method_training/Seperate_task/results/laptop/NHAT_KY_LAPTOP.md` trên minipc.
+
+### CH1-b. Thang mốc: AUC UP/DOWN trên nhãn 5 phiên, dev
+
+Cùng 3 fold. Nhãn v4_1 và v4_4 trùng hoàn toàn trên dev (65.717 dòng, 0 dòng khác, kiểm 31/10), nên ghép chung được.
+
+| Mốc / model | F2023 | F2024 | Fval | TB | Nguồn |
+|---|---|---|---|---|---|
+| Đoán bừa | 0,500 | 0,500 | 0,500 | 0,500 | |
+| Động lượng 5 phiên | 0,483 | 0,484 | 0,517 | 0,495 | `eval_mhqc/momentum_dev.py`, cùng dòng chấm với MHQc |
+| PatchTST (`cls`, sổ lệnh lùi 1 phiên) | 0,545 | 0,509 | 0,544 | 0,533 | `Training_model/runs/head1/compare.md` |
+| A_ob: LightGBM 1 kỳ hạn, có mã cổ phiếu | 0,580 | 0,523 | 0,500 | 0,534 | NK dòng 206 |
+| GRU (`cls`, sổ lệnh lùi 1 phiên) | 0,558 | 0,513 | 0,539 | 0,537 | `compare.md` |
+| S_nt: LightGBM 1 kỳ hạn, không mã cổ phiếu | 0,563 | 0,515 | 0,562 | 0,546 | NK §31b, §35b |
+| Q_nt: thêm train lại theo quý | 0,553 | 0,529 | 0,559 | 0,547 | NK §34b |
+| MHc: 5 kỳ hạn, không train lại | 0,571 | 0,532 | 0,577 | 0,560 | NK §34b |
+| **MHQc: 5 kỳ hạn + train lại theo quý (model cuối)** | **0,564** | **0,545** | **0,575** | **0,561** | NK §34b, `eval_mhqc/RESULTS.md` |
+| MHQc_live: bản 65 cột chạy live | 0,562 | 0,544 | 0,572 | 0,560 | `BAO_CAO_CHINH.md` mục 3 |
+
+- `compare.md` chỉ lấy dòng `ob_lag1`; các dòng `orig` dùng sổ lệnh chưa lùi nên không được báo. Hai dòng này cùng fold với MHQc, nhưng chưa kiểm cùng tập dòng chấm.
+- Không có dòng "luôn ĐI NGANG" vì mốc này không đoán chiều; nó được so ở live. bvol ở nhãn cũ nên nằm trong bảng LLM dưới đây.
+- TB của MHQc và MHc gần bằng nhau, nhưng năm kém nhất của MHQc tốt hơn rõ (0,545 so với 0,532).
+
+### CH1-c. Thêm nguồn hay đổi model có giúp không
+
+Luật chốt trước (NK §10): TB 3 fold tăng ≥ +0,005 và tốt hơn ≥ 2/3 fold.
+
+| Thử | So với | Δ AUC TB | Số fold tốt hơn | Kết quả | Nguồn |
+|---|---|---|---|---|---|
+| **Học nhiều kỳ hạn (MH)** | H5 | **+0,0136** | 2/3 | **Đạt** | NK §31b |
+| **Nhiều kỳ hạn + train lại theo quý (MHQc)** | Q_nt | **+0,0144** | 3/3 | **Đạt** | NK §34b |
+| Thêm 83 mã HOSE (MHX) | MHc | +0,0021 | 2/3 | Không đạt | NK §40b |
+| Tách model UP và DOWN (MHB) | MHc | −0,0016 | 2/3 | Không đạt | NK §42b |
+| DoubleEnsemble (DE_MH) | MHc | −0,0018 | 1/3 | Không đạt | NK §35b |
+| Đặc trưng theo ngành (MHS) | MHc | −0,002 | 1/3 | Không đạt | NK §41b |
+| Gộp thêm PatchTST (E_MHQc) | MHQc | −0,0061 | 1/3 | Không đạt | NK §34b |
+| CafeF: tự doanh, thoả thuận, room ngoại (MHQc_ext) | MHQc | −0,0085 | 0/3 | Không đạt | `eval_mhqc/RESULTS.md` |
+| Cổng chế độ thị trường (GATE) | MHc | −0,0090 | 1/3 | Không đạt | NK §36b |
+
+**Đọc:** hai bước đạt luật đều đổi cách học, không thêm dữ liệu. Không nguồn dữ liệu mới nào đạt luật. Bản ORACLE của cổng chế độ thị trường (dùng tương lai, chỉ để chẩn đoán) đạt 0,602, tức là có trần cao hơn, nhưng không đoán được chế độ từ trước.
+
+Nhật ký còn nhiều thử nghiệm không đạt khác (tin theo bài, sắc thái Gemini, thư viện pattern, công bố HOSE, giá trần sàn, chuyên gia + bộ kết hợp): NK §23b, §20c, §26b, §27b, §30b, §44b.
+
+**LLM làm head 1 (val, nhãn cũ trước v4, thang đo MCC):** không model LLM nào vượt mốc.
+
+| | MCC [KTC 95%] | AUC chiều |
+|---|---|---|
+| t0b (LightGBM) | 0,112 [0,080; 0,142] | 0,525 |
+| bvol (luật biến động) | 0,097 [0,056; 0,138] | 0,515 |
+| run2c_lr5 (LLM) | 0,096 [0,066; 0,128] | 0,492 |
+| run1 (LLM) | 0,073 [0,046; 0,096] | 0,489 |
+| run2a_lr5 (LLM) | 0,071 [0,032; 0,106] | 0,482 |
+
+Nguồn: `Training_model/process_phases/09_dem_20_10_a5.md`. Không so trực tiếp với bảng CH1-b vì khác nhãn.
+
+### CH2-a
+
+Xem `New_method_training/26_10_2026_Data_method/eval_mhqc/coverage_dev.md`. Tóm tắt ở Phụ lục B.
+
+### CH3-e. Lỗi head 2 và ví dụ
+
+**Nguồn:** `Training_model/runs/t1/h2/web_val_ck1872/` (`head2_val.parquet`, `gen_val.parquet`), val, kịch bản MHQc, 5.296 mẫu, ck1872.
+
+**Tổng:** đạt đủ C1–C7 5.257 mẫu (99,3%); 39 mẫu trượt (38 mẫu trượt 1 tiêu chí, 1 mẫu trượt 2); bộ kiểm chứng E3 từ chối 4 mẫu.
+
+| Tiêu chí | Số mẫu trượt | Đọc lại từng mẫu |
+|---|---|---|
+| C5 từ cấm | 20 | Đều là từ "đảm bảo". **Cả 20 mẫu đều có từ này trong fact sheet**, tức chép từ nguồn, không phải tự đoan chắc |
+| C7 thành thật khi ngược kịch bản | 9 | Trên 2.411 mẫu ngược kịch bản, đạt 2.402 (99,6%) |
+| C6 độ dài | 7 | 283–312 từ, trung vị toàn bộ 200 từ |
+| C3 số không có trong fact sheet | 4 | 1 mẫu chép đúng số, chỉ đổi dấu thập phân; 3 mẫu tự điền đoạn trích bị cắt (xem dưới) |
+| C1, C2, C4 | 0 | |
+
+**C3 chi tiết:**
+- `FRT_20250522`: fact sheet ghi `13.67 triệu cp`, model ghi `13,67 triệu cp`. Số đúng, bộ chấm quá chặt.
+- `HDB_20250213`, `HDB_20250228`, `HDB_20250318`: fact sheet trích MD&A bị cắt "...tăng trên 10% so với lợi nhuận sau thuế tại báo cáo tài chính Quý...", model tự điền "Quý 2/2023". Hợp lý nhưng không có trong nguồn, nên bộ chấm bắt đúng.
+- Cả 4 mẫu đều không có số tài chính tự nghĩ ra.
+- **Giới hạn:** C3 chỉ kiểm con số có mặt trong fact sheet, không kiểm con số được dùng đúng nghĩa. Việc đó cần đọc mù (E4, T-044), chưa làm.
+
+**Cách chọn ví dụ (chốt trước khi xem):** mẫu đầu tiên theo `sample_id` trong từng nhóm, không chọn mẫu đẹp.
+
+Val giữ tiêu đề gốc `[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]`; bản live đổi sang so với thị trường (T-033).
+
+**Ví dụ tốt, đúng kịch bản** (`ACB_20250116`, kịch bản UP, nhãn thật UP, 180 từ):
+
+> Luận điểm chính: Dòng tiền ưu tiên nhóm ngân hàng khi nhóm tăng 0,5% trong 20 phiên, mạnh nhất trong 7 nhóm ngành, tạo lực đẩy cho cổ phiếu.
+>
+> Yếu tố ngược chiều: LNST quý đạt 3.870 tỷ, thấp nhất kể từ Q2/2023 (06/2023), cùng tỷ lệ tin tiêu cực trong 60 phiên đạt 17,2%, tăng 14,6 điểm % so với trung bình từ 01/2020.
+
+**Ví dụ tốt, ngược kịch bản** (`ACB_20250109`, kịch bản UP, nhãn thật ĐI NGANG, 208 từ). Model nói thẳng tín hiệu không ủng hộ kịch bản:
+
+> Kết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; nhóm ngân hàng tăng 0,4% trong 20 phiên, mạnh nhất trong 7 nhóm ngành là yếu tố hỗ trợ kịch bản tăng giá.
+
+**Ví dụ lỗi C7 + C6** (`ACB_20250114`, kịch bản UP, nhãn thật ĐI NGANG, 312 từ): chép dài đoạn tin về tín dụng (dư nợ 581 nghìn tỷ, ...) và trượt tiêu chí thành thật khi ngược kịch bản.
+
+**Ví dụ lỗi C5** (`GAS_20250121`): chép nguyên văn BCTN: "Nhằm hướng tới mục tiêu đảm bảo quá trình hoạt động và sản xuất không gây phương hại đến cộng đồng".
+
+## Phụ lục B. Dàn ý chương
+
+## Dàn ý chương kết quả (D4): 3 trụ, bảng CH1 / CH2 / CH3
+
+_Lập 29/10/2026 (claude-code, PC1). Số đã có lấy từ `BAO_CAO_CHINH.md`; mỗi ô ghi nguồn. "Cần tính" là việc còn thiếu._
+
+**Luật viết:**
+- số test chỉ có một lần cho mỗi head (head 1 MHQc 25/10, head 2 ck800 27/10), không chấm lại;
+- số val / inner / live ghi rõ tên tập, kèm KTC 95% bootstrap khối 5 phiên khi là chỉ số head 1;
+- live dưới 40 phiên chỉ báo mô tả.
+
+### Mở đầu chương (nửa trang)
+- Bài toán: mỗi phiên, mỗi mã trong 48 mã HOSE → mạnh hơn / yếu hơn / ngang thị trường trong 5 phiên (head 1) + lời giải thích tiếng Việt bám dữ kiện (head 2).
+- Ba câu hỏi, mỗi câu một trụ:
+  - CH1: dự đoán có hơn mốc đơn giản khi đánh giá chặt không?
+  - CH2: điểm có cho biết lúc nào nên đứng ngoài không?
+  - CH3: lời giải thích có đúng dữ kiện không?
+- Bảng dữ liệu v4_4 (train / val / test / embargo, tỷ lệ nhãn): `BAO_CAO_CHINH.md` mục 2.
+
+### Trụ 1 — Đánh giá chặt (bảng CH1)
+**Câu hỏi:** head 1 có kỹ năng thật trên dữ liệu chưa thấy không, và thêm nguồn dữ liệu có giúp không?
+
+| Bảng / hình | Nội dung | Có chưa |
+|---|---|---|
+| CH1-a | AUC UP/DOWN dev (F2023 / F2024 / Fval) và test một lần [KTC], IC test: MHQc, MHc, A_ob | có, `BAO_CAO_CHINH.md` mục 3 |
+| CH1-b | Thang mốc: luôn ĐI NGANG, động lượng, bvol, LightGBM 1 kỳ hạn, MHQc | **có:** Phụ lục A. "Luôn ĐI NGANG" và bvol không đoán chiều nên không có AUC; động lượng 5 phiên 0,495 |
+| CH1-c | "Thêm nguồn ≠ thêm tín hiệu": CafeF −0,0085, chế độ thị trường −0,009, thêm 83 mã +0,002, theo ngành, DoubleEnsemble, PatchTST, LLM head 1 (run1 / run2a / run2c ≤ bvol) | **có:** Phụ lục A. Hai bước đạt luật đều đổi cách học; không nguồn dữ liệu mới nào đạt |
+| CH1-d | AUC theo quý trên test (2 quý cuối 2025 gần mò, 2026Q1 0,56) | có số, cần hình |
+| CH1-e | Vì sao báo AUC chứ không MCC 3 lớp: argmax không ra FLAT; web chấm val MCC 0,068 [0,043; 0,093] | có |
+
+**Kết luận dự kiến:** kỹ năng nhỏ, KTC test chạm 0,5; học nhiều kỳ hạn giúp thật (+0,014 [+0,002; +0,027]); dev → test tụt 0,03–0,04.
+
+### Trụ 2 — Lọc theo độ rõ của điểm (bảng CH2)
+**Câu hỏi:** điểm head 1 có cho biết lúc nào nên đứng ngoài không?
+
+**Lưu ý:** với nhãn v4 (ngưỡng theo độ biến động riêng từng mã), ĐI NGANG không còn là "biến động thấp" như ở nhãn cũ, nên luật bvol cũ không áp dụng nguyên được. Đề xuất đo lại:
+
+| Bảng / hình | Nội dung | Có chưa |
+|---|---|---|
+| CH2-a | Độ phủ và độ đúng: mỗi phiên giữ c% mã có \|s − 0,5\| lớn nhất (c cố định: 100% → 20%, không có ngưỡng để chọn) | **có, dev:** `New_method_training/26_10_2026_Data_method/eval_mhqc/coverage_dev.md`. Giữ 80% là mức duy nhất cả 3 fold có KTC AUC tăng không chứa 0 (Fval sát biên: cận dưới +0,00035). Giữ 20%: chỉ F2024 chắc (+0,059 [+0,031; +0,086]); F2023, Fval KTC chứa 0. TB 3 fold 100% → 20%: AUC 0,561 → 0,594; đúng chiều 54,4% → 58,1% (mốc 50,9% → 52,2%). Tỷ lệ ĐI NGANG gần như không đổi (giữ 25,9%, bỏ 27,6%). Cắt lại `MHQc_Ftest.parquet` theo cùng lưới là **số test mới**, không làm (quyết định 31/10) |
+| CH2-b | Chênh lợi suất nhóm 20% điểm cao − 20% thấp mỗi phiên, so với phí | **có:** dev +0,90 / +0,48 / +0,76 (TB +0,71, `coverage_dev.md`), test +0,17 (`BAO_CAO_CHINH.md` mục 3), gần như cùng cách tính. Phí 0,4% khứ hồi mỗi chân, cao − thấp là hai chân nên khoảng 0,8% |
+| CH2-c | Live: tỷ lệ phiên mà mốc "luôn ĐI NGANG" thắng hệ `team` | chờ live đủ phiên (mô tả) |
+
+**Kết luận trên dev:**
+- Điểm xa 0,5 giúp đoán đúng chiều hơn, nhưng chỉ chắc khi bỏ ít (giữ 80%); lọc mạnh thì chỉ F2024 còn chắc.
+- Điểm **không** nhận ra ĐI NGANG: nhóm bị bỏ không nhiều FLAT hơn nhóm giữ. "Không giao dịch" ở đây chỉ nghĩa là "điểm chưa đủ rõ", không phải "mã sẽ đi ngang".
+- Chênh nhóm 20% cao − 20% thấp: dev +0,71, test +0,17 điểm % / 5 phiên, gần như cùng cách tính. Cả hai đều dưới phí hai chân khoảng 0,8%, và test tụt mạnh so với dev.
+
+**Quyết định 31/10 (người dùng):** giữ trụ 2, đổi tên thành "lọc theo độ rõ của điểm", không gắn với ĐI NGANG. Không cắt `MHQc_Ftest.parquet`; phần này chỉ có số dev.
+
+### Trụ 3 — Giải thích có kiểm chứng (bảng CH3)
+**Câu hỏi:** lời giải thích có bám fact sheet không, và bộ kiểm chứng bắt được gì?
+
+| Bảng / hình | Nội dung | Có chưa |
+|---|---|---|
+| CH3-a | C1–C7 trên test một lần (ck800, 1.000 mẫu: 97,4%; C3 100%; mẫu UP ngược kịch bản 87,6%) | có |
+| CH3-b | Val toàn bộ 5.296 mẫu (ck1872, kịch bản MHQc): 99,3%, E3 từ chối 0,1%, ROUGE-L 0,446 | có (`Training_model/runs/t1/h2/web_val_ck1872/head2_val.md`) |
+| CH3-c | Thang model cùng 200 mẫu: 3B 99,5% / 1.5B ck1872 99,0% / 7B 98,0% / ck800 97,5% + tốc độ | có (`BAO_CAO_CHINH.md` mục 4) |
+| CH3-d | Bộ kiểm chứng E3: tỷ lệ từ chối, độ phủ, đạt C1–C7 trước / sau (run1 92,5% → 98,4%) | có (`Training_model/task_board.md` E3) |
+| CH3-e | Lỗi C3 hay gặp (số chép méo, không bịa) + 2–3 ví dụ tốt / xấu | **có:** Phụ lục A. Chỉ 4/5.296 mẫu trượt C3, không có số tài chính tự nghĩ ra; lỗi hay gặp nhất là từ cấm chép từ nguồn (20 mẫu) |
+| CH3-f | Đọc mù 100 mẫu (E4) | **chưa làm**; không kịp thì ghi hạn chế |
+| CH3-g | Live: C1–C7 theo đoạn (ck800 22–27/10; ck1872 từ 30/10) | có 188 mẫu ck800; ck1872 chờ phiên |
+
+**Kết luận dự kiến:** model 1.5B đủ bám dữ kiện (không bịa số); điểm yếu là mẫu ngược kịch bản, đã cải thiện ở ck1872.
+
+### Live benchmark (mục phụ, mô tả)
+- Giao thức, niêm phong, các hệ so: `BAO_CAO_CHINH.md` mục 5, PROTOCOL.
+- Sự cố ghi thật: T-032 (tên lớp 22–26/10); phiên 28, 29/10 lỡ head 2 (PC1 tắt máy; cả hai có bản chạy bù chỉ để tham khảo); phiên 30/10 chạy tay.
+- Bảng ghép cặp `team` / `gemini` / mốc ngây thơ khi đủ khoảng 40 phiên (dự kiến 18/12).
+
+### Hạn chế
+`BAO_CAO_CHINH.md` mục 6 + phiên 28, 29/10 lỡ head 2.
+
+### Việc cần làm để xong chương (theo thứ tự)
+1. ~~CH2-a trên dev~~ xong 31/10 (`coverage_dev.md`); không cắt test (quyết định 31/10).
+2. ~~CH1-b, CH1-c~~ xong 31/10 (Phụ lục A).
+3. ~~Ví dụ CH3-e~~ xong 31/10 (Phụ lục A, chọn theo luật mẫu đầu tiên trong nhóm).
+4. Bản nháp xong 31/10: `CHUONG_KET_QUA.md`. Còn lại ghi ở cuối file đó; điền live khi đủ phiên.
