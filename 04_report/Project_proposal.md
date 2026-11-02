@@ -125,6 +125,7 @@ Current phase: 02_test_mot_lan_va_viet — see `Process_phases/README.md`. Báo 
 ## Changelog
 | Date | Agent | Area (topic/scope/data/pipeline) | Change | Why |
 |------|-------|----------------------------------|--------|-----|
+| 2026-11-02 | claude-code | all | Nhánh `main` thành bản cuối theo trình tự literature → data → model → report, có `main.py` chạy lại model không cần DB; chuỗi chạy thật không đổi | người dùng yêu cầu dọn thư mục, T-050 |
 | 2026-10-21 | claude-code | all | Initial proposal from repo scan | bang-skill bootstrap |
 | 2026-10-26 | claude-code | data | `Capstone/Huong3/.cache` là HF_HOME đang dùng, không phải cache trùng; thêm trỏ tới danh sách dọn | quét dung lượng toàn thư mục |
 | 2026-10-26 | claude-code | data | BCTC PDF, `crawler_Data`, `GT_FINAL` chuyển sang minipc `~/FPT_Capstone/pc1_upload_20261026/` (md5 khớp), xoá khỏi PC1; minipc là kho chung | người dùng: "để minipc làm cái storage chung" |

@@ -13,3 +13,5 @@ Các giai đoạn **trước** khi dùng bang-skill (21/10/2026) đã ghi chi ti
 | 02 | Test một lần, live benchmark và viết báo cáo | in-progress | 2026-10-28 | - | [02_test_mot_lan_va_viet.md](02_test_mot_lan_va_viet.md) |
 
 Báo cáo chính (model cuối head 1 + head 2): [`../BAO_CAO_CHINH.md`](../BAO_CAO_CHINH.md).
+
+Thư mục, hướng thử đã dọn và đóng góp của chúng: [thu_muc_da_don.md](thu_muc_da_don.md).
