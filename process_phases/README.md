@@ -5,7 +5,7 @@ One file per major phase. The coding agent decides phase boundaries: a phase clo
 Các giai đoạn **trước** khi dùng bang-skill (21/10/2026) đã ghi chi tiết ở chỗ khác. Thư mục này bắt đầu từ giai đoạn đang làm.
 - Train FinSTAR 18–21/10: `Training_model/process_phases/` (01–14).
 - Xử lý BCTC: `BCTC_Crawler/BCTC_Process/` (01–11).
-- Tin tức, BCTN/ESG, OHLCV và vĩ mô: `Final_Capstone/Capstone_Project_FPT/` (`News_Process`, `BCTN_ESG_Process`, `OHLCV_MACRO_Process`).
+- Tin tức, BCTN/ESG, OHLCV và vĩ mô: `Final_Capstone/02_data/` (`news`, `bctn_esg`, `ohlcv_macro`).
 
 | # | Phase | Status | Start | End | File |
 |---|-------|--------|-------|-----|------|

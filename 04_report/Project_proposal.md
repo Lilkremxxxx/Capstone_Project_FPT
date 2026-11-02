@@ -33,7 +33,7 @@ _Last updated: 2026-10-31 by claude-code_
 | OHLCV PIT + đặc trưng | minipc `~/FPT_Capstone/finstar/ohlcv/` (Vietcap IQ, SSI iBoard), bản chép `Training_model/sources/Data_OHLC/` | csv | khoảng 126 MB | internal |
 | Ground truth | minipc `~/FPT_Capstone/pc1_upload_20261026/ground_truth_verify/GT_FINAL/ground_truth_final.parquet` (bản 18/10); GT v9 trên minipc `Data_Folder/Data_GroundTruth/data/` | parquet | 398 MB | internal |
 | Danh sách mã | `Stock_universe.json` (48 mã, 10 nhóm, có nhóm 6 mã "survivorship") | json | 2 KB | public |
-| Credentials | `.env` ở `BCTC_Crawler/`, `BCTC_Crawler/financial_pipeline/`, `Capstone_Project_FPT/` | env | — | **secret**: không đọc / in ra |
+| Credentials | `.env` ở `BCTC_Crawler/`, `BCTC_Crawler/financial_pipeline/` | env | — | **secret**: không đọc / in ra |
 
 ## Pipeline / Architecture
 1. Thu thập:
@@ -56,7 +56,7 @@ _Last updated: 2026-10-31 by claude-code_
 6. Đánh giá:
    - Head 1: `metrics.py` của gói + `Training_model/finstar_train/report.py` (bootstrap khối 5 phiên).
    - Head 2: `Training_model/t1/eval_head2.py` (C1–C7, từ chối, ROUGE-L).
-7. Đóng băng → test một lần → viết (`Final_Capstone/paper/`, `Final_Capstone/Report/`).
+7. Đóng băng → test một lần → viết (`Final_Capstone/01_literature_review/paper/`, `Final_Capstone/04_report/`).
 8. Live benchmark (từ 22/10): head 1 lúc 21:00 trên PC1, head 2 chạy ngay sau đó từ phiên 02/11 (task 06:30 giữ làm dự phòng) (`New_method_training/Seperate_task/b2/`), niêm phong 07:30 trên minipc (`~/lb_runner/live_benchmark`, PROTOCOL §8).
 
 ```

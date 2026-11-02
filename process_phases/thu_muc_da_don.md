@@ -1,15 +1,16 @@
 # Thư mục đã dọn và đóng góp của chúng
 
-Ghi lại các thư mục, hướng thử đã bỏ khỏi `D:\Learning\FPT\Semester 9\AI Capstone`, để biết chúng đã đóng góp gì cho bản cuối. Bản nén đủ các thư mục dưới đây (md5 `55d58b0e…`, 02/11/2026): minipc `~/FPT_Capstone/pc1_upload_20261102/pc1_folders_20261102.tar`.
+Ghi lại các thư mục, hướng thử đã bỏ khỏi `D:\Learning\FPT\Semester 9\AI Capstone`, để biết chúng đã đóng góp gì cho bản cuối. Bản nén các thư mục dưới đây, trừ `.playwright-mcp` (md5 `55d58b0e…`, 02/11/2026): minipc `~/FPT_Capstone/pc1_upload_20261102/pc1_folders_20261102.tar`.
 
 | Thư mục | Là gì | Đóng góp cho bản cuối | Phần còn giữ trong repo | Trạng thái |
 |---|---|---|---|---|
-| `Capstone_Project_FPT/` | Bản clone cũ nhánh `Bang`, chậm 8 commit | Crawler giá và pipeline BCTC bản đầu | Nhánh `Bang`, `02_data/bctc/` | Chờ xác nhận |
-| `BCTC_minipc/` | Bản rút gọn để crawl phân tán | Cách chia crawl nhiều máy; code trùng `BCTC_Crawler` | `process_phases/da_don/BCTC_minipc/` | Chờ xác nhận |
-| `Herdr_Orches/` | Điều phối nhiều agent bằng Herdr | Thử chạy pipeline bằng nhiều agent; không nằm trong chuỗi chạy thật | `process_phases/da_don/Herdr_Orches/`, không gồm `bin/` | Chờ xác nhận |
-| `data/` | Đặc trưng ESG bổ sung, 08/10 | Thử ESG dạng số; bản cuối ESG chỉ dùng chữ | `02_data/bctn_esg/addon/` | Chờ xác nhận |
-| `research/` | Khảo sát dữ liệu nào giúp tăng metric head 1, 26/10 | Tài liệu tham khảo cho hướng dữ liệu 26/10 | `process_phases/research/` | Chờ xác nhận |
-| `.playwright-mcp/` | Log của công cụ duyệt web | Không có | Không giữ | Chờ xác nhận |
+| `Capstone_Project_FPT/` | Bản clone cũ nhánh `Bang`, chậm 8 commit | Crawler giá và pipeline BCTC bản đầu | Nhánh `Bang`, `02_data/bctc/` | Đã xoá 02/11 |
+| `BCTC_minipc/` | Bản rút gọn để crawl phân tán | Cách chia crawl nhiều máy; code trùng `BCTC_Crawler` | `process_phases/da_don/BCTC_minipc/` | Đã xoá 02/11 |
+| `Herdr_Orches/` | Điều phối nhiều agent bằng Herdr | Thử chạy pipeline bằng nhiều agent; không nằm trong chuỗi chạy thật | `process_phases/da_don/Herdr_Orches/`, không gồm `bin/` | Đã xoá 02/11 |
+| `data/` | Đặc trưng ESG bổ sung, 08/10 | Thử ESG dạng số; bản cuối ESG chỉ dùng chữ | `02_data/bctn_esg/addon/` | Đã xoá 02/11 |
+| `research/` | Khảo sát dữ liệu nào giúp tăng metric head 1, 26/10 | Tài liệu tham khảo cho hướng dữ liệu 26/10 | `process_phases/research/` | Đã xoá 02/11 |
+| `.playwright-mcp/` | Log của công cụ duyệt web | Không có | Không giữ, không sao lưu | Đã xoá 02/11 |
+| Nội dung cũ của `Final_Capstone/Capstone_Project_FPT/` | Bản 3 commit kèm tài liệu chưa commit | Tài liệu, báo cáo, slide đã vào `main` | `Final_Capstone/` giờ là clone của `main`; dữ liệu lớn chỉ còn trong bản nén | Đã thay 02/11 |
 
 ## Hướng thử đã vào repo, thư mục gốc còn giữ
 
