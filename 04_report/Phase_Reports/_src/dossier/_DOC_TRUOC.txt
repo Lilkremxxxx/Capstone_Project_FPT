@@ -1,1 +1,0 @@
-Hồ sơ dữ kiện nội bộ dùng để viết báo cáo. Có đường dẫn nội bộ và địa chỉ máy chủ, không commit nguyên trạng.
