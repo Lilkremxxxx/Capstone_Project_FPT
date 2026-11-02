@@ -301,7 +301,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 
 # Kết nối Database (thay đổi thông tin kết nối phù hợp)
-engine = create_engine("postgresql://username:password@localhost:5432/stock_db")
+engine = create_engine("postgresql://username:<PASSWORD>@<HOST>:5432/stock_db")
 
 # 1. Import bảng Giá OHLCV
 df_prices = pd.read_csv("data/processed/all_stocks_prices.csv")

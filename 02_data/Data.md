@@ -525,7 +525,7 @@ print(f"Tỷ lệ nhãn DOWN (0): {np.mean(labels == 0)*100:.2f}%")
 ```python
 import psycopg2
 
-conn = psycopg2.connect("postgresql://postgres:postgres@100.82.138.69:5432/fin_cap")
+conn = psycopg2.connect("postgresql://postgres:<PASSWORD>@<HOST>:5432/fin_cap")
 cur = conn.cursor()
 
 cur.execute("SELECT COUNT(*) FROM public.financial_reports_quarterly;")
