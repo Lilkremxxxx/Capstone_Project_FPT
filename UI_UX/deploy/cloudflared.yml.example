@@ -1,0 +1,7 @@
+# ~/.config/finstar-console/cloudflared.yml (locally managed tunnel; credentials from `cloudflared tunnel create`)
+tunnel: finstar-console
+credentials-file: /home/nhatbang/.cloudflared/<tunnel-id>.json
+ingress:
+  - hostname: finstar.taskmanage.pp.ua
+    service: http://127.0.0.1:8940
+  - service: http_status:404

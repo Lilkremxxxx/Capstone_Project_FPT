@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass · FinSTAR Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* T04 Liquid Glass — quả cầu kính MeshPhysicalMaterial (transmission, ior 1.5, iridescence), blur mạnh, sidebar nổi, parallax */
+  :root {
+    --bg: #0d0f2b; --ink: 240 243 255; --ink-2: 168 176 210;
+    --accent: #6ee7ff; --accent-2: #ff7ad9;
+    --glass-blur: 34px; --glass-alpha: 0.12; --glass-chrome: 0.16;
+    --glass-border: rgb(255 255 255 / 0.28); --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.08); --glass-shadow: 0 24px 60px rgb(5 8 40 / 0.55); --glass-sheen: 0.32;
+    --radius: 26px; --radius-sm: 16px; --gap: 16px;
+  }
+  .shell { padding: 20px; gap: 18px; }
+  .glass, .chrome { border-width: 1.5px; }
+  .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.14), transparent 60%); }
+  .nav { border-radius: 30px; }
+  .btn-primary { color: #0b1030; }
+  .kpi .value { font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="app"></div>
+<script>window.FINSTAR_TEMPLATE = { name: "T04 Liquid Glass", layout: "floating", motion: "parallax", watch: ["VIC", "VHM"] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="shared/bg.js"></script>
+<script>FinstarBG.mount("liquid", { bg: "#0d0f2b", c1: "#2b3dff", c2: "#ff4fd8", env: ["#6ee7ff", "#1a1f4a", "#ff7ad9"], tint: "#dfe9ff", iridescence: 0.7, count: 8 });</script>
+<script src="shared/core.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[Unit]
+Description=OHLCV + macro (FinSTAR) 18:00, 20:00 Mon-Fri; 20:00 tự bỏ qua nếu 18:00 đã thành công
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 18:00:00 Asia/Ho_Chi_Minh
+OnCalendar=Mon..Fri *-*-* 20:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+RandomizedDelaySec=2min
+Unit=auto-crawl@ohlcv.service
+
+[Install]
+WantedBy=timers.target

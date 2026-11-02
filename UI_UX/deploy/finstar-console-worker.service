@@ -1,0 +1,14 @@
+[Unit]
+Description=FinSTAR Console intraday worker (vnstock 1m bars -> finstar_app.market)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/FPT_Capstone/UI_UX/BE
+Environment=VNSTOCK_DISABLE_AGENT_SETUP=1 DO_NOT_TRACK=1
+ExecStart=%h/FPT_Capstone/UI_UX/BE/.venv/bin/python -m app.workers.intraday
+Restart=always
+RestartSec=30
+MemoryMax=600M
+
+[Install]
+WantedBy=default.target

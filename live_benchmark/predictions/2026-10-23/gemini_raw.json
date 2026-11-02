@@ -1,0 +1,134 @@
+{
+ "calls": [
+  {
+   "tickers": [
+    "DCM",
+    "DGC",
+    "DPM",
+    "DXG",
+    "FPT"
+   ],
+   "account": "acc2",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "VND",
+    "VNM",
+    "VPB",
+    "VRE"
+   ],
+   "account": "acc3",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "FRT",
+    "GAS",
+    "GMD",
+    "HAG",
+    "HAH"
+   ],
+   "account": "acc3",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "ACB",
+    "BID",
+    "BVH",
+    "CII",
+    "CTG"
+   ],
+   "account": "acc1",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "LPB",
+    "MBB",
+    "MSN",
+    "MWG",
+    "NKG"
+   ],
+   "account": "acc5",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "HDB",
+    "HPG",
+    "HSG",
+    "KBC",
+    "KDH"
+   ],
+   "account": "acc4",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "PVD",
+    "SAB",
+    "SBT",
+    "SHB",
+    "SSI"
+   ],
+   "account": "acc7",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "NVL",
+    "PDR",
+    "PLX",
+    "PNJ",
+    "POW"
+   ],
+   "account": "acc6",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "STB",
+    "TCB",
+    "VCB",
+    "VCI"
+   ],
+   "account": "acc1",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  },
+  {
+   "tickers": [
+    "VHM",
+    "VIB",
+    "VIC",
+    "VJC"
+   ],
+   "account": "acc2",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 31: /home/nhatbang/lb_runner/bin/agy: Text file busy\n"
+  }
+ ],
+ "model": "gemini-3.8-flash-high",
+ "wall_s": 1,
+ "deadline": "2026-10-26 08:40",
+ "accounts": [
+  "acc1",
+  "acc2",
+  "acc3",
+  "acc4",
+  "acc5",
+  "acc6",
+  "acc7"
+ ],
+ "per_account": 2
+}

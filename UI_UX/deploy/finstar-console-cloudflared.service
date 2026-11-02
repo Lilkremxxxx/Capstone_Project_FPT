@@ -1,0 +1,12 @@
+[Unit]
+Description=Cloudflare tunnel for FinSTAR Console (remotely managed; token in a private file)
+After=network-online.target finstar-console.service
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run --token-file %h/.config/finstar-console/tunnel.token
+Restart=always
+RestartSec=5
+MemoryMax=150M
+
+[Install]
+WantedBy=default.target

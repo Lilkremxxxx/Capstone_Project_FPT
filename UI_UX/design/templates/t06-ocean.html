@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Depth · FinSTAR Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* T06 Ocean Depth — navy sâu, caustic + tia sáng, sidebar thu gọn icon (rail), wave stagger */
+  :root {
+    --bg: #04101f; --ink: 226 240 250; --ink-2: 140 170 192;
+    --accent: #3ec7d3; --accent-2: #6a8cff; --up: #2dd4a7; --down: #ff6b7a; --flat: #f2c94c;
+    --glass-blur: 24px; --glass-alpha: 0.08; --glass-chrome: 0.12;
+    --glass-border: rgb(120 220 240 / 0.18); --glass-hi: inset 0 1px 0 rgb(180 240 255 / 0.25); --glass-shadow: 0 16px 48px rgb(0 10 30 / 0.6); --glass-sheen: 0.14;
+    --radius: 22px; --nav-w: 72px;
+  }
+  .nav-item.active { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  .kpi .value { background: linear-gradient(90deg, #fff, #bdf3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .btn-primary { color: #04101f; }
+  .tm-cell { outline-color: #04101f; }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="app"></div>
+<script>window.FINSTAR_TEMPLATE = { name: "T06 Ocean Depth", layout: "rail", motion: "wave", watch: ["GMD", "HAH"] };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="shared/bg.js"></script>
+<script>FinstarBG.mount("ocean", { deep: "#04101f", mid: "#0b3a5c", light: "#3ec7d3" });</script>
+<script src="shared/core.js"></script>
+</body>
+</html>

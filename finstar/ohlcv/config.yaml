@@ -1,0 +1,195 @@
+# =====================================================================
+# Cấu hình duy nhất của dự án FinSTAR. Mọi đường dẫn tương đối tính từ
+# thư mục chứa file này. Code không chứa tham số cố định nào khác.
+# =====================================================================
+seed: 20240101
+
+paths:
+  raw_vietcap: data/raw/vietcap          # cache JSON->CSV từng mã (Vietcap)
+  raw_ssi: data/raw/ssi                  # cache từng mã (SSI iBoard)
+  symbols: data/raw/symbols.csv          # danh sách mã + sàn hiện tại (vnstock)
+  vietcap_csv: data/interim/ohlcv_vietcap.csv
+  final_csv: data/ohlcv_vn_2020_now_final.csv   # đầu vào của pipeline
+  reconcile_report: data/reconcile_report.txt
+  out_dir: out
+  out_dir_vnindex: out_vnindex                    # đầu ra khi chạy --market vnindex (giữ nguyên out/)
+  vni_returns: ../macro/out_macro/vni_returns.parquet   # VN-Index (date, close, ret) của pipeline macro, đã qua nghiệm thu
+  decisions: DECISIONS.md
+
+# ---------------------------------------------------------------------
+# Tải dữ liệu (python -m datafetch.run)
+# ---------------------------------------------------------------------
+fetch:
+  start: "2020-01-01"
+  end: null                 # null = phiên đã chốt gần nhất (xem session_cutoff_hour)
+  session_cutoff_hour: 17   # giờ VN: trước giờ này phiên hôm nay chưa được coi là đã chốt
+  tickers: [VCB, BID, CTG, TCB, MBB, ACB, VPB, HDB, STB, VIB, SHB, LPB,
+            VHM, VIC, VRE, KDH, PDR, DXG, KBC,
+            HPG, HSG, NKG,
+            FPT, MWG, FRT, PNJ,
+            VNM, MSN, SAB,
+            GAS, PLX, POW, PVD,
+            DGC, DCM, DPM,
+            GMD, HAH, VJC,
+            SSI, VND, VCI,
+            NVL, HAG, BVH, SBT, CII, ITA]
+  listing:                  # chỉ dùng khi tickers rỗng (tải toàn thị trường)
+    source: VCI
+    exchanges: [HSX, HNX, UPCOM]
+    types: [STOCK, ETF]
+    include_delisted: true
+  incremental:              # datafetch.incremental (cập nhật hằng ngày)
+    cooldown_hours: 6       # sau HTTP 403/429 chờ đủ số giờ này mới thử lại
+    min_interval_sec: 1.0   # nghỉ giữa hai mã, tuần tự
+  http:
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+    timeout: 60
+    retries: 6
+    workers: 3
+    sleep_between_pages: 0.1
+  vietcap:
+    url: "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/{symbol}/price-history"
+    origin: "https://trading.vietcap.com.vn"
+    referer: "https://trading.vietcap.com.vn/"
+    page_size: 1000
+    time_frame: ONE_DAY
+  ssi:
+    url: "https://iboard-api.ssi.com.vn/statistics/company/ssmi/stock-info"
+    origin: "https://iboard.ssi.com.vn"
+    referer: "https://iboard.ssi.com.vn/"
+    page_size: 40
+
+# Hợp nhất 2 nguồn
+reconcile:
+  match_rtol: 1.0e-6
+  match_atol: 0.5
+  atc_volume_ratio: 1.05      # SSI có volume lớn hơn >5% -> Vietcap thiếu phiên ATC
+  band_tol: 0.001             # trần/sàn phải bao high/low (±0,1%)
+  ref_mid_tol: 0.01           # |trung điểm trần/sàn / ref − 1| tối đa
+  bad_day_share: 0.2          # > 20% số mã hỏng trần/sàn -> cả ngày hỏng
+  max_stale_sessions: 0       # vendor trả dòng cả phiên không giao dịch, nên thiếu phiên gần nhất = lỗi tải -> dừng
+  # Mã tạm ngừng/ngừng giao dịch đã khai báo: được miễn kiểm tra phiên gần nhất. Dừng nếu sau ngày này còn khối lượng khớp
+  # (tức là đã giao dịch lại: phải cập nhật danh sách này có chủ ý). ITA: SSI không còn dòng sau 25/09/2024.
+  suspended:
+    ITA: "2024-09-25"
+  bands:                      # [ngưỡng trên của (trần−sàn)/(2·ref), biên độ]
+    - [0.05, null]
+    - [0.085, 0.07]
+    - [0.125, 0.10]
+    - [0.17, 0.15]
+    - [0.25, 0.20]
+  ref_based_bands: [0.07, 0.10]   # biên độ mà ref = close hôm trước
+  board_names: {"0.07": HOSE, "0.1": HNX, "0.15": UPCOM, "0.2": HOSE_listing_day}
+  tick:
+    hose_band: 0.07
+    hose_steps: [[10000, 10], [50000, 50], [.inf, 100]]   # [giá dưới, bước]
+    other_step: 100
+    round_eps: 1.0e-9
+
+# Kiểm tra đầu vào (validate_ohlcv.py)
+validate:
+  return_tol: 1.0e-9
+  warn_abs_return: 0.4
+
+# ---------------------------------------------------------------------
+# Pipeline (python -m pipeline.run)
+# ---------------------------------------------------------------------
+window:
+  length: 60
+  vol_ma: 20
+horizon: 5
+
+clean:
+  order_bad_dates: ["2026-10-01"]
+
+features:
+  ob_window: 5            # obi5, szr5, obc5
+  ob_min_periods: 4
+  hit_window: 5
+  ret_short: 5
+  ma_short: 20
+  ma_long: 50
+  mom_skip: 20
+  mom_long: 120
+  hilo_window: 252
+  hilo_min_periods: 200
+  vol_window: 20
+  bb_k: 2
+  liq_window: 20
+  beta_window: 60
+  rs_window: 20
+  fnet_window: 5
+  fown_lag: 20
+  rsi_window: 14
+  macd: [12, 26, 9]
+  explain_window: 20      # obv20, fnet20, rng20, downvol20
+  ret_mid: 20
+  ret_long: 60
+
+labels:
+  flat_tol: 1.0e-9
+
+splits:
+  train_end: "2024-12-31"
+  val_start: "2025-01-01"
+  val_end: "2025-06-30"
+  test_start: "2025-07-01"
+  embargo_sessions: 5
+  walk_forward:
+    test_from_year: 2023      # năm test đầu; các năm sau tự thêm đến năm của mẫu cuối
+    train_label_end_before: "12-20"
+
+scaler:
+  clip_low: 0.01
+  clip_high: 0.99
+  mad_const: 1.4826
+
+feature_selection:
+  corr_threshold: 0.8
+
+# ---------------------------------------------------------------------
+# Giai đoạn 2 (python -m pipeline.phase2)
+# ---------------------------------------------------------------------
+phase2:
+  timezone: "Asia/Ho_Chi_Minh"
+  session_cutoff: "14:45"      # công bố sau giờ này -> phiên kế tiếp
+  adv_window: 20
+  abn_vol_window: 60
+  trading_days_per_year: 252
+  evidence:
+    from_features: all         # all = 21 feature mô hình
+    from_explain: all          # all = lớp giải trình
+    from_ohlcv: [close, ref_price, volume, matched_value, foreign_owned_pct]
+    decimals_text: 4
+    gzip: true                 # true -> evidence_cards.jsonl.gz (~1 GB nếu không nén)
+    gzip_level: 6
+
+# ---------------------------------------------------------------------
+# Nghiệm thu (pytest, python -m pipeline.acceptance)
+# ---------------------------------------------------------------------
+checks:
+  leak_samples: 200
+  leak_tol: 1.0e-9
+  formula_cases: [[FPT, "2023-06-15"], [HPG, "2021-11-10"], [VIB, "2025-03-14"]]
+  formula_rtol: 1.0e-5
+  formula_atol: 1.0e-6
+  ic_step: 5
+  ic_min_names: 10
+  mcc_threshold: 0.5         # ngưỡng xác suất để tính MCC
+  wf_min_test: 1000          # fold có ít hơn số mẫu test này (năm dở dang) chỉ báo cáo, không vào gate
+  hgb:
+    max_depth: 3
+    learning_rate: 0.05
+    max_iter: 150
+    min_samples_leaf: 200
+    l2_regularization: 5.0
+    random_state: 0
+  reference:
+    n_samples_min: 75000       # cận dưới; số mẫu tăng theo thời gian nên không đặt cận trên
+    y_rate: 0.52
+    is_flat: 0.013
+    ic: {obi5: 0.050, szr5: 0.051, hit_up5: 0.032, dist_lo252: 0.037}
+    ic_tol: 0.005
+    auc_range: [0.51, 0.52]
+    auc_leak: 0.6
+    mcc_max: 0.03

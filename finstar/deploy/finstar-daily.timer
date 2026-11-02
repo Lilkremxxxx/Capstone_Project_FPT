@@ -1,0 +1,12 @@
+# Chạy 18:00 và 20:00 giờ Việt Nam các ngày trong tuần. Lần 20:00 tự bỏ qua nếu hôm nay đã chạy thành công (daily.py).
+[Unit]
+Description=FinSTAR daily pipeline at 18:00 and 20:00 Asia/Ho_Chi_Minh
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 18:00:00 Asia/Ho_Chi_Minh
+OnCalendar=Mon..Fri *-*-* 20:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+Unit=finstar-daily.service
+
+[Install]
+WantedBy=timers.target

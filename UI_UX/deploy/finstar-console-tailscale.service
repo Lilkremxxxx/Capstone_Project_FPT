@@ -1,0 +1,14 @@
+[Unit]
+Description=FinSTAR Console on the Tailscale interface (GPU PCs push runs here, up to 200 MB per artifact)
+After=network-online.target tailscaled.service
+
+[Service]
+WorkingDirectory=%h/FPT_Capstone/UI_UX/BE
+EnvironmentFile=%h/FPT_Capstone/UI_UX/BE/.env.production
+ExecStart=%h/FPT_Capstone/UI_UX/BE/.venv/bin/uvicorn app.main:app --host 100.82.138.69 --port 8945 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=10
+MemoryMax=500M
+
+[Install]
+WantedBy=default.target
