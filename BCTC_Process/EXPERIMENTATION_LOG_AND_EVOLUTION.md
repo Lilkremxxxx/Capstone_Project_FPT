@@ -186,13 +186,52 @@ Trong các phiên bản sơ khởi, bản tóm tắt tài chính được tạo 
 
 ---
 
-## 9. TỔNG KẾT VÀ BÀN GIAO SẢN XUẤT
+---
 
-Hệ thống bóc tách và kiểm toán BCTC đã hoàn thiện vượt bậc từ các thử nghiệm đơn lẻ ban đầu thành một giải pháp cấp công nghiệp (Industrial-grade):
-- **Phân vùng PC_Bang:** 22 mã cổ phiếu (572 kỳ BCTC) hoàn thành 100% Clean rate.
-- **Phân vùng Lap_Nam:** 4 mã cổ phiếu (104 kỳ BCTC) hoàn thành 100% Clean rate.
-- **Tổng cộng:** **26 mã cổ phiếu, 676 kỳ BCTC (100% bao phủ, 0% lỗi số 0)**.
-- Toàn bộ kết quả đầu ra và mã nguồn đã được đồng bộ lên remote GitHub:  
+## 9. GIAI ĐOẠN 9: HỢP NHẤT TOÀN VŨ TRỤ 48 MÃ CỔ PHIẾU (PC_TUAN + PC_BANG + LAP_NAM)
+
+**Thời gian:** Ngày 05 - 06 tháng 10 năm 2026  
+**Thành tựu chính:**
+1. **Tích hợp Node PC_Tuan (22 mã bổ sung):** Hoàn thành chạy VLM OCR và Universal Semantic Summary cho 22 mã cổ phiếu cuối cùng (bao gồm CII, DCM, DGC, DPM, DXG, GMD, HAG, HAH, HSG, ITA, KBC, KDH, NKG, NVL, PDR, PLX, PNJ, POW, PVD, SAB, SBT, VND).
+2. **Quy tụ vào Thư mục Độc nhất `BCTC_Done`:**
+   - Toàn bộ kết quả từ cả 3 node (`PC_Bang`, `Lap_Nam`, `PC_Tuan`) được hợp nhất về thư mục chuẩn `D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Done`.
+   - Tổng cộng **48 mã cổ phiếu trọng điểm** thị trường chứng khoán Việt Nam (VN30 + Top Midcap + Ngành Ngân hàng).
+   - Quy mô: **1.226 kỳ BCTC quý (2020 - 2026)**, tương đương hơn **60.000 trang PDF**.
+3. **Quản trị Phiên bản Git LFS Quy mô Lớn:**
+   - Cấu hình file `.gitattributes` theo dõi LFS toàn diện cho `BCTC_Done/**/*.pdf`.
+   - Stage và commit 1.191 file PDF gốc dưới dạng LFS pointer (vài trăm bytes/packfile), giải quyết triệt để lỗi nghẽn Git HTTP 500 khi đẩy lên GitHub remote `crawl_bctc`.
+
+---
+
+## 10. GIAI ĐOẠN 10: KIỂM ĐỊNH CHẤT LƯỢNG MÔ HÌNH (DATA SANITY AUDIT), POSTGRESQL SYNC & MULTI-AGENT EVALUATION
+
+**Thời gian:** Ngày 06 tháng 10 năm 2026 (Phiên bản V4.0 - Production Readiness)  
+**Vấn đề phát hiện & Giải pháp triển khai:**
+1. **Lỗi Nghẽn Tỷ Lệ (Unit Scale Mismatch) ở Ngành Ngân hàng:**
+   - *Vấn đề:* Do logic phân chia cũ ép chia cho $10^6$ khi giá trị $> 500.000$, 193 kỳ BCTC của các ngân hàng (`ACB`, `BID`, `CTG`, `MBB`, `TCB`, `VCB`, `VPB`) bị giảm tài sản từ hàng trăm nghìn tỷ xuống dưới 1 tỷ VND, dẫn đến Nợ phải trả tính toán bị **ÂM hàng chục nghìn tỷ**.
+   - *Khắc phục:* Cập nhật thuật toán ETL nhận diện nhóm `BANKING` và các tập đoàn lớn (`VIC`, `VHM`, `GAS`, `PLX`), bảo toàn quy mô hàng trăm nghìn tỷ và tự động khôi phục nghịch đảo scale ($Total Assets < Equity$).
+2. **Triệt tiêu Số 0 Ảo từ Tài liệu Stub/Hỏng:**
+   - *Vấn đề:* Các tệp không chứa BCTC (`PDR Q2/2020` hỏng cấu trúc PDF xref; `VND Q4/2021` công văn thù lao 4 trang; `VNM Q1 & Q4/2023` chỉ có 1 trang chữ ký số) bị gán số 0.0 tỷ VND.
+   - *Khắc phục:* Gắn cờ cô lập, chuyển toàn bộ về `NULL` trong dataset để không gây nhiễu và méo mó hàm mất mát khi huấn luyện AI Model.
+3. **Đồng bộ Cơ sở dữ liệu PostgreSQL (`financial_reports_quarterly`):**
+   - Triển khai script `scripts/sync_parquet_to_database.py` kết nối cơ sở dữ liệu `100.82.138.69:5432/fin_cap`.
+   - UPSERT thành công **1.226/1.226 kỳ BCTC**, 100% bản ghi được nạp văn bản thuyết minh `mda_text` và sửa sạch hoàn toàn lỗi nợ âm (0 bản ghi nợ âm).
+4. **Đánh giá Đa Agent (3 Sub-Agents Evaluation):**
+   - *Agent 1 (Dữ liệu Số & Database):* Đạt 100% tính cân đối kế toán $Assets = Liabilities + Equity$, 0 lỗi scale nợ âm.
+   - *Agent 2 (Văn bản & OCR):* 1.214/1.215 PDF đọc thành công; 1.226 full_text.md và summary.md độc nhất, độ bao phủ MD&A đạt 99.4%.
+   - *Agent 3 (Mô hình Sẵn sàng):* Bộ dữ liệu đa phương thức `bctc_multimodal_dataset.parquet` (1.38 MB) và CSV (5.71 MB) hoàn toàn sẵn sàng cho PyTorch DataLoader.
+
+---
+
+## 11. TỔNG KẾT BÀN GIAO SẢN XUẤT (V4.0 FINAL)
+
+- **Vũ trụ cổ phiếu:** 48 mã cổ phiếu niêm yết (12 Ngân hàng, 36 Tập đoàn/Doanh nghiệp sản xuất lớn).
+- **Tổng số kỳ BCTC:** **1.226 kỳ độc nhất (2020 - 2026)**.
+- **Tập dữ liệu đầu ra hoàn chỉnh tại `BCTC_Done/`:**
+  - `bctc_multimodal_dataset.parquet` (Đa phương thức Tabular + Text MD&A).
+  - `bctc_multimodal_dataset.csv`.
+  - Toàn bộ 48 folder theo mã (`*_raw/`, `*_output/`, `*_full_text.md`, `*_summary.md`).
+  - Thư mục lưu trữ chuyên dụng: `Prompt/` (chứa toàn bộ prompt kỹ thuật) và `Log/` (chứa lịch sử giám sát GPU, checkpoint).
+- **Dọn dẹp hệ thống:** Đã giải phóng hoàn toàn các thư mục trung gian `BCTC_Theo_Ma/`, `.cache_ocr/`, `data/raw/`, thu hồi hơn 20 GB dung lượng ổ cứng.
+- **Mã nguồn và báo cáo:** Đã đồng bộ lên remote GitHub:  
   👉 Repository: `https://github.com/Lilkremxxxx/Capstone_Project_FPT.git` (Branch: `crawl_bctc`).
-
-Thư mục `BCTC_Process/` này là tài liệu tham chiếu gốc đầy đủ nhất phục vụ trực tiếp cho việc viết Báo cáo Đồ án Tốt nghiệp (Capstone Report) và bảo vệ trước Hội đồng chuyên môn.

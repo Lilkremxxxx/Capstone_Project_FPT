@@ -1,72 +1,94 @@
-# THƯ MỤC LƯU TRỮ VÀ NHẬT KÝ THỰC NGHIỆM BCTC_PROCESS
-
-Thư mục này lưu trữ toàn bộ lịch sử phát triển, mã nguồn thử nghiệm, bộ dữ liệu thực nghiệm, báo cáo so sánh chất lượng và tài liệu kỹ thuật qua **8 giai đoạn** xây dựng hệ thống khai phá Báo cáo tài chính (BCTC) niêm yết tại Việt Nam.
-
----
-
-## 📑 Danh mục Tài liệu Tổng kết Nghiên cứu & Sản xuất
-
-1. **[BAO_CAO_QUA_TRINH_THUC_NGHIEM_PIPELINE_BCTC.docx](BAO_CAO_QUA_TRINH_THUC_NGHIEM_PIPELINE_BCTC.docx)**: Báo cáo kỹ thuật định dạng Microsoft Word toàn diện và chuyên nghiệp, tổng hợp đầy đủ từ nghiên cứu thực nghiệm đến vận hành cụm phân tán quy mô lớn 22 mã cổ phiếu.
-2. **[EXPERIMENTATION_LOG_AND_EVOLUTION.md](EXPERIMENTATION_LOG_AND_EVOLUTION.md)**: Toàn văn nhật ký thực nghiệm chi tiết 8 giai đoạn theo định dạng Markdown.
-3. **[06_Phase6_Distributed_Cluster_and_Scaling/PHASE_6_TO_8_CLUSTER_AND_PRODUCTION_REPORT.md](06_Phase6_Distributed_Cluster_and_Scaling/PHASE_6_TO_8_CLUSTER_AND_PRODUCTION_REPORT.md)**: Báo cáo kỹ thuật chuyên sâu về kiến trúc cụm phân tán, tối ưu hóa GPU RTX 5060 Ti 16GB, và thích ứng đặc thù kế toán ngân hàng (Thông tư 49/2014/TT-NHNN).
+# TÀI LIỆU KỸ THUẬT: HỆ THỐNG KHAI PHÁ BÁO CÁO TÀI CHÍNH FINSTAR (BCTC DATA PIPELINE)
+> **Kiến trúc dữ liệu, lịch sử thực nghiệm tiến hóa và sơ đồ Pipeline sản xuất chính thức**
 
 ---
 
-## 🗂️ Cấu trúc Phân mục theo Thời gian (8 Giai đoạn)
+## 🏗️ 1. TỔNG QUAN KIẾN TRÚC PIPELINE SẢN XUẤT (END-TO-END PIPELINE)
 
-```
-BCTC_Process/
-│
-├── 01_Phase1_Initial_Crawler_and_Database/
-│   ├── crawler_Data/                # Crawler giá cổ phiếu, vĩ mô, tin tức, SQLite DB
-│   ├── run_daily_crawl.sh           # Script cào dữ liệu định kỳ
-│   ├── run_pipeline.py / .sh        # Pipeline sơ khởi
-│   ├── merge_datasets.py            # Hợp nhất dữ liệu đa kênh
-│   ├── Dockerfile / .github/        # Container & CI/CD cũ
-│   └── Database_description.png     # Sơ đồ thực thể CSDL
-│
-├── 02_Phase2_VLM_Prototyping/
-│   ├── test_qwen_vl_pdf.py          # Thử nghiệm OCR 1 trang PDF qua Ollama
-│   ├── test_full_quarter_qwen_vl.py # Thử nghiệm bóc tách toàn quý
-│   └── build_full_and_summary.py    # Prototype sinh full_text và summary
-│
-├── 03_Phase3_Model_Comparison_and_Benchmarking/
-│   ├── extract_full_quarter_qwen.py   # Benchmark Qwen2.5-VL:7B
-│   ├── extract_full_quarter_gemma3.py # Benchmark Gemma-3-Vision
-│   ├── run_smart_v2_pipeline.py       # Pipeline v2 bóc tách phần mục
-│   ├── smart_financial_pipeline.py    # Kiểm thử regex tài chính
-│   └── Test_model.py                  # Kiểm tra latency và GPU
-│
-├── 04_Phase4_Accounting_Audit_and_Validation_Iterations/
-│   ├── evaluation_iteration_00.md / .json # Đánh giá Baseline (FAIL)
-│   ├── evaluation_iteration_01.md / .json # Đánh giá cải tiến (VƯỢT CHUẨN)
-│   ├── evaluation_iteration_02.md         # Đánh giá Multi-Sector (PRODUCTION READY)
-│   ├── FINAL_PIPELINE_REPORT.md           # Báo cáo tổng kết nghiệm thu
-│   ├── latest_evaluation.md / .json       # Bản ghi đánh giá tổng hợp
-│   ├── tests/                             # Bộ kiểm thử hồi quy TDD
-│   └── generate_bctc_process_docx.py      # Script tự động sinh báo cáo Word DOCX
-│
-├── 05_Phase5_Scan_Audit_Evidence_Assets/
-│   ├── q1_p33.png                   # Bằng chứng Thuyết minh Tiền HPG Q1
-│   ├── q3_p3.png, q3_p4.png, q3_p5.png # Bằng chứng CĐKT, KQKD, LCTT HPG Q3
-│   └── q4_p3.png, q4_p4.png, q4_p5.png # Bằng chứng lỗi in ấn gốc 49.95B HPG Q4
-│
-├── 06_Phase6_Distributed_Cluster_and_Scaling/
-│   └── PHASE_6_TO_8_CLUSTER_AND_PRODUCTION_REPORT.md # Báo cáo cụm phân tán và sản xuất quy mô lớn
-│
-└── 07_Phase7_Universal_Semantic_Summary_and_Zero_Corruption/
-    ├── UNIVERSAL_SEMANTIC_SUMMARY_PIPELINE.md # Báo cáo kiến trúc tóm tắt ngữ nghĩa toàn diện & triệt tiêu số 0 ảo
-    ├── README.md                              # Tổng hợp danh mục mã nguồn & báo cáo kiểm toán
-    ├── scripts/                               # Toàn bộ script vận hành batch summary & API connector
-    └── evaluations/                           # Báo cáo kiểm toán độc lập PC_Bang & Lap_Nam
+Hệ thống xử lý tự động toàn bộ vòng đời của dữ liệu BCTC từ file scan photocopy phức tạp đến kho dữ liệu đa phương thức (*Multimodal Parquet* và *PostgreSQL Warehouse*). 
+
+Sơ đồ kiến trúc chuẩn Draw.io lưu tại: [`financial_data_pipeline.drawio`](financial_data_pipeline.drawio) (gồm 2 tab vẽ trực quan, ít chữ, chuẩn hóa kỹ thuật).
+
+### 5 Chặng sản xuất khép kín:
+
+```mermaid
+graph LR
+    A["1. CRAWL & TIỀN XỬ LÝ\n(Vietstock/Vietcap + Auto-Rotate cv2)"] --> B["2. VLM OCR ENGINE\n(Qwen2.5-VL:7B + Strict Schema)"]
+    B --> C["3. KIỂM TOÁN VAS TẤT ĐỊNH\n(Assets = Liab + Equity)"]
+    C --> D["4. PHÂN TÁN & TÓM TẮT\n(3 Node Cluster + Zero-Corruption)"]
+    D --> E["5. OUTPUT SẢN XUẤT\n(Parquet 1.38MB + Postgres DB)"]
 ```
 
 ---
 
-## 🚀 Engine Sản xuất & Dữ liệu Nghiệm thu Hoàn tất
-- **Mã nguồn vận hành chính thức:** `D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\`
-- **Dữ liệu đầu ra 26 mã cổ phiếu (676 kỳ BCTC hoàn hảo 100%):**
-  - **PC_Bang (22 mã - 572 kỳ):** `D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\PC_Bang\`
-  - **Lap_Nam (4 mã - 104 kỳ):** `D:\Learning\FPT\Semester 9\AI Capstone\BCTC_Crawler\BCTC_Theo_Ma\Lap_Nam\`
-- **GitHub Repository & Branch:** [`https://github.com/Lilkremxxxx/Capstone_Project_FPT.git`](https://github.com/Lilkremxxxx/Capstone_Project_FPT.git) (Branch: `crawl_bctc`)
+### Chi tiết 5 Chặng kỹ thuật:
 
+#### 🔹 Chặng 1: Thu Thập Dữ Liệu & Tiền Xử Lý Ảnh (Data Ingestion & Preprocessing)
+* **Nguồn dữ liệu:** Crawl tự động từ Vietstock API, Vietcap, HOSE, HNX.
+* **Quy mô:** 48 mã cổ phiếu niêm yết (VN30 + Top ngành tài chính, thép, BĐS), giai đoạn 2020–2026 (**1.226 kỳ BCTC quý**, **1.191 file PDF gốc** với hơn **60.000 trang quét scan**).
+* **Rasterization:** PyMuPDF render trang PDF sang hình ảnh RGB độ phân giải 200–300 DPI.
+* **Auto-Orientation Engine:** Thuật toán phân tích hình thái dòng chữ (`cv2.morphologyEx`) tự động nhận diện và xoay 0°, 90°, 270° về chuẩn đọc.
+* **Gate 1:** *100% hình ảnh đưa vào OCR đúng chiều đọc.*
+
+#### 🔹 Chặng 2: Động Cơ Trích Xuất Thị Giác AI (VLM OCR Engine — Cơ Chế Dual-Agent)
+* **Mô hình kiến trúc 2 Agent lặp khép kín (Closed-Loop Dual-Agent):**
+  * **Agent 1 (Pipeline Runner):** Thực thi code trích xuất, kết hợp **PyMuPDF** (render DPI 200–300) và gọi mô hình **Qwen2.5-VL:7B** (chạy Local qua Ollama daemon, 14.2s/trang) trích xuất ra bảng biểu Markdown.
+  * **Agent 2 (Evaluator & Fixer):** Đánh giá độc lập chất lượng bóc tách bảng biểu, phát hiện các trường hợp lệch cột / mất số âm; tự động **gắn flag** các file có vấn đề và **can thiệp sửa trực tiếp code / regex / prompt** cho Agent 1 chạy lại.
+* **Gate 2:** *Bảo toàn trọn vẹn cấu trúc bảng 4 cột và phần mục thuyết minh.*
+
+#### 🔹 Chặng 3: Kiểm Toán Kế Toán & Ràng Buộc Tất Định (Deterministic VAS Audit)
+* **Quy chuẩn kế toán:** Phân loại theo Thông tư 200/2014/TT-BTC (Doanh nghiệp) và Thông tư 49/2014/TT-NHNN (Ngân hàng & Tổ chức tín dụng).
+* **Đẳng thức kiểm toán tất định:**
+  $$\text{Tổng Tài Sản} = \text{Nợ Phải Trả} + \text{Vốn Chủ Sở Hữu}$$
+  $$\text{Lợi Nhuận Gộp} = \text{Doanh Thu Thuần} - \text{Giá Vốn Hàng Bán}$$
+* **Thuật toán Auto-Fix:** 
+  * Tự động phục hồi số âm ngoặc đơn: `(45.000)` $\rightarrow `-45000`$.
+  * Chuẩn hóa thang đo đơn vị: Triệu VNĐ / Tỷ VNĐ / Nghìn VNĐ.
+  * Tự động phát hiện lỗi in ấn vật lý của chính doanh nghiệp (như HPG Q3/2024 in nhầm 49.95B).
+* **Gate 3:** *100% kỳ BCTC cân đối tài sản - nguồn vốn, 0% nợ phải trả âm vô lý.* Lưu ý: Gate 3 **không bắt được lỗi lẫn đơn vị** khi cả ba vế cùng sai một đơn vị (101/101 dòng sai đơn vị vẫn cân). Kiểm tra bổ sung đối chiếu Vietcap: cột `ocr_api_unit_error_n/_fields` trong `bctc_multimodal_dataset` (173/1.226 kỳ).
+
+#### 🔹 Chặng 4: Cụm Phân Tán & Tóm Tắt Ngữ Nghĩa Toàn Diện (Distributed Cluster & Summary)
+* **Cụm 3 Node phân tán:** `PC_Bang` (Primary OCR) + `PC_Tuan` (Semantic Extraction) + `Lap_Nam` (Validation) tăng tốc độ xử lý lên **3.2 lần**.
+* **Mô hình tóm tắt:** **Qwen2.5:14B** bóc tách thảo luận ban giám đốc (MD&A), rủi ro tỷ giá, biến động ngành.
+* **Zero-Corruption Gate:** Cơ chế tự động đối chiếu mọi con số trong bản tóm tắt ngược về ma trận số học gốc đã kiểm toán, loại bỏ hoàn toàn hiện tượng sinh số 0 ảo hoặc ảo giác (hallucination).
+* **Gate 4:** *Zero Hallucination — Dữ liệu tóm tắt khớp 100% với số liệu kiểm toán.* Kiểm tra 2026-10-16 cho thấy gate này chưa đạt: MD&A của 69/1.226 kỳ mâu thuẫn Vietcap (50 kỳ mất đơn vị, 22 kỳ ghi số 0 giả). `finstar_train_ready_v5` đã loại MD&A của các kỳ này khỏi prompt/giải thích; `bctc_multimodal_dataset.mda_text` vẫn giữ nguyên.
+
+#### 🔹 Chặng 5: Đóng Gói Đa Phương Thức & CSDL Sản Xuất (Production Output)
+* **bctc_multimodal_dataset.parquet (1.38 MB):** Định dạng nén Snappy tối ưu hóa dung lượng bộ nhớ, chứa đầy đủ bảng Markdown, ma trận chỉ số số học và tóm tắt văn bản.
+* **bctc_multimodal_dataset.csv (5.71 MB):** Dành cho kiểm tra nhanh tabular.
+* **PostgreSQL Warehouse:** từ 2026-10-16 chỉ còn `finstar.train_ready_v5` (+ `finstar.train_ready_meta`) = dataset train v5; các bảng BCTC cũ (`financial_reports_quarterly`, `financial_report_features`, `financial_report_versions`) đã xóa, backup ở `11_Feature_Engineering_FinSTAR/backups/`.
+* **Gate 5:** *Sẵn sàng cung cấp dữ liệu tức thì cho Multi-Agent Trading Debate và FinStar RAG Engine.*
+
+#### 🔹 Chặng 6: Feature Engineering & Dataset FinSTAR
+* Báo cáo tổng thể: [`11_Feature_Engineering_FinSTAR/README.md`](11_Feature_Engineering_FinSTAR/README.md).
+* Số liệu chính lấy từ Vietcap IQ API (OCR chỉ đối chứng); 22 feature ngân hàng/phi ngân hàng, **0 qua cổng FDR** → BCTC vào model qua prompt giải thích (fact sheet + MD&A).
+* Output: `BCTC_Done/finstar/finstar_train_ready_v5.parquet` (**dataset train chính thức cho 2 head**, phạm vi 2020–2026; v1–v4 giữ để so sánh). v5 sửa các lỗi audit 2026-10-16: [`reports/phase7_package_v5_report.md`](11_Feature_Engineering_FinSTAR/reports/phase7_package_v5_report.md).
+* Dọn thư mục, sửa lỗi PIT và đồng bộ PostgreSQL `fin_cap`: [`CLEANUP_AND_DB_SYNC_2026_10_15.md`](11_Feature_Engineering_FinSTAR/CLEANUP_AND_DB_SYNC_2026_10_15.md).
+* Giai đoạn 2 (T07–T11: rò rỉ nhãn trong giải thích, v4, thử feature sự kiện, gỡ 4 kỳ KDH gõ tay): [`GIAI_DOAN_2_DATA_FOR_2_HEADS_2026_10_15.md`](11_Feature_Engineering_FinSTAR/GIAI_DOAN_2_DATA_FOR_2_HEADS_2026_10_15.md).
+
+---
+
+## 🔬 2. TỔNG HỢP THỰC NGHIỆM CÁC HƯỚNG TIẾP CẬN ĐÃ THỬ
+
+Bảng tóm tắt kết quả kiểm thử thực tế qua các giai đoạn:
+
+| Phương pháp | Công nghệ sử dụng | Kết quả thực tế | Lý do loại bỏ / chấp thuận |
+| :--- | :--- | :--- | :--- |
+| **Cách 1: OCR truyền thống** | Tesseract, PaddleOCR | **Thất bại (< 15% khớp)** | Vỡ bảng 4 cột, lẫn lộn dòng, mất số âm trong ngoặc. |
+| **Cách 2: PDF Stream** | pdfplumber, Camelot | **Thất bại (< 20% đọc được)** | 85% BCTC là scan photocopy giấy lấy dấu đỏ, không có text stream. |
+| **Cách 3: Cloud LLM API** | GPT-4o, Claude 3.5 Sonnet | **Rào cản chi phí** | Đọc tốt nhưng chi phí > $900 (> 22 triệu VNĐ), nghẽn Rate Limit 429. |
+| **Cách 4: Hybrid Local VLM (Chọn)** | **Qwen2.5-VL:7B + VAS Audit** | **Thành công 100% VAS** | **Chi phí 0 VNĐ**, tự chủ hoàn toàn trên GPU cá nhân, cân đối 100%. |
+
+---
+
+## 📊 3. HƯỚNG DẪN MỞ & XUẤT SƠ ĐỒ DRAW.IO
+
+Tệp gốc: [`financial_data_pipeline.drawio`](financial_data_pipeline.drawio)
+* **Tab 1 (`1. Tien Hoa Phuong Phap`):** Sơ đồ luồng so sánh trực quan các phương pháp đã thử từ thất bại đến giải pháp chọn.
+* **Tab 2 (`2. Pipeline San Xuat`):** Sơ đồ 5 chặng sản xuất khép kín với các container phân cấp và Quality Gates.
+* **Chất lượng kiểm định:** Đạt điểm chuẩn `validate.py --score: 0` (0 lỗi, 0 cảnh báo, 0 giao cắt).
+
+**Cách xuất ảnh chất lượng cao:**
+1. Mở [app.diagrams.net](https://app.diagrams.net/) ➔ Mở file `financial_data_pipeline.drawio`.
+2. Chọn tab mong muốn ở thanh tab phía dưới.
+3. Vào **File ➔ Export as ➔ PNG / SVG** (chọn Zoom 200% hoặc 300% để xuất ảnh sắc nét).
