@@ -112,7 +112,8 @@
   - Git: `crawl_bctc` thêm 12 commit (code, tài liệu; 787 MB dữ liệu kiểm toán để lại trên máy), `Web` thêm 8 commit + 4 commit web cũ, `lb_runner` commit tại minipc 2 file. Không commit 4.561 file xoá của `BCTC_Crawler` và 64 file xoá của minipc `Web`, chờ người dùng.
   - `main` trong `D:\fc_build`: gộp thật `crawl_bctc`, `Tuan`, `Web`, `news` (không có commit rỗng), xếp lại bằng `git mv`, code `Training_model` + `New_method_training` chép riêng không kèm dữ liệu, không kèm `minipc_h2_key.txt`. Lọc 100 MB dữ liệu thô khỏi commit chưa push.
   - `python main.py`: clone sạch + venv mới chạy được, không cần DB. Head 1 khớp file niêm phong cả 7 phiên (22–26/10 so xác suất UP vì tên lớp sai, 27–30/10 so cả nhãn). `--generate` trên PC1: 47/47 lời giải thích phiên 30/10 khớp nguyên văn bản niêm phong, 106 giây, C1–C7 97,9%. Test 17 đạt, 9 bỏ qua vì thiếu bảng train. Sửa lỗi pip trên Windows không đọc được chữ tiếng Việt trong `requirements.txt`.
-  - Sao lưu các thư mục sắp dọn lên minipc: `pc1_upload_20261102/pc1_folders_20261102.tar`, 1,29 GB, md5 khớp. Chưa xoá gì. Danh sách: `thu_muc_da_don.md`.
+  - Sao lưu các thư mục sắp dọn lên minipc: `pc1_upload_20261102/pc1_folders_20261102.tar`, 1,29 GB, md5 khớp. Danh sách: `thu_muc_da_don.md`.
+  - Người dùng duyệt: push `main` (fast-forward, 3 → 204 commit), xoá 6 mục ở thư mục gốc, thay `Final_Capstone` bằng clone của `main`, commit 4.561 file xoá trên `crawl_bctc` và 64 file xoá trên `Web`. Đã làm xong; web vẫn trả 200. Lịch 21:00 không đổi. Còn lại: `Capstone_Project_FPT/.pytest_cache` khoá quyền; `D:c_*` là thư mục tạm, công cụ không cho xoá ở gốc ổ.
 
 ## Decisions
 - 2026-10-28: chỉ giữ "mã so với thị trường"; không đổi data, không train lại head 1, không làm lại GT (kiểm `run_mh_ext.labels` + câu kịch bản + cách GT nhắc VN-Index).
