@@ -18,6 +18,7 @@ New rows, every snapshot_ext session in (16/09/2026, until], for the 47 tickers 
 """
 import argparse
 import os
+import re
 
 import numpy as np
 import pandas as pd
@@ -35,6 +36,53 @@ CARRY = ["bctc_filing_id", "bctc_version_id", "bctc_published_at", "bctc_availab
 
 def age_days(pred_at, avail):
     return np.floor((pred_at - avail) / pd.Timedelta(days=1))
+
+
+PILLAR2 = re.compile(r"2\. NỀN TẢNG KINH DOANH & KẾT QUẢ TÀI CHÍNH:.*?(?=\n\n3\. )", re.S)
+
+
+def apply_live_filings(new, filings, sessions):
+    """Per live row, use the newest filing with available_at <= prediction_at that is newer than the carried one.
+    available_at = first session (of the whole ohlcv calendar) strictly after published_date, 14:45
+    (point_in_time.available_at, precision 'date').
+    Replaces the 'BCTC ...' prompt line and the pillar-2 block; MD&A is absent (numbers only, like the 69 v5 filings without it)."""
+    days = sorted(pd.Timestamp(d).date() for d in sessions)
+    avail = {}
+    for r in filings.itertuples():
+        pub = pd.Timestamp(r.published_date).date()
+        nxt = next((d for d in days if d > pub), None)
+        if nxt:
+            avail[r.filing_id] = pd.Timestamp(f"{nxt} 14:45", tz="Asia/Ho_Chi_Minh").tz_convert("UTC")
+    def pidx(fid):  # "ACB_Q2_2026" -> 2026 * 4 + 2
+        _, q, y = fid.split("_")
+        return int(y) * 4 + int(q[1])
+
+    f = filings[filings.filing_id.isin(avail)].assign(available_at=lambda d: d.filing_id.map(avail), pidx=lambda d: d.filing_id.map(pidx))
+    f = f.sort_values(["available_at", "pidx"])
+    new = new.copy()
+    cur = new["bctc_filing_id"].map(pidx)  # period of the filing each row currently shows
+    n = 0
+    for r in f.itertuples():
+        m = (new["ticker"] == r.ticker) & (new["prediction_at"] >= r.available_at) & (cur < r.pidx)
+        if not m.any():
+            continue
+        n += int(m.sum())
+        cur[m] = r.pidx
+        new.loc[m, "v5_text_prompt_prefix"] = new.loc[m, "v5_text_prompt_prefix"].map(
+            lambda p: "\n".join(r.bctc_line if ln.startswith("BCTC ") else ln for ln in p.split("\n")))
+        new.loc[m, "v5_ground_truth_explanation"] = new.loc[m, "v5_ground_truth_explanation"].map(
+            lambda e: PILLAR2.sub(lambda _: r.pillar2, e, count=1))
+        new.loc[m, ["bctc_filing_id", "bctc_version_id", "bctc_published_at", "bctc_available_at", "bctc_published_precision",
+                    "bctc_publication_status", "bctc_pdf_sha256", "bctc_payload_sha256"]] = [
+            r.filing_id, r.payload_sha256, pd.Timestamp(f"{r.published_date} 17:00", tz="UTC"), r.available_at,
+            r.published_precision, r.publication_status, None, r.payload_sha256]
+    done = new["bctc_filing_id"].isin(f.filing_id)
+    # the prompt line and the pillar must name the filing the metadata points to
+    assert new.loc[done].apply(lambda x: f"[SRC: BCTC_{x.bctc_filing_id.split('_', 1)[1]}]" in x.v5_text_prompt_prefix
+                               and f"[SRC: BCTC_{x.bctc_filing_id.split('_', 1)[1]}]" in x.v5_ground_truth_explanation, axis=1).all()
+    assert (new["bctc_available_at"] <= new["prediction_at"]).all()
+    print(f"BCTC_LIVE: {n} live rows moved to a newer filing; {int(done.sum())} rows now on {int(f.filing_id.isin(new.bctc_filing_id).sum())} live filings")
+    return new
 
 
 def main():
@@ -59,6 +107,8 @@ def main():
     new["prediction_at"] = (new["date"] + pd.Timedelta(hours=14, minutes=45)).dt.tz_localize("Asia/Ho_Chi_Minh").dt.tz_convert("UTC")
     for c in CARRY:
         new[c] = new["ticker"].map(last[c])
+    if os.environ.get("BCTC_LIVE"):  # newer Vietcap-only filings (11_bctc_live_filings.py); off by default, PROTOCOL §8
+        new = apply_live_filings(new, pd.read_parquet(os.environ["BCTC_LIVE"]), o["date"].unique())
     new["bctc_age_days"] = age_days(new["prediction_at"], new["bctc_available_at"])
 
     lab = q("select stock_id, date, fwd_ret_5d, label_end_date from finstar.labels where date > '2026-01-01'")

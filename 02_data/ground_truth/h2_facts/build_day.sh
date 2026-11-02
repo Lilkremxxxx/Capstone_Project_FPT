@@ -8,6 +8,7 @@ D=${1:?usage: build_day.sh YYYY-MM-DD}
 H="$(cd "$(dirname "$0")" && pwd)"
 PY=${PY:-$HOME/FPT_Capstone/.venv/bin/python}
 export GT_SNAPSHOT=snapshot_ext GT_WORK=work_ext PYTHONPATH=.
+export BCTC_LIVE=$H/data/bctc_live_filings.parquet   # BCTC mới từ Vietcap (PROTOCOL §8 02/11/2026); bỏ dòng này để quay về chỉ dùng kỳ v5
 mkdir -p "$H/logs" "$H/live"
 exec > >(tee -a "$H/logs/build_${D}.log") 2>&1
 echo "[$(date '+%F %T')] build_day $D"

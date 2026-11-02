@@ -4,7 +4,7 @@ _Bản nháp 31/10/2026 (claude-code, PC1). Nguồn từng số: Phụ lục A, 
 
 ## Mở đầu
 
-Mỗi phiên, với mỗi mã trong 48 mã HOSE, hệ thống trả lời hai việc: mã sẽ mạnh hơn, yếu hơn hay ngang thị trường trong 5 phiên tới (head 1), và vì sao (head 2, lời giải thích tiếng Việt bám dữ kiện). Chương này trả lời ba câu hỏi:
+Mỗi phiên, với mỗi mã trong 48 mã HOSE, hệ thống trả lời hai việc: mã sẽ mạnh hơn hay yếu hơn thị trường trong 5 phiên tới (head 1; sản phẩm hai lớp, nhãn train có thêm lớp ĐI NGANG dùng khi chấm), và vì sao (head 2, lời giải thích tiếng Việt bám dữ kiện). Chương này trả lời ba câu hỏi:
 
 1. Dự đoán có hơn mốc đơn giản khi đánh giá chặt không?
 2. Điểm dự đoán có cho biết lúc nào nên đứng ngoài không?
@@ -156,9 +156,9 @@ Cả 4 mẫu trượt C3 đều không có số tài chính tự nghĩ ra. Nhưn
 
 ## 4. Live benchmark (mô tả)
 
-Từ 22/10/2026, mỗi phiên hệ của nhóm dự báo 47 mã, niêm phong bằng sha256 và git trước khi có kết quả, rồi so với Gemini có web và hai mốc ngây thơ. Đến 30/10: 6 phiên đã niêm phong (22–29/10), phiên 30/10 chờ niêm phong.
+Từ 22/10/2026, mỗi phiên hệ của nhóm dự báo 47 mã, niêm phong bằng sha256 và git trước khi có kết quả, rồi so với Gemini có web và hai mốc ngây thơ. Đến 02/11: 8 phiên đã niêm phong (22/10 → 02/11).
 
-Mới chấm 1 phiên (22/10): FinSTAR đúng 42,6%, Gemini 38,3%, luôn ĐI NGANG 31,9%, động lượng 23,4%. Một phiên chưa nói được gì, và phiên này còn lỗi tên lớp. Bảng ghép cặp sẽ có khi đủ khoảng 40 phiên (dự kiến 18/12).
+Đến 02/11 đã niêm phong 8 phiên (22/10 → 02/11) và chấm 2 phiên (22, 23/10; chấm sáng 02/11): FinSTAR đúng 35/94 (37,2%), luôn ĐI NGANG 28/94 (29,8%), động lượng 25/94 (26,6%); Gemini chỉ có 1 phiên hợp lệ (23/10 bị loại vì công cụ tự cập nhật), đúng 18/47 (38,3%). Chênh ghép cặp FinSTAR − luôn ĐI NGANG: +0,074 [+0,043; +0,106] độ đúng, −0,177 log-loss. Hai phiên đầu còn lỗi tên lớp T-032. Dưới 40 phiên chỉ mô tả; vì nhãn là cửa sổ 5 phiên nên 40 phiên chỉ tương đương khoảng 8 khối độc lập, khoảng tin cậy cuối kỳ sẽ rộng. Bảng ghép cặp đầy đủ dự kiến 18/12.
 
 **Sự cố, ghi thật:**
 - Phiên 22, 23, 26/10 niêm phong với tên lớp sai (T-032): mọi "FLAT" thực ra là DOWN. Chấm theo nhãn đã niêm phong.
@@ -169,13 +169,16 @@ Mới chấm 1 phiên (22/10): FinSTAR đúng 42,6%, Gemini 38,3%, luôn ĐI NGA
 ## 5. Hạn chế
 
 1. Head 1 yếu: KTC AUC test chạm 0,5; chênh lợi suất cao − thấp nhỏ hơn phí.
-2. Head 1 gần như không ra ĐI NGANG; live chỉ có MẠNH HƠN / YẾU HƠN.
+2. Sản phẩm là hai lớp MẠNH HƠN / YẾU HƠN thị trường; nhãn train có ĐI NGANG nhưng head 1 chọn lớp có xác suất cao nhất nên gần như không ra; "đứng ngoài" là phép lọc theo độ rõ của điểm (trụ 2).
 3. Lọc theo độ rõ của điểm chỉ có số dev; cố ý không cắt test để không sinh số test mới.
 4. Head 2 ck1872 không có số test.
 5. Chưa đọc mù lời giải thích, nên chưa kiểm được con số có dùng đúng nghĩa không.
 6. Câu kịch bản còn ghi ngưỡng "≥ 1 điểm %" của nhãn cũ; 6,9% mẫu GT có chữ ngược chiều giá thật.
 7. Fact sheet live: BCTC dùng số Q2/2026, sự kiện HOSE tới 02/10; số HĐQT trong ESG sai khoảng 38% so với PDF.
-8. Live mới 1 phiên có kết quả.
+8. Live mới 2 phiên có kết quả.
+9. Thời điểm dữ liệu (T-046, quyết định 02/11: giữ số, ghi rõ): 6/8 cột `mt_*` của MHQc 79 cột (bản chấm test) lấy giá Mỹ cùng ngày, nhìn trước tối đa một phiên Mỹ; bản live không có; chênh dev −0,0019 [−0,0059; +0,0025], nên 0,520 có thể lạc quan rất nhẹ. Khối ngoại trong fact sheet head 2 gồm phiên t ở 8,5% mẫu.
+10. "Bám dữ kiện" là bám fact sheet: số BCTC khớp API 98–100%, số ESG quản trị đúng khoảng 62% theo ý, khối ngoại gồm phiên t ở 8,5% mẫu; fact sheet đúng nguồn vẫn có thể gây hiểu nhầm (FPT 30/10: −17,1% YoY là số Vietcap Q2/2026 thật, cạnh tin 9T2026 +12,4%).
+11. Rổ 48 mã có thiên lệch sống sót (nhóm 6 mã "survivorship" trong `Stock_universe.json`); ITA ngừng giao dịch 25/09/2024, live còn 47 mã.
 
 ## Việc còn thiếu trước khi nộp
 

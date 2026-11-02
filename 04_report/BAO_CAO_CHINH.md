@@ -7,7 +7,7 @@ Chi tiết nằm ở: `Training_model/runs/FROZEN.md` (đóng băng, luật test
 ## 1. Bài toán
 
 Mỗi phiên, với mỗi mã trong 48 mã HOSE (`Stock_universe.json`):
-- **Head 1** dự đoán mã sẽ **mạnh hơn hay yếu hơn thị trường** trong 5 phiên tới. Chỉ so với thị trường (trung vị 48 mã), **không** dự đoán thị trường chung lên hay xuống (người dùng chốt 28/10).
+- **Head 1** dự đoán mã sẽ **mạnh hơn hay yếu hơn thị trường** trong 5 phiên tới (sản phẩm hai lớp; nhãn train có thêm lớp ĐI NGANG, xem Hạn chế 2). Chỉ so với thị trường (trung vị 48 mã), **không** dự đoán thị trường chung lên hay xuống (người dùng chốt 28/10).
 - **Head 2** viết lời giải thích tiếng Việt bám dữ kiện cho dự đoán đó, qua được bộ kiểm C1–C7.
 - Chỉ dùng dữ liệu có trước 14:45 phiên đó.
 
@@ -121,11 +121,14 @@ Hai task PC1 bật "đánh thức máy để chạy" từ 29/10, nhưng cách n�
 ## 6. Hạn chế đã biết
 
 1. Head 1 yếu: KTC AUC test chạm 0,5; chênh lợi suất nhóm cao − thấp nhỏ hơn phí giao dịch.
-2. Head 1 dùng argmax nên gần như không ra ĐI NGANG (lớp ít nhất, khoảng 27%); live chỉ có MẠNH HƠN / YẾU HƠN.
+2. Sản phẩm là hai lớp: MẠNH HƠN / YẾU HƠN thị trường. Nhãn train vẫn có ĐI NGANG (khoảng 27%), nhưng head 1 chọn lớp có xác suất cao nhất nên gần như không ra lớp này; "đứng ngoài" được biểu diễn bằng phép lọc theo độ rõ của điểm (chương kết quả, trụ 2), không bằng nhãn ĐI NGANG.
 3. Phiên 22, 23, 26/10 niêm phong với tên lớp sai (T-032); phiên 28, 29/10 niêm phong không có lời giải thích (PC1 tắt máy). Xem bảng ở mục 5.
 4. Head 2 ck1872 không có số test; val 200 đã được đọc nhiều lần khi so các bản, nên 99,5% là số **so sánh**, không phải ước lượng mới.
 5. Câu kịch bản ghi ngưỡng "≥ 1 điểm %" của nhãn cũ, trong khi ngưỡng thật theo độ biến động từng mã. Thân bài GT vẫn dùng chữ "tăng giá / giảm giá"; 6,9% mẫu GT có chữ ngược chiều giá thật (§45c). Viết lại GT để sau capstone.
-6. Fact sheet live: BCTC dùng số Q2/2026, sự kiện HOSE tới 02/10; số HĐQT trong ESG sai khoảng 38% so với PDF (T-009).
+6. Fact sheet live: BCTC dùng số Q2/2026, sự kiện HOSE tới 02/10; số HĐQT trong ESG sai khoảng 38% so với PDF (T-009). Từ phiên 03/11 fact sheet lấy số BCTC mới từ Vietcap (không MD&A), PROTOCOL §8 ngày 02/11.
+7. **Thời điểm dữ liệu (T-046, quyết định 02/11: giữ số, ghi rõ):** (a) MHQc 79 cột (bản chấm test 0,520) có 6/8 cột `mt_*` lấy giá Mỹ cùng ngày, tức nhìn trước tối đa một phiên Mỹ; bản live `MHQc_live` không có các cột này; chênh trên dev MHQc_live − MHQc = −0,0019 [−0,0059; +0,0025], nên số test có thể lạc quan rất nhẹ và không chấm lại. (b) Fact sheet head 2 tính khối ngoại cộng dồn 5 / 20 phiên gồm cả phiên t (8,5% fact sheet train + val; room ngoại phiên t 11,0%); giữ nguyên, ghi là hạn chế.
+8. **"Bám dữ kiện" nghĩa là bám fact sheet, không phải đúng sự thật.** Chuỗi tin cậy theo nguồn: số BCTC khớp Vietcap API 98–100%; số ESG quản trị đúng khoảng 62% theo ý (T-009); khối ngoại trong fact sheet gồm phiên t ở 8,5% mẫu; tin tức lấy nguyên tiêu đề nguồn. Ví dụ FPT 30/10: fact sheet ghi "doanh thu thuần −17,1% YoY" là số Vietcap Q2/2026 đúng nguồn (16.625 → 13.789 tỷ), đứng cạnh tin 9T2026 +12,4% nên đọc như mâu thuẫn; head 2 chép đúng fact sheet, C1–C7 không bắt được (T-048).
+9. **Rổ 48 mã có thiên lệch sống sót:** rổ chọn theo vốn hoá và thanh khoản hiện tại (`Stock_universe.json` có nhóm 6 mã ghi rõ "survivorship"); ITA ngừng giao dịch 25/09/2024 nên không có trong live (47 mã). Kết quả không nói được gì về mã đã rời sàn.
 
 ## 7. File và sha256
 

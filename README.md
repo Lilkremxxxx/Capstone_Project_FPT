@@ -1,6 +1,6 @@
 # FinSTAR
 
-Mỗi phiên, với từng mã trong rổ HOSE, FinSTAR dự báo mã đó sẽ mạnh hơn, yếu hơn hay đi ngang so với thị trường trong 5 phiên tới (head 1), rồi viết lời giải thích tiếng Việt có dẫn chứng (head 2). Chỉ dùng dữ liệu có trước 14:45 của phiên đó.
+Mỗi phiên, với từng mã trong rổ HOSE, FinSTAR dự báo mã đó sẽ mạnh hơn hay yếu hơn thị trường trong 5 phiên tới (head 1; hai lớp), rồi viết lời giải thích tiếng Việt có dẫn chứng (head 2). Chỉ dùng dữ liệu có trước 14:45 của phiên đó.
 
 ## Chạy thử trên máy của bạn
 

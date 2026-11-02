@@ -5,10 +5,10 @@ _Last updated: 2026-10-31 by claude-code_
 ## Overview
 - **Topic:** dự báo cổ phiếu đa nguồn (giá, BCTC, BCTN/ESG, tin tức, vĩ mô) cho 48 mã HOSE, kèm lời giải thích tiếng Việt có kiểm chứng.
 - **Goal:**
-  - Head 1: dự báo cổ phiếu vượt / kém / ngang thị trường trong 5 phiên tới. Thắng mốc LightGBM có ý nghĩa thống kê (bootstrap khối 5 phiên).
+  - Head 1: dự báo cổ phiếu mạnh hơn / yếu hơn thị trường trong 5 phiên tới (sản phẩm hai lớp, quyết định 02/11; nhãn train vẫn có lớp ĐI NGANG dùng khi chấm). Thắng mốc LightGBM có ý nghĩa thống kê (bootstrap khối 5 phiên).
   - Head 2: viết lời giải thích bám dữ kiện, đạt bộ kiểm C1–C7.
   - Chạy test **một lần** khi đóng băng.
-- **One-liner:** mỗi ngày, với mỗi mã, model nói "5 phiên tới mã này vượt / kém / ngang thị trường" và giải thích vì sao bằng tiếng Việt, chỉ dùng dữ kiện có trước 14:45 hôm đó.
+- **One-liner:** mỗi ngày, với mỗi mã, model nói "5 phiên tới mã này mạnh hơn / yếu hơn thị trường" và giải thích vì sao bằng tiếng Việt, chỉ dùng dữ kiện có trước 14:45 hôm đó.
 
 ## Scope
 - **In scope:**
@@ -111,7 +111,7 @@ Current phase: 02_test_mot_lan_va_viet — see `Process_phases/README.md`. Báo 
 - **Head 1 có rất ít tín hiệu:** trên nhãn v4, LightGBM có AUC UP/DOWN 0,578 / 0,522 / 0,518 (2023 / 2024 / val). Model chuỗi thời gian khó vượt LightGBM. Hoà thì ghi đúng là hoà.
 - **Đọc nhãn v4 không có ngưỡng ±1%:** nhãn v4 là vượt/kém trung vị cùng ngày của 48 mã. FLAT nghĩa là chênh lệch nhỏ so với độ dao động riêng của mã, tính theo `sigma_idio60` và k = 0,2707 (fit trên train). Không có ngưỡng ±1% cố định nữa.
 - **Sổ lệnh và khối ngoại lúc 14:45:** số liệu chỉ công bố sau giờ đóng cửa. Model cuối chỉ dùng biến thể `no_ob` hoặc `ob_lag1`. Số cùng ngày chỉ đo được bằng cron chụp bảng giá từ nay về sau.
-- **Hai vấn đề thời điểm dữ liệu, phát hiện 31/10, chưa quyết (T-046):**
+- **Hai vấn đề thời điểm dữ liệu, phát hiện 31/10, quyết định 02/11 (T-046): giữ số test, không chấm lại, ghi rõ trong mọi báo cáo:**
   - 6/8 cột `mt_*` lấy giá Mỹ cùng ngày, nhìn trước tối đa một phiên Mỹ. MHQc 79 cột (bản chấm test) có các cột này; `MHQc_live` không có. Chưa đo riêng; gián tiếp dev MHQc_live − MHQc −0,0019 [−0,0059; +0,0025].
   - Fact sheet head 2 tính khối ngoại cộng dồn 5 / 20 phiên gồm cả phiên t: 8,5% fact sheet train + val; room ngoại phiên t 11,0%. Không ảnh hưởng head 1.
 - **Chưa xong:**

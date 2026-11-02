@@ -15,7 +15,7 @@ Tóm tắt
 :::
 
 ::: {custom-style="AbstractBody"}
-Báo cáo trình bày toàn bộ quá trình xây dựng FinSTAR, hệ thống dự báo cho 48 cổ phiếu niêm yết tại Việt Nam. Mỗi phiên, hệ thống cho biết một mã sẽ mạnh hơn, yếu hơn hay ngang thị trường trong 5 phiên tới, rồi viết lời giải thích tiếng Việt bám theo dữ kiện đã có trước 14:45. Dữ liệu gồm 79.676 mẫu từ năm nguồn: giá, báo cáo tài chính, báo cáo thường niên và ESG, tin tức, vĩ mô. Trong quá trình làm, nhóm đã qua 12 phiên bản ground truth chính, 2 hệ nhãn và 9 gói dữ liệu huấn luyện. Mô hình chung dựa trên ngôn ngữ (Qwen2.5-1.5B) cho thấy phần dự báo không học ổn định, nên kiến trúc được tách thành hai head độc lập. Head 1 cuối cùng là LightGBM năm kỳ hạn huấn luyện lại theo quý, đạt AUC 0,561 trên ba fold phát triển nhưng chỉ đạt 0,520 [0,497; 0,544] trên tập test chấm một lần, nên chưa chứng minh được kỹ năng dự báo. Chênh lệch lợi suất giữa nhóm điểm cao và điểm thấp trên test (+0,17 điểm phần trăm mỗi 5 phiên) nhỏ hơn chi phí giao dịch. Head 2 dùng LoRA trên Qwen2.5-1.5B, đạt 97,4% bộ kiểm C1–C7 trên 1.000 mẫu test và không có con số nào ngoài fact sheet. Kết quả chính của đề tài vì vậy gồm ba phần: một quy trình đánh giá chặt chống rò rỉ, bằng chứng rằng thêm nguồn dữ liệu không đồng nghĩa với thêm tín hiệu, và một bộ sinh giải thích bám dữ kiện. Báo cáo ghi lại cả các lượt chạy thất bại, các lỗi đã phát hiện và hai vấn đề về thời điểm dữ liệu mới tìm thấy khi tổng hợp.
+Báo cáo trình bày toàn bộ quá trình xây dựng FinSTAR, hệ thống dự báo cho 48 cổ phiếu niêm yết tại Việt Nam. Mỗi phiên, hệ thống cho biết một mã sẽ mạnh hơn hay yếu hơn thị trường trong 5 phiên tới, rồi viết lời giải thích tiếng Việt bám theo dữ kiện đã có trước 14:45. Dữ liệu gồm 79.676 mẫu từ năm nguồn: giá, báo cáo tài chính, báo cáo thường niên và ESG, tin tức, vĩ mô. Trong quá trình làm, nhóm đã qua 12 phiên bản ground truth chính, 2 hệ nhãn và 9 gói dữ liệu huấn luyện. Mô hình chung dựa trên ngôn ngữ (Qwen2.5-1.5B) cho thấy phần dự báo không học ổn định, nên kiến trúc được tách thành hai head độc lập. Head 1 cuối cùng là LightGBM năm kỳ hạn huấn luyện lại theo quý, đạt AUC 0,561 trên ba fold phát triển nhưng chỉ đạt 0,520 [0,497; 0,544] trên tập test chấm một lần, nên chưa chứng minh được kỹ năng dự báo. Chênh lệch lợi suất giữa nhóm điểm cao và điểm thấp trên test (+0,17 điểm phần trăm mỗi 5 phiên) nhỏ hơn chi phí giao dịch. Head 2 dùng LoRA trên Qwen2.5-1.5B, đạt 97,4% bộ kiểm C1–C7 trên 1.000 mẫu test và không có con số nào ngoài fact sheet. Kết quả chính của đề tài vì vậy gồm ba phần: một quy trình đánh giá chặt chống rò rỉ, bằng chứng rằng thêm nguồn dữ liệu không đồng nghĩa với thêm tín hiệu, và một bộ sinh giải thích bám dữ kiện. Báo cáo ghi lại cả các lượt chạy thất bại, các lỗi đã phát hiện và hai vấn đề về thời điểm dữ liệu mới tìm thấy khi tổng hợp.
 :::
 
 ::: {custom-style="AbstractBody"}
@@ -527,9 +527,10 @@ Quá trình vận hành gặp các sự cố được ghi lại nguyên trạng.
 - KTC AUC test chạm 0,5; chênh lệch nhóm trên test nhỏ hơn phí giao dịch.
 - Fold val đã bị dùng nhiều lần khi quyết định (bỏ mã cổ phiếu, PatchTST, chọn MHQ thay vì bản ghép), nên số dev lạc quan. Hằng số $k$ và scaler token fit trên toàn bộ train nên fold 2023, 2024 nhìn trước nhẹ ở khâu định nghĩa.
 - MHQc_live không có số test; số test thuộc về bản 79 cột.
-- Luật argmax không ra FLAT, nên hệ thống chạy thật chỉ có hai nhãn.
+- Sản phẩm là hai lớp (mạnh hơn / yếu hơn thị trường): luật argmax không ra FLAT; "đứng ngoài" được biểu diễn bằng phép lọc theo độ rõ của điểm, chỉ có số dev.
+- Rổ 48 mã có thiên lệch sống sót (chọn theo vốn hoá và thanh khoản hiện tại); ITA ngừng giao dịch 25/09/2024 nên hệ thống chạy thật còn 47 mã.
 
-**Về thời điểm dữ liệu (hai phát hiện mới khi tổng hợp báo cáo, chưa có quyết định xử lý).**
+**Về thời điểm dữ liệu (hai phát hiện mới khi tổng hợp báo cáo; quyết định 02/11: giữ số test, không chấm lại, ghi rõ; chênh dev giữa bản không có các cột này và bản 79 cột là −0,0019 [−0,0059; +0,0025]).**
 
 - Sáu trong tám cột vĩ mô tổng hợp cũ dùng số cùng ngày theo lịch Mỹ. Đối chiếu với nguồn gốc cho thấy chuỗi DXY khớp giá đóng cửa Mỹ cùng ngày ở 99,95% quan sát, Brent 100%. Giá đóng cửa Mỹ có sau 14:45 của ngày đó, nên các cột này nhìn trước tối đa một phiên Mỹ. MHQc 79 cột có các cột này, MHQc_live thì không. Chúng giống nhau cho mọi mã trong ngày và nhãn so trong cùng ngày, nên tác động được kỳ vọng nhỏ, nhưng chưa đo riêng. Chỉ số gián tiếp là chênh lệch dev giữa hai bản (−0,0019), đã gồm cả việc bỏ 6 cột khác. Nếu có ảnh hưởng thì số test 0,520 hơi lạc quan, nên không làm yếu kết luận "chưa chứng minh được kỹ năng".
 - Fact sheet của head 2 tính khối ngoại cộng dồn 5 và 20 phiên gồm cả phiên $t$, trong khi head 1 lùi 1 phiên. Dữ kiện này có ở 8,5% fact sheet train và val, dữ kiện room ngoại phiên $t$ ở 11,0%. Đây không phải nhìn tương lai so với kết quả và không ảnh hưởng dự báo, vì head 2 chạy sau đóng cửa, nhưng chưa đúng với cam kết "chỉ dùng dữ kiện trước 14:45".
@@ -540,11 +541,11 @@ Quá trình vận hành gặp các sự cố được ghi lại nguyên trạng.
 - S1872 không có số test. Bộ kiểm chủ yếu đo hình thức và độ bám số: C3 so chuỗi số chứ không kiểm số gắn đúng đại lượng; C7 chỉ kiểm câu mở đầu.
 - Lời giải thích viết theo nhãn dự báo, nên 63,7% mẫu test viết cho nhãn khác nhãn thật. Bộ kiểm không phạt điều này.
 - Trong ground truth, 6,9% mẫu có chữ ngược chiều giá thật, vì lời giải thích viết "tăng giá" cho nhãn so sánh; câu kịch bản vẫn ghi "≥ 1 điểm %" của nhãn cũ. Lớp hiển thị đã đổi tiêu đề thành "mạnh hơn / yếu hơn thị trường", nhưng thân bài chưa viết lại.
-- Dòng ESG quản trị trong fact sheet sai 25/66 ý khi đối chiếu 20 mẫu với PDF. Bộ kiểm không bắt được vì mô hình bám đúng fact sheet.
+- Dòng ESG quản trị trong fact sheet sai 25/66 ý khi đối chiếu 20 mẫu với PDF. Bộ kiểm không bắt được vì mô hình bám đúng fact sheet. Nói chung "bám dữ kiện" là bám fact sheet: số BCTC khớp Vietcap 98–100%, số ESG quản trị đúng khoảng 62% theo ý, khối ngoại gồm phiên $t$ ở 8,5% mẫu; fact sheet đúng nguồn vẫn có thể gây hiểu nhầm (doanh thu FPT Q2/2026 −17,1% YoY là số Vietcap thật, đứng cạnh tin 9 tháng +12,4%).
 - Chưa có đánh giá đọc mù của con người.
 - Luật ưu tiên tin pháp lý trong ground truth v10 dựa trên thống kê trôi giá có tính cả vùng test, nên định nghĩa dữ kiện của head 2 không hoàn toàn mù với test. Việc này không ảnh hưởng số test của head 1.
 
-**Về kiểm chứng thời gian thực.** Mới chấm 1 phiên; chuỗi hệ nhóm không đồng nhất (ba phiên đầu có tên lớp sai, hai phiên thiếu lời giải thích). Sổ niêm phong chưa có bản sao độc lập khác máy cho mọi phiên.
+**Về kiểm chứng thời gian thực.** Mới chấm 2 phiên, và 40 phiên cũng chỉ tương đương khoảng 8 khối 5 phiên độc lập; chuỗi hệ nhóm không đồng nhất (ba phiên đầu có tên lớp sai, hai phiên thiếu lời giải thích). Sổ niêm phong chưa có bản sao độc lập khác máy cho mọi phiên.
 
 # 10. Kết luận
 

@@ -1,5 +1,8 @@
 # FinSTAR-Data Scientific Papers Package
 
+> **02/11/2026:** `FinSTAR_Springer_RIVF_Paper.md` and `paper_springer_lncs.tex` gained a short section "Downstream Model Results (Summary)" (head 1 AUC test 0.520 [0.497; 0.544], head 2 C1–C7 97.4%). The PDFs in `output/` were **not** regenerated and still describe the data pipeline only.
+
+
 This directory (`/paper`) contains all research papers, LaTeX source codes, Python PDF compilation engines, and publication-ready PDF builds for **FinSTAR-Data**. It is situated parallel to `/Report` in the project repository.
 
 ---

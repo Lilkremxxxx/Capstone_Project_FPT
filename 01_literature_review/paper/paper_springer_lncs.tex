@@ -212,6 +212,9 @@ The complete FinSTAR-Data lakehouse is serialized into production-ready feature 
     \item Production relational database: PostgreSQL schema synchronized on `fin_cap`.
 \end{itemize}
 
+\section{Downstream Model Results (Summary)}
+The pipeline was used to train and evaluate the two FinSTAR heads (full details in the Phase~3 report). Head~1, a five-horizon LightGBM ranker, reached AUC 0.561 on three development folds but only 0.520 [0.497; 0.544] (5-session block bootstrap) on the test set scored once after a freeze, so forecasting skill for 5-session excess returns of large HOSE caps is not demonstrated; the top-minus-bottom quintile spread (+0.17~pp per 5 sessions) is below round-trip fees. Head~2, a LoRA on Qwen2.5-1.5B, produced Vietnamese explanations that passed the C1--C7 grounding checks on 97.4\% of 1{,}000 test samples with no number outside the fact sheet. The scientific contribution is therefore the evaluation protocol itself (point-in-time data, frozen one-shot test, sealed live benchmark) and the grounded explanation generator, rather than a profitable signal.
+
 \section{Conclusion}
 \label{sec:conclusion}
 We introduced FinSTAR-Data, the first auditable, leakage-free multimodal data engineering pipeline designed specifically for quantitative research in an emerging market. By addressing market microstructure quirks, enforcing Point-in-Time causality, executing localized VLM financial document parsing, combating ESG greenwashing, and mitigating subword tokenizer fragmentation, FinSTAR-Data provides an empirically verified and reproducible benchmark for next-generation multimodal quantitative models.

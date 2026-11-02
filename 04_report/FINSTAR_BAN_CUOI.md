@@ -4,7 +4,7 @@ _Tài liệu tổng hợp của đồ án AI Capstone, Trường Đại học FP
 
 ## Tóm tắt
 
-FinSTAR dự báo mỗi phiên, cho 48 cổ phiếu HOSE, mã nào sẽ mạnh hơn, yếu hơn hay ngang thị trường trong 5 phiên tới, rồi viết lời giải thích tiếng Việt bám dữ kiện. Mọi đầu vào phải có trước 14:45 của phiên dự báo.
+FinSTAR dự báo mỗi phiên, cho 48 cổ phiếu HOSE, mã nào sẽ mạnh hơn hay yếu hơn thị trường trong 5 phiên tới, rồi viết lời giải thích tiếng Việt bám dữ kiện. Mọi đầu vào phải có trước 14:45 của phiên dự báo.
 
 Kết quả chính có ba phần. Head 1 là LightGBM năm kỳ hạn, đạt AUC 0,561 trên dev nhưng chỉ 0,520 [0,497; 0,544] trên test chấm một lần, nên chưa chứng minh được kỹ năng dự báo. Head 2 là Qwen2.5-1.5B LoRA, đạt 97,4% bộ kiểm C1–C7 trên 1.000 mẫu test. Đóng góp lớn nhất là quy trình đánh giá chặt chống rò rỉ, cùng bằng chứng rằng thêm nguồn dữ liệu không tự tạo ra tín hiệu.
 
@@ -103,12 +103,14 @@ Hai phiên chưa nói được gì về kỹ năng. **Lỗi tên lớp T-032:** 
 ## Hạn chế
 
 1. Head 1 yếu; KTC AUC test chạm 0,5.
-2. Head 1 gần như không ra ĐI NGANG, live chỉ có MẠNH HƠN và YẾU HƠN.
+2. Sản phẩm là hai lớp MẠNH HƠN và YẾU HƠN thị trường. Nhãn train có ĐI NGANG nhưng head 1 chọn lớp có xác suất cao nhất nên gần như không ra; "đứng ngoài" là phép lọc theo độ rõ của điểm, chỉ có số dev.
 3. Head 2 ck1872 không có số test; val 200 đã đọc nhiều lần nên là số so sánh.
 4. Chưa đọc mù lời giải thích (T-044).
-5. Chưa quyết định hai vấn đề thời điểm dữ liệu (T-046): `mt_*` dùng giá Mỹ cùng ngày trong MHQc 79 cột, và khối ngoại phiên t trong fact sheet head 2.
-6. Fact sheet nghi sai số ở doanh thu FPT phiên 30/10 chưa được kiểm (T-048).
-7. Live mới có 2 phiên kết quả.
+5. Thời điểm dữ liệu (T-046, quyết định 02/11: giữ số, ghi rõ): 6/8 cột `mt_*` của MHQc 79 cột (bản chấm test) lấy giá Mỹ cùng ngày, nhìn trước tối đa một phiên Mỹ; bản live không có các cột này; chênh dev −0,0019 [−0,0059; +0,0025], nên AUC test 0,520 có thể lạc quan rất nhẹ và không chấm lại. Khối ngoại trong fact sheet head 2 gồm phiên t ở 8,5% mẫu, giữ nguyên.
+6. "Bám dữ kiện" là bám fact sheet, không phải đúng sự thật: số BCTC khớp Vietcap 98–100%, số ESG quản trị đúng khoảng 62% theo ý, khối ngoại gồm phiên t ở 8,5% mẫu. Doanh thu FPT phiên 30/10 "−17,1% YoY" là số Vietcap Q2/2026 thật (16.625 → 13.789 tỷ) nhưng đứng cạnh tin 9T2026 +12,4% nên đọc như mâu thuẫn; bộ kiểm không bắt được (T-048).
+8. Rổ 48 mã có thiên lệch sống sót (nhóm 6 mã "survivorship" trong `Stock_universe.json`); ITA ngừng giao dịch 25/09/2024, live còn 47 mã.
+9. Từ phiên 03/11, fact sheet head 2 lấy số BCTC mới từ Vietcap (không có MD&A), ghi ở PROTOCOL §8 ngày 02/11; bảng kỳ mới dựng trên PC1, phải dựng lại tay khi có kỳ mới.
+7. Live mới có 2 phiên kết quả; 40 phiên cũng chỉ tương đương khoảng 8 khối 5 phiên độc lập.
 
 ## Chạy lại
 
