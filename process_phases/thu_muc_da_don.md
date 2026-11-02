@@ -5,7 +5,7 @@ Ghi lại các thư mục, hướng thử đã bỏ khỏi `D:\Learning\FPT\Seme
 | Thư mục | Là gì | Đóng góp cho bản cuối | Phần còn giữ trong repo | Trạng thái |
 |---|---|---|---|---|
 | `Capstone_Project_FPT/` | Bản clone cũ nhánh `Bang`, chậm 8 commit | Crawler giá và pipeline BCTC bản đầu | Nhánh `Bang`, `02_data/bctc/` | Đã xoá 02/11 |
-| `BCTC_minipc/` | Bản rút gọn để crawl phân tán | Cách chia crawl nhiều máy; code trùng `BCTC_Crawler` | `process_phases/da_don/BCTC_minipc/` | Đã xoá 02/11 |
+| `BCTC_minipc/` | Bản rút gọn để crawl phân tán | Cách chia crawl nhiều máy; code trùng `BCTC_Crawler` | `02_data/bctc/BCTC_Process/` | Đã xoá 02/11 |
 | `Herdr_Orches/` | Điều phối nhiều agent bằng Herdr | Thử chạy pipeline bằng nhiều agent; không nằm trong chuỗi chạy thật | `process_phases/da_don/Herdr_Orches/`, không gồm `bin/` | Đã xoá 02/11 |
 | `data/` | Đặc trưng ESG bổ sung, 08/10 | Thử ESG dạng số; bản cuối ESG chỉ dùng chữ | `02_data/bctn_esg/addon/` | Đã xoá 02/11 |
 | `research/` | Khảo sát dữ liệu nào giúp tăng metric head 1, 26/10 | Tài liệu tham khảo cho hướng dữ liệu 26/10 | `process_phases/research/` | Đã xoá 02/11 |
@@ -34,3 +34,7 @@ Ghi lại các thư mục, hướng thử đã bỏ khỏi `D:\Learning\FPT\Seme
 | `ground_truth_verify/` | Bước chấm C1–C7 của head 2 đọc `12_l2_audit.py` ở đây |
 | `Capstone/Huong3/.cache/` | `HF_HOME`, chứa model gốc Qwen2.5 |
 | `BCTC_Crawler/` | Giữ theo yêu cầu; còn dữ liệu chưa commit |
+
+## Gộp file .md, 02/11/2026
+
+`Final_Capstone` từ 259 còn 176 file `.md`: xoá 58 file trùng y hệt, gộp 7 nhóm cùng loại, bỏ hồ sơ nội bộ `_src/dossier`. Bản cũ vẫn còn trong lịch sử git của `main`. Thư mục chạy thật và 5 file báo cáo ở thư mục gốc giữ nguyên, nên `CHUONG_KET_QUA*.md` ở gốc là 3 file còn `04_report` là 1 file.

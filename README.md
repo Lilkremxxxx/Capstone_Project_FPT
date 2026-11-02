@@ -24,6 +24,25 @@ Lệnh này kiểm tra môi trường, dùng model thật tính lại 47 mã c�
 
 Kết quả được ghi vào `outputs/`. `--generate` tải model gốc Qwen2.5-1.5B từ Hugging Face ở lần chạy đầu.
 
+## Đọc theo thứ tự
+
+Bắt đầu từ [`04_report/FINSTAR_BAN_CUOI.md`](04_report/FINSTAR_BAN_CUOI.md), bản tổng hợp cuối cùng. Sau đó, tuỳ phần cần xem:
+
+| Phần | Tài liệu |
+|---|---|
+| Đề tài, tổng quan tài liệu | `04_report/Phase_Reports/_src/phase1.md`, `01_literature_review/` |
+| Dữ liệu | `04_report/Phase_Reports/_src/phase2.md`, `02_data/Data.md`, `02_data/README.md` |
+| Giá và vĩ mô | `02_data/ohlcv_macro/00_BAO_CAO_TONG_HOP_OHLCV_MACRO.md` |
+| BCTC | `02_data/bctc/BCTC_Process/README.md`, `02_data/bctc/BCTC_Process/EXPERIMENTATION_LOG_AND_EVOLUTION.md` |
+| Tin tức | `02_data/news/BAO_CAO_PIPELINE_XU_LY_DU_LIEU_NEWS.md` |
+| BCTN và ESG | `02_data/bctn_esg/Phase_Process/` |
+| Mô hình | `04_report/Phase_Reports/_src/phase3.md`, `04_report/BAO_CAO_CHINH.md` |
+| Kết quả | `04_report/CHUONG_KET_QUA.md` |
+| Live benchmark | `03_model/live_benchmark/PROTOCOL.md`, `03_model/live_benchmark/scores/SUMMARY.md` |
+| Website | `05_web/docs/PLAN.md`, `05_web/docs/deploy.md` |
+| Nhật ký làm việc | `process_phases/README.md`, `process_phases/task_board.md` |
+| Hướng đã thử | `process_phases/thu_muc_da_don.md`, `process_phases/training/` |
+
 ## Bản đồ thư mục
 
 | Thư mục | Nội dung |
