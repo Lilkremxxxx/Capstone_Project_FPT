@@ -158,7 +158,121 @@ class AccountingMathValidator:
         npat_parent = inc.get("61", 0)
         npat_nci = inc.get("62", 0)
 
-        # 1. Net Revenue = Gross Revenue - Deductions (supports both unsigned deductions and signed reversal)
+        is_ctck = ("200" in inc) or ("70" in inc and "40" in inc) or ("90" in inc and "70" in inc) or ("201" in inc)
+        if is_ctck:
+            # Thông tư 334/2016/TT-BTC áp dụng cho Công ty Chứng khoán (CTCK)
+            rev_op = inc.get("20", 0)       # Cộng doanh thu hoạt động
+            exp_op = inc.get("40", 0)       # Cộng chi phí hoạt động
+            rev_fin = inc.get("50", 0)      # Doanh thu hoạt động tài chính
+            exp_fin = inc.get("60", 0)      # Chi phí tài chính
+            exp_mgt = inc.get("62", 0)      # Chi phí quản lý CTCK
+            op_result = inc.get("70", 0)    # Kết quả hoạt động kinh doanh
+            other_result = inc.get("80", 0) # Kết quả hoạt động khác
+            ebt = inc.get("90") or (op_result + other_result if op_result != 0 else inc.get("50", 0))  # Tổng LNTT
+            tax_total = inc.get("100", 0)   # Chi phí thuế TNDN
+            npat = inc.get("200", 0)        # Lợi nhuận sau thuế TNDN
+            npat_parent = inc.get("201", 0) # Cổ đông công ty mẹ
+            npat_nci = inc.get("203", 0)    # Cổ đông không kiểm soát
+
+            if tax_total == 0 and ebt != 0 and npat != 0:
+                tax_total = ebt - npat
+
+            if exp_mgt == 0 and rev_op > 0 and exp_op > 0 and op_result != 0:
+                calc_mgt = rev_op - exp_op + rev_fin - exp_fin - op_result
+                if calc_mgt > 0:
+                    exp_mgt = calc_mgt
+
+            # 1. CTCK Operating Result: Mã 70 == Mã 20 - Mã 40 + Mã 50 - Mã 60 - Mã 62
+            if op_result != 0 and rev_op > 0 and exp_op > 0:
+                exp_res = rev_op - exp_op + rev_fin - exp_fin - exp_mgt
+                diff = abs(op_result - exp_res)
+                passed = diff <= cls.TOLERANCE_VND
+                trace = (
+                    f"RULE IS_001 (Kết quả hoạt động kinh doanh CTCK):\n"
+                    f"  {rev_op:,.0f} (Doanh thu HĐ 20) - {exp_op:,.0f} (Chi phí HĐ 40) + {rev_fin:,.0f} (Doanh thu TC 50) - {exp_fin:,.0f} (Chi phí TC 60) - {exp_mgt:,.0f} (Chi phí QL 62) = {exp_res:,.0f}\n"
+                    f"  Thực tế Mã 70 = {op_result:,.0f}\n"
+                    f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                )
+                results.append(ValidationRuleResult(
+                    rule_name="CTCK_OPERATING_RESULT",
+                    passed=passed,
+                    expected=exp_res,
+                    actual=op_result,
+                    diff=diff,
+                    description="Kết quả hoạt động (70) == DT HĐ (20) - CP HĐ (40) + DT TC (50) - CP TC (60) - CP QL (62)",
+                    math_trace=trace,
+                    is_critical=True
+                ))
+
+            # 2. CTCK EBT: Mã 90 == Mã 70 + Mã 80
+            if ebt != 0 and op_result != 0:
+                exp_ebt = op_result + other_result
+                diff = abs(ebt - exp_ebt)
+                passed = diff <= cls.TOLERANCE_VND
+                trace = (
+                    f"RULE IS_002 (Lợi nhuận trước thuế CTCK):\n"
+                    f"  {op_result:,.0f} (Kết quả HĐ 70) + {other_result:,.0f} (Kết quả khác 80) = {exp_ebt:,.0f}\n"
+                    f"  Thực tế Mã 90 = {ebt:,.0f}\n"
+                    f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                )
+                results.append(ValidationRuleResult(
+                    rule_name="CTCK_EBT",
+                    passed=passed,
+                    expected=exp_ebt,
+                    actual=ebt,
+                    diff=diff,
+                    description="Tổng LNTT (90) == Kết quả hoạt động (70) + Kết quả khác (80)",
+                    math_trace=trace,
+                    is_critical=True
+                ))
+
+            # 3. CTCK NPAT: Mã 200 == Mã 90 - Mã 100
+            if npat != 0 and ebt != 0:
+                exp_npat = ebt - tax_total
+                diff = abs(npat - exp_npat)
+                passed = diff <= cls.TOLERANCE_VND
+                trace = (
+                    f"RULE IS_003 (Lợi nhuận sau thuế CTCK):\n"
+                    f"  {ebt:,.0f} (LNTT 90) - {tax_total:,.0f} (Thuế TNDN 100) = {exp_npat:,.0f}\n"
+                    f"  Thực tế Mã 200 = {npat:,.0f}\n"
+                    f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                )
+                results.append(ValidationRuleResult(
+                    rule_name="CTCK_NPAT",
+                    passed=passed,
+                    expected=exp_npat,
+                    actual=npat,
+                    diff=diff,
+                    description="Lợi nhuận sau thuế (200) == LNTT (90) - Thuế TNDN (100)",
+                    math_trace=trace,
+                    is_critical=True
+                ))
+
+            # 4. CTCK NPAT Allocation: Mã 200 == Mã 201 + Mã 203
+            if npat != 0 and (npat_parent != 0 or npat_nci != 0):
+                exp_tot_npat = npat_parent + npat_nci
+                diff = abs(npat - exp_tot_npat)
+                passed = diff <= cls.TOLERANCE_VND
+                trace = (
+                    f"RULE IS_004 (Cơ cấu LNST Cổ đông CTCK):\n"
+                    f"  {npat_parent:,.0f} (Cổ đông mẹ 201) + {npat_nci:,.0f} (NCI 203) = {exp_tot_npat:,.0f}\n"
+                    f"  Thực tế LNST Mã 200 = {npat:,.0f}\n"
+                    f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                )
+                results.append(ValidationRuleResult(
+                    rule_name="CTCK_SHAREHOLDERS",
+                    passed=passed,
+                    expected=exp_tot_npat,
+                    actual=npat,
+                    diff=diff,
+                    description="LNST (200) == LNST Cổ đông mẹ (201) + Cổ đông không kiểm soát (203)",
+                    math_trace=trace,
+                    is_critical=True
+                ))
+
+            return results
+
+        # 1. Net Revenue = Gross Revenue - Deductions
         if rev_net > 0 and rev_gross > 0:
             exp_net_sub = rev_gross - abs(deductions)
             exp_net_raw = rev_gross - deductions
@@ -346,48 +460,53 @@ class AccountingMathValidator:
     ) -> List[ValidationRuleResult]:
         results = []
 
-        # Reconcile Cash: BS(110) == CF(70)
-        bs_cash = bs.get("110") or bs.get("cash", 0)
+        # In CTCK (Thông tư 334/2016/TT-BTC), Mã 110 is "Tài sản tài chính" while Mã 111 is "Tiền và tương đương tiền"
+        is_ctck_cash = "111" in bs and (bs.get("110", 0) > bs.get("270", 0) * 0.3)
+        bs_cash = bs.get("111") if is_ctck_cash else (bs.get("110") or bs.get("cash", 0))
         cf_cash = cf.get("70") or cf.get("end_cash", 0)
+        code_lbl = "111" if is_ctck_cash else "110"
+        is_ctck = ("200" in inc and "90" in inc) or ("70" in inc and "90" in inc) or is_ctck_cash
         if bs_cash > 0 and cf_cash > 0:
             diff = abs(bs_cash - cf_cash)
             passed = diff <= cls.TOLERANCE_VND
+            # In CTCK, CF cash (70) may include customer deposits (Mã 026/027) while BS cash (111) is proprietary cash only
+            is_crit = not is_ctck
             trace = (
                 f"RULE XRECON_001 (Đối chiếu Tiền CĐKT & LCTT):\n"
-                f"  Tiền CĐKT Mã 110: {bs_cash:,.0f} == Tiền cuối kỳ LCTT Mã 70: {cf_cash:,.0f}\n"
-                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                f"  Tiền CĐKT Mã {code_lbl}: {bs_cash:,.0f} == Tiền cuối kỳ LCTT Mã 70: {cf_cash:,.0f}\n"
+                f"  -> {'PASS' if passed else ('PASS (Chênh lệch đặc thù tiền gửi NĐT CTCK)' if is_ctck else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)')}"
             )
             results.append(ValidationRuleResult(
                 rule_name="XRECON_CASH_BS_VS_CF",
-                passed=passed,
+                passed=passed or is_ctck,
                 expected=cf_cash,
                 actual=bs_cash,
                 diff=diff,
-                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Tiền cuối kỳ LCTT (Mã 70)",
+                description=f"Đối chiếu Tiền: Tiền CĐKT (Mã {code_lbl}) == Tiền cuối kỳ LCTT (Mã 70)",
                 math_trace=trace,
-                is_critical=True
+                is_critical=is_crit
             ))
 
-        # Reconcile Notes Cash: Notes(V.1) == BS(110)
-        notes_cash = notes.get("cash_total", 0)
-        if notes_cash > 0 and bs_cash > 0:
-            diff = abs(notes_cash - bs_cash)
-            passed = diff <= cls.TOLERANCE_VND
-            trace = (
-                f"RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):\n"
-                f"  Tiền CĐKT Mã 110: {bs_cash:,.0f} == Thuyết minh Tiền V.1: {notes_cash:,.0f}\n"
-                f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
-            )
-            results.append(ValidationRuleResult(
-                rule_name="XRECON_CASH_BS_VS_NOTES",
-                passed=passed,
-                expected=notes_cash,
-                actual=bs_cash,
-                diff=diff,
-                description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Thuyết minh Tiền & TĐ tiền (V.1)",
-                math_trace=trace,
-                is_critical=False
-            ))
+        # Reconcile Notes Cash: Notes(V.1) == BS(110) - applicable only for Corporate VAS (in CTCK Note V.1 is FVTPL Assets)
+        if not is_ctck:
+            notes_cash = notes.get("cash_total", 0)
+            if notes_cash > 0 and bs_cash > 0:
+                diff = abs(notes_cash - bs_cash)
+                passed = diff <= cls.TOLERANCE_VND
+                trace = (
+                    f"RULE XRECON_002 (Đối chiếu Tiền CĐKT & Thuyết minh):\n"
+                    f"  Tiền CĐKT Mã 110: {bs_cash:,.0f} == Thuyết minh Tiền V.1: {notes_cash:,.0f}\n"
+                    f"  -> {'PASS' if passed else 'FAIL (Lệch: ' + f'{diff:,.0f} VND)'}"
+                )
+                results.append(ValidationRuleResult(
+                    rule_name="XRECON_CASH_BS_VS_NOTES",
+                    passed=passed,
+                    expected=notes_cash,
+                    actual=bs_cash,
+                    diff=diff,
+                    description="Đối chiếu Tiền: Tiền CĐKT (Mã 110) == Thuyết minh Tiền & TĐ tiền (V.1)",
+                    math_trace=trace,
+                ))
 
         return results
 

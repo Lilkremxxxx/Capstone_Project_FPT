@@ -47,6 +47,10 @@ class PageOrientationManager:
         v_var = np.var(np.diff(v_proj))
         ratio = h_var / (v_var + 1e-5)
 
+        # If sparse text or low variance, keep upright
+        if np.sum(text_only > 0) < 50 or (h_var < 1.0 and v_var < 1.0):
+            return 0
+
         # True landscape scanned in portrait mode has text-only ratio < 0.40
         # Standard upright pages have ratio >= 0.80
         if ratio < 0.40:
