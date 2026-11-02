@@ -4,7 +4,8 @@
 Tables (the website only reads them):
   benchmark.sessions          one row per sealed session: sealed_at, ledger hashes (proof nothing changed later)
   benchmark.predictions       (session, ticker, system): label, p_flat/p_down/p_up, explanation, started_at, file sha256.
-                              Insert-only: a sealed prediction is never updated.
+                              Insert-only: a sealed prediction is never updated, except a null explanation
+                              filled from a backfill-sealed team_h2_raw.json (PROTOCOL §8, 27/10).
   benchmark.outcomes          (session, ticker): realised 5-session return, excess, sigma, v4 label, end date
   benchmark.scores_session    (session, system): n, acc, mcc, f1_macro, auc_updown, logloss, missing
   benchmark.scores_cumulative (system): pooled metrics + MCC CI (bootstrap by session)
@@ -57,8 +58,7 @@ create or replace view benchmark.v_compare as
 
 
 def frames():
-    led = [json.loads(x) for x in open(os.path.join(lib.HERE, "ledger.jsonl"))] if os.path.exists(
-        os.path.join(lib.HERE, "ledger.jsonl")) else []
+    led = lib.ledger()
     sess = pd.DataFrame([{"session": e["session"], "sealed_at": e["sealed_at"], "files": json.dumps(e["files"])} for e in led],
                         columns=["session", "sealed_at", "files"])
     rows = []
@@ -71,6 +71,13 @@ def frames():
                 rows.append({"session": e["session"], "ticker": x["ticker"], "system": f[:-5], "label": x["label"],
                              "p_flat": x["p_flat"], "p_down": x["p_down"], "p_up": x["p_up"],
                              "explanation": x.get("explanation"), "started_at": js.get("started_at"), "file_sha256": sha})
+    for e in led:  # lời giải thích head 2 niêm phong bổ sung riêng cho phiên team.json đã niêm phong (PROTOCOL §8, 27/10)
+        if "team_h2_raw.json" in e["files"]:
+            js = json.load(open(os.path.join(lib.HERE, "predictions", e["session"], "team_h2_raw.json")))
+            ex = {x["ticker"]: x["explanation"] for x in js["predictions"]}
+            for r in rows:
+                if r["session"] == e["session"] and r["system"] == "team":
+                    r["explanation"] = ex[r["ticker"]]
     pred = pd.DataFrame(rows, columns=["session", "ticker", "system", "label", "p_flat", "p_down", "p_up", "explanation",
                                        "started_at", "file_sha256"])
     sc = os.path.join(lib.HERE, "scores")
@@ -99,7 +106,10 @@ def main():
         sql.append(f"create temp table s_{n} (like benchmark.{n} including defaults) on commit drop;")
         sql.append(f"\\copy s_{n} ({cols[n]}) from '/tmp/bench_load/{n}.csv' csv header")
     sql += ["insert into benchmark.sessions select * from s_sessions on conflict (session) do nothing;",
-            "insert into benchmark.predictions select * from s_predictions on conflict do nothing;"]
+            "insert into benchmark.predictions select * from s_predictions on conflict do nothing;",
+            # chỉ điền explanation đang trống (team_h2_raw.json niêm phong bổ sung, PROTOCOL §8 27/10); không ghi đè
+            "update benchmark.predictions p set explanation = s.explanation from s_predictions s where p.session = s.session "
+            "and p.ticker = s.ticker and p.system = s.system and p.explanation is null and s.explanation is not null;"]
     for n in ("outcomes", "scores_session", "scores_cumulative", "scores_paired"):
         sql += [f"delete from benchmark.{n};", f"insert into benchmark.{n} select * from s_{n};"]
     sql += ["commit;", "select 'predictions', count(*) from benchmark.predictions union all "

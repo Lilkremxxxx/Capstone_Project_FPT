@@ -26,9 +26,7 @@ def main(day):
     files = sorted(f for f in os.listdir(d) if f.endswith(".json"))
     assert files, f"no predictions in {d}"
     led = os.path.join(lib.HERE, "ledger.jsonl")
-    if os.path.exists(led):
-        for ln in open(led):
-            assert json.loads(ln)["session"] != day, f"{day} already sealed: never re-seal a day"
+    assert day not in {e["session"] for e in lib.ledger()}, f"{day} already sealed: never re-seal a day"
     entry = {"session": day, "sealed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
              "files": {f: sha(os.path.join(d, f)) for f in files}}
     open(led, "a").write(json.dumps(entry) + "\n")

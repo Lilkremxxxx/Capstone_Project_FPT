@@ -18,8 +18,7 @@ OUT = os.path.join(lib.HERE, "BAO_CAO_TONG_HOP.md")
 
 
 def main():
-    led = [json.loads(x) for x in open(os.path.join(lib.HERE, "ledger.jsonl"))] if os.path.exists(
-        os.path.join(lib.HERE, "ledger.jsonl")) else []
+    led = lib.ledger()
     per = pd.read_csv(os.path.join(lib.HERE, "scores", "per_session.csv")) if os.path.exists(
         os.path.join(lib.HERE, "scores", "per_session.csv")) else pd.DataFrame()
     L = [f"# Live benchmark: báo cáo tổng hợp (tự cập nhật mỗi đêm, lần cuối {datetime.now():%d/%m/%Y %H:%M})", "",

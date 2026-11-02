@@ -23,9 +23,21 @@ CLASSES = ["FLAT", "DOWN", "UP"]  # probability order p_flat, p_down, p_up (team
 UNIVERSE = json.load(open(os.path.join(HERE, "universe.json")))["tickers"]
 
 
+def ledger():
+    """Ledger entries in force: the latest entry per session; a session whose latest entry is a void is left out
+    (void_session.py: a sealed run replaced before its outcome existed, files kept under predictions_void/)."""
+    f = os.path.join(HERE, "ledger.jsonl")
+    last = {}
+    for ln in (open(f) if os.path.exists(f) else []):
+        e = json.loads(ln)
+        last[e["session"]] = e
+    return [e for e in last.values() if not e.get("void")]
+
+
 def prices(days=200):
     """Last `days` calendar-day window of daily prices for the universe, from the minipc DB."""
-    q = ("copy (select stock_id, date, close, \\\"return\\\", adj_close_pit, coalesce(flag_no_trade,0) flag_no_trade, volume "
+    q = ("copy (select stock_id, date, open, high, low, close, \\\"return\\\", adj_close_pit, coalesce(flag_no_trade,0) flag_no_trade, volume, "
+         "coalesce(foreign_buy_val,0) - coalesce(foreign_sell_val,0) foreign_net "
          f"from finstar.ohlcv_daily where date > current_date - {int(days)} order by stock_id, date) to stdout with csv header")
     cmd = ("cd ~/FPT_Capstone && set -a && . ./.env && set +a && "
            f"docker exec -e PGPASSWORD=\"$PG_PASSWORD\" postgres psql -U \"$PG_USER\" -d fin_cap -c \"{q}\"")

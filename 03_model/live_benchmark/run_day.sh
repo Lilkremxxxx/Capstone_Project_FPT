@@ -5,9 +5,8 @@
 set -e
 cd "$(dirname "$0")"
 exec 9>.run_day.lock; flock -n 9 || { echo "một lượt run_day khác đang chạy"; exit 0; }
-exec 9>.run_day.lock; flock -n 9 || { echo "một lượt run_day khác đang chạy"; exit 0; }
 mkdir -p logs
-PY=/home/zafkiel/miniconda3/envs/capstone/bin/python
+PY=${LB_PY:-/home/zafkiel/miniconda3/envs/capstone/bin/python}
 T=$($PY -c "import lib; print(lib.prices(20).date.max().date())")
 NOW_D=$(date +%F); NOW_H=$(date +%H)
 # phải là phiên vừa xong: t = hôm nay (sau 15:00), hoặc t trước hôm nay mà chưa tới 09:00 của ngày làm việc kế tiếp t
@@ -19,9 +18,18 @@ elif [[ "$NOW_D" < "$NEXT" ]] || { [ "$NOW_D" = "$NEXT" ] && [ "$NOW_H" -lt 9 ];
 else
   echo "DB mới nhất là $T nhưng phiên kế tiếp ($NEXT) đã/đang diễn ra: không dự báo muộn. Chờ DB cập nhật (cron 18:00/20:00)."; exit 1
 fi
-[ -f predictions/$T/gemini.json ] && grep -q "\"session\": \"$T\"" ledger.jsonl 2>/dev/null && { echo "$T đã niêm phong"; exit 0; }
+$PY -c "import lib, sys; sys.exit('$T' not in {e['session'] for e in lib.ledger()})" && { echo "$T đã niêm phong"; exit 0; }
 echo "== phiên $T =="
 $PY predict_naive.py $T
 $PY predict_gemini.py $T --model gemini-3.8-flash-high
+# cả đợt 0 mã hợp lệ (vd. 26/10 agy tự cập nhật giữa lúc chạy: "Text file busy") mà còn giờ: chưa niêm phong, đợi 1 phút
+# rồi gọi lại cả đợt; đợt mới chỉ bắt đầu trước 08:15 (còn 15 phút tới hạn 08:30). Bản raw hỏng giữ ở logs/.
+n_gem() { $PY -c "import json; print(len(json.load(open('predictions/$T/gemini.json'))['predictions']))" 2>/dev/null || echo 0; }
+try=1
+while [ "$(n_gem)" = 0 ] && [ "$(date +%H%M)" -lt 0815 ]; do
+  cp predictions/$T/gemini_raw.json logs/gemini_raw_${T}_try$try.json 2>/dev/null || true
+  try=$((try + 1)); echo "gemini 0 mã: đợi 60 s rồi gọi lại cả đợt (lần $try)"; sleep 60
+  $PY predict_gemini.py $T --model gemini-3.8-flash-high
+done
 $PY seal.py $T
 $PY score.py || true

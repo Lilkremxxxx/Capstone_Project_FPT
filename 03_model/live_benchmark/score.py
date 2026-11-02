@@ -18,6 +18,10 @@ from sklearn.metrics import f1_score, matthews_corrcoef, roc_auc_score
 
 import lib
 
+# (session, system) left out of every score: technical failure, decided before the outcome (PROTOCOL.md §8); the sealed
+# files stay as they are
+EXCLUDED = {("2026-10-23", "gemini"): "agy tự cập nhật giữa lúc chạy, 0/47 (quyết định 26/10)"}
+
 
 def auc_updown(y, p):
     m = np.isin(y, ["UP", "DOWN"])
@@ -47,7 +51,7 @@ def main():
             continue
         outcome_frames.append((day.date(), lab))
         for f in sorted(glob.glob(os.path.join(d, "*.json"))):
-            if f.endswith("_raw.json"):
+            if f.endswith("_raw.json") or (f"{day.date()}", os.path.basename(f)[:-5]) in EXCLUDED:
                 continue
             js = json.load(open(f))
             pr = pd.DataFrame(js["predictions"]).set_index("ticker") if js["predictions"] else pd.DataFrame()
@@ -68,6 +72,7 @@ def main():
     rng = np.random.default_rng(0)
     lines = [f"# Live benchmark: kết quả cộng dồn (cập nhật {datetime.now():%d/%m/%Y %H:%M})", "",
              f"Số phiên đã chấm: {A.session.nunique()} ({min(A.session)} → {max(A.session)}). KTC 95%: bootstrap theo phiên.", "",
+             *[f"Loại khỏi chấm: {s} {sy} ({why})." for (s, sy), why in EXCLUDED.items()], "",
              "| Hệ | n | acc | MCC [KTC] | F1 macro | AUC UP/DOWN | log-loss |", "|---|---|---|---|---|---|---|"]
     cum_rows, pair_rows = [], []
     for s, g in A.groupby("system"):
@@ -81,7 +86,7 @@ def main():
         cum_rows.append({"system": s, "n_sessions": g.session.nunique(), **m, "mcc_lo": lo, "mcc_hi": hi})
         lines.append(f"| {s} | {m['n']} | {m['acc']:.3f} | {m['mcc']:.3f} [{lo:.3f}; {hi:.3f}] | {m['f1_macro']:.3f} | "
                      f"{m['auc_updown']:.3f} | {m['logloss']:.3f} |")
-    lines += ["", "Nhãn thật theo phiên: " + str(A[A.system == A.system.iloc[0]].groupby('session')['y'].value_counts().unstack(fill_value=0).to_dict('index'))]
+    lines += ["", "Nhãn thật theo phiên: " + str(A.drop_duplicates(['session', 'ticker']).groupby('session')['y'].value_counts().unstack(fill_value=0).to_dict('index'))]
     # primary endpoint: paired differences (same ticker, same session), bootstrap over sessions
     A["correct"] = (A.y == A.label).astype(float)
     P = A[["p_flat", "p_down", "p_up"]].to_numpy().clip(1e-6, 1)
