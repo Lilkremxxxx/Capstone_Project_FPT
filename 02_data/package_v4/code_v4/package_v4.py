@@ -50,7 +50,7 @@ def main():
         assert s.count(a) == 1, f"metrics.py v3 đã đổi, không vá được: {a!r}"
         s = s.replace(a, b)
     mp.write_text(s, encoding="utf-8")
-    shutil.copy(ROOT / "data_v4/01_THAY_DOI_DU_LIEU_V4.md", DST / "01_THAY_DOI_DU_LIEU_V4.md")
+    shutil.copy(ROOT / "01_THAY_DOI_DU_LIEU.md", DST / "01_THAY_DOI_DU_LIEU.md")
 
     t = pd.read_parquet(SRC / "data/finstar_train_table_v3.parquet")
     lab = pd.read_parquet(LABELS).set_index("sample_id").loc[t["sample_id"]].reset_index()

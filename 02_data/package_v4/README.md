@@ -1,7 +1,7 @@
 # Data sẵn sàng train: FinSTAR v4 (21/10/2026)
 
 Data v3 của nhóm (tin tức đã làm sạch, ground truth v8) + **nhãn head 1 làm lại** (v4).
-Lý do, số đo và bảng so sánh: `Training_model/process_phases/14_de_xuat_nhan_v4.md` §7, và `01_THAY_DOI_DU_LIEU_V4.md` trong thư mục này.
+Lý do, số đo và bảng so sánh: `Training_model/process_phases/14_de_xuat_nhan_v4.md` §7, và `01_THAY_DOI_DU_LIEU.md` trong thư mục này.
 
 ## 1. Các file
 
@@ -15,7 +15,7 @@ Lý do, số đo và bảng so sánh: `Training_model/process_phases/14_de_xuat_
 | `token_features_v3/` | Đặc trưng số đã chuẩn hoá (giữ nguyên của nhóm). Ghép với bảng theo `sample_id` |
 | `metrics.py` | Bộ chấm chung, đã trỏ sang `ready_to_train_v4_1.parquet` (nhãn giống hệt v4); chỉ chấm dòng `head1_mask = 1` |
 | `finstar_tokens.py` | Đọc token features thành tensor (của nhóm) |
-| `01_THAY_DOI_DU_LIEU_V4.md` | Thay đổi v3 → v4 |
+| `01_THAY_DOI_DU_LIEU.md` | Thay đổi v3 → v4 |
 | `task_board.md` | Việc đã xong (A1–A9) và chưa làm (B1–B9), kèm cách làm |
 
 **Không có bản CSV:** bảng có cột mảng (`ohlcv_window` 60 × 5, `tabular_safe_vector`...) và văn bản dài nhiều dòng. Ghi ra CSV sẽ phải biến các cột này thành chuỗi, nặng gấp nhiều lần và dễ lỗi khi đọc lại. Dùng parquet.

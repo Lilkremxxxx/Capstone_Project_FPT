@@ -83,7 +83,7 @@ Cùng đặc trưng, cùng chia fold, chỉ khác nhãn (2023 / 2024 / val):
 - CE đứng ở mức ln 3. Với 500 mẫu thì chưa kết luận gì về head 1; mục đích chỉ là kiểm đường chạy.
 
 ### [x] A9. Đưa data vào thư mục này
-- `ready_to_train_v4.parquet` (= bảng v4) + manifest + `token_features_v3/` + `metrics.py` (đã trỏ sang file mới và thử đọc được) + `finstar_tokens.py` + `01_THAY_DOI_DU_LIEU_V4.md` + `README.md`.
+- `ready_to_train_v4.parquet` (= bảng v4) + manifest + `token_features_v3/` + `metrics.py` (đã trỏ sang file mới và thử đọc được) + `finstar_tokens.py` + `01_THAY_DOI_DU_LIEU.md` + `README.md`.
 - Không có CSV, vì bảng có cột mảng và văn bản dài.
 
 ## B. Chưa làm
@@ -181,7 +181,7 @@ Cùng đặc trưng, cùng chia fold, chỉ khác nhãn (2023 / 2024 / val):
 ### [x] B8. Đẩy code + tài liệu lên minipc (21/10)
 - **Đã đẩy** vào `/home/nhatbang/FPT_Capstone/New_method_training/` (thư mục bạn chép lên lúc 17:02, đã có data):
   - `task_board.md`, `README.md` bản mới.
-  - `code_v4/` gồm `build_labels_v4.py`, `package_v4.py`, `gate_v4.py`, `01_THAY_DOI_DU_LIEU_V4.md`. Đây là bản sao để đọc; muốn chạy thì phải đặt vào `Training_model/data_v4/`, vì đường dẫn tính từ `Training_model`.
+  - `code_v4/` gồm `build_labels_v4.py`, `package_v4.py`, `gate_v4.py`, `01_THAY_DOI_DU_LIEU.md`. Đây là bản sao để đọc; muốn chạy thì phải đặt vào `Training_model/data_v4/`, vì đường dẫn tính từ `Training_model`.
   - Không đẩy data, không commit git: repo trên minipc đang có thay đổi chưa commit của người khác.
 - **Chưa đẩy:** các file đã sửa trong `Training_model` (`finstar_train/data.py`, `heads.py`, `metrics.py`, `report.py`, `t1/train_t1.py`, `t1/predict_t1.py`, `exp_text_v2/lgbm_text.py`, `tests/`), vì minipc không có `Training_model`. Hiện chỉ có trên PC1. Muốn đồng bộ thì người dùng quyết chỗ đặt.
 - (Mục cũ:) 
