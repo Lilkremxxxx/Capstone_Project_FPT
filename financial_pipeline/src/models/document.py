@@ -2,7 +2,7 @@
 """Data models for financial reports, download states, and canonical documents."""
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Optional, Any
 from .enums import DocumentType, SourcePriority, PdfType, PipelineStatus, PeriodValidationStatus
 
@@ -29,6 +29,9 @@ class DocumentCandidate:
     exchange: Optional[str] = None
     title: Optional[str] = None
     published_at: Optional[datetime] = None
+    published_precision: Optional[str] = None
+    publication_status: str = "UNVERIFIED"
+    publication_evidence: Optional[str] = None
 
 @dataclass
 class DownloadResult:
@@ -54,7 +57,11 @@ class ProcessedDocument:
     source_url: str
     source_priority: int
     source_records: List[Dict[str, Any]] = field(default_factory=list)
-    downloaded_at: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    downloaded_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    published_at: Optional[str] = None
+    published_precision: Optional[str] = None
+    publication_status: str = "UNVERIFIED"
+    publication_evidence: Optional[str] = None
 
     sha256: str = ""
     file_path: str = ""

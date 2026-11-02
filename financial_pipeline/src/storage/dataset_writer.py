@@ -35,9 +35,10 @@ class DatasetWriter:
             try:
                 old_df = pd.read_parquet(parquet_path)
                 combined_df = pd.concat([old_df, df], ignore_index=True)
-                df = combined_df.drop_duplicates(subset=["ticker", "year", "quarter", "document_type"], keep="last")
+                df = combined_df.drop_duplicates(subset=["ticker", "year", "quarter", "document_type", "sha256"], keep="last")
             except Exception as e:
-                logger.warning(f"Could not merge with existing parquet: {e}")
+                raise ValueError("Cannot read version archive; refusing to overwrite existing publications.") from e
+        df['is_latest_version'] = ~df.duplicated(subset=["ticker", "year", "quarter", "document_type"], keep="last")
         df.to_parquet(parquet_path, index=False)
         logger.info(f"✔ Canonical Parquet exported: {parquet_path} ({len(df)} records)")
 
@@ -48,7 +49,8 @@ class DatasetWriter:
             "ocr_garbage_ratio", "quality_gate_passed", "quality_score", "status",
             "primary_source", "source_url", "source_priority",
             "sha256", "file_size_bytes", "page_count", "pdf_type", "is_ocr_used",
-            "error_code", "error_message", "downloaded_at"
+            "error_code", "error_message", "downloaded_at", "published_at", "published_precision",
+            "publication_status", "publication_evidence"
         ]
         available_meta = [c for c in meta_cols if c in df.columns]
         meta_csv_path = os.path.join(self.processed_dir, "quarterly_documents_metadata.csv")
