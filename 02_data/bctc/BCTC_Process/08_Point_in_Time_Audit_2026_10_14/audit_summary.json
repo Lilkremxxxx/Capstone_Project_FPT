@@ -1,0 +1,63 @@
+{
+  "audit_date": "2026-10-14",
+  "parquet_sha256": "8d2e2e5e51632710dc03e1e58850960a5cd20d64cb1080ef8c23fee15e3145e1",
+  "bctc_rows": 1226,
+  "bctc_columns": 28,
+  "tickers": 48,
+  "publication_columns_present": [],
+  "publication_dates_verified_for_exact_dataset_documents": 1,
+  "duplicate_filing_ids": 0,
+  "all_summary_sources_exist": true,
+  "rows_with_local_pdf": 1208,
+  "pdfs_scanned_first_two_pages": 1208,
+  "pdf_read_errors": [],
+  "rows_with_signature_timestamp_candidate": 496,
+  "canonical_rows": 451,
+  "canonical_http_rows": 169,
+  "canonical_local_url_rows": 282,
+  "final_rows_with_period_matching_canonical_metadata": 331,
+  "final_rows_with_candidate_http_urls": 78,
+  "database_counts": {
+    "financial_reports_quarterly": 3748,
+    "esg_metrics_yearly": 293,
+    "esg_addon": 283,
+    "esg_evidence_units": 1916
+  },
+  "database_report_date_equals_calendar_period_end_count": 1226,
+  "database_only_key_count": 2522,
+  "database_only_key_count_in_final_48_tickers": 17,
+  "parquet_only_key_count": 0,
+  "ground_truth_rows": 79676,
+  "ground_truth_proxy_stats": {
+    "bctc_disclosure_date": {
+      "non_null": 75756,
+      "future_against_proxy": 0,
+      "same_day_matches": 567
+    },
+    "esg_disclosure_date": {
+      "non_null": 63367,
+      "future_against_proxy": 0,
+      "same_day_matches": 0
+    }
+  },
+  "ground_truth_distinct_bctc_keys": 1235,
+  "ground_truth_keys_absent_from_final_parquet": 17,
+  "temporal_search_files_scanned": 3023,
+  "temporal_search_matching_lines": 14,
+  "existing_tests": {
+    "command": "python -m pytest Ground_truth/tests/test_tier1_feature_coverage.py Ground_truth/tests/test_tier2_boundary_corner.py Ground_truth/tests/test_tier3_cross_feature.py -k \"disclosure or bctc_join\" -q -p no:cacheprovider",
+    "passed": 15,
+    "deselected": 293,
+    "meaning": "Tests verify assumed disclosure dates, not actual publication evidence."
+  },
+  "limitations": [
+    "Exact publication dates for all 1226 documents have not been recovered from the web.",
+    "POW_Q2_2024 is verified by an exact online/local SHA-256 match and dated disclosure cover; other web examples are not exact dataset hash matches.",
+    "No claim that all rows leak or that observed market predictions use future actual disclosures.",
+    "Original parquet, pipeline source, and database were not changed."
+  ],
+  "publication_dates_unverified": 1225,
+  "signature_after_proxy_candidate_count": 29,
+  "pow_observations_before_official_disclosure_date": 9,
+  "pow_observations_on_disclosure_day_before_website_18h_cutoff": 1
+}

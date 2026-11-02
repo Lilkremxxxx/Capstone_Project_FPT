@@ -1,0 +1,55 @@
+ticker_var_share,within_ic_mean,within_ic_tstat,name,kind,coverage_train,n_unique,ic_mean,ic_std,ic_days,ic_tstat,folds_sign_consistent,ic_2021,ic_2022,ic_2023,ic_2024,val_ic_mean,val_ic_days,gate_coverage,gate_ic,gate_within,redundant_with,selected,val_perm_importance,reason
+0.9376713678961113,,,log_total_assets,numeric,0.8156949113249101,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.9395227574706374,,,log_equity,numeric,0.8156949113249101,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.5369589323039838,,,roa_q,numeric,0.6946794946099455,36,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.685861502517212,,,roe_q,numeric,0.6946794946099455,36,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7752703172679827,,,roa_ttm,numeric,0.3752173409064565,20,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7572791159520547,,,roe_ttm,numeric,0.3752173409064565,20,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.766790167626868,,,net_margin,numeric,0.6885359916541092,35,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.30422638895024456,,,ebt_margin,numeric,0.5643908658861714,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.10940380945637627,,,tax_burden,numeric,0.48695954561261157,25,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.019699944345162784,,,minority_share,numeric,0.5716935203431088,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.5667647879148617,,,rev_yoy,numeric,0.5237046481975194,26,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.6250812166714251,,,npat_yoy,numeric,0.5373826359105135,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8415623073360115,,,rev_qoq,numeric,0.6910861249565318,29,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.23095344700222764,,,npat_ttm_yoy,numeric,0.1626289556044975,15,,,0,,0,,,,,,0,False,False,False,,False,,coverage 16% < 30%
+0.5645110435477118,,,asset_yoy,numeric,0.5661295931378231,29,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.670060203672008,,,equity_yoy,numeric,0.527182102700823,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+1.4733263121454754,,,accruals,numeric,0.09215254433754491,7,,,0,,0,,,,,,0,False,False,False,,False,,coverage 9% < 30%
+0.5334195820818695,,,cfo_to_ta,numeric,0.09215254433754491,7,,,0,,0,,,,,,0,False,False,False,,False,,coverage 9% < 30%
+1.53947191147661,,,cfo_to_npat,numeric,0.09215254433754491,7,,,0,,0,,,,,,0,False,False,False,,False,,coverage 9% < 30%
+0.9480827581178602,,,debt_to_equity,numeric,0.8156949113249101,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.9480827581178601,,,leverage,numeric,0.8156949113249101,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.6796401791152167,,,d_leverage_yoy,numeric,0.527182102700823,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.2943254155783449,,,sue,numeric,0.2467833545844442,21,,,0,,0,,,,,,0,False,False,False,,False,,coverage 25% < 30%
+0.15266489421632518,,,d_roe_yoy,numeric,0.1626289556044975,15,,,0,,0,,,,,,0,False,False,False,,False,,coverage 16% < 30%
+0.08753155905311806,,,d_roa_yoy,numeric,0.1626289556044975,15,,,0,,0,,,,,,0,False,False,False,,False,,coverage 16% < 30%
+0.48315177056746744,,,d_asset_turnover_yoy,numeric,0.09725281094239017,11,,,0,,0,,,,,,0,False,False,False,,False,,coverage 10% < 30%
+0.3761361396130609,,,fscore_partial,numeric,0.15509447084733974,8,,,0,,0,,,,,,0,False,False,False,,False,,coverage 16% < 30%
+1.0,,,is_bank,numeric,1.0,2,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.5067957483141493,,,is_q4,numeric,1.0,2,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+,,,has_mda,text,1.0,1,,,0,,0,,,,,,0,False,False,False,,False,,constant
+0.6346554634644606,,,mda_len_log,text,1.0,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.6566786687001666,,,number_density,text,1.0,30,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.05640962249666257,,,mda_boilerplate,text,1.0,2,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7209731216323115,,,mda_profit_dir,text,1.0,3,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7220664864778256,,,tone_net,text,1.0,14,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8537518516314202,,,uncertainty_ratio,text,1.0,9,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.0923368245863456,,,text_num_mismatch,text,0.309725281094239,2,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7214099577131221,,,mda_pc1,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.4334100042004869,,,mda_pc2,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.6877458385529365,,,mda_pc3,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7861663246083004,,,mda_pc4,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8248701786874124,,,mda_pc5,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7189297478720408,,,mda_pc6,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8785089543191713,,,mda_pc7,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.9292845988976299,,,mda_pc8,text,1.0,38,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.669689376954508,,,mda_sim_yoy,text,0.6353309377535644,33,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8360161076003385,,,mda_sim_qoq,text,0.7838182450446274,37,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.43623782581499637,,,days_since_disclosure,numeric,1.0,1569,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.6361963572335657,,,net_margin_grank,numeric,0.6885359916541092,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.5702329849773377,,,ebt_margin_grank,numeric,0.5643908658861714,18,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.821457525618855,,,roa_ttm_grank,numeric,0.3752173409064565,10,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.8328804147641976,,,roe_ttm_grank,numeric,0.3752173409064565,10,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7745278126804935,,,leverage_grank,numeric,0.8156949113249101,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
+0.7745278126804935,,,debt_to_equity_grank,numeric,0.8156949113249101,28,,,0,,0,,,,,,0,True,False,False,,False,,"IC yếu: t=nan, cùng dấu 0/4 năm"
