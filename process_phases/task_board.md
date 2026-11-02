@@ -34,6 +34,7 @@ Board ở thư mục gốc là **mục lục**. Chi tiết từng task nằm ở
 ## Done
 | ID | Task | Finished | Result / link |
 |----|------|----------|---------------|
+| T-051 | Gộp .md trong `Final_Capstone`, viết bản tổng hợp cuối, đưa lên Knowledge_OS làm điểm vào chính | 2026-11-02 | 259 → 176 file (`main` 214 commit), `04_report/FINSTAR_BAN_CUOI.md`; Knowledge_OS: xoá 21 thẻ model mẫu, thêm 9 tài liệu `FINAL--`, mô tả dự án, 10 quyết định đã duyệt |
 | T-050 | Dọn thư mục gốc; `main` là bản cuối (01_literature_review → 02_data → 03_model → 04_report, 05_web, process_phases) có `main.py`; commit, push mọi nhánh | 2026-11-02 | `main` 203+ commit thật, `Final_Capstone/` là clone của `main`; clone sạch chạy được `python main.py`, head 1 khớp 7/7 phiên, head 2 47/47 nguyên văn; đã commit xoá 4.561 + 64 file theo chọn của người dùng; danh sách ở `Process_phases/thu_muc_da_don.md` |
 | T-047 | Sửa 5 lỗi hiển thị trang benchmark: ★ khi chưa đủ phiên, so Agent với FinSTAR lệch số phiên, bộ lọc Kết quả, ghi chú lỗi tên lớp phiên 22, 23, 26/10, thẻ dự báo ghi 47 mã | 2026-11-02 | Người dùng deploy 12:52; kiểm trên web thật đủ 5 điểm. FE test 45/45, tsc, eslint sạch. Commit `555db92` |
 | T-040 | Kiểm phiên đầu tiên của ck1872 vào phép chấm (phiên 30/10) | 2026-11-02 | Niêm phong 07:37 ngày 02/11, sha `eaaf80d1…` khớp ledger; DB và web hiện 47/47 lời giải thích, giờ chạy 21:34 ngày 30/10 |
