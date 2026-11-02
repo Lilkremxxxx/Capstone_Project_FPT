@@ -1,0 +1,433 @@
+{
+ "system": "team (MHQc_live, head 1)",
+ "session": "2026-10-22",
+ "n_expected": 47,
+ "model_manifest_sha256": "8b4aa7134379d1a3f0bd8b16030ad99064c793610847662cd2ce665108031410",
+ "calib_sha256": "0fa80839399e85e3d0a3f6d4a526ca0b45744f8568cef9edaee9d89011b9397e",
+ "news_cutoff": "14:15 (bản phụ, media intraday_atc)",
+ "predictions": [
+  {
+   "ticker": "ACB",
+   "label": "UP",
+   "p_flat": 0.2809,
+   "p_down": 0.2727,
+   "p_up": 0.4463,
+   "score": 0.9489,
+   "explanation": null
+  },
+  {
+   "ticker": "BID",
+   "label": "UP",
+   "p_flat": 0.3357,
+   "p_down": 0.2837,
+   "p_up": 0.3806,
+   "score": 0.6596,
+   "explanation": null
+  },
+  {
+   "ticker": "BVH",
+   "label": "UP",
+   "p_flat": 0.3522,
+   "p_down": 0.2809,
+   "p_up": 0.3669,
+   "score": 0.5574,
+   "explanation": null
+  },
+  {
+   "ticker": "CII",
+   "label": "FLAT",
+   "p_flat": 0.372,
+   "p_down": 0.2739,
+   "p_up": 0.3541,
+   "score": 0.4213,
+   "explanation": null
+  },
+  {
+   "ticker": "CTG",
+   "label": "FLAT",
+   "p_flat": 0.3659,
+   "p_down": 0.2761,
+   "p_up": 0.358,
+   "score": 0.4638,
+   "explanation": null
+  },
+  {
+   "ticker": "DCM",
+   "label": "FLAT",
+   "p_flat": 0.4132,
+   "p_down": 0.2658,
+   "p_up": 0.321,
+   "score": 0.1106,
+   "explanation": null
+  },
+  {
+   "ticker": "DGC",
+   "label": "UP",
+   "p_flat": 0.3082,
+   "p_down": 0.2815,
+   "p_up": 0.4103,
+   "score": 0.8128,
+   "explanation": null
+  },
+  {
+   "ticker": "DPM",
+   "label": "UP",
+   "p_flat": 0.3343,
+   "p_down": 0.2838,
+   "p_up": 0.382,
+   "score": 0.6681,
+   "explanation": null
+  },
+  {
+   "ticker": "DXG",
+   "label": "UP",
+   "p_flat": 0.2923,
+   "p_down": 0.2771,
+   "p_up": 0.4306,
+   "score": 0.8936,
+   "explanation": null
+  },
+  {
+   "ticker": "FPT",
+   "label": "UP",
+   "p_flat": 0.2932,
+   "p_down": 0.2774,
+   "p_up": 0.4294,
+   "score": 0.8894,
+   "explanation": null
+  },
+  {
+   "ticker": "FRT",
+   "label": "FLAT",
+   "p_flat": 0.3964,
+   "p_down": 0.2677,
+   "p_up": 0.3359,
+   "score": 0.2426,
+   "explanation": null
+  },
+  {
+   "ticker": "GAS",
+   "label": "FLAT",
+   "p_flat": 0.3838,
+   "p_down": 0.2704,
+   "p_up": 0.3457,
+   "score": 0.3362,
+   "explanation": null
+  },
+  {
+   "ticker": "GMD",
+   "label": "FLAT",
+   "p_flat": 0.4163,
+   "p_down": 0.2657,
+   "p_up": 0.318,
+   "score": 0.0851,
+   "explanation": null
+  },
+  {
+   "ticker": "HAG",
+   "label": "FLAT",
+   "p_flat": 0.3774,
+   "p_down": 0.2722,
+   "p_up": 0.3504,
+   "score": 0.383,
+   "explanation": null
+  },
+  {
+   "ticker": "HAH",
+   "label": "UP",
+   "p_flat": 0.3098,
+   "p_down": 0.2819,
+   "p_up": 0.4083,
+   "score": 0.8043,
+   "explanation": null
+  },
+  {
+   "ticker": "HDB",
+   "label": "UP",
+   "p_flat": 0.3548,
+   "p_down": 0.2802,
+   "p_up": 0.3651,
+   "score": 0.5404,
+   "explanation": null
+  },
+  {
+   "ticker": "HPG",
+   "label": "UP",
+   "p_flat": 0.3541,
+   "p_down": 0.2804,
+   "p_up": 0.3655,
+   "score": 0.5447,
+   "explanation": null
+  },
+  {
+   "ticker": "HSG",
+   "label": "FLAT",
+   "p_flat": 0.3653,
+   "p_down": 0.2763,
+   "p_up": 0.3584,
+   "score": 0.4681,
+   "explanation": null
+  },
+  {
+   "ticker": "KBC",
+   "label": "FLAT",
+   "p_flat": 0.375,
+   "p_down": 0.273,
+   "p_up": 0.352,
+   "score": 0.4,
+   "explanation": null
+  },
+  {
+   "ticker": "KDH",
+   "label": "UP",
+   "p_flat": 0.3254,
+   "p_down": 0.2838,
+   "p_up": 0.3908,
+   "score": 0.7191,
+   "explanation": null
+  },
+  {
+   "ticker": "LPB",
+   "label": "FLAT",
+   "p_flat": 0.3756,
+   "p_down": 0.2728,
+   "p_up": 0.3516,
+   "score": 0.3957,
+   "explanation": null
+  },
+  {
+   "ticker": "MBB",
+   "label": "UP",
+   "p_flat": 0.3314,
+   "p_down": 0.2838,
+   "p_up": 0.3848,
+   "score": 0.6851,
+   "explanation": null
+  },
+  {
+   "ticker": "MSN",
+   "label": "FLAT",
+   "p_flat": 0.4014,
+   "p_down": 0.2669,
+   "p_up": 0.3317,
+   "score": 0.2043,
+   "explanation": null
+  },
+  {
+   "ticker": "MWG",
+   "label": "UP",
+   "p_flat": 0.3291,
+   "p_down": 0.2839,
+   "p_up": 0.387,
+   "score": 0.6979,
+   "explanation": null
+  },
+  {
+   "ticker": "NKG",
+   "label": "FLAT",
+   "p_flat": 0.4036,
+   "p_down": 0.2667,
+   "p_up": 0.3298,
+   "score": 0.1872,
+   "explanation": null
+  },
+  {
+   "ticker": "NVL",
+   "label": "UP",
+   "p_flat": 0.3428,
+   "p_down": 0.2829,
+   "p_up": 0.3743,
+   "score": 0.617,
+   "explanation": null
+  },
+  {
+   "ticker": "PDR",
+   "label": "UP",
+   "p_flat": 0.3535,
+   "p_down": 0.2806,
+   "p_up": 0.366,
+   "score": 0.5489,
+   "explanation": null
+  },
+  {
+   "ticker": "PLX",
+   "label": "FLAT",
+   "p_flat": 0.3856,
+   "p_down": 0.27,
+   "p_up": 0.3444,
+   "score": 0.3234,
+   "explanation": null
+  },
+  {
+   "ticker": "PNJ",
+   "label": "UP",
+   "p_flat": 0.2949,
+   "p_down": 0.278,
+   "p_up": 0.4271,
+   "score": 0.8809,
+   "explanation": null
+  },
+  {
+   "ticker": "POW",
+   "label": "FLAT",
+   "p_flat": 0.3821,
+   "p_down": 0.2709,
+   "p_up": 0.347,
+   "score": 0.3489,
+   "explanation": null
+  },
+  {
+   "ticker": "PVD",
+   "label": "FLAT",
+   "p_flat": 0.4199,
+   "p_down": 0.2657,
+   "p_up": 0.3144,
+   "score": 0.0553,
+   "explanation": null
+  },
+  {
+   "ticker": "SAB",
+   "label": "UP",
+   "p_flat": 0.3598,
+   "p_down": 0.2784,
+   "p_up": 0.3618,
+   "score": 0.5064,
+   "explanation": null
+  },
+  {
+   "ticker": "SBT",
+   "label": "UP",
+   "p_flat": 0.309,
+   "p_down": 0.2817,
+   "p_up": 0.4093,
+   "score": 0.8085,
+   "explanation": null
+  },
+  {
+   "ticker": "SHB",
+   "label": "UP",
+   "p_flat": 0.3441,
+   "p_down": 0.2827,
+   "p_up": 0.3732,
+   "score": 0.6085,
+   "explanation": null
+  },
+  {
+   "ticker": "SSI",
+   "label": "UP",
+   "p_flat": 0.3434,
+   "p_down": 0.2828,
+   "p_up": 0.3738,
+   "score": 0.6128,
+   "explanation": null
+  },
+  {
+   "ticker": "STB",
+   "label": "UP",
+   "p_flat": 0.3321,
+   "p_down": 0.2838,
+   "p_up": 0.3841,
+   "score": 0.6809,
+   "explanation": null
+  },
+  {
+   "ticker": "TCB",
+   "label": "FLAT",
+   "p_flat": 0.3964,
+   "p_down": 0.2677,
+   "p_up": 0.3359,
+   "score": 0.2426,
+   "explanation": null
+  },
+  {
+   "ticker": "VCB",
+   "label": "UP",
+   "p_flat": 0.3321,
+   "p_down": 0.2838,
+   "p_up": 0.3841,
+   "score": 0.6809,
+   "explanation": null
+  },
+  {
+   "ticker": "VCI",
+   "label": "UP",
+   "p_flat": 0.3357,
+   "p_down": 0.2837,
+   "p_up": 0.3806,
+   "score": 0.6596,
+   "explanation": null
+  },
+  {
+   "ticker": "VHM",
+   "label": "FLAT",
+   "p_flat": 0.4178,
+   "p_down": 0.2657,
+   "p_up": 0.3164,
+   "score": 0.0723,
+   "explanation": null
+  },
+  {
+   "ticker": "VIB",
+   "label": "FLAT",
+   "p_flat": 0.3907,
+   "p_down": 0.2688,
+   "p_up": 0.3404,
+   "score": 0.2851,
+   "explanation": null
+  },
+  {
+   "ticker": "VIC",
+   "label": "FLAT",
+   "p_flat": 0.4168,
+   "p_down": 0.2657,
+   "p_up": 0.3175,
+   "score": 0.0809,
+   "explanation": null
+  },
+  {
+   "ticker": "VJC",
+   "label": "FLAT",
+   "p_flat": 0.3653,
+   "p_down": 0.2763,
+   "p_up": 0.3584,
+   "score": 0.4681,
+   "explanation": null
+  },
+  {
+   "ticker": "VND",
+   "label": "UP",
+   "p_flat": 0.3208,
+   "p_down": 0.2834,
+   "p_up": 0.3957,
+   "score": 0.7447,
+   "explanation": null
+  },
+  {
+   "ticker": "VNM",
+   "label": "FLAT",
+   "p_flat": 0.3647,
+   "p_down": 0.2765,
+   "p_up": 0.3588,
+   "score": 0.4723,
+   "explanation": null
+  },
+  {
+   "ticker": "VPB",
+   "label": "UP",
+   "p_flat": 0.2765,
+   "p_down": 0.2708,
+   "p_up": 0.4528,
+   "score": 0.9702,
+   "explanation": null
+  },
+  {
+   "ticker": "VRE",
+   "label": "FLAT",
+   "p_flat": 0.4003,
+   "p_down": 0.2671,
+   "p_up": 0.3326,
+   "score": 0.2128,
+   "explanation": null
+  }
+ ]
+}

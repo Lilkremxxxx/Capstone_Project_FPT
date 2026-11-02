@@ -1,0 +1,8 @@
+predictions_test/
+work_empty/
+__pycache__/
+.run_day.lock
+logs/
+.run_day.lock
+logs/
+db_load/
