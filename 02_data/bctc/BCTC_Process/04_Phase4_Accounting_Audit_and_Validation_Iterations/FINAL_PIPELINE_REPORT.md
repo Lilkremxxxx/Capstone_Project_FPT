@@ -75,7 +75,7 @@
 | [mwg_q4_2024_summary.md](file:///D:/Learning/FPT/Semester%209/AI%20Capstone/BCTC_Crawler/output/mwg_q4_2024_summary.md) | MWG | 9.845 ký tự | LNST cổ đông mẹ + CĐKKS khớp chính xác 100% |
 | [tests/test_regression.py](file:///D:/Learning/FPT/Semester%209/AI%20Capstone/BCTC_Crawler/tests/test_regression.py) | Hệ thống | 7 unit tests | Suite kiểm thử hồi quy tự động tất định |
 | [latest_evaluation.json](file:///D:/Learning/FPT/Semester%209/AI%20Capstone/BCTC_Crawler/latest_evaluation.json) | Hệ thống | 3.512 bytes | Bản ghi đánh giá JSON cho các Agent tự động |
-| [latest_evaluation.md](file:///D:/Learning/FPT/Semester%209/AI%20Capstone/BCTC_Crawler/latest_evaluation.md) | Hệ thống | 5.840 bytes | Báo cáo chi tiết của Benchmark Evaluator |
+| [evaluation_iterations.md](file:///D:/Learning/FPT/Semester%209/AI%20Capstone/BCTC_Crawler/evaluation_iterations.md) | Hệ thống | 5.840 bytes | Báo cáo chi tiết của Benchmark Evaluator |
 
 ---
 
