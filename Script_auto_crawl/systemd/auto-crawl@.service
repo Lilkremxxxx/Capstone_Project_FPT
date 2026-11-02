@@ -1,0 +1,13 @@
+# Một job crawl (%i = ohlcv|news|bctc|bctn). Cài bằng ../install.sh (systemd --user, không cần sudo).
+[Unit]
+Description=FPT Capstone auto crawl: %i
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/nhatbang/FPT_Capstone/Script_auto_crawl
+Environment=TZ=Asia/Ho_Chi_Minh
+ExecStart=/home/nhatbang/FPT_Capstone/Script_auto_crawl/run.sh %i
+# exit 2 = job đang chạy (flock), không phải lỗi
+SuccessExitStatus=2
+TimeoutStartSec=6h
+Nice=10

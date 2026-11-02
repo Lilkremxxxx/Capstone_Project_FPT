@@ -1,0 +1,11 @@
+[Unit]
+Description=BCTC quý (Vietcap, CafeF, PDF) 21:30 hằng ngày
+
+[Timer]
+OnCalendar=*-*-* 21:30:00 Asia/Ho_Chi_Minh
+Persistent=true
+RandomizedDelaySec=2min
+Unit=auto-crawl@bctc.service
+
+[Install]
+WantedBy=timers.target

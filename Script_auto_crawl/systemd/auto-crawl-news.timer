@@ -1,0 +1,11 @@
+[Unit]
+Description=News mỗi 3 giờ từ 06:00 đến 21:00
+
+[Timer]
+OnCalendar=*-*-* 06,09,12,15,18,21:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+RandomizedDelaySec=2min
+Unit=auto-crawl@news.service
+
+[Install]
+WantedBy=timers.target
