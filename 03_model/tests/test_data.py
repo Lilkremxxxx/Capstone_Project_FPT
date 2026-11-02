@@ -52,6 +52,8 @@ def test_arrays_shape(df):
 
 def test_fit_inner_match_lightgbm_v2_protocol():
     """Cùng cách tách với baseline LightGBM v2 (BASELINE_README.md, 02_... mục 5.5)."""
+    if not os.path.exists(data.PARQUET):
+        pytest.skip("thiếu parquet")
     fit, inner = data.select_rows("fit"), data.select_rows("inner")
     assert (len(fit), len(inner)) == (52728, 5926)  # v4: fit 53.723 − 995 head1_mask = 0, mốc ngày giữ nguyên
     assert str(fit["date"].max())[:10] == "2024-06-28" and str(inner["date"].min())[:10] == "2024-07-08"

@@ -3,38 +3,28 @@
   python predict_live.py --feats live_feats.parquet --out <thư mục predictions> [--sessions 2026-10-22 2026-10-23]
 
 - live_feats.parquet: từ build_live_features.py (minipc).
-- Model: models/MHQc_live (train_final.py, MHQC_LIVE=1; sha256 kiểm trong train_final.predict).
-- Xác suất: models/MHQc_live/calib.json (calibrate.py), nhãn = lớp có xác suất cao nhất (eval_mhqc/RESULTS.md).
+- Model: weights/MHQc_live (sha256 kiểm trong head1_model.predict). Ngành và 2 cột chính sách: demo/frozen_context.json.
+- Xác suất: weights/MHQc_live/calib.json (calibrate.py), nhãn = lớp có xác suất cao nhất (eval_mhqc/RESULTS.md).
 - Hạng trong ngày trên 47 mã của live benchmark (universe.json, bỏ ITA).
 """
 import argparse
 import json
-import os
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 TASK = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TASK / "laptop_head1_xs"))
-MODEL = TASK / "models/MHQc_live"
-TOK = TASK / "data/token_features_v3_oblag1/token_features.parquet"
-TABLE = Path(os.environ.get("FINSTAR_PARQUET", TASK.parent / "26_10_2026_Data_method/base/ready_to_train_v4_4.parquet"))
+MODEL = TASK / "weights/MHQc_live"
+CONTEXT = TASK / "demo/frozen_context.json"
 CLASSES = ("p_flat", "p_down", "p_up")  # thứ tự lớp của calib.json = FLAT / DOWN / UP (data.LABEL_MAP). Trước 27/10 ghi nhầm p_down/p_flat (PROTOCOL §8)
 LABEL = {"p_down": "DOWN", "p_flat": "FLAT", "p_up": "UP"}
 
 
 def frozen_context():
     """ticker -> sector_id và 2 cột chính sách (không có trong macro_daily) lấy từ phiên train cuối."""
-    tok = pd.read_parquet(TOK, columns=["sample_id", "sector_id", "macro", "macro_mask"])
-    tab = pd.read_parquet(TABLE, columns=["sample_id", "ticker", "date"])
-    tok = tok.merge(tab, on="sample_id").sort_values("date")
-    spec = json.load(open(TOK.parent / "token_spec.json", encoding="utf-8"))["groups"]["macro"]["columns"]
-    last = tok.iloc[-1]
-    pol = {f"macro.{c}": (float(last["macro"][spec.index(c)]) if last["macro_mask"][spec.index(c)] > 0 else np.nan)
-           for c in ("policy_last_change_pp", "policy_recent_change")}
-    return tok.groupby("ticker")["sector_id"].last().to_dict(), pol
+    ctx = json.loads(CONTEXT.read_text(encoding="utf-8"))
+    return ctx["sector"], {k: (np.nan if v is None else v) for k, v in ctx["policy"].items()}
 
 
 def probs(score, calib):
@@ -46,7 +36,7 @@ def probs(score, calib):
 
 
 def main():
-    import train_final as TF
+    import head1_model as TF
     started_at = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh").isoformat(timespec="seconds")  # same field as gemini.json; the web shows it
     ap = argparse.ArgumentParser()
     ap.add_argument("--feats", required=True)

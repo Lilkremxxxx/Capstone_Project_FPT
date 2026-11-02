@@ -21,12 +21,12 @@ import pandas as pd
 import torch
 
 HERE = Path(__file__).resolve().parent
-TM = HERE.parents[2] / "Training_model"
+TM = HERE.parent
 sys.path[:0] = [str(TM), str(TM / "h2"), str(TM / "t1")]
 import train_h2 as H  # noqa: E402  (trước eval_head2: Unsloth phải được import trước transformers)
-from finstar_train import data, text  # noqa: E402
+from finstar_train import text  # noqa: E402
 
-RUN = TM / "runs/t1/h2/q15b_ck1872"  # q15b chạy hết 1 epoch, chọn theo inner (T-036); ck800 dùng cho phiên 22–27/10
+RUN = TM / "weights/q15b_ck1872"  # q15b chạy hết 1 epoch, chọn theo inner (T-036); ck800 dùng cho phiên 22–27/10
 LORA_SHA = "0b257e72116c2688d8f652f0faf791bf7d6f07618ff1bdea5e79f5a0a9a86c9c"  # PROTOCOL §8, 28/10
 CLS = {"FLAT": 0, "DOWN": 1, "UP": 2}  # thứ tự lớp của data.LABEL_MAP / TITLE
 GEN_BS = 8  # như lúc chấm val (98%); sinh theo phiên nên lô cố định: chạy lại cho y hệt chữ (3 lần, 26/10). Lô 1 cũng lặp lại được nhưng trượt C3 7/141 (lô 8: 0/141)
@@ -69,8 +69,8 @@ def main():
     df = pd.concat(rows, ignore_index=True)
     pred = df["label"].map(CLS).to_numpy()
 
-    full = data.load(["kich_ban"])
-    kb = data.kich_ban_by_class(full)
+    ctx = json.loads((TM / "demo/head2_context.json").read_text(encoding="utf-8"))
+    kb = {int(k): v for k, v in ctx["kich_ban"].items()}
     cfg = json.load(open(RUN / "config.json", encoding="utf-8"))
     lm, tok, fast = H.load_lm(cfg["model"], cfg["max_len"], False, cfg["r"], 0)
     H.load_adapter(lm, str(RUN / "lora"))
@@ -87,7 +87,7 @@ def main():
     import transformers
     import unsloth
     ENV = f"unsloth {unsloth.__version__}, transformers {transformers.__version__}, torch {torch.__version__}"  # chữ chỉ lặp lại y hệt trên cùng môi trường
-    res = E.check(df["explanation_gen"], pred, df, kb, sorted(full["ticker"].unique()))
+    res = E.check(df["explanation_gen"], pred, df, kb, ctx["tickers"])
     df["refuse"] = E.verify(res)
     assert market_wording("[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nKết luận: Kịch bản tăng giá vượt thị trường.") == \
         "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nKết luận: Kịch bản mạnh hơn thị trường."
