@@ -1,0 +1,6 @@
+# Git on Windows may rewrite line endings; these files are checked by sha256 and must stay byte for byte.
+03_model/weights/** -text
+03_model/demo/** -text
+03_model/live_benchmark/predictions/** -text
+03_model/live_benchmark/predictions_void/** -text
+03_model/live_benchmark/ledger.jsonl -text
