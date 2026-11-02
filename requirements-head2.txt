@@ -1,4 +1,4 @@
-# Thêm cho python main.py explain --generate. Cần GPU CUDA; cài torch bản CUDA theo pytorch.org trước.
+# Extra for python main.py explain --generate. Needs a CUDA GPU; install the CUDA build of torch from pytorch.org first.
 -r requirements.txt
 torch==2.11.0
 transformers==5.17.0
