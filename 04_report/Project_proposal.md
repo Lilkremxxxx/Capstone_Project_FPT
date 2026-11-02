@@ -119,7 +119,7 @@ Current phase: 02_test_mot_lan_va_viet — see `Process_phases/README.md`. Báo 
   - Đối chiếu 20 trích dẫn ESG/BCTN với PDF: chưa làm.
 - **Số liệu ESG quản trị trong fact sheet sai khá nhiều (T-009, 26/10):** 25/66 ý sai (38%) trên 20 dòng mẫu, nhất là số thành viên / tỷ lệ độc lập / tỷ lệ nữ / tỷ lệ tham dự HĐQT; cờ GRI/SDGs và trích dẫn đúng. Chưa sửa; nếu sửa thì phải trích lại từ PDF rồi dựng lại fact sheet và GT (`New_method_training/Seperate_task/checks/T009_esg_citations.md`).
 - **Lỗi đơn vị BCTC còn mở:** các cột `*_ty_vnd` trong `BCTC_Crawler/bctc_multimodal_dataset.parquet` lẫn đơn vị ở 281/1.226 dòng (`BCTC_Crawler/Lỗi dữ liệu BCTC lẫn đơn.txt`). Head 1 không dùng BCTC số. **Đã kiểm 26/10 (T-013):** số BCTC trong fact sheet head 2 lấy từ Vietcap API, khớp API 98–100%, không có số lệch đơn vị; chỉ đoạn trích MD&A chưa kiểm.
-- **Code `Training_model` không có git;** bản đồng bộ trên minipc là bản chép tay. Ba thư mục `.git` (BCTC_Crawler, Capstone_Project_FPT, Final_Capstone) trỏ cùng remote `github.com/Lilkremxxxx/Capstone_Project_FPT`. Chiến lược quản lý phiên bản: unknown.
+- **Code `Training_model` không có git;** bản đồng bộ trên minipc là bản chép tay. Ba thư mục `.git` (BCTC_Crawler, Capstone_Project_FPT, Final_Capstone) trỏ cùng remote `github.com/Lilkremxxxx/Capstone_Project_FPT`. Từ 02/11/2026: nhánh `main` là bản cuối để nộp (T-050); code `Training_model`, `New_method_training` trong đó là bản chụp, bản đang chạy vẫn ở thư mục gốc.
 - **Herdr T05** (4 kỳ KDH) chưa được chấp nhận, vì worker gán cứng số liệu. Trạng thái hiện tại: unknown.
 
 ## Changelog
