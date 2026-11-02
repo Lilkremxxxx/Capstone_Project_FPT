@@ -8,3 +8,4 @@ datasets==4.8.5
 accelerate==1.15.0
 bitsandbytes==0.50.2
 unsloth==2026.10.6
+rouge-score==0.1.2

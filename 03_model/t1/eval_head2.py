@@ -23,7 +23,7 @@ import pandas as pd
 from rouge_score import rouge_scorer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(os.path.dirname(ROOT), "ground_truth_verify", "Data_GroundTruth_v7_bang", "scripts")]
+sys.path[:0] = [ROOT, os.path.join(os.path.dirname(ROOT), "02_data", "ground_truth", "ground_truth_verify", "Data_GroundTruth_v7_bang", "scripts")]
 from finstar_train import data  # noqa: E402
 
 audit = importlib.import_module("12_l2_audit")
