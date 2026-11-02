@@ -1,0 +1,113 @@
+{
+  "name": "FinSTAR_Capstone_Cluster",
+  "project": "FinSTAR (Financial Multimodal Small-scale Transformer with Actionable Rationales)",
+  "version": "1.0.0",
+  "default_session": "finstar-cluster",
+  "base_dir": "D:\\Learning\\FPT\\Semester 9\\AI Capstone",
+  "tabs": [
+    {
+      "id": "tab-1-orchestration",
+      "name": "01_Orchestration_Sentinel",
+      "description": "Master Orchestrator and Quality Gate / Leakage Sentinel",
+      "layout": "split_horizontal",
+      "panes": [
+        {
+          "id": "pane-orchestrator",
+          "name": "Master_Orchestrator",
+          "role": "orchestrator",
+          "cwd": "Herdr_Orches",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== FinSTAR Master Orchestrator Active ===' -ForegroundColor Cyan\"",
+          "description": "Supervises multi-agent milestones M1-M5 and coordinates pipeline triggers"
+        },
+        {
+          "id": "pane-sentinel",
+          "name": "Sentinel_Leakage_Guard",
+          "role": "sentinel",
+          "cwd": "Final_Capstone\\Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== FinSTAR Sentinel & Truncation Auditor Active ===' -ForegroundColor Yellow\"",
+          "description": "Monitors 0% future leakage, PIT validation, and numerical fact consistency"
+        }
+      ]
+    },
+    {
+      "id": "tab-2-crawlers",
+      "name": "02_Data_Crawlers",
+      "description": "BCTC Filings, OHLCV Market Series, Macro PIT, and Financial News Ingestion",
+      "layout": "split_horizontal",
+      "panes": [
+        {
+          "id": "pane-bctc-crawler",
+          "name": "BCTC_VLM_Crawler",
+          "role": "data-crawler",
+          "cwd": "BCTC_Crawler",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== BCTC PDF Crawler & TT 200/49 Engine Active ===' -ForegroundColor Green\"",
+          "description": "Quarterly BCTC crawler, Qwen2.5-VL extraction, and accounting equation balance"
+        },
+        {
+          "id": "pane-market-news",
+          "name": "Market_News_Ingestion",
+          "role": "data-crawler",
+          "cwd": "Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== OHLCV, 12 PIT Macro & 15:00 ATO News Crawler Active ===' -ForegroundColor Green\"",
+          "description": "Daily OHLCV series, FRED/SBV macro indicators, and news 7-day causal window"
+        }
+      ]
+    },
+    {
+      "id": "tab-3-ground-truth",
+      "name": "03_Ground_Truth_XAI",
+      "description": "Milestones M1-M4: PIT Merging, CFA 4-Pillar Rationales, and Parquet Tensor Export",
+      "layout": "split_horizontal",
+      "panes": [
+        {
+          "id": "pane-pit-builder",
+          "name": "PIT_Skeleton_Builder",
+          "role": "feature-engineer",
+          "cwd": "Final_Capstone\\Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== M1-M2 PIT Alignment & Backward Merge-As-Of Active ===' -ForegroundColor Magenta\"",
+          "description": "Constructs 48-stock deterministic skeleton, adjusted close, and multimodal PIT joins"
+        },
+        {
+          "id": "pane-xai-synth",
+          "name": "XAI_Rationales_Export",
+          "role": "xai-synthesizer",
+          "cwd": "Final_Capstone\\Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== M3-M4 CFA 4-Pillar XAI & finstar_train_ready_v1.parquet Active ===' -ForegroundColor Magenta\"",
+          "description": "Synthesizes CFA ground truth explanations with zero numerical hallucination and tensor packaging"
+        }
+      ]
+    },
+    {
+      "id": "tab-4-model",
+      "name": "04_Model_Training_Eval",
+      "description": "FinSTAR Multimodal Transformer Training & Backtesting Evaluation",
+      "layout": "split_horizontal",
+      "panes": [
+        {
+          "id": "pane-model-trainer",
+          "name": "FinSTAR_Trainer",
+          "role": "model-engineer",
+          "cwd": "Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== FinSTAR Multimodal Transformer Training Loop Active ===' -ForegroundColor Cyan\"",
+          "description": "PyTorch DataLoader, 60-day OHLCV patch projection, Tabular MLP, and Text Tokenizer training"
+        },
+        {
+          "id": "pane-model-eval",
+          "name": "Evaluation_Backtest",
+          "role": "evaluator",
+          "cwd": "Capstone_Project_FPT",
+          "agent_kind": "codex",
+          "command": "powershell -NoExit -Command \"Write-Host '=== Directional Accuracy, P(UP), and XAI Fidelity Benchmark Active ===' -ForegroundColor Cyan\"",
+          "description": "Evaluates excess return predictions, walk-forward test splits (H2/2025-2026), and Sharpe ratios"
+        }
+      ]
+    }
+  ]
+}

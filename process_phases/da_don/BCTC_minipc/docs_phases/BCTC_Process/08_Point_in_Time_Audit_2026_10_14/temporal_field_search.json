@@ -1,0 +1,100 @@
+[
+  {
+    "file": "BCTC_Crawler\\scripts\\etl_build_multimodal_dataset.py",
+    "line": 95,
+    "matched_terms": [
+      "period_end_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\scripts\\sync_parquet_to_database.py",
+    "line": 95,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\scripts\\sync_parquet_to_database.py",
+    "line": 104,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\scripts\\sync_parquet_to_database.py",
+    "line": 139,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\scripts\\sync_parquet_to_database.py",
+    "line": 144,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\scripts\\sync_parquet_to_database.py",
+    "line": 150,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\financial_pipeline\\src\\models\\document.py",
+    "line": 31,
+    "matched_terms": [
+      "published_at"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\08_Point_in_Time_Audit_2026_10_14\\database_schema_snapshot.json",
+    "line": 719,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\crawler.py",
+    "line": 600,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\fix_database_nulls.py",
+    "line": 94,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\fix_database_nulls.py",
+    "line": 101,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\init_capstone_schema.py",
+    "line": 52,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\sync_to_postgres.py",
+    "line": 79,
+    "matched_terms": [
+      "report_date"
+    ]
+  },
+  {
+    "file": "BCTC_Crawler\\BCTC_Process\\01_Phase1_Initial_Crawler_and_Database\\crawler_Data\\sync_to_postgres.py",
+    "line": 86,
+    "matched_terms": [
+      "report_date"
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "parquet_shape": [
+    1226,
+    79
+  ],
+  "csv_shape": [
+    1226,
+    79
+  ],
+  "kdh_in_dataset": 0,
+  "total_kdh_filings": 20,
+  "facts_shape": [
+    1226,
+    14
+  ],
+  "filing_shape": [
+    1226,
+    28
+  ],
+  "recon_shape": [
+    5610,
+    6
+  ],
+  "kdh_in_facts": 0,
+  "kdh_in_filing": 0,
+  "kdh_in_recon": 0,
+  "before_phaseB_identical_cols": 79,
+  "before_phaseB_col_diffs": {},
+  "t05_pre_identical_cols": 79,
+  "t05_pre_col_diffs": {},
+  "payload_sha256_match_b4": 1226,
+  "payload_sha256_match_pre": 1226,
+  "v1_sha256": "18782416b7a8f5dbf28331e4b0405aecccacb48214061fe196d5b1b8385c7e66",
+  "v2_sha256": "dffdf071aeb9c02346fd5b2abe9e810fbd22fa2b9f0a10d3d53c36bef39d40c2",
+  "v3_sha256": "b1e9b7974b341f831cf95f4b6abe7a7174b82b9d1da24f628ff918776cc1a9cf",
+  "v4_sha256": "d4a062892d071c9790eb696c4fbc594d8b8bff036c40a4ab4c44461289e6959d",
+  "scaler_v4_sha256": "a0525714f409ce9c3deae407ab57d76bc31f6ead874ca00dff8045175961be05",
+  "pit_eligible": 1121,
+  "available_at_eff_null": 105
+}

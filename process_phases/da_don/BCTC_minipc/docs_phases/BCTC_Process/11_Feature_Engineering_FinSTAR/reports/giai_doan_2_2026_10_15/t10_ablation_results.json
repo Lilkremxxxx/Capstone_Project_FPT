@@ -1,0 +1,88 @@
+{
+  "decision_pass": false,
+  "gate_f1": false,
+  "gate_ic": false,
+  "base_f1": 0.3299841879207261,
+  "base_ic": 0.012479458867926297,
+  "cand_f1": 0.3260611852107625,
+  "cand_ic": 0.011963658497367401,
+  "diff_f1": -0.003923002709963597,
+  "diff_ic": -0.0005158003705588964,
+  "scaler_flag": {
+    "kind": "binary",
+    "center": 0.0,
+    "scale": 1.0
+  },
+  "scaler_c_sue": {
+    "kind": "robust",
+    "center": 0.18055591671331747,
+    "scale": 1.5298127967248416
+  },
+  "scaler_sue_comb": {
+    "kind": "robust",
+    "center": 0.32864352552330717,
+    "scale": 1.7189081102066999
+  },
+  "ablation_results": [
+    {
+      "Config": "A. Baseline (v4 8-slots)",
+      "Slots": 8,
+      "WF Macro-F1": 0.2982392997384215,
+      "WF Rank-IC": -0.006455921369513225,
+      "Val Macro-F1": 0.3299841879207261,
+      "Val MCC": 0.028653341710397587,
+      "Val AUC UP": 0.5057781113436892,
+      "Val AUC DOWN": 0.5703398611755808,
+      "Val Rank-IC": 0.012479458867926297,
+      "Val Rank-IC t": -0.24686053859751336
+    },
+    {
+      "Config": "B. v4 + bctc_event_flag (9-slots)",
+      "Slots": 9,
+      "WF Macro-F1": 0.2979308971479688,
+      "WF Rank-IC": -0.0060825098028022195,
+      "Val Macro-F1": 0.3303050689558173,
+      "Val MCC": 0.02751015660921317,
+      "Val AUC UP": 0.5028651475646628,
+      "Val AUC DOWN": 0.5748823103843852,
+      "Val Rank-IC": 0.012548707095598098,
+      "Val Rank-IC t": 0.5025126416594072
+    },
+    {
+      "Config": "C. v4 + event_flag + c_sue_event [Banks Masked] (10-slots v5 candidate)",
+      "Slots": 10,
+      "WF Macro-F1": 0.30344025890565196,
+      "WF Rank-IC": -0.014324048224124855,
+      "Val Macro-F1": 0.3260611852107625,
+      "Val MCC": 0.021732468029576724,
+      "Val AUC UP": 0.5040723348389703,
+      "Val AUC DOWN": 0.5720316098750504,
+      "Val Rank-IC": 0.011963658497367401,
+      "Val Rank-IC t": -0.14929826444899572
+    },
+    {
+      "Config": "D. v4 + event_flag + sue_event [Banks Included] (10-slots)",
+      "Slots": 10,
+      "WF Macro-F1": 0.2976174649843442,
+      "WF Rank-IC": -0.012676505395051524,
+      "Val Macro-F1": 0.33164832763122615,
+      "Val MCC": 0.029524857238387336,
+      "Val AUC UP": 0.5045545517975836,
+      "Val AUC DOWN": 0.5744110934320215,
+      "Val Rank-IC": 0.014012256741554716,
+      "Val Rank-IC t": 0.15399429893589273
+    },
+    {
+      "Config": "E. v4 + c_sue_event alone [no flag] (9-slots)",
+      "Slots": 9,
+      "WF Macro-F1": 0.2946815428655305,
+      "WF Rank-IC": -0.012618590625792542,
+      "Val Macro-F1": 0.3322188071443931,
+      "Val MCC": 0.026800196590520298,
+      "Val AUC UP": 0.5056693963987122,
+      "Val AUC DOWN": 0.5797292601300973,
+      "Val Rank-IC": 0.00932537780728344,
+      "Val Rank-IC t": -0.20396096672552386
+    }
+  ]
+}

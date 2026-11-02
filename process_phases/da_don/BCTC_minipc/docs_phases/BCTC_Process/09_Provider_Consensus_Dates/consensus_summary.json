@@ -1,0 +1,21 @@
+{
+  "filings": 1226,
+  "status_counts": {
+    "PROVIDER_CONSENSUS": 1061,
+    "PROVIDER_CONFLICT": 79,
+    "VERIFIED_PDF_DISCLOSURE": 37,
+    "VERIFIED_OFFICIAL_PDF": 23,
+    "UNVERIFIED": 18,
+    "PROVIDER_VERSION_MISMATCH": 8
+  },
+  "signing_dates_used": 166,
+  "max_spread_days": 14,
+  "backtest": {
+    "verified_filings": 60,
+    "with_consensus_date": 53,
+    "early_vs_verified": 0,
+    "median_lag_days": 1.0,
+    "max_lag_days": 64.0
+  },
+  "dry_run": false
+}

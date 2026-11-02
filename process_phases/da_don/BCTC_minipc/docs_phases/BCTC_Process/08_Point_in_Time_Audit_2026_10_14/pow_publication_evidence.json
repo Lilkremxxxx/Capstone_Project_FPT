@@ -1,0 +1,42 @@
+{
+  "filing_id": "POW_Q2_2024",
+  "primary_disclosure_page": "https://pvpower.vn/vi/post/bao-cao-tai-chinh-ban-nien-nam-2024-sau-soat-xet-6137.htm",
+  "primary_pdf_url": "https://pvpower.vn/pow-media/to-ir/20240828---POW---Bao-cao-tai-chinh-hop-nhat-ban-nien-nam-2024-sau-soat-xet.pdf",
+  "website_display_timestamp_local": "2024-08-28T18:00:00+07:00",
+  "local_pdf_disclosure_cover_date": "2024-08-28",
+  "online_pdf_sha256": "fc77788152af4d12ac5ed7d440e379b2dca4ffbeb226041da5a5e7f4f27adb8a",
+  "local_pdf_sha256": "fc77788152af4d12ac5ed7d440e379b2dca4ffbeb226041da5a5e7f4f27adb8a",
+  "exact_pdf_hash_match": true,
+  "ground_truth_assumed_date": "2024-08-15",
+  "observations_before_next_session": 10,
+  "feature_comparison": {
+    "total_assets": {
+      "parquet_billion_vnd": 80882.4,
+      "ground_truth_billion_vnd": 80882.4,
+      "equal": true
+    },
+    "equity": {
+      "parquet_billion_vnd": 34136.96,
+      "ground_truth_billion_vnd": 34136.96,
+      "equal": true
+    },
+    "revenue": {
+      "parquet_billion_vnd": 15625.3,
+      "ground_truth_billion_vnd": 15625.3,
+      "equal": true
+    },
+    "net_profit": {
+      "parquet_billion_vnd": 657.76,
+      "ground_truth_billion_vnd": 657.76,
+      "equal": true
+    },
+    "operating_cash_flow": {
+      "parquet_billion_vnd": null,
+      "ground_truth_billion_vnd": null,
+      "equal": null,
+      "note": "Both missing; not evidence of numeric agreement."
+    }
+  },
+  "mda_exact_match": true,
+  "availability_assumption": "For prediction at daily close, use next eligible trading session after the displayed publication timestamp; precise historical first-publication time on other venues not recovered."
+}
