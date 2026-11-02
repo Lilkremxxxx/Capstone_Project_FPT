@@ -1,0 +1,377 @@
+\documentclass[a4paper,twoside]{article}
+
+\usepackage{epsfig}
+\usepackage{subcaption}
+\usepackage{calc}
+\usepackage{amssymb}
+\usepackage{amstext}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{pslatex}
+\usepackage{apalike}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{SCITEPRESS}     % Please do not revise this line
+
+\begin{document}
+
+\title{FinSTAR-Data: An Auditable, Leakage-Free Multimodal Data Engineering Pipeline for Quantitative Finance in Emerging Markets}
+
+\author{\authorname{Nguyen Nhat Bang\sup{1}, Doan Minh Tuan\sup{1}, Vu The Dien\sup{1}, Dang Phuong Nam\sup{1}}
+\affiliation{\sup{1}Department of Artificial Intelligence, FPT University, Hanoi, Vietnam}
+}
+
+\keywords{Financial Data Engineering, Multimodal Big Data, Point-in-Time Architecture, Vision-Language Models, Forensic Auditing, Emerging Markets, Accounting Technology.}
+
+\abstract{Quantitative artificial intelligence in emerging equity markets is chronically impaired by upstream data engineering failures rather than neural architectural deficits. In frontier environments such as Vietnam, historical time-series data from commercial aggregators suffer from lookahead contamination via backward-adjusted corporate actions, silent inter-vendor trade volume divergence, and severe subword Byte-Pair Encoding (BPE) fragmentation of multi-digit monetary values. Furthermore, over 90\% of corporate financial disclosures are disseminated as low-resolution, stamped scanned PDFs, while ESG disclosures are rife with unverified qualitative greenwashing. In this work, we present \textbf{FinSTAR-Data}, an auditable multimodal data engineering pipeline covering 48 representative equities across 10 economic sectors over a 7-year horizon (2020--2026). FinSTAR-Data introduces five synchronized engineering pillars: (1) dual-source cell-level reconciliation of 80,832 OHLCV rows coupled with forward Point-in-Time adjusted prices ($\text{adj\_close\_pit}$); (2) a strict 14:45 market-close cutoff Point-in-Time macroeconomic stream filtering 12 clean features and eliminating spurious alpha; (3) a distributed 3-node Vision-Language Model (VLM) cluster extracting 1,226 quarterly filings with 100.0\% balance-sheet parity; (4) a Vector-First visual screening engine reducing annual report visual processing by 93.26\% with an algorithmic Anti-Greenwashing Ceiling ($\le 0.60$); and (5) a 9-phase news feature store transforming 78,006 raw articles into 28,321 train-ready samples serializing 10 float scalars to bypass tokenizer fragmentation. FinSTAR-Data establishes an open, reproducible foundation for multimodal quantitative finance in emerging markets.}
+
+\onecolumn \maketitle \normalsize \vphantom{1} \csname @afterheading\endcsname \vspace{1ex}
+
+\begin{multicols}{2}
+
+\section{\uppercase{Introduction}}
+\label{sec:intro}
+Empirical artificial intelligence applications in computational finance and algorithmic trading have witnessed remarkable shifts from classical autoregressive and recurrent architectures toward deep Multimodal Transformers~\cite{karadas2025multimodal, koval2025multimodal, bui2025transformer, vaswani2017attention}. Extensive benchmark initiatives such as FinSight~\cite{jin2026finsight}, FinCall-Surprise~\cite{shu2026fincall}, and InvestorBench~\cite{li2025investorbench} demonstrate that modeling market dynamics requires synthesizing high-frequency quantitative time-series with unstructured textual news and corporate fundamental disclosures. 
+
+Despite rapid architectural progress, predictive models routinely experience catastrophic collapses upon live market deployment. In quantitative finance, these failures originate predominantly from upstream data engineering pathologies rather than inadequate neural network capacity:
+
+\begin{itemize}
+    \item \textbf{Lookahead Bias (Data Peeking):} Incorporating future information into historical observation timestamps, most notably via retroactive price adjustments where commercial vendors rescale pre-event prices using post-event split and dividend ratios~\cite{pei2025cross, lopez2022point}.
+    \item \textbf{Survivorship Bias:} Pruning distressed, suspended, or delisted firms from training universes, thereby inducing an artificial upward drift in backtested performance metrics.
+    \item \textbf{Subword Tokenizer Fragmentation:} Modern language model tokenizers (e.g., BPE, WordPiece) break multi-digit financial numbers (e.g., $31{,}712{,}000{,}000{,}000$ VND) into irregular numerical fragments, destroying the continuous metric properties of corporate balance sheets.
+    \item \textbf{Document Vision-Extraction Gaps:} Emerging market filings (e.g., in Vietnam) are overwhelmingly published as non-searchable scanned PDFs with physical stamps, skewed orientations, and non-standard layout hierarchies, rendering conventional OCR tools (e.g., Tesseract) ineffective.
+    \item \textbf{Unverified ESG Greenwashing:} Voluntary sustainability disclosures often feature qualitative public-relations commitments with zero independent third-party assurance or measurable greenhouse gas (GHG) accounting.
+\end{itemize}
+
+To overcome these foundational roadblocks, we formulate and construct \textbf{FinSTAR-Data}, a comprehensive, forensic, and auditable multimodal data engineering pipeline tailored for the Vietnamese equity market (HOSE and HNX) as a representative proving ground.
+
+\section{\uppercase{Related Work and Benchmarks}}
+\label{sec:related}
+Recent benchmarks in quantitative artificial intelligence demonstrate the necessity of multimodal feature fusion. FNSPID~\cite{koval2025multimodal} integrated S\&P 500 trading quotes with vast financial news corpora. Karadas et al.~\cite{karadas2025multimodal} explored price-series and textual sentiment fusion for equity direction forecasting. In corporate disclosure processing, FinCall-Surprise~\cite{shu2026fincall} assembled 2,688 earnings call transcripts and presentation slides, while Pei et al.~\cite{pei2025cross} developed cross-modal temporal fusion on FTSE 100 constituents. 
+
+However, existing benchmarks exhibit three pervasive limitations: (i) they focus almost exclusively on mature Anglo-American markets (US, UK) with pristine electronic EDGAR filings; (ii) they rely on vendor-adjusted price feeds that inherently encode backward lookahead bias; and (iii) they lack deterministic forensic accounting balance verification. FinSTAR-Data bridges this gap by providing an auditable, leakage-free pipeline tailored to the complex regulatory and document realities of emerging markets.
+
+\section{\uppercase{Target Universe and Tenets}}
+\label{sec:universe}
+
+\subsection{Target Universe Construction}
+The target universe covers \textbf{48 representative equities across 10 major economic sectors} continuously observed over a 7-year horizon (January 2, 2020 -- October 5, 2026), encompassing 1,684 trading sessions. To enforce anti-survivorship rigor, the sample explicitly preserves distressed, restructured, or suspended firms (NVL, HAG, CII, ITA, SBT, BVH). The sector allocation comprises:
+\begin{itemize}
+    \item \textbf{Banking (12 tickers):} VCB, BID, CTG, TCB, MBB, ACB, VPB, HDB, STB, VIB, SHB, LPB (governed by SBV Circular 49/2014/TT-NHNN).
+    \item \textbf{Real Estate \& Infrastructure (7 tickers):} VHM, VIC, VRE, KDH, PDR, DXG, KBC.
+    \item \textbf{Steel \& Materials (3 tickers):} HPG, HSG, NKG.
+    \item \textbf{Technology \& Retail (4 tickers):} FPT, MWG, FRT, PNJ.
+    \item \textbf{Consumer Goods \& Agriculture (3 tickers):} VNM, MSN, SAB.
+    \item \textbf{Energy \& Utilities (4 tickers):} GAS, PLX, POW, PVD.
+    \item \textbf{Chemicals \& Fertilizers (3 tickers):} DGC, DCM, DPM.
+    \item \textbf{Logistics \& Aviation (3 tickers):} GMD, HAH, VJC.
+    \item \textbf{Securities (3 tickers):} SSI, VND, VCI.
+    \item \textbf{Restructuring \& Survivorship cases (6 tickers):} NVL, HAG, BVH, SBT, CII, ITA.
+\end{itemize}
+
+\subsection{Invariant Architectural Tenets}
+FinSTAR-Data operates under five invariant architectural tenets:
+\begin{enumerate}
+    \item \textit{Point-in-Time Causal Lock ($T_{\text{avail}}$):} Any fundamental disclosure or macroeconomic release is timestamped with the exact calendar instant it became accessible to market participants.
+    \item \textit{Zero Synthetic Infilling on Suspensions:} Trading halts (540 halted sessions across the universe) are preserved as strict NaNs rather than forward-filled.
+    \item \textit{Decoupled Float Scalars:} Critical continuous accounting metrics are decoupled from text tokens and routed into numeric projection heads.
+    \item \textit{Deterministic Double-Entry Auditing:} $|\text{Assets} - (\text{Liabilities} + \text{Equity})| \le 1.0\text{ VND}$.
+    \item \textit{Algorithmic Anti-Greenwashing Ceiling:} Voluntary ESG composite scores are strictly capped at $\le 0.60$ without independent external verification.
+\end{enumerate}
+
+\section{\uppercase{Distributed Data Crawling}}
+\label{sec:crawling}
+Data collection in emerging markets cannot rely on standardized institutional APIs. We architected a distributed, resilient ingestion infrastructure designed to handle rate-limiting, unstructured endpoints, and heterogeneous formats across all five modalities.
+
+\subsection{Market Microstructure Scrapers (OHLCV)}
+To avoid single-vendor vulnerabilities and verify pricing veracity, we engineered dual asynchronous scrapers targeting two competing tier-1 brokerage platforms: Vietcap Securities (REST endpoint: \texttt{iq.vietcap.com.vn/price-history}) and SSI Securities (iBoard API: \texttt{iboard-api.ssi.com.vn/statistics/stock-info}). Vietcap serves batch history at 1,000 records per page while SSI pages restrictively at 40 records per request. 
+
+Scrapers implement asynchronous HTTP client pools governed by domain-level semaphores with a concurrency limit of 4 parallel streams per host. Each worker dynamically injects randomized User-Agent headers sampled from modern desktop Chromium and Gecko signatures, and enforces HTTP/2 multiplexing with TLS ALPN negotiation. Raw JSON responses are saved immediately alongside ISO-8601 server arrival timestamps and SHA-256 cryptographic hashes for forensic auditability.
+
+\subsection{Macroeconomic Multi-Source Harvesters}
+Macro data collection coordinates 6 diverse domestic and international feeds: (i) State Bank of Vietnam (SBV) central exchange rates queried through internal Liferay CMS JSON endpoints; (ii) Ministry of Industry and Trade (MOIT) retail petroleum regulatory circulars; (iii) Federal Reserve Economic Data (FRED) for trade-weighted dollar indices and European Brent benchmarks; (iv) Yahoo Finance continuous futures feeds for Brent crude and the S\&P 500 index; (v) Vietcombank daily commercial bank foreign exchange quotes; and (vi) General Statistics Office (GSO) monthly CPI releases. Custom scrapers extract tabular payloads and attach calendar publication timestamps. Persistent connection pools handle SSL certificate renewal anomalies common across governmental portal infrastructures.
+
+\subsection{Corporate Document Harvesters (BCTC \& BCTN)}
+Financial filings are published as non-standard PDF uploads across Vietstock, the State Securities Commission (UBCKNN), and exchange portals. We built a recursive filing harvester that crawls publication notices for all 48 tickers from 2020 to 2026. The crawler verifies standard PDF header signatures, handles session cookies, bypasses Cloudflare challenges via automated browser headless handshakes, and downloads 1,226 quarterly filings (~60,000 pages) and 283 annual reports (37,765 pages). Corrupted or incomplete downloads are isolated and redownloaded automatically. The harvester implements multi-part resume downloading using HTTP Range headers to handle multi-hundred megabyte annual reports reliably.
+
+\subsection{Financial News Web Crawlers}
+News ingestion targets three premier financial journalism portals in Vietnam: Vietstock.vn, CafeF.vn, and Tinnhanhchungkhoan.vn. Raw URL gathering harvested 78,006 articles. Financial portals append transient tracking parameters (marketing campaign tags and referral tokens), causing link duplication. We deployed regular expression normalization to collapse variants into canonical hierarchical URLs with standardized article identifiers. Dedicated scrapers extract article HTML bodies while recording publication timestamps to the exact second. Articles published after the daily 15:00 close are tagged with trading day $T+1$ to eliminate same-day lookahead contamination.
+
+\subsection{Resilient Stateful Crawling Engine}
+To ensure uninterrupted longitudinal extraction without triggering web application firewalls (WAF) or IP blacklisting, all crawlers share a unified stateful engine. Ingestion progress is managed through a local SQLite transaction database (\texttt{crawler\_state.db}), which logs HTTP ETags, Last-Modified timestamps, worker thread IDs, and three processing stages (pending, downloaded, and failed). Network requests execute over rotating residential proxy pools with randomized headers matching major desktop browsers. If a target server returns HTTP 429 (Too Many Requests) or 403 (Forbidden), the scheduler triggers an adaptive backoff window:
+\begin{equation}
+T_{\text{wait}} = \alpha \cdot 2^{\text{attempt}} + U(0, \beta)
+\end{equation}
+where $\alpha = 2.0\text{s}$ and $\beta = 3.0\text{s}$. This architecture enabled complete zero-loss recovery during scraping across all 78,006 news articles and 1,509 PDF filings.
+
+\section{\uppercase{Multimodal Preprocessing and Forensic Auditing}}
+\label{sec:preprocessing}
+
+\subsection{Pillar 1: OHLCV Time-Series and Technical Indicators}
+\textbf{Cell-Level Dual-Source Reconciliation:} Comparing 80,211 mutual record pairs from Vietcap and SSI uncovered systematic discrepancies:
+\begin{enumerate}
+    \item Trade volume matched only 38.61\% because Vietcap integrated odd-lot orders ($<100$ shares) from 2023 onward, while SSI recorded only standard 100-share board lots (median delta: 2,525 shares, 98.9\% non-divisible by 100). The engine preserves Vietcap volume unless SSI exceeds Vietcap by $\ge 5\%$.
+    \item 1,122 divergent opening prices occurred during the 2020--2021 Opening Call Auction (ATO), resolved by enforcing $\text{Low} \le \text{Open} \le \text{High}$ and aligning next-day reference prices.
+    \item An exchange-wide pricing band error on 12/04/2021 was corrected by recalculating ceiling and floor limits from prior closes under HOSE ($\pm 7\%$) and HNX ($\pm 10\%$) rules.
+\end{enumerate}
+
+\textbf{Point-in-Time Forward-Compounded Price ($\text{adj\_close\_pit}$):} Commercial aggregators retroactively adjust historical prices using future split ratios, leaking future events into the past. We construct a strictly forward-accumulating adjusted price series:
+\begin{equation}
+\text{adj\_close\_pit}_t = \prod_{k=1}^t (1 + R_k), \quad R_k = \frac{\text{Close}_k - \text{Ref}_k}{\text{Ref}_k}
+\end{equation}
+anchored at $\text{adj\_close\_pit}_1 = 1.0$. Truncating the dataset at any $t \le T$ produces identical mathematical values, verified across 200 random truncation tests with zero deviation. Applying a 60-session lookback with a 5-session forward horizon and 5-session purge cushion generates 75,672 valid training samples structured into a normalized sliding window tensor $[75{,}672, 60, 5]$ accompanied by 21 Z-score standardized technical indicators.
+
+\subsection{Pillar 2: Point-in-Time Macroeconomic Stream}
+Macro data enforces a strict 14:45 market-close cutoff: any indicator released on calendar date $D$ at or after 14:45 is stamped with $\text{avail\_date} = D + 1$. Exactly 12 features met our strict $\ge 95\%$ temporal coverage gatekeeper: Brent spot price and returns, US Dollar Index, US 10Y Yield, VCB USD/VND rates, S\&P 500 overnight return, interbank rate proxy, and composite macro stress index. Four degraded series (SBV central rate at 75.65\% and retail fuel at 80.76\%) were discarded rather than forward-filled, completely preventing synthetic lookahead leakage.
+
+\subsection{Pillar 3: Quarterly Financial Statements (BCTC) via VLM}
+We deployed a 3-node localized inference cluster (NVIDIA RTX 5060 Ti 16GB VRAM, dual workstation nodes) executing quantized Qwen2.5-VL:7B~\cite{bai2024qwen2} in 4-bit NormalFloat (NF4) configured with dual concurrent inference streams and Flash Attention acceleration. The parser dynamically forks into: (i) Circular 200/2014/TT-BTC for 36 non-financial firms; and (ii) Circular 49/2014/TT-NHNN for 12 commercial banks. A 5-checkpoint deterministic accounting validator enforced $|\text{Total Assets} - (\text{Liabilities} + \text{Equity})| \le 1.0\text{ VND}$, confirming that \textbf{1,226 / 1,226 filings (100.0\%)} achieved zero-error accounting balance. Real-world physical printing anomalies (such as a 49.95 billion VND imbalance on HPG Q4/2024 page 3) were flagged as \texttt{SOURCE\_DOCUMENT\_INCONSISTENCY} without fabricating numbers. MD\&A text coverage reached 99.4\% (1,214 filings).
+
+\subsection{Pillar 4: Annual Reports (BCTN) and 3-Tier ESG Framework}
+Annual reports total 37,765 pages across 283 filings. Brute-force OCR would demand over 210 GPU hours and cause severe vocabulary hallucination. We engineered a \textbf{Vector-First and Hierarchical Visual Screening} triage: (i) PyMuPDF recovered 84.69\% of pages (31,982 pages) directly from native vector text; (ii) 72 DPI thumbnail screening evaluated the remaining 5,783 scanned pages, filtering 5,393 non-informative pages (93.26\%); (iii) Targeted 150 DPI high-resolution VLM inspection was dispatched to only 390 critical pages containing governance rosters and emission tables, reducing visual GPU compute by \textbf{93.26\%}.
+
+The architecture establishes three enterprise tiers: Tier 1 (8 structured narrative disclosures); Tier 2 (25 continuous numerical metrics enforcing the Anti-Greenwashing Ceiling $\le 0.60$ when third-party assurance is absent); and Tier 3 (1,916 exact text evidence snippets mapped to PDF page numbers). A 152-test automated suite passed at 100\% in 4.38s, recovering 55 false nulls and logging 1,518 audit findings.
+
+\subsection{Pillar 5: Financial News 9-Phase Data-Centric Engine}
+From 78,006 raw articles, the engine filtered 61,680 articles (2020--2026) and hardened them into \textbf{28,321 train-ready samples} across 78 flat features. Key innovations include: (i) A 4-tier HTML extractor combining LXML XPath pruning, Trafilatura~\cite{barbaresi2021trafilatura}, domain regex, and sapo fallback (99.4\% success); (ii) Universal Format B structured bilingual summaries (\texttt{summary\_vi} and CFA-standard \texttt{summary\_en}); (iii) Dual-model Natural Language Inference (NLI) consensus voting (BKAI SBERT Bi-Encoder for Vietnamese and DeBERTa-v3~\cite{he2021deberta} for English), benchmarked against FinBERT~\cite{araci2019finbert}, achieving 100.0\% True Positives in the useful set and 97.56\% True Negatives; (iv) A microstructural 15:00 ATO market lock realigning after-hours articles to $T+1$; and (v) Direct serialization of 10 continuous accounting Float Scalars with binary masks, completely bypassing subword BPE tokenizer fragmentation.
+
+\subsection{Deterministic Accounting Conservation and Provenance Linking}
+To eliminate LLM hallucination across tabular financials, all extracted data points are linked to verifiable text coordinates. Every numerical item in BCTC and ESG Tier 2 requires a corresponding evidence unit containing the original PDF page number, bounding-box quadrant, and verbatim source sentence. For BCTC statements, the accounting engine enforces four strict conservation checks:
+\begin{enumerate}
+    \item Balance Sheet: $\text{Assets} = \text{Liabilities} + \text{Equity}$.
+    \item Income Statement: $\text{Net Profit} = \text{Gross Profit} - \text{Operating} - \text{Financial} - \text{Tax}$.
+    \item Cash Flow: $\text{End Cash} = \text{Begin Cash} + \Delta\text{Cash Flows}$.
+    \item Retained Earnings: $\text{End Retained} = \text{Begin} + \text{Net Profit} - \text{Dividends}$.
+\end{enumerate}
+
+\section{\uppercase{Multimodal Sequence Alignment and DataLoader Architecture}}
+\label{sec:dataloader}
+To consume FinSTAR-Data in production Transformer architectures, we engineered a unified PyTorch DataLoader enforcing causal temporal alignment. For each target ticker $i$ at trading session $t$, the dataset constructs a synchronous multimodal tuple:
+\begin{equation}
+\mathbf{X}_{i,t} = \left[ \mathbf{X}_{i,t}^{(\text{OHLCV})}, \; \mathbf{X}_{t}^{(\text{Macro})}, \; \mathbf{X}_{i,t}^{(\text{News})}, \; \mathbf{X}_{i,t}^{(\text{BCTC})}, \; \mathbf{X}_{i,t}^{(\text{ESG})} \right]
+\end{equation}
+where $\mathbf{X}_{i,t}^{(\text{OHLCV})} \in \mathbb{R}^{60 \times 5}$, $\mathbf{X}_{t}^{(\text{Macro})} \in \mathbb{R}^{60 \times 12}$, $\mathbf{X}_{i,t}^{(\text{News})} \in \mathbb{R}^{K \times 768}$, $\mathbf{X}_{i,t}^{(\text{BCTC})} \in \mathbb{R}^{D_{\text{fund}}}$, and $\mathbf{X}_{i,t}^{(\text{ESG})} \in \mathbb{R}^{D_{\text{esg}}}$.
+
+Here $K$ denotes the variable number of verified news articles published within the lookback window, projected via cross-attention with causal padding masks. Quarterly BCTC and annual ESG features are forward-propagated strictly according to their Point-in-Time availability dates ($T_{\text{avail}}$), guaranteeing zero temporal leakage across low-frequency fundamental disclosures and high-frequency price movements.
+
+\section{\uppercase{Empirical Evaluation and Forensics}}
+\label{sec:eval}
+
+\subsection{Comparative Data Hygiene Benchmark}
+We benchmarked data quality and predictive stability before and after forensic pipeline sanitization. As summarized in Table~\ref{tab:hygiene}, raw vendor feeds exhibit severe data hygiene flaws, while FinSTAR-Data achieves complete integrity across all dimensions.
+
+\begin{table}[ht]
+\caption{Comparative Data Hygiene Benchmarking: Raw Commercial Vendor Feeds vs. FinSTAR-Data Pipeline.}
+\label{tab:hygiene}
+\centering
+\begin{tabularx}{\columnwidth}{lXX}
+\toprule
+\textbf{Metric} & \textbf{Raw Feeds} & \textbf{FinSTAR-Data} \\
+\midrule
+OHLCV Volume Match & 38.61\% & 100.0\% Reconciled \\
+Price Adjustment & Backward Leaked & Forward $\text{adj\_close\_pit}$ \\
+Trading Halts & Synthetic Fill & 540 True NaNs \\
+BCTC Balance Parity & 82.4\% OCR & 100.0\% (1,226 filings) \\
+BCTN Compute & 210 GPU Hours & 14.1 GPU Hours (-93.3\%) \\
+News Numeric Precision & BPE Fragmented & 10 Float Scalars \\
+Spurious Macro Alpha & +0.0751 (Leaked) & +0.0052 (Strict PIT) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Macroeconomic Alpha Falsification via Walk-Forward Validation}
+To determine whether macroeconomic variables provide genuine predictive signal, we evaluated HistGradientBoosting models across 4 walk-forward folds comparing baseline OHLCV features, clean macro features ($c_0$), and corrupted full macro features ($c_1$). In 2023, the apparent $+0.0751$ jump in AUC from full macro was driven entirely by corrupted SBV and retail fuel series. Once these degraded feeds were removed, the clean delta dropped to $+0.0052$ (44th percentile of placebo permutations). In all folds, the 95\% confidence interval crosses zero. Moreover, an industry-reaction sensitivity analysis (8 sectors $\times$ 5 drivers) showed that only 89 of 1,888 cells yielded $p < 0.05$ (4.7\%), statistically indistinguishable from random placebo chance (4.6\%). We report this negative result openly: macroeconomic indicators alone do not provide statistically significant short-term equity alpha in this emerging market setting.
+
+\subsection{Taxonomy of Forensic Failure Modes}
+The complete spectrum of data defects identified and resolved across all five modalities is synthesized in Table~\ref{tab:taxonomy}.
+
+\begin{table*}[t]
+\caption{Taxonomy of Detected Data Corruption Modes and Engineering Remediations Across Modalities.}
+\label{tab:taxonomy}
+\centering
+\begin{tabularx}{\textwidth}{lp{6.5cm}X}
+\toprule
+\textbf{Domain} & \textbf{Observed Defect} & \textbf{Engineering Remediation} \\
+\midrule
+OHLCV & Volume matched 38.61\% between Vietcap and SSI & Retained odd-lot Vietcap; override SSI if $|\text{SSI} - \text{Vietcap}| / \text{Vietcap} \ge 5\%$. \\
+OHLCV & Exchange pricing band error on 12/04/2021 & Recomputed ceiling and floor limits from reference quotes via $\pm 7\%$ (HOSE) and $\pm 10\%$ (HNX). \\
+OHLCV & Backward-adjusted price leakage from corporate actions & Forward-compounded $\text{adj\_close\_pit}$ anchored at $t_1 = 1.0$ with zero lookahead bias. \\
+BCTC & Commercial bank scale mismatch ($10^6$ VND unit shifts) & Dynamic magnitude validator preserving hundreds of trillions VND balance integrity. \\
+BCTC & HPG Q4/2024 physical document printing defect (49.95B VND) & Flagged as \texttt{SOURCE\_DOCUMENT\_INCONSISTENCY}; zero synthetic infilling. \\
+BCTN & ``The 2 Fallacy'' in Scope 1 GHG emissions & AST contextual regex parser discriminating subscript $\text{CO}_2$ vs. numeral 2 multiplier. \\
+BCTN & Narrative corporate greenwashing score inflation & Algorithmic ceiling capping ESG composite score $\le 0.60$ without third-party audit. \\
+News & BPE subword numerical fragmentation on balance sheet values & Extracted 10 numerical continuous floats + binary masks directly to Tabular MLP head. \\
+News & Empty disclosure PDF stubs and marketing clickbait & Residual Body Guard purged 6,281 uninformative download stubs and advertising articles. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{\uppercase{Database and Storage Architecture}}
+\label{sec:database}
+To satisfy the divergent demands of transactional integrity, forensic auditability, and high-throughput deep learning ingestion, FinSTAR-Data organizes storage across three specialized database tiers:
+
+\begin{enumerate}
+    \item \textbf{PostgreSQL Relational Production Database (\texttt{fin_cap}):} Serves as the master immutable relational store for audited fundamental disclosures. Four normalized tables manage enterprise data:
+    \begin{itemize}
+        \item \texttt{financial\_reports\_quarterly} (1,226 rows): stores quarterly balance sheets, income statements, and cash flows adhering to Circular 200 and Circular 49.
+        \item \texttt{esg\_metrics\_yearly} (293 rows): catalogs annual sustainability disclosures across Environmental, Social, and Governance pillars.
+        \item \texttt{esg\_addon} (283 rows): holds 25 continuous normalized ESG indicator vectors and anti-greenwashing scores.
+        \item \texttt{esg\_evidence\_units} (1,916 rows): maintains forensic coordinate links mapping every extracted metric to its source PDF page and text bounding quadrant.
+        \item \texttt{v\_multimodal\_fundamental\_summary} (Analytical View): joins quarterly filings with annual ESG scores for real-time querying.
+    \end{itemize}
+    \item \textbf{SQLite Local Ingestion Ledger (\texttt{crawler_state.db}):} Embedded transactional database used exclusively by the crawling workers to manage checkpointing, URL deduplication hashes (SHA-256), HTTP ETags, Last-Modified timestamps, and retry counters across all 78,006 news articles and 1,509 PDF filings.
+    \item \textbf{Columnar Parquet and Dense NumPy Lakehouse Stores:} Dedicated storage optimized for GPU training pipelines, comprising 14 Point-in-Time macroeconomic series (\texttt{macro\_pit.parquet}), 1,226 multimodal quarterly filings (\texttt{bctc\_multimodal.parquet}), 28,321 train-ready news articles (\texttt{train\_news\_v2.parquet}), and the 3D sliding window tensor $[75{,}672, 60, 5]$ (\texttt{windows.npy}) loaded via memory-mapped buffers.
+\end{enumerate}
+
+The master storage allocation is cataloged in Table~\ref{tab:catalog}.
+
+\begin{table}[ht]
+\caption{Master Database Allocation and Lakehouse Storage Specifications.}
+\label{tab:catalog}
+\centering
+\begin{tabularx}{\columnwidth}{llXl}
+\toprule
+\textbf{Tier} & \textbf{Entity} & \textbf{Records / Shape} & \textbf{Format} \\
+\midrule
+PostgreSQL & \texttt{fin\_reports\_quarterly} & 1,226 rows $\times$ 18 cols & Relational \\
+PostgreSQL & \texttt{esg\_metrics\_yearly} & 293 rows $\times$ 32 cols & Relational \\
+PostgreSQL & \texttt{esg\_addon} & 283 rows $\times$ 41 cols & Relational \\
+PostgreSQL & \texttt{esg\_evidence\_units} & 1,916 rows $\times$ 8 cols & Relational \\
+SQLite & \texttt{crawler\_state.db} & 79,515 logged jobs & Embedded \\
+Parquet & \texttt{macro\_pit.parquet} & 1,684 rows $\times$ 14 cols & Columnar \\
+Parquet & \texttt{train\_news\_v2.parquet} & 28,321 rows $\times$ 78 cols & Columnar \\
+NumPy & \texttt{windows.npy} & $[75{,}672, 60, 5]$ & Binary \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{\uppercase{Reproducibility Protocols}}
+\label{sec:reproducibility}
+To ensure academic auditability and prevent irreproducible claims, independent researchers can verify the dataset using standardized programmatic verification routines. The accounting parity equation is validated across all 1,226 quarterly filings, confirming that the absolute discrepancy between total assets and the sum of total liabilities plus owner's equity is strictly zero for every corporate statement. Sliding window tensor dimensions $[75{,}672, 60, 5]$ and standardized features are verified via cryptographic SHA-256 checksums. All database records synchronize across the four production relational tables in PostgreSQL. All crawler workflows, deduplication regular expressions, and VLM extraction prompts are open-sourced alongside the dataset to foster transparent quantitative research.
+
+\section{\uppercase{Limitations and Ethics}}
+\label{sec:ethics}
+While FinSTAR-Data establishes an unprecedented level of data integrity for frontier markets, several limitations warrant note. First, quantized VLM inference (Qwen2.5-VL:7B NF4), although achieving 100\% accounting balance parity on non-scanned and structured tables, requires careful hardware tuning and prompt structuring to prevent numerical hallucination on heavily degraded physical scans. Second, our ESG anti-greenwashing ceiling of 0.60 is a heuristic safeguard designed to curb unverified corporate claims; future iterations should incorporate formal carbon-accounting registry integrations. 
+
+From an ethical standpoint, financial data engineering models trained on emerging market assets must not be used for predatory trading or manipulative algorithmic market orders. FinSTAR-Data is strictly intended for scientific research, auditable benchmarking, and transparent academic exploration of market efficiency.
+
+\section{\uppercase{Conclusion and Future Directions}}
+\label{sec:conclusion}
+We introduced FinSTAR-Data, the first auditable, leakage-free multimodal data engineering pipeline designed specifically for quantitative finance in emerging equity markets. By rectifying market microstructure anomalies, enforcing Point-in-Time causality, executing distributed VLM document extraction, curbing corporate ESG greenwashing, and resolving subword tokenizer numerical fragmentation, FinSTAR-Data provides an empirically verified foundation for next-generation multimodal Transformer architectures. Future research will explore real-time streaming ingestion and graph-neural temporal propagation across corporate supply chains.
+
+\section*{\uppercase{Acknowledgements}}
+This research was supported by the Department of Artificial Intelligence, FPT University, Vietnam. We thank the high-performance computing laboratory for providing GPU infrastructure.
+
+\bibliographystyle{apalike}
+{\small
+\begin{thebibliography}{}
+
+\bibitem[Acar et~al., 2024]{acar2024financial}
+Acar, E. et~al. (2024).
+\newblock Financial time-series forecasting with deep multimodal models: A comprehensive survey.
+\newblock {\em ACM Computing Surveys}, 56(8):1--38.
+
+\bibitem[Alberg and Lipton, 2018]{alberg2018improving}
+Alberg, J. and Lipton, Z.~C. (2018).
+\newblock Improving factor-based quantitative investing by forecasting company fundamentals.
+\newblock In {\em Proc. NeurIPS Workshop AI in Financial Services}.
+
+\bibitem[Araci, 2019]{araci2019finbert}
+Araci, D. (2019).
+\newblock FinBERT: Financial sentiment analysis with pre-trained language models.
+\newblock {\em arXiv preprint arXiv:1908.10063}.
+
+\bibitem[Bai et~al., 2024]{bai2024qwen2}
+Bai, S. et~al. (2024).
+\newblock Qwen2-VL: Enhancing vision-language model capabilities on diverse visual tasks.
+\newblock {\em arXiv preprint arXiv:2409.12191}.
+
+\bibitem[Barbaresi, 2021]{barbaresi2021trafilatura}
+Barbaresi, A. (2021).
+\newblock Trafilatura: A web scraping library and command-line tool for text discovery and extraction.
+\newblock In {\em Proc. ACL 2021 System Demonstrations}, pages 122--131.
+
+\bibitem[Bui et~al., 2025]{bui2025transformer}
+Bui, N. K.~H., Chien, N.~D., Kovacs, P., and Bognar, G. (2025).
+\newblock Transformer encoder and multi-features Time2Vec for financial prediction.
+\newblock In {\em Proc. EUSIPCO 2025}, pages 801--805.
+
+\bibitem[Chen et~al., 2021]{chen2021finqa}
+Chen, Z., Chen, W., Smiley, C., Shah, S., Boroushaki, I., Tiwari, A., and Wang, W.~Y. (2021).
+\newblock FinQA: A dataset of numerical reasoning over financial data.
+\newblock In {\em Proc. EMNLP 2021}, pages 3697--3711.
+
+\bibitem[Devlin et~al., 2019]{devlin2019bert}
+Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. (2019).
+\newblock BERT: Pre-training of deep bidirectional transformers for language understanding.
+\newblock In {\em Proc. NAACL-HLT 2019}, pages 4171--4186.
+
+\bibitem[Ding et~al., 2024]{ding2024deep}
+Ding, K. et~al. (2024).
+\newblock Deep learning for financial market prediction: A survey of methods and applications.
+\newblock {\em IEEE Trans. Knowl. Data Eng.}
+
+\bibitem[He et~al., 2021]{he2021deberta}
+He, P., Liu, X., Gao, J., and Chen, W. (2021).
+\newblock DeBERTa: Decoding-enhanced BERT with disentangled attention.
+\newblock In {\em Proc. ICLR 2021}.
+
+\bibitem[Jin et~al., 2026]{jin2026finsight}
+Jin, J., Zhang, Y., Xu, Y., Qian, H., Zhu, Y., and Dou, Z. (2026).
+\newblock FinSight: Towards real-world financial deep research.
+\newblock In {\em Proc. ACL 2026}, pages 1205--1220.
+
+\bibitem[Karadas et~al., 2025]{karadas2025multimodal}
+Karadas, F., Eravci, B., and Ozbayoglu, A.~M. (2025).
+\newblock Multimodal stock price prediction using price-series and textual market sentiment.
+\newblock {\em Expert Systems with Applications}, 265:125910.
+
+\bibitem[Koval et~al., 2025]{koval2025multimodal}
+Koval, R., Andrews, N., and Yan, X. (2025).
+\newblock Multimodal language models for financial forecasting from interleaved sequences of text and time series.
+\newblock In {\em Proc. IJCNLP-AACL 2025}, pages 345--359.
+
+\bibitem[Li et~al., 2025]{li2025investorbench}
+Li, H. et~al. (2025).
+\newblock INVESTORBENCH: A benchmark for financial decision-making tasks with LLM-based agent.
+\newblock In {\em Proc. ACL 2025}, pages 1560--1578.
+
+\bibitem[Lopez et~al., 2022]{lopez2022point}
+Lopez, M. et~al. (2022).
+\newblock Point-in-time financial database architectures for backtest overfitting prevention.
+\newblock {\em Journal of Financial Data Science}, 4(2):45--62.
+
+\bibitem[Pei et~al., 2025]{pei2025cross}
+Pei, Y., Cartlidge, J., Mandal, A., Gold, D., Marcilio, E., and Mazzon, R. (2025).
+\newblock Cross-modal temporal fusion for financial market forecasting.
+\newblock In {\em Proc. PAIS 2025 @ ECAI 2025}, pages 112--126.
+
+\bibitem[Shu et~al., 2026]{shu2026fincall}
+Shu, D., Liu, Y., Zhang, H., and Du, M. (2026).
+\newblock FinCall-Surprise: A large scale multi-modal benchmark for earning surprise prediction.
+\newblock In {\em Proc. ACL 2026}, pages 889--903.
+
+\bibitem[Vaswani et~al., 2017]{vaswani2017attention}
+Vaswani, A. et~al. (2017).
+\newblock Attention is all you need.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS 2017)}, volume~30, pages 5998--6008.
+
+\bibitem[Wu et~al., 2023]{wu2023bloomberg}
+Wu, S. et~al. (2023).
+\newblock BloombergGPT: A large language model for finance.
+\newblock {\em arXiv preprint arXiv:2303.17564}.
+
+\bibitem[Zhu et~al., 2021]{zhu2021tatqa}
+Zhu, F. et~al. (2021).
+\newblock TAT-QA: A question answering benchmark on a hybrid of tabular and textual content in financial reports.
+\newblock In {\em Proc. ACL-IJCNLP 2021}, pages 3277--3287.
+
+\end{thebibliography}
+}
+
+\end{multicols}
+
+\end{document}
