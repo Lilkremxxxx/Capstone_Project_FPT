@@ -1,0 +1,8 @@
+# Đủ cho python main.py (không gồm head 2 --generate). Phiên bản đang chạy thật trên PC1.
+lightgbm==4.7.0
+numpy==2.4.6
+pandas==3.0.6
+pyarrow==26.0.0
+pytest==9.1.1
+scikit-learn==1.9.1
+scipy
