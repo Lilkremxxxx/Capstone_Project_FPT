@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-10-02T14:30:53",
+  "models_involved": [
+    "bkai-foundation-models/vietnamese-bi-encoder (Vietnamese)",
+    "cross-encoder/nli-deberta-v3-small (English)"
+  ],
+  "total_evaluated": 58128,
+  "evaluation_time_seconds": 580.3,
+  "throughput_samples_per_sec": 100.2,
+  "useful_consensus": {
+    "total": 33998,
+    "confirmed_true_positives": 33998,
+    "true_positive_rate_pct": 100.0,
+    "confirmed_false_positives": 0,
+    "false_positive_rate_pct": 0.0
+  },
+  "rejected_consensus": {
+    "total": 24130,
+    "confirmed_true_negatives": 23541,
+    "true_negative_rate_pct": 97.56,
+    "confirmed_false_negatives": 84,
+    "false_negative_rate_pct": 0.35
+  }
+}

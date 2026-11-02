@@ -1,111 +1,49 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+.Python
+
+# Virtual environments
+env/
 venv/
+.venv/
+ENV/
+
+# Datasets and Archives (Large parquet files, raw/processed data, audit outputs)
+data/
+*.parquet
+*.feather
+*.h5
+
+# Logs and runtime outputs
+logs/
+*.log
+
+# System / OS files
+.DS_Store
+Thumbs.db
+*~
+
+# Secrets & Environment variables
 .env
 *.env
-.venv
 
-# Node
-node_modules/
-dist/
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-# .env.example is NOT ignored — it should be committed as a template
-.env
+# Private documents & Office files
+*.docx
+*.xlsx
+*.pptx
+*.pdf
 
-# IDE
+# Scratchpads & research proposals
+scratch/
+rac/
+NEXT_SESSION_TODO.md
+OPENJEV_GUARDRAIL_PROPOSAL.md
+
+# IDEs & Editors
 .vscode/
 .idea/
-
-# Data — prevent large xlsx/csv from being committed
-data/
-financial_pipeline/data/
-zafkielzz_stock_data/
-stock_data_v2/
-.cache_ocr/
-*_cache.json
-output/
-
-# Private business planning and financial models
-business_planning/
-
-# To Do List
-ToDoList.txt
-
-# Remotion
-RemotionMarketing/
-
-# Agents
-.agents
-.agent/
-AGENTS.md
-.cursor/
-PRODUCTION_CONSTRAINTS.md
-.antigravitycli
-donganhcapital_theme_rules.md
-Context.md
-CLAUDE.md
-.claude
-skills-lock.json
-
-#Reference model
-xgb_model.ipynb
-
-# Everything Claude Code (ECC) / Gemini CLI
-.gemini/
-.codex/
-.opencode/
-.mcp.json
-
-# Project documentation / Markdown
-*.md
-!Task.md
-!DEPLOYMENT_GUIDE.md
-!prompt_1.md
-!prompt_2.md
-!summary_redo.md
-!BCTC_pipline.md
-!financial_pipeline/README.md
-!evaluations/*.md
-!evaluations/*.json
-docs/
-BCD_MODEL_NOTES.md
-implementation_plan.md
-EMAIL_SETUP.md
-LTR_MODEL_PLAN.md
-NEWS_FEATURE_PLAN.md
-REPORTS_SETUP.md
-
-# Log files
-*.log
-job-logs.txt
-temp/
-
-# Cloudflare Worker
-cloudflare/
-
-# DB backup (fin_cap)
-backup/backups/
-backup/logs/
-
-# Script_auto_crawl: log và file khóa (data/ đã bị bỏ qua ở trên)
-Script_auto_crawl/logs/
-
-# Website quản lý capstone: giữ tài liệu thiết kế/plan trong UI_UX
-!UI_UX/docs/
-!UI_UX/**/*.md
-UI_UX/BE/.env.production
-UI_UX/BE/data/artifacts/
-
-# Local data and copies, never in git
-backup/
-pc1_upload_20261026/
-Data_Folder/
-FinSTAR_data_v*/
-FinSTAR_train_data_v1.zip
-Training_model_team/
-UI_UX/FE/tsconfig.tsbuildinfo
+*.sublime-project
+*.sublime-workspace
