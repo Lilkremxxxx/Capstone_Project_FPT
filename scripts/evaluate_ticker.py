@@ -15,7 +15,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
-DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1] / "BCTC_Theo_Ma"
+DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1] / "BCTC_Done" / "Stock_universe"
 
 
 def evaluate_ticker(ticker: str, start_year: int = 2020, end_year: int = 2026,

@@ -4,8 +4,8 @@
 run_ticker_batch.py — Batch runner cho pipeline OCR theo mã cổ phiếu.
 
 Output structure:
-  BCTC_Theo_Ma/{TICKER}/{TICKER}_raw/       <- PDF gốc (đã có sẵn)
-  BCTC_Theo_Ma/{TICKER}/{TICKER}_output/
+  BCTC_Done/Stock_universe/{TICKER}/{TICKER}_raw/       <- PDF gốc (đã có sẵn)
+  BCTC_Done/Stock_universe/{TICKER}/{TICKER}_output/
     full_text/   <- {ticker}_{qx}_{yyyy}_full_text.md
     summary/     <- {ticker}_{qx}_{yyyy}_summary.md
 
@@ -29,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # ── Paths ──────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent            # BCTC_Crawler/
-BASE_TICKERS = ROOT / "BCTC_Theo_Ma"
+BASE_TICKERS = ROOT / "BCTC_Done" / "Stock_universe"
 CACHE_DIR    = ROOT / ".cache_ocr"
 PROCESS_PY   = ROOT / "process_bctc.py"
 EVALUATE_PY  = ROOT / "scripts" / "evaluate_ticker.py"

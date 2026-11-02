@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 OLLAMA_API_URL = "http://127.0.0.1:11435/api/generate"
 MODEL_NAME = "qwen2.5:14B"
-DATA_ROOT = "BCTC_Theo_Ma/PC_Bang"
+DATA_ROOT = "BCTC_Done/Stock_universe"
 
 SYSTEM_PROMPT = """Bạn là Chuyên gia Kiểm toán & Phân tích Báo cáo Tài chính Cấp cao (CFA / CPA).
 Nhiệm vụ của bạn là đọc Báo cáo tài chính dưới đây và trích xuất số liệu cốt lõi vào định dạng JSON duy nhất.
