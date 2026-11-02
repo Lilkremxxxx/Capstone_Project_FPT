@@ -90,3 +90,12 @@ Script_auto_crawl/logs/
 !UI_UX/**/*.md
 UI_UX/BE/.env.production
 UI_UX/BE/data/artifacts/
+
+# Local data and copies, never in git
+backup/
+pc1_upload_20261026/
+Data_Folder/
+FinSTAR_data_v*/
+FinSTAR_train_data_v1.zip
+Training_model_team/
+UI_UX/FE/tsconfig.tsbuildinfo
