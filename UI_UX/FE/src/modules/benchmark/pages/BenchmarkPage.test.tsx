@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BenchmarkPage } from "./BenchmarkPage";
 
@@ -25,8 +25,50 @@ const API: Record<string, unknown> = {
   },
 };
 vi.mock("@/shared/api/http", () => ({ apiRequest: (path: string) => Promise.resolve(API[path]) }));
+const FIXTURE = { ...API };
+const page = () => render(<QueryClientProvider client={new QueryClient()}><BenchmarkPage /></QueryClientProvider>);
 
 describe("BenchmarkPage", () => {
+  afterEach(() => { cleanup(); Object.assign(API, FIXTURE); });
+
+  it("hides the star below the minimum and compares the two systems on shared sessions", async () => {
+    const cum = (system: string, n_sessions: number, acc: number) => ({ system, n_sessions, n: 47 * n_sessions, acc, mcc: 0.1, mcc_lo: 0.1, mcc_hi: 0.1, f1_macro: 0.3, auc_updown: 0.5, logloss: 1.1, updated_at: "" });
+    API["/benchmark/leaderboard"] = {
+      cumulative: [cum("gemini", 1, 0.383), cum("team", 2, 0.372)],
+      paired: [{ system: "team", baseline: "gemini", n_sessions: 1, d_acc: 0.043, d_acc_lo: 0.043, d_acc_hi: 0.043, d_logloss: -0.059, d_logloss_lo: -0.059, d_logloss_hi: -0.059, updated_at: "" }],
+    };
+    page();
+    expect(await screen.findByText(/Trên 1 phiên chung, FinSTAR hơn Agent 4,3 điểm %/)).toBeTruthy();
+    expect(screen.queryByText(/★$/)).toBeNull();
+  });
+
+  it("flags only the sessions sealed with the wrong class names", async () => {
+    page();
+    expect(await screen.findByText(/lỗi tên lớp/)).toBeTruthy();
+    cleanup();
+    API["/benchmark/sessions?limit=30"] = [{ session: "2026-10-30", sealed_at: "2026-11-02T00:37:14Z", n_systems: 4 }];
+    API["/benchmark/sessions/2026-10-30"] = { ...(API["/benchmark/sessions/2026-10-22"] as object), session: "2026-10-30" };
+    page();
+    expect(await screen.findByRole("button", { name: "FPT" })).toBeTruthy();
+    expect(screen.queryByText(/lỗi tên lớp/)).toBeNull();
+  });
+
+  it("counts the rows shown and clears the result filter when the session changes", async () => {
+    const r = (ticker: string, team_label: string) => ({ ...row, ticker, team_label, outcome: "UP" });
+    const session = API["/benchmark/sessions/2026-10-22"] as object;
+    API["/benchmark/sessions?limit=30"] = [{ session: "2026-10-23", sealed_at: "2026-10-26T00:30:00Z", n_systems: 4 }, { session: "2026-10-22", sealed_at: "2026-10-22T15:14:38Z", n_systems: 4 }];
+    API["/benchmark/sessions/2026-10-23"] = { ...session, session: "2026-10-23", rows: [r("ACB", "DOWN"), r("FPT", "UP")] };
+    API["/benchmark/sessions/2026-10-22"] = { ...session, rows: [r("ACB", "UP")] };
+    page();
+    expect(await screen.findByText("Đang hiện 2/2 mã")).toBeTruthy();
+    const filter = screen.getByLabelText(/^Kết quả/) as HTMLSelectElement;
+    fireEvent.change(filter, { target: { value: "team" } });
+    expect(await screen.findByText("Đang hiện 1/2 mã theo bộ lọc")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Phiên/), { target: { value: "2026-10-22" } });
+    expect(await screen.findByText("Đang hiện 1/1 mã")).toBeTruthy();
+    expect(filter.value).toBe("all");
+  });
+
   it("expands the explanations right under the clicked row", async () => {
     render(<QueryClientProvider client={new QueryClient()}><BenchmarkPage /></QueryClientProvider>);
     const open = await screen.findByRole("button", { name: "FPT" });

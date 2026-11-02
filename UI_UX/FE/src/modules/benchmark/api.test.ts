@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dmy, expectedResultDate, num, parseExplanation, significant, topProb } from "./api";
+import { dmy, expectedResultDate, interval, num, parseExplanation, significant, topProb } from "./api";
 
 describe("benchmark helpers", () => {
   it("formats vi numbers and dates", () => {
@@ -9,10 +9,13 @@ describe("benchmark helpers", () => {
     expect(num(null)).toBe("–");
   });
   it("flags significance only when the CI excludes 0", () => {
-    expect(significant(0.1, 0.4)).toBe(true);
-    expect(significant(-0.4, -0.1)).toBe(true);
-    expect(significant(-0.1, 0.2)).toBe(false);
-    expect(significant(null, null)).toBe(false);
+    expect(significant(0.1, 0.4, 40)).toBe(true);
+    expect(significant(-0.4, -0.1, 40)).toBe(true);
+    expect(significant(-0.1, 0.2, 40)).toBe(false);
+    expect(significant(null, null, 40)).toBe(false);
+    expect(significant(0.06, 0.06, 1)).toBe(false); // 1 phiên: KTC rộng 0, không nói được gì
+    expect(interval(0.06, 0.06)).toBe("");
+    expect(interval(0.1, 0.2)).toBe(" [0,10; 0,20]");
   });
   it("skips weekends for the expected result date", () => {
     expect(expectedResultDate("2026-10-22")).toBe("29/10/2026"); // Thu + 5 trading days

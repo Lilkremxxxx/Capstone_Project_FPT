@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import {
-  dmy, expectedResultDate, interval, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
+  dmy, expectedResultDate, interval, LABEL_FIX_SESSIONS, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
   useLeaderboard, useSession, useSessions, useStatus, useTicker,
   type Detail, type Label, type Row, type SessionDetail,
 } from "@/modules/benchmark/api";
@@ -71,6 +71,8 @@ function Grading() {
 function Leaderboard({ board, scored }: { board?: { cumulative: import("@/modules/benchmark/api").Cumulative[]; paired: import("@/modules/benchmark/api").Paired[] }; scored: number }) {
   const cum = board?.cumulative ?? [];
   const maxSessions = Math.max(0, ...cum.map((c) => c.n_sessions));
+  const nOf = (system: string) => cum.find((c) => c.system === system)?.n_sessions;
+  const vs = nOf("team") !== nOf("gemini") ? board?.paired.find((p) => p.system === "team" && p.baseline === "gemini") : undefined;
   return (
     <section className="surface space-y-3 p-4" aria-label="Bảng xếp hạng">
       <h2 className="text-sm font-semibold">Bảng xếp hạng (cộng dồn)</h2>
@@ -98,6 +100,9 @@ function Leaderboard({ board, scored }: { board?: { cumulative: import("@/module
               </tbody>
             </table>
           </div>
+          {vs?.d_acc != null ? (
+            <p className="text-sm text-muted-foreground">FinSTAR và Agent có số phiên khác nhau nên không so trực tiếp cột Chính xác. Trên {vs.n_sessions} phiên chung, FinSTAR {vs.d_acc >= 0 ? "hơn" : "kém"} Agent {num(Math.abs(vs.d_acc) * 100, 1)} điểm %.</p>
+          ) : null}
           {board?.paired.length ? (
             <div className="overflow-x-auto">
               <h3 className="mb-1 text-xs font-medium text-muted-foreground">So với mốc (Δ độ chính xác và Δ log-loss, KTC 95%; log-loss âm là tốt hơn)</h3>
@@ -106,13 +111,13 @@ function Leaderboard({ board, scored }: { board?: { cumulative: import("@/module
                   {board.paired.map((p) => (
                     <tr key={`${p.system}/${p.baseline}`} className="border-t border-foreground/5">
                       <td className="py-1.5">{systemName(p.system)} so với {systemName(p.baseline)}</td>
-                      <td className="py-1.5 text-right font-mono">Δ acc {num(p.d_acc)}{interval(p.d_acc_lo, p.d_acc_hi)}{significant(p.d_acc_lo, p.d_acc_hi) ? " ★" : ""}</td>
-                      <td className="py-1.5 text-right font-mono">Δ log-loss {num(p.d_logloss)}{interval(p.d_logloss_lo, p.d_logloss_hi)}{significant(p.d_logloss_lo, p.d_logloss_hi) ? " ★" : ""}</td>
+                      <td className="py-1.5 text-right font-mono">Δ acc {num(p.d_acc)}{interval(p.d_acc_lo, p.d_acc_hi)}{significant(p.d_acc_lo, p.d_acc_hi, p.n_sessions) ? " ★" : ""}</td>
+                      <td className="py-1.5 text-right font-mono">Δ log-loss {num(p.d_logloss)}{interval(p.d_logloss_lo, p.d_logloss_hi)}{significant(p.d_logloss_lo, p.d_logloss_hi, p.n_sessions) ? " ★" : ""}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="mt-1 text-xs text-muted-foreground">★ khác biệt có ý nghĩa (KTC không chứa 0).</p>
+              <p className="mt-1 text-xs text-muted-foreground">★ khác biệt có ý nghĩa (KTC không chứa 0), chỉ xét khi đủ {MIN_SESSIONS} phiên.</p>
             </div>
           ) : null}
         </>
@@ -129,7 +134,7 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
   const [query, setQuery] = useState("");
   const current = session ?? items[0]?.session ?? null;
   const detail = useSession(current);
-  useEffect(() => setTicker(null), [current]);
+  useEffect(() => { setTicker(null); setCorrect("all"); }, [current]);
 
   if (!loading && items.length === 0) return <p className="surface p-4 text-sm text-muted-foreground">Benchmark bắt đầu từ phiên 22/10/2026; dữ liệu đầu tiên sẽ xuất hiện sau đêm đó.</p>;
   const d = detail.data;
@@ -158,7 +163,11 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
         </label>
       </div>
       {d ? <Transparency d={d} /> : null}
+      {current && LABEL_FIX_SESSIONS.includes(current) ? (
+        <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">Phiên này có lỗi tên lớp ở FinSTAR (phát hiện 27/10): nhãn ĐI NGANG thực ra là GIẢM của model, xác suất ĐI NGANG và GIẢM bị đổi chỗ, lời giải thích của các mã đó viết theo kịch bản ĐI NGANG. File đã niêm phong giữ nguyên và điểm chính thức chấm theo nhãn này.</p>
+      ) : null}
       {detail.error ? <p role="alert" className="text-sm text-destructive">{errorText(detail.error)}</p> : null}
+      {d ? <p className="text-xs text-muted-foreground">Đang hiện {rows.length}/{d.rows.length} mã{rows.length < d.rows.length ? " theo bộ lọc" : ""}</p> : null}
       <div className="surface overflow-x-auto p-2">
         <table className="w-full text-sm">
           <thead className="text-xs text-muted-foreground"><tr><th className="p-2 text-left font-medium">Mã</th><th className="p-2 text-left font-medium">Agent</th><th className="p-2 text-left font-medium">FinSTAR</th><th className="p-2 text-left font-medium">Kết quả thật</th></tr></thead>

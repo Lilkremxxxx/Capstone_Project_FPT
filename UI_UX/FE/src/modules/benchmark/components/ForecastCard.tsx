@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { dmy, expectedResultDate, parseExplanation, pct, useStatus, useTicker, type Label } from "@/modules/benchmark/api";
 
-// Head 1 so mã với trung vị 48 mã HOSE, không phải giá tuyệt đối (live benchmark PROTOCOL §8, 28/10/2026).
+// Head 1 so mã với trung vị 47 mã của live benchmark (không có ITA), không phải giá tuyệt đối (live benchmark PROTOCOL §8, 28/10/2026).
 const REL: Record<Label, { name: string; bar: string; chip: string }> = {
   UP: { name: "MẠNH HƠN THỊ TRƯỜNG", bar: "bg-up", chip: "bg-up/15 text-up" },
   FLAT: { name: "NGANG THỊ TRƯỜNG", bar: "bg-flat", chip: "bg-flat/15 text-flat" },
@@ -30,7 +30,7 @@ export function ForecastCard({ symbol }: { symbol: string }) {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("rounded-full px-3 py-1 text-sm font-semibold", REL[d.team_label].chip)}>{REL[d.team_label].name}</span>
-            <span className="text-xs text-muted-foreground">so với trung vị 48 mã HOSE, không phải giá tuyệt đối · có kết quả khoảng {expectedResultDate(session)}</span>
+            <span className="text-xs text-muted-foreground">so với trung vị 47 mã, không phải giá tuyệt đối · có kết quả khoảng {expectedResultDate(session)}</span>
           </div>
           {(["UP", "FLAT", "DOWN"] as const).map((k) => {
             const v = { UP: d.team_p_up, FLAT: d.team_p_flat, DOWN: d.team_p_down }[k];

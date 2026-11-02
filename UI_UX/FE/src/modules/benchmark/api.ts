@@ -42,14 +42,16 @@ export const SYSTEM_NAME: Record<string, string> = {
 };
 export const LABEL_VI: Record<Label, string> = { UP: "TĂNG", DOWN: "GIẢM", FLAT: "ĐI NGANG" };
 export const MIN_SESSIONS = 40;
+// Sealed with the wrong class names (PROTOCOL §8, 27/10). Sealed files never change, so the page has to say it.
+export const LABEL_FIX_SESSIONS = ["2026-10-22", "2026-10-23", "2026-10-26"];
 
 export const systemName = (s: string) => SYSTEM_NAME[s] ?? s;
 export const dmy = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 export const num = (v: number | null, digits = 2) => (v == null ? "–" : v.toLocaleString("vi-VN", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 export const pct = (v: number | null) => (v == null ? "–" : `${num(v * 100, 1)}%`);
-export const interval = (lo: number | null, hi: number | null, digits = 2) => (lo == null || hi == null ? "" : ` [${num(lo, digits)}; ${num(hi, digits)}]`);
-/** "Khác biệt có ý nghĩa" only when the 95% CI excludes 0. */
-export const significant = (lo: number | null, hi: number | null) => lo != null && hi != null && (lo > 0 || hi < 0);
+export const interval = (lo: number | null, hi: number | null, digits = 2) => (lo == null || hi == null || lo === hi ? "" : ` [${num(lo, digits)}; ${num(hi, digits)}]`);
+/** "Khác biệt có ý nghĩa" only when the 95% CI excludes 0 and there are enough sessions: a 1-session CI has zero width. */
+export const significant = (lo: number | null, hi: number | null, nSessions: number) => nSessions >= MIN_SESSIONS && lo != null && hi != null && (lo > 0 || hi < 0);
 
 /** Label with the largest probability, e.g. "TĂNG 45%". */
 export function topProb(label: Label | null, up: number | null, down: number | null, flat: number | null): string {
