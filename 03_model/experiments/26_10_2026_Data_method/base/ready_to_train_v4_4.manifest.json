@@ -1,0 +1,138 @@
+{
+ "version": "finstar_train_table_v4_4",
+ "rows": 79676,
+ "cols": 127,
+ "sha256": "d1d3f1b74ca66dd8dea50e0b939a5b2372b6b3928a8a163b409aafa727341167",
+ "built_from": {
+  "table_v3": "d09dd785c6b2513dd4e589d037884e3f29696f50e07c17fa101fcce7f1683a94",
+  "labels_v4": "d216bccc6da018618aa229e41c5adf21abfb19b7b9a811561fb00afac563d495",
+  "table_v4": "c809100c7eef287b71039ee4c61e07a597a846a146f8d610936498f586f6b719",
+  "ground_truth_final_v9": "792d9450d865f28c7c304c42791fd148b726eb812f19f7b444a283aea318162c",
+  "table_v4_1": "b6528a1f00781f485a81dd1174101a41e4bb6fa8a5168ff2231c7a8cb473259c",
+  "ground_truth_final_v10": "043bb4bd452123d6ff39e47758d78d75b1ea27119c214f57a328db40ca6adf7e",
+  "table_v4_2": "97b2ed8cc262f7f617d67c06adff60ef3fba9621b413cd38815b2e97c8fca1a7",
+  "ground_truth_final_v11": "0c3ad288e7c1da91a1c2bc955ff775d0ab984dcf3769f6a68a68c4cc630568bb",
+  "table_v4_3": "c8aebb98cc6327ddf6bc1ba31e2f0d5cb7ead28a6e8761a54dfe92229fc622f3",
+  "ground_truth_final_v12": "20058779c44d5b73e432d4de2e15e2dfb5b445870f39f2c37b2d66c871f20261"
+ },
+ "labels": {
+  "k": 0.270749,
+  "horizon_sessions": 5,
+  "sigma_window": 60,
+  "clip_pct": 15.0,
+  "excess_scale_train": 4.336721,
+  "head1_mask_0": 995,
+  "label_changed_share_masked1": 0.0719,
+  "encoding": {
+   "-1": "FLAT",
+   "0": "DOWN",
+   "1": "UP"
+  },
+  "units": "điểm %"
+ },
+ "splits": {
+  "train": 59889,
+  "test": 13959,
+  "val": 5358,
+  "embargo_1": 235,
+  "embargo_2": 235
+ },
+ "head2_mask": {
+  "v3": 79331,
+  "v4": 73691,
+  "v4_1": 79322,
+  "rule": "audit_ok & not template & fact_sheet + explanation tokens <= 960 (17_build_final)",
+  "v4_2": 79302,
+  "v4_3": 79267,
+  "v4_4": 79187
+ },
+ "new_cols": [
+  "label_v3_old",
+  "excess_return_5d_clip",
+  "sigma_idio60",
+  "head1_mask",
+  "limit_lock_t",
+  "label_abs_5d",
+  "label_end_date"
+ ],
+ "rewritten": {
+  "n": 5656,
+  "by_split": {
+   "train": 4144,
+   "test": 944,
+   "val": 513,
+   "embargo_1": 36,
+   "embargo_2": 19
+  },
+  "source": {
+   "l2": 5550,
+   "l2_retry": 82,
+   "template": 24
+  },
+  "audit_ok": 0.997,
+  "head2_mask": 5631
+ },
+ "rewritten_v10": {
+  "why": "GT v10 risk priority: legal-penalty press (any direction) and HOSE court notices of the last 5 sessions always in the fact sheet; warning status / criminal / bond distress next (scripts/21_risk_facts.py, 08_selector.py rule 0)",
+  "n": 1499,
+  "by_split": {
+   "train": 942,
+   "test": 410,
+   "val": 126,
+   "embargo_2": 14,
+   "embargo_1": 7
+  },
+  "source": {
+   "l2": 1430,
+   "l2_retry": 44,
+   "template": 25
+  },
+  "audit_ok": 0.9833,
+  "head2_mask": 1458
+ },
+ "rewritten_v11": {
+  "why": "GT v11: rewrite explanations failing the 22/10 quality checks (C9 = N1-N8: causal overclaim, deterministic scenario, certainty words, unhedged 'sẽ', 'kỷ lục' not in the facts, room read as attraction; C10 = market mechanism / event no fact states) + input fixes (foreign room without direction, legal news always '-'); scripts 23/24, l2_style.py",
+  "n": 17316,
+  "by_split": {
+   "train": 13270,
+   "test": 2818,
+   "val": 1113,
+   "embargo_2": 59,
+   "embargo_1": 56
+  },
+  "by_reason": {
+   "style": 12304,
+   "room": 3551,
+   "input": 1136,
+   "template": 325
+  },
+  "source": {
+   "l2": 16278,
+   "l2_retry": 677,
+   "template": 361
+  },
+  "audit_ok": 0.9854,
+  "head2_mask": 16952,
+  "input_only": 1391,
+  "layer1_only": 4532
+ },
+ "rewritten_v12": {
+  "why": "GT v12: boilerplate MD&A quotes (no business content: 'no explanation provided', risk definitions, approval formulas, related-party notes) and breadth facts contradicting the count removed from layer 1; samples whose fact sheet changed rewritten (27_gt_v12_work.py, common.BOILERPLATE_MDA)",
+  "n": 3441,
+  "by_split": {
+   "train": 2732,
+   "val": 343,
+   "test": 339,
+   "embargo_1": 15,
+   "embargo_2": 12
+  },
+  "source": {
+   "l2": 3342,
+   "template": 99
+  },
+  "audit_ok": 0.9942,
+  "head2_mask": 3342,
+  "input_only": 0,
+  "layer1_only": 20072
+ }
+}
