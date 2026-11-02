@@ -1,0 +1,132 @@
+{
+  "ticker": "BID",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "checkpoint": 2,
+  "evaluation_periods": [
+    "Q2_2021",
+    "Q3_2021",
+    "Q4_2021",
+    "Q1_2022",
+    "Q2_2022"
+  ],
+  "decision": "NEEDS_IMPROVEMENT",
+  "total_filings": 5,
+  "total_pdf_pages": 157,
+  "total_extracted_pages": 157,
+  "page_coverage": 1.0,
+  "rules_passed": 0,
+  "rules_total": 0,
+  "rule_pass_rate": 0,
+  "filings": [
+    {
+      "period": "Q2_2021",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q2_2021.pdf",
+      "pdf_pages": 31,
+      "extracted_pages": 31,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q3_2021",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q3_2021.pdf",
+      "pdf_pages": 31,
+      "extracted_pages": 31,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q4_2021",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q4_2021.pdf",
+      "pdf_pages": 31,
+      "extracted_pages": 31,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q1_2022",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q1_2022.pdf",
+      "pdf_pages": 32,
+      "extracted_pages": 32,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    },
+    {
+      "period": "Q2_2022",
+      "pdf_path": "D:\\Learning\\FPT\\Semester 9\\AI Capstone\\BCTC_Crawler\\BCTC_Theo_Ma\\PC_Bang\\BID\\BID_raw\\BID_Q2_2022.pdf",
+      "pdf_pages": 32,
+      "extracted_pages": 32,
+      "page_coverage": 1.0,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rule_details": [],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: No accounting rules evaluated (0/0 rules found - possible table parsing failure)"
+      ]
+    }
+  ]
+}

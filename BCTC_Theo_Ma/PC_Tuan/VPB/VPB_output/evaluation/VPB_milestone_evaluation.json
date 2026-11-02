@@ -1,0 +1,1442 @@
+{
+  "ticker": "VPB",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2)",
+  "decision": "FAIL (Milestone Issues Detected)",
+  "verdict": "🔴 FAIL (Milestone Issues Detected)",
+  "total_filings": 23,
+  "total_pdf_pages": 1985,
+  "total_extracted_pages": 1985,
+  "page_coverage": 1.0,
+  "rules_passed": 157,
+  "rules_total": 157,
+  "rule_pass_rate": 1.0,
+  "filings": [
+    {
+      "period": "Q1_2020",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2020.pdf",
+      "pdf_pages": 73,
+      "extracted_pages": 73,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "348,685,150 (Mã 300) + 44,523,737 (Mã 400) = 393,208,887\n  Thực tế Mã 440 = 393,208,887"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 393,208,887 == Tổng nguồn vốn (440): 393,208,887"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "13,247,863 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 13,247,863\n  Thực tế Mã 10 = 13,247,863"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "13,247,863 (Doanh thu thuần 10) - 5,226,685 (Giá vốn 11) = 8,021,178\n  Thực tế Mã 20 = 8,021,178"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,911,392 (LNTT 50) - 597,397 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,313,995\n  Thực tế Mã 60 = 2,313,995"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,313,995 (Cổ đông mẹ 61) + 0 (NCI 62) = 2,313,995\n  Thực tế LNST Mã 60 = 2,313,995"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "1,283,670 (HĐKD 20) + 4,408 (HĐĐT 30) + 0 (HĐTC 40) = 1,288,078\n  Thực tế Mã 50 = 1,288,078"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2020",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2020.pdf",
+      "pdf_pages": 85,
+      "extracted_pages": 85,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "351,998,451 (Mã 300) + 47,474,759 (Mã 400) = 399,473,210\n  Thực tế Mã 440 = 399,473,210"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 399,473,210 == Tổng nguồn vốn (440): 399,473,210"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "26,129,682 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 26,129,682\n  Thực tế Mã 10 = 26,129,682"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "26,129,682 (Doanh thu thuần 10) - 10,407,702 (Giá vốn 11) = 15,721,980\n  Thực tế Mã 20 = 15,721,980"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "6,584,873 (LNTT 50) - 1,319,856 (Thuế 51) - 0 (Thuế hoãn lại 52) = 5,265,017\n  Thực tế Mã 60 = 5,265,017"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "5,265,017 (Cổ đông mẹ 61) + 0 (NCI 62) = 5,265,017\n  Thực tế LNST Mã 60 = 5,265,017"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "4,467,455 (HĐKD 20) + -27,850 (HĐĐT 30) + 0 (HĐTC 40) = 4,439,605\n  Thực tế Mã 50 = 4,439,605"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2020",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q3_2020.pdf",
+      "pdf_pages": 74,
+      "extracted_pages": 74,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "364,165,757 (Mã 300) + 49,726,273 (Mã 400) = 413,892,030\n  Thực tế Mã 440 = 413,892,030"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 413,892,030 == Tổng nguồn vốn (440): 413,892,030"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "12,883,536 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 12,883,536\n  Thực tế Mã 10 = 12,883,536"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "12,883,536 (Doanh thu thuần 10) - 4,999,691 (Giá vốn 11) = 7,883,845\n  Thực tế Mã 20 = 7,883,845"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,812,644 (LNTT 50) - 0 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,812,644\n  Thực tế Mã 60 = 2,812,644"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,812,644 (Cổ đông mẹ 61) + 0 (NCI 62) = 2,812,644\n  Thực tế LNST Mã 60 = 2,812,644"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "6,734,343 (HĐKD 20) + 3,869 (HĐĐT 30) + -1,000,000 (HĐTC 40) = 5,738,212\n  Thực tế Mã 50 = 5,738,212"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2020",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q4_2020.pdf",
+      "pdf_pages": 75,
+      "extracted_pages": 75,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "366,233,025 (Mã 300) + 52,793,502 (Mã 400) = 419,026,527\n  Thực tế Mã 440 = 419,026,527"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 419,026,527 == Tổng nguồn vốn (440): 419,026,527"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "13,348,549 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 13,348,549\n  Thực tế Mã 10 = 13,348,549"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "13,348,549 (Doanh thu thuần 10) - 4,608,551 (Giá vốn 11) = 8,739,998\n  Thực tế Mã 20 = 8,739,998"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "3,621,938 (LNTT 50) - 724,709 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,897,229\n  Thực tế Mã 60 = 2,897,229"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,897,229 (Cổ đông mẹ 61) + 0 (NCI 62) = 2,897,229\n  Thực tế LNST Mã 60 = 2,897,229"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "1,319,554 (HĐKD 20) + 5,192 (HĐĐT 30) + 170,000 (HĐTC 40) = 1,494,746\n  Thực tế Mã 50 = 1,494,746"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2021",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2021.pdf",
+      "pdf_pages": 73,
+      "extracted_pages": 73,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "380,245,874 (Mã 300) + 55,995,312 (Mã 400) = 436,241,186\n  Thực tế Mã 440 = 436,241,186"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 436,241,186 == Tổng nguồn vốn (440): 436,241,186"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "13,338,246 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 13,338,246\n  Thực tế Mã 10 = 13,338,246"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "13,338,246 (Doanh thu thuần 10) - 4,218,355 (Giá vốn 11) = 9,119,891\n  Thực tế Mã 20 = 9,119,891"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,006,176 (LNTT 50) - 804,366 (Thuế 51) - 0 (Thuế hoãn lại 52) = 3,201,810\n  Thực tế Mã 60 = 3,201,810"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "3,201,810 (Cổ đông mẹ 61) + 0 (NCI 62) = 3,201,810\n  Thực tế LNST Mã 60 = 3,201,810"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-2,756,982 (HĐKD 20) + -25,111 (HĐĐT 30) + 0 (HĐTC 40) = -2,782,093\n  Thực tế Mã 50 = -2,782,093"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2021",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2021.pdf",
+      "pdf_pages": 71,
+      "extracted_pages": 71,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "391,755,363 (Mã 300) + 60,011,675 (Mã 400) = 451,767,038\n  Thực tế Mã 440 = 451,767,038"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 451,767,038 == Tổng nguồn vốn (440): 451,767,038"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "13,486,135 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 13,486,135\n  Thực tế Mã 10 = 13,486,135"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "13,486,135 (Doanh thu thuần 10) - 4,254,299 (Giá vốn 11) = 9,231,836\n  Thực tế Mã 20 = 9,231,836"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "5,031,158 (LNTT 50) - 1,014,795 (Thuế 51) - 0 (Thuế hoãn lại 52) = 4,016,363\n  Thực tế Mã 60 = 4,016,363"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "4,016,363 (Cổ đông mẹ 61) + 0 (NCI 62) = 4,016,363\n  Thực tế LNST Mã 60 = 4,016,363"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "9,738,697 (HĐKD 20) + -32,025 (HĐĐT 30) + 0 (HĐTC 40) = 9,706,672\n  Thực tế Mã 50 = 9,706,672"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2021",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q3_2021.pdf",
+      "pdf_pages": 72,
+      "extracted_pages": 72,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "417,109,431 (Mã 300) + 62,322,495 (Mã 400) = 479,431,926\n  Thực tế Mã 440 = 479,431,926"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 479,431,926 == Tổng nguồn vốn (440): 479,431,926"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "11,504,643 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 11,504,643\n  Thực tế Mã 10 = 11,504,643"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "11,504,643 (Doanh thu thuần 10) - 4,030,411 (Giá vốn 11) = 7,474,232\n  Thực tế Mã 20 = 7,474,232"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,698,371 (LNTT 50) - 537,551 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,160,820\n  Thực tế Mã 60 = 2,160,820"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,160,820 (Cổ đông mẹ 61) + 0 (NCI 62) = 2,160,820\n  Thực tế LNST Mã 60 = 2,160,820"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "23,909,592 (HĐKD 20) + -30,928 (HĐĐT 30) + 150,000 (HĐTC 40) = 24,028,664\n  Thực tế Mã 50 = 24,028,664"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2021",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q4_2021.pdf",
+      "pdf_pages": 77,
+      "extracted_pages": 77,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "461,174,630 (Mã 300) + 86,451,499 (Mã 400) = 547,626,129\n  Thực tế Mã 440 = 547,626,129"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 547,626,129 == Tổng nguồn vốn (440): 547,626,129"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "12,498,074 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 12,498,074\n  Thực tế Mã 10 = 12,498,074"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "12,498,074 (Doanh thu thuần 10) - 3,975,204 (Giá vốn 11) = 8,522,870\n  Thực tế Mã 20 = 8,522,870"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,844,755 (LNTT 50) - 573,226 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,271,529\n  Thực tế Mã 60 = 2,271,529"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,114,167 (Cổ đông mẹ 61) + 157,362 (NCI 62) = 2,271,529\n  Thực tế LNST Mã 60 = 2,271,529"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "5,115,790 (HĐKD 20) + 25,882,907 (HĐĐT 30) + -111,960 (HĐTC 40) = 30,886,737\n  Thực tế Mã 50 = 30,886,737"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2022",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2022.pdf",
+      "pdf_pages": 81,
+      "extracted_pages": 81,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "468,721,666 (Mã 300) + 95,202,019 (Mã 400) = 563,923,685\n  Thực tế Mã 440 = 563,923,685"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 563,923,685 == Tổng nguồn vốn (440): 563,923,685"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "14,239,240 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 14,239,240\n  Thực tế Mã 10 = 14,239,240"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "14,239,240 (Doanh thu thuần 10) - 4,351,526 (Giá vốn 11) = 9,887,714\n  Thực tế Mã 20 = 9,887,714"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "11,146,176 (LNTT 50) - 2,229,353 (Thuế 51) - 0 (Thuế hoãn lại 52) = 8,916,823\n  Thực tế Mã 60 = 8,916,823"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "8,671,526 (Cổ đông mẹ 61) + 245,297 (NCI 62) = 8,916,823\n  Thực tế LNST Mã 60 = 8,916,823"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-7,154,037 (HĐKD 20) + -119,733 (HĐĐT 30) + -75,491 (HĐTC 40) = -7,349,261\n  Thực tế Mã 50 = -7,349,261"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2022",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2022.pdf",
+      "pdf_pages": 87,
+      "extracted_pages": 87,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "509,751,315 (Mã 300) + 98,523,824 (Mã 400) = 608,275,139\n  Thực tế Mã 440 = 608,275,139"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 608,275,139 == Tổng nguồn vốn (440): 608,275,139"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "29,685,930 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 29,685,930\n  Thực tế Mã 10 = 29,685,930"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "29,685,930 (Doanh thu thuần 10) - 9,332,563 (Giá vốn 11) = 20,353,367\n  Thực tế Mã 20 = 20,353,367"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "15,322,906 (LNTT 50) - 3,082,008 (Thuế 51) - 0 (Thuế hoãn lại 52) = 12,240,898\n  Thực tế Mã 60 = 12,240,898"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "12,179,732 (Cổ đông mẹ 61) + 61,166 (NCI 62) = 12,240,898\n  Thực tế LNST Mã 60 = 12,240,898"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-1,338,863 (HĐKD 20) + -147,840 (HĐĐT 30) + 0 (HĐTC 40) = -1,486,703\n  Thực tế Mã 50 = -1,486,703"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2022",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q3_2022.pdf",
+      "pdf_pages": 84,
+      "extracted_pages": 84,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "493,535,620 (Mã 300) + 102,366,254 (Mã 400) = 595,901,874\n  Thực tế Mã 440 = 595,901,874"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 595,901,874 == Tổng nguồn vốn (440): 595,901,874"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "15,858,353 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 15,858,353\n  Thực tế Mã 10 = 15,858,353"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "15,858,353 (Doanh thu thuần 10) - 5,473,452 (Giá vốn 11) = 10,384,901\n  Thực tế Mã 20 = 10,384,901"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,514,000 (LNTT 50) - 971,570 (Thuế 51) - 0 (Thuế hoãn lại 52) = 3,542,430\n  Thực tế Mã 60 = 3,542,430"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "3,354,977 (Cổ đông mẹ 61) + 187,453 (NCI 62) = 3,542,430\n  Thực tế LNST Mã 60 = 3,542,430"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-15,008,631 (HĐKD 20) + -172,078 (HĐĐT 30) + 300,000 (HĐTC 40) = -14,880,709\n  Thực tế Mã 50 = -14,880,709"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2022",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q4_2022.pdf",
+      "pdf_pages": 92,
+      "extracted_pages": 92,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "527,556,773 (Mã 300) + 103,516,889 (Mã 400) = 631,073,662\n  Thực tế Mã 440 = 631,073,662"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 631,073,662 == Tổng nguồn vốn (440): 631,073,662"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "16,655,830 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 16,655,830\n  Thực tế Mã 10 = 16,655,830"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "16,655,830 (Doanh thu thuần 10) - 6,373,177 (Giá vốn 11) = 10,282,653\n  Thực tế Mã 20 = 10,282,653"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,265,619 (LNTT 50) - 2,719 (Thuế 51) + 609,627 (Thuế hoãn lại 52) = 2,872,527\n  Thực tế Mã 60 = 2,872,527"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "1,747,356 (Cổ đông mẹ 61) + 1,125,171 (NCI 62) = 2,872,527\n  Thực tế LNST Mã 60 = 2,872,527"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "692,537 (HĐKD 20) + -725,294 (HĐĐT 30) + 300,000 (HĐTC 40) = 267,243\n  Thực tế Mã 50 = 267,243"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2023",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2023.pdf",
+      "pdf_pages": 90,
+      "extracted_pages": 90,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "572,526,094 (Mã 300) + 105,097,639 (Mã 400) = 677,623,733\n  Thực tế Mã 440 = 677,623,733"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 677,623,733 == Tổng nguồn vốn (440): 677,623,733"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "18,028,502 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 18,028,502\n  Thực tế Mã 10 = 18,028,502"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "18,028,502 (Doanh thu thuần 10) - 8,494,563 (Giá vốn 11) = 9,533,939\n  Thực tế Mã 20 = 9,533,939"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,549,655 (LNTT 50) - 889,286 (Thuế 51) - 0 (Thuế hoãn lại 52) = 1,660,369\n  Thực tế Mã 60 = 1,660,369"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "774,134 (Cổ đông mẹ 61) + 886,235 (NCI 62) = 1,660,369\n  Thực tế LNST Mã 60 = 1,660,369"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "21,134,682 (HĐKD 20) + -4,388 (HĐĐT 30) + 0 (HĐTC 40) = 21,130,294\n  Thực tế Mã 50 = 21,130,294"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2023",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2023.pdf",
+      "pdf_pages": 92,
+      "extracted_pages": 92,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "632,198,116 (Mã 300) + 107,563,870 (Mã 400) = 739,761,986\n  Thực tế Mã 440 = 739,761,986"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 739,761,986 == Tổng nguồn vốn (440): 739,761,986"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "18,774,908 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 18,774,908\n  Thực tế Mã 10 = 18,774,908"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "18,774,908 (Doanh thu thuần 10) - 10,012,755 (Giá vốn 11) = 8,762,153\n  Thực tế Mã 20 = 8,762,153"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "2,612,539 (LNTT 50) - 846,530 (Thuế 51) + 675,572 (Thuế hoãn lại 52) = 2,441,581\n  Thực tế Mã 60 = 2,441,581"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "-620,212 (Cổ đông mẹ 61) + 3,061,793 (NCI 62) = 2,441,581\n  Thực tế LNST Mã 60 = 2,441,581"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "53,778,964 (HĐKD 20) + -737,744 (HĐĐT 30) + 823,682 (HĐTC 40) = 53,864,902\n  Thực tế Mã 50 = 53,864,902"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2023",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q3_2023.pdf",
+      "pdf_pages": 92,
+      "extracted_pages": 92,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "670,221,182 (Mã 300) + 109,991,548 (Mã 400) = 780,212,730\n  Thực tế Mã 440 = 780,212,730"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 780,212,730 == Tổng nguồn vốn (440): 780,212,730"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "19,323,045 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 19,323,045\n  Thực tế Mã 10 = 19,323,045"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "19,323,045 (Doanh thu thuần 10) - 10,486,297 (Giá vốn 11) = 8,836,748\n  Thực tế Mã 20 = 8,836,748"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "3,117,132 (LNTT 50) - 689,454 (Thuế 51) - 0 (Thuế hoãn lại 52) = 2,427,678\n  Thực tế Mã 60 = 2,427,678"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,424,746 (Cổ đông mẹ 61) + 2,932 (NCI 62) = 2,427,678\n  Thực tế LNST Mã 60 = 2,427,678"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "41,924,121 (HĐKD 20) + -51,308 (HĐĐT 30) + 300,000 (HĐTC 40) = 42,172,813\n  Thực tế Mã 50 = 42,172,813"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2023",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q4_2023.pdf",
+      "pdf_pages": 97,
+      "extracted_pages": 97,
+      "page_coverage": 1.0,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "677,752,965 (Mã 300) + 139,946,573 (Mã 400) = 817,699,538\n  Thực tế Mã 440 = 817,699,538"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 817,699,538 == Tổng nguồn vốn (440): 817,699,538"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "11,460,383 (HĐKD 20) + -103,903 (HĐĐT 30) + 28,265,818 (HĐTC 40) = 39,622,298\n  Thực tế Mã 50 = 39,622,298"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "FLAGGED",
+      "issues": [
+        "CRITICAL: Revenue and Net Profit are both 0 VND (zeroed-out KPI)"
+      ]
+    },
+    {
+      "period": "Q1_2024",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2024.pdf",
+      "pdf_pages": 96,
+      "extracted_pages": 96,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "679,429,571 (Mã 300) + 142,937,410 (Mã 400) = 822,366,981\n  Thực tế Mã 440 = 822,366,981"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 822,366,981 == Tổng nguồn vốn (440): 822,366,981"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "19,345,927 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 19,345,927\n  Thực tế Mã 10 = 19,345,927"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "19,345,927 (Doanh thu thuần 10) - 8,022,529 (Giá vốn 11) = 11,323,398\n  Thực tế Mã 20 = 11,323,398"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,181,852 (LNTT 50) - 1,039,969 (Thuế 51) - 0 (Thuế hoãn lại 52) = 3,141,883\n  Thực tế Mã 60 = 3,141,883"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "2,717,069 (Cổ đông mẹ 61) + 424,814 (NCI 62) = 3,141,883\n  Thực tế LNST Mã 60 = 3,141,883"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "-5,358,644 (HĐKD 20) + -4,388 (HĐĐT 30) + 4,319 (HĐTC 40) = -5,358,713\n  Thực tế Mã 50 = -5,358,713"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2024",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2024.pdf",
+      "pdf_pages": 94,
+      "extracted_pages": 94,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "726,324,843 (Mã 300) + 138,067,138 (Mã 400) = 864,391,981\n  Thực tế Mã 440 = 864,391,981"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 864,391,981 == Tổng nguồn vốn (440): 864,391,981"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "19,757,425 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 19,757,425\n  Thực tế Mã 10 = 19,757,425"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "19,757,425 (Doanh thu thuần 10) - 7,349,185 (Giá vốn 11) = 12,408,240\n  Thực tế Mã 20 = 12,408,240"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "4,483,443 (LNTT 50) - 850,758 (Thuế 51) - 0 (Thuế hoãn lại 52) = 3,632,685\n  Thực tế Mã 60 = 3,632,685"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "3,558,386 (Cổ đông mẹ 61) + 74,299 (NCI 62) = 3,632,685\n  Thực tế LNST Mã 60 = 3,632,685"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "16,535,602 (HĐKD 20) + -565 (HĐĐT 30) + -7,935,139 (HĐTC 40) = 8,599,898\n  Thực tế Mã 50 = 8,599,898"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q3_2024",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q3_2024.pdf",
+      "pdf_pages": 93,
+      "extracted_pages": 93,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "716,644,720 (Mã 300) + 142,239,874 (Mã 400) = 858,884,594\n  Thực tế Mã 440 = 858,884,594"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 858,884,594 == Tổng nguồn vốn (440): 858,884,594"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "19,607,046 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 19,607,046\n  Thực tế Mã 10 = 19,607,046"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "19,607,046 (Doanh thu thuần 10) - 7,451,274 (Giá vốn 11) = 12,155,772\n  Thực tế Mã 20 = 12,155,772"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "5,186,926 (LNTT 50) - 1,022,666 (Thuế 51) - 0 (Thuế hoãn lại 52) = 4,164,260\n  Thực tế Mã 60 = 4,164,260"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "4,027,832 (Cổ đông mẹ 61) + 136,428 (NCI 62) = 4,164,260\n  Thực tế LNST Mã 60 = 4,164,260"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "33,481,922 (HĐKD 20) + 1,658 (HĐĐT 30) + -7,935,139 (HĐTC 40) = 25,548,441\n  Thực tế Mã 50 = 25,548,441"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q4_2024",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q4_2024.pdf",
+      "pdf_pages": 93,
+      "extracted_pages": 93,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "776,572,375 (Mã 300) + 147,275,262 (Mã 400) = 923,847,637\n  Thực tế Mã 440 = 923,847,637"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 923,847,637 == Tổng nguồn vốn (440): 923,847,637"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "21,401,247 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 21,401,247\n  Thực tế Mã 10 = 21,401,247"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "21,401,247 (Doanh thu thuần 10) - 8,208,250 (Giá vốn 11) = 13,192,997\n  Thực tế Mã 20 = 13,192,997"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "6,151,434 (LNTT 50) - 1,111,912 (Thuế 51) - 0 (Thuế hoãn lại 52) = 5,039,522\n  Thực tế Mã 60 = 5,039,522"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "4,617,420 (Cổ đông mẹ 61) + 422,102 (NCI 62) = 5,039,522\n  Thực tế LNST Mã 60 = 5,039,522"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "57,316,185 (HĐKD 20) + -45,039 (HĐĐT 30) + -7,935,832 (HĐTC 40) = 49,335,314\n  Thực tế Mã 50 = 49,335,314"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q1_2025",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q1_2025.pdf",
+      "pdf_pages": 94,
+      "extracted_pages": 94,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "842,823,289 (Mã 300) + 151,213,362 (Mã 400) = 994,036,651\n  Thực tế Mã 440 = 994,036,651"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 994,036,651 == Tổng nguồn vốn (440): 994,036,651"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "22,184,295 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 22,184,295\n  Thực tế Mã 10 = 22,184,295"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "22,184,295 (Doanh thu thuần 10) - 8,828,531 (Giá vốn 11) = 13,355,764\n  Thực tế Mã 20 = 13,355,764"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "5,014,882 (LNTT 50) - 1,079,928 (Thuế 51) - 0 (Thuế hoãn lại 52) = 3,934,954\n  Thực tế Mã 60 = 3,934,954"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "3,894,909 (Cổ đông mẹ 61) + 40,045 (NCI 62) = 3,934,954\n  Thực tế LNST Mã 60 = 3,934,954"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "8,550,806 (HĐKD 20) + -55,847 (HĐĐT 30) + 0 (HĐTC 40) = 8,494,959\n  Thực tế Mã 50 = 8,494,959"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2025",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2025.pdf",
+      "pdf_pages": 92,
+      "extracted_pages": 92,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "952,535,825 (Mã 300) + 152,182,685 (Mã 400) = 1,104,718,510\n  Thực tế Mã 440 = 1,104,718,510"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 1,104,718,510 == Tổng nguồn vốn (440): 1,104,718,510"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "23,429,748 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 23,429,748\n  Thực tế Mã 10 = 23,429,748"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "23,429,748 (Doanh thu thuần 10) - 9,977,956 (Giá vốn 11) = 13,451,792\n  Thực tế Mã 20 = 13,451,792"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "6,214,525 (LNTT 50) - 1,277,029 (Thuế 51) - 0 (Thuế hoãn lại 52) = 4,937,496\n  Thực tế Mã 60 = 4,937,496"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "4,862,400 (Cổ đông mẹ 61) + 75,096 (NCI 62) = 4,937,496\n  Thực tế LNST Mã 60 = 4,937,496"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "23,353,876 (HĐKD 20) + -29,653 (HĐĐT 30) + -3,968,172 (HĐTC 40) = 19,356,051\n  Thực tế Mã 50 = 19,356,051"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "period": "Q2_2026",
+      "pdf_path": "C:\\Users\\MSI\\Desktop\\Capstone_Project_FPT\\BCTC_Theo_Ma\\PC_Tuan\\VPB\\VPB_raw\\VPB_Q2_2026.pdf",
+      "pdf_pages": 108,
+      "extracted_pages": 108,
+      "page_coverage": 1.0,
+      "rules_passed": 7,
+      "rules_total": 7,
+      "rule_details": [
+        {
+          "rule": "BS_002",
+          "passed": true,
+          "desc": "Nguồn vốn",
+          "body": "1,311,311,032 (Mã 300) + 191,215,344 (Mã 400) = 1,502,526,376\n  Thực tế Mã 440 = 1,502,526,376"
+        },
+        {
+          "rule": "BS_003",
+          "passed": true,
+          "desc": "Cân đối tổng thể",
+          "body": "Tổng tài sản (270): 1,502,526,376 == Tổng nguồn vốn (440): 1,502,526,376"
+        },
+        {
+          "rule": "IS_001",
+          "passed": true,
+          "desc": "Doanh thu thuần",
+          "body": "67,916,565 (Doanh thu gộp 01) - 0 (Giảm trừ 02) = 67,916,565\n  Thực tế Mã 10 = 67,916,565"
+        },
+        {
+          "rule": "IS_002",
+          "passed": true,
+          "desc": "Lợi nhuận gộp",
+          "body": "67,916,565 (Doanh thu thuần 10) - 32,982,439 (Giá vốn 11) = 34,934,126\n  Thực tế Mã 20 = 34,934,126"
+        },
+        {
+          "rule": "IS_003",
+          "passed": true,
+          "desc": "LNST",
+          "body": "18,879,965 (LNTT 50) - 3,774,588 (Thuế 51) - 0 (Thuế hoãn lại 52) = 15,105,377\n  Thực tế Mã 60 = 15,105,377"
+        },
+        {
+          "rule": "IS_004",
+          "passed": true,
+          "desc": "Cơ cấu LNST Cổ đông",
+          "body": "14,583,291 (Cổ đông mẹ 61) + 522,086 (NCI 62) = 15,105,377\n  Thực tế LNST Mã 60 = 15,105,377"
+        },
+        {
+          "rule": "CF_001",
+          "passed": true,
+          "desc": "LCTT thuần",
+          "body": "12,148,763 (HĐKD 20) + -1,233,631 (HĐĐT 30) + 0 (HĐTC 40) = 10,915,132\n  Thực tế Mã 50 = 10,915,132"
+        }
+      ],
+      "kpis_found": {
+        "net_revenue": true,
+        "gross_profit": true,
+        "pat": true,
+        "total_assets": true,
+        "net_debt": true,
+        "cfo": true
+      },
+      "status": "PASS",
+      "issues": []
+    }
+  ]
+}

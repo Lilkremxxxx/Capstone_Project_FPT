@@ -1,0 +1,38 @@
+Lỗi dữ liệu BCTC: lẫn đơn vị trong Data_BCTC/bctc_multimodal_dataset.parquet
+
+Mô tả: các cột *_ty_vnd lẽ ra đều tính theo tỷ VND, nhưng nhiều dòng đang ghi theo nghìn tỷ, triệu tỷ hoặc triệu VND. Lỗi xảy ra không nhất quán: khác nhau giữa các mã, và trong cùng một mã thì khác nhau giữa các quý.
+
+Cách phát hiện: so từng dòng với vốn hóa trong Data_OHLC/ohlcv_daily.csv ở ngày kết thúc kỳ. Một dòng chỉ bị đánh dấu khi lệch khỏi khoảng hợp lý cỡ khoảng 1.000 lần, ngưỡng đã chọn bảo thủ.
+
+Quy mô: 281/1.226 dòng (23%), thuộc 31/48 mã.
+
+┌─────────────────────┬─────────────┬──────────────────────────────────────────────────────┐
+│         Cột         │ Số dòng lỗi │                   Mã bị nặng nhất                    │
+├─────────────────────┼─────────────┼──────────────────────────────────────────────────────┤
+│ total_assets_ty_vnd │ 258         │ CTG, VCB, MBB, TCB, STB (196 dòng là ngân hàng), HAG │
+├─────────────────────┼─────────────┼──────────────────────────────────────────────────────┤
+│ equity_ty_vnd       │ 67          │ HAG, KDH, PVD                                        │
+├─────────────────────┼─────────────┼──────────────────────────────────────────────────────┤
+│ revenue_ty_vnd      │ 29          │ KDH, HAG                                             │
+├─────────────────────┼─────────────┼──────────────────────────────────────────────────────┤
+│ npat_ty_vnd         │ 27          │ KDH, HAG                                             │
+└─────────────────────┴─────────────┴──────────────────────────────────────────────────────┘
+
+Ví dụ:
+- VCB Q1/2020: total_assets_ty_vnd = 1,1, thực tế khoảng 1.100.000 tỷ, tức số đang ghi theo triệu tỷ. Vốn hóa lúc đó khoảng 230.000 tỷ.
+- KDH Q1/2020: doanh thu 0,70 (nghìn tỷ), lợi nhuận sau thuế 154.751 (triệu VND), tổng tài sản 13,6 (nghìn tỷ). Ba đơn vị khác nhau trong cùng một dòng.
+- VNM Q2/2020: tổng tài sản 4,5, trong khi Q1/2020 là 43.542. Đơn vị đổi giữa hai quý liên tiếp.
+- HAG: lợi nhuận sau thuế các quý 2022–2024 ghi 370.000, 288.000, 320.000.
+- 12 dòng có doanh thu bằng đúng lợi nhuận sau thuế (NVL Q2/2020, PDR Q2/2020, PVD Q4/2020...), nhiều khả năng do bóc nhầm cột.
+
+Tác động:
+- Token BCTC đưa vào mô hình bị sai lệch đến 6 bậc độ lớn ở khoảng 1/4 số dòng.
+- Các chỉ số dẫn xuất (roa_q_pct, roe_q_pct, debt_to_equity, log_total_assets...) sai theo.
+- Tổng tài sản = Nợ + Vốn chủ (Gate 3 trong README) có thể vẫn đạt khi tất cả các vế cùng sai một đơn vị, nên kiểm tra này không bắt được lỗi.
+
+Đề xuất sửa: chuẩn hóa đơn vị từng dòng bằng cách đối chiếu với vốn hóa hoặc với quý liền kề. Thêm vào Gate 3 một kiểm tra tỷ lệ so với vốn hóa OHLCV.
+
+
+---
+
+Ghi chú thêm: README của BCTC ghi giai đoạn 2018–2024, nhưng dữ liệu thực tế là 2020–2026. Nên sửa lại cho khớp.

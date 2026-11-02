@@ -1,0 +1,51 @@
+# Tone lexicon for BCTC MD&A (giải trình biến động). Hand-written, matched case-insensitively on NFC text.
+# Longer phrases are matched first and their span is consumed, so "suy giảm" does not also count "giảm".
+positive:
+  - tăng trưởng
+  - vượt kế hoạch
+  - hoàn thành kế hoạch
+  - cải thiện
+  - khả quan
+  - tích cực
+  - phục hồi
+  - mở rộng
+  - kỷ lục
+  - thuận lợi
+  - hiệu quả
+  - tăng
+negative:
+  - suy giảm
+  - sụt giảm
+  - thua lỗ
+  - lỗ
+  - khó khăn
+  - nợ xấu
+  - trích lập dự phòng
+  - tiêu cực
+  - bất lợi
+  - không hoàn thành
+  - chậm lại
+  - giảm
+uncertainty:
+  - dự kiến
+  - có thể
+  - ước tính
+  - không chắc chắn
+  - biến động
+  - phụ thuộc
+  - kỳ vọng
+  - rủi ro
+# MD&A slots that hold auditor / accounting boilerplate instead of a management explanation.
+boilerplate:
+  - trung thực và hợp lý
+  - thời vụ hoặc chu kỳ
+  - rủi ro tiền tệ là
+  - cho đến ngày lập báo cáo
+  - chuẩn mực kế toán việt nam
+  - chế độ kế toán doanh nghiệp
+# A sentence about profit; its first direction word sets mda_profit_dir.
+profit_terms:
+  - lợi nhuận
+  - lnst
+  - lãi ròng
+  - kết quả kinh doanh

@@ -1,0 +1,34 @@
+{
+  "ticker": "HPG",
+  "evaluator": "BENCHMARK_EVALUATOR (Agent 2) - Independent Financial Document QA Auditor",
+  "evaluation_date": "2026-09-27",
+  "decision": "FAIL_NEEDS_REPROCESSING_Q1_2026",
+  "verdict_summary": "FAIL (23/24 PASS - 95.8% dat tieu chuan, 1 ky Q1/2026 bi loi OCR khong co bang Markdown va tat ca KPI = 0). Sau khi PIPELINE_ENGINEER chay lai Q1/2026 bang VLM qwen2.5vl:7b, toan bo ma HPG se du dieu kien cap chung chi PASS (Production Ready).",
+  "total_filings": 24,
+  "total_pdf_pages": 798,
+  "total_extracted_pages": 798,
+  "page_coverage": 1.0,
+  "passed_filings": 23,
+  "failed_filings": 1,
+  "rules_passed": 260,
+  "rules_total": 268,
+  "rule_pass_rate": 0.9701,
+  "critical_blocker": {
+    "period": "Q1_2026",
+    "issue": "Loi OCR tho (raw text) khong co bang Markdown, tat ca KPI = 0 VND, 0/0 quy tac ke toan duoc kiem dinh"
+  },
+  "verified_historical_discrepancies": [
+    {
+      "period": "Q4_2024",
+      "rule": "BS_003",
+      "discrepancy_vnd": 49950000000,
+      "description": "Loi in an nguyen ban giua Ma 270 (224.439 ty) va Ma 440 (224.489 ty) tren trang 3 va trang 5 ban scan goc co dau moc cua Hoa Phat"
+    },
+    {
+      "period": "Q3_2024",
+      "rule": "BS_002",
+      "discrepancy_vnd": 124233,
+      "description": "Loi lam tron so le khi hop nhat Ma 300 + 400 vs 440 tren trang 4 va trang 5 ban scan goc cua Hoa Phat"
+    }
+  ]
+}
