@@ -1,0 +1,10 @@
+# Python 3.11+. Phiên bản đã kiểm thử ghi bên cạnh.
+pandas==2.3.3
+numpy==2.2.6
+pyarrow==25.0.1
+pyyaml==6.0.3
+requests==2.32.5
+scikit-learn==1.9.0
+pytest==9.1.1
+# vnstock chỉ cần cho bước tải danh sách mã (datafetch). Gói không còn trên PyPI, cài bằng:
+#   pip install --extra-index-url https://vnstocks.com/api/simple vnai vnstock
