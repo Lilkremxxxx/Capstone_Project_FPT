@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { SimpleSelect } from "@/components/ui/select";
+import { ForecastCard } from "@/modules/benchmark/components/ForecastCard";
 import { useOverview } from "@/modules/market/api";
 import { CandleChart, type Marker } from "@/modules/market/components/CandleChart";
 import { pct, toneClass } from "@/modules/market/format";
@@ -62,7 +63,10 @@ export function PredictionsPage() {
   const stocks = ov.data?.stocks ?? [];
   return (
     <div className="space-y-4 p-4 md:p-6">
-      <PageHeader eyebrow="Dự báo" title="Dự báo & giải thích" description="Mã so với thị trường trong 5 phiên tới (MẠNH HƠN / YẾU HƠN / NGANG, so với trung vị 48 mã HOSE, không phải giá tuyệt đối): model bên trái, ground truth bên phải." />
+      <PageHeader eyebrow="Dự báo" title="Dự báo & giải thích" description="Mã so với thị trường trong 5 phiên tới (MẠNH HƠN / YẾU HƠN / NGANG, so với trung vị các mã HOSE, không phải giá tuyệt đối)." />
+      {/* Phiên live mới nhất ở trên; phần dưới là kiểm định trên val (tới 30/06/2025) nên mới có ground truth để so. */}
+      <ForecastCard symbol={ticker} />
+      <h2 className="pt-2 text-sm font-semibold">Kiểm định trên tập val (09/01–30/06/2025): model bên trái, ground truth bên phải</h2>
       <div className="flex flex-wrap items-end gap-3">
         <SimpleSelect aria-label="Mã" value={ticker} onChange={(v) => { set("ticker", v); set("date", ""); }} options={stocks.map((s) => ({ value: s.symbol, label: s.symbol }))} className="w-28" />
         <SimpleSelect aria-label="Run" value={runId} placeholder="Ground truth" onChange={(v) => set("run", v)} options={(runs.data ?? []).map((r) => ({ value: r.id, label: `${r.name}${r.val?.mcc != null ? ` · MCC ${r.val.mcc.toFixed(3)}` : ""}` }))} className="w-64" />
