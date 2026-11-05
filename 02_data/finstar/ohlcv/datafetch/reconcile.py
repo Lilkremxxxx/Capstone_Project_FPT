@@ -270,7 +270,7 @@ def run(cfg, tickers):
     for c in AUDIT:
         if c.startswith("flag") or c == "foreign_zero_confirmed":
             m[c] = m[c].fillna(0).astype(int)
-        else:
+        elif c != "ref_price_src":  # cột số: "none" làm cột lẫn kiểu, pipeline ghi parquet lỗi (05/11/2026)
             m[c] = m[c].fillna("none")
     final = m[MAIN + EXTRA + AUDIT].copy()
     final["Ngay"] = final["Ngay"].dt.date
