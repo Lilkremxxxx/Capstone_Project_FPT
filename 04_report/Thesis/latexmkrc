@@ -1,0 +1,2 @@
+# Overleaf: compile with XeLaTeX (the path tested locally; fontspec gives Vietnamese glyphs)
+$pdf_mode = 5;
