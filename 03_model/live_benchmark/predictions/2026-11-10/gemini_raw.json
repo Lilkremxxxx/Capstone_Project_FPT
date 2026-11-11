@@ -1,0 +1,128 @@
+{
+ "calls": [
+  {
+   "tickers": [
+    "ACB",
+    "BID",
+    "BVH",
+    "CII",
+    "CTG"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "HDB",
+    "HPG",
+    "HSG",
+    "KBC",
+    "KDH"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "DCM",
+    "DGC",
+    "DPM",
+    "DXG",
+    "FPT"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "FRT",
+    "GAS",
+    "GMD",
+    "HAG",
+    "HAH"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "LPB",
+    "MBB",
+    "MSN",
+    "MWG",
+    "NKG"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "PVD",
+    "SAB",
+    "SBT",
+    "SHB",
+    "SSI"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "STB",
+    "TCB",
+    "VCB",
+    "VCI"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "VHM",
+    "VIB",
+    "VIC",
+    "VJC"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "VND",
+    "VNM",
+    "VPB",
+    "VRE"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  },
+  {
+   "tickers": [
+    "NVL",
+    "PDR",
+    "PLX",
+    "PNJ",
+    "POW"
+   ],
+   "account": "",
+   "timed_out": false,
+   "text": "/home/nhatbang/lb_runner/bin/agy-as: line 6: 1: usage: agy-as <accN> [agy args...]\n"
+  }
+ ],
+ "model": "gemini-3.8-flash-high",
+ "wall_s": 0,
+ "deadline": "2026-11-11 08:30",
+ "accounts": [
+  ""
+ ],
+ "per_account": 4
+}
