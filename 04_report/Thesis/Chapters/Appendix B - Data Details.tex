@@ -1,0 +1,393 @@
+\chapter{Data Details}
+\label{app:data}
+
+This appendix collects the detailed tables, figures and per-source measurements behind Chapter~\ref{chap:data_processing}. Each item is referenced from the section of that chapter that discusses it.
+
+\section{Research Universe}
+
+Table~\ref{tab:c3_universe} lists the 48 stocks of the research universe by group.
+
+\begin{table}[!htbp]
+\centering
+\caption{Research universe of 48 stocks in 10 groups.}
+\label{tab:c3_universe}
+\small
+\begin{tabularx}{\linewidth}{L c X}
+\toprule
+\textbf{Group} & \textbf{Stocks} & \textbf{Tickers} \\
+\midrule
+Banks & 12 & VCB, BID, CTG, TCB, MBB, ACB, VPB, HDB, STB, VIB, SHB, LPB \\
+Real estate and construction & 7 & VHM, VIC, VRE, KDH, PDR, DXG, KBC \\
+Steel and basic materials & 3 & HPG, HSG, NKG \\
+Technology and retail & 4 & FPT, MWG, FRT, PNJ \\
+Consumer goods and food & 3 & VNM, MSN, SAB \\
+Energy, oil and gas & 4 & GAS, PLX, POW, PVD \\
+Chemicals and fertilisers & 3 & DGC, DCM, DPM \\
+Shipping and aviation & 3 & GMD, HAH, VJC \\
+Securities & 3 & SSI, VND, VCI \\
+Survivorship-bias control & 6 & NVL, HAG, BVH, SBT, CII, ITA \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Timing Rules, Data Warehouse and Data Frames}
+
+Figure~\ref{fig:c3_pit} shows the timing rule of every data type around the 14:45 prediction time of session $t$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/p2_pit.png}
+\caption[Timing rules around the 14:45 prediction time of session $t$ (time axis not to scale).]{Timing rules around the 14:45 prediction time of session $t$ (time axis not to scale). Blue: usable (news cut at 14:15; order book and foreign flow from session $t-1$; US series only for $d<t$; financial and annual reports only when the availability date is $\le t$). Yellow: assumption (closing price of $t$ treated as known at 14:45). Orange: recorded violations (six legacy macro columns using day-$t$ values; foreign-flow sums in fact sheets that include session $t$).}
+\label{fig:c3_pit}
+\end{figure}
+
+All data are stored in a PostgreSQL~15 database with a vector extension (8.66~GB, 7 schemas, 57 tables, 3 views; Table~\ref{tab:c3_schemas}) hosted on a mini-PC used as database and storage hub; most raw financial-statement and news material is kept outside the database as PDFs and hashed files. Why the training table is built from hash-locked files rather than live tables is explained in Section~\ref{sec:c3_description}.
+
+The news cut-off at 14:15 and the closing-price assumption are introduced in Section~\ref{sec:c3_description}. Because the price pipeline reruns daily, numbers drift over time, so each number in Chapter~\ref{chap:data_processing} belongs to one data frame: the live warehouse snapshot of 30/10/2026 (used to describe prices and macro), the price-pipeline sample (76,565 samples from 04/05/2020, used for internal tests and the macro value test), and the frozen training table (79,676 rows, used for every model number). The training table starts earlier because the price pipeline needs 60 sessions of history and 5 sessions of future; the two frames also use different split schemes and must not be compared directly.
+
+\begin{table}[!htbp]
+\centering
+\caption{Schemas of the data warehouse.}
+\label{tab:c3_schemas}
+\small
+\begin{tabularx}{\linewidth}{L c c r X}
+\toprule
+\textbf{Schema (role)} & \textbf{Tables} & \textbf{Views} & \textbf{Size} & \textbf{Status} \\
+\midrule
+Ground truth and training & 8 & 0 & 7.15 GB & Frozen, samples to 16/09/2026 \\
+News & 14 & 2 & 758.9 MB & Version V2.4 frozen on 21/10/2026; live stream separate \\
+Financial statements & 2 & 0 & 352.0 MB & Frozen \\
+Prices, features, macro & 9 & 0 & 73.1 MB & Reloaded every working day \\
+Annual reports and ESG & 9 & 0 & 52.2 MB & Frozen \\
+Legacy tables & 8 & 0 & 87.0 MB & No new writes \\
+Live verification & 7 & 1 & 1.1 MB & From session 22/10/2026 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Price Data Details}
+
+\paragraph{Origin and merge.} Daily data from 01/01/2020 come from two vendors, because free data can be silently wrong and a single source cannot detect its own errors: Vietcap is the primary source (raw price, adjusted price, order-book statistics, foreign flow, shares outstanding) and SSI iBoard is used for cross-checking. The downloader checks the row count against the API total, retries network errors up to 6 times, stops immediately on HTTP 403 or 429, and treats a session as closed only after 17:00. The two sources are joined on (ticker, date) and a value is chosen \emph{per cell}. If the two sources agree, the value is kept; otherwise the source that satisfies $\text{low} \le \text{open},\text{close} \le \text{high}$ is chosen. If both are valid, the source whose close equals the next session's reference price is preferred; if still tied, SSI is taken when its volume is more than 5\% larger. Every row keeps a source column and flags (merge counts in Table~\ref{tab:c3_merge}); prices disagree in 1,375 rows, only in 2020 and 2021.
+
+\paragraph{Volume disagreement.} Figure~\ref{fig:c3_ohlcv}(a) shows that price fields agree almost perfectly, but volume agrees in only 38.2\% of cells and matched value in 29.8\%. A diagnostic on 80,211 row pairs (Figure~\ref{fig:c3_ohlcv}(b)) shows that volume agreement breaks exactly in 2023: 97.46\% in 2021, 69.15\% in 2022 and 0.03\% in 2023. The median SSI/Vietcap volume ratio is 0.9997, the median absolute difference is 2,525 shares, and only 1.15\% of the differences are multiples of 100. This pattern suggests that Vietcap includes odd lots that SSI does not report from 2023, but this is an inference not confirmed by the vendor. Vietcap volume is kept, accepting a possible small break in liquidity features.
+
+\paragraph{Point-in-time price coverage.} 80,770 rows use Equation~\eqref{eq:c3_pit_price}, 415 rows (UPCoM and exchange-transfer days) use the vendor's return, and 559 rows are non-trading.
+
+\paragraph{Problems and fixes.} On 12/04/2021 the ceiling and floor were wrong for all 48 stocks in both sources; when more than 20\% of stocks are broken on a day, ceiling/floor are recomputed for the whole day from the reference price, price band and tick size (49 rows). 7 reference prices not adjusted for cash dividends were fixed with the ceiling/floor midpoint (e.g.\ DCM on 05/07/2022 from 32,000 to 30,200). Non-trading sessions keep their row with missing prices, and every sample whose window touches one (59 sessions before to 5 after) is dropped; a ticker missing its latest session is treated as a download error unless it is a declared suspension. 173 invalid order-book rows have all 4 order-book columns set to missing (102 non-positive or missing, 126 with order volume below matched volume, 47 on 01/10/2026 when the vendors disagreed; reasons overlap). The vendor change log has 14,748 rows, all from SSI, of which each order-statistics field has 3,601 rows and no price was revised; this supports not using same-day order-book numbers (Section~\ref{sec:c3_features}).
+
+\paragraph{Quality checks and use.} A truncation test on 200 random samples (inputs cut at day $t$; 21 features, 4 masks, 12 explanation columns and the window recomputed with tolerance $10^{-9}$) gave 0 differences; a formula check on 3 hand-computed cases, 34/34 database integrity checks on 30/10 and identical hashes over two runs also passed, with 0 OHLC-relation violations and 0 closes outside ceiling/floor on the current warehouse. The truncation test reads already-merged data, so it does not cover the merge step (Section~\ref{sec:c3_limitations}), and prices have been compared only between the two vendors, never with exchange originals. The price table produces 21 technical features plus a foreign-flow mask (22 columns) and 6 trading columns (Section~\ref{sec:c3_features}); missing rates are low (distance to the 252-session high/low 7.43\%, 120-session momentum 2.61\%, foreign ownership 0.12\%, others 0\%) and no feature pair exceeds a correlation of 0.8 on train. The two features with the highest IC are 5-session order-book imbalance ($+0.0537$, $t = 5.42$) and order-size ratio ($+0.0526$, $t = 5.07$), both end-of-day numbers that cannot be used on the same day. A simple measurement model on the 21 features reaches a mean AUC of 0.5159 over 4 folds (0.5070 / 0.5175 / 0.5115 / 0.5276), confirming that the signal is very weak. Head~2 uses the raw price of session $t$ in the fact sheet, never the back-adjusted price.
+
+\begin{table}[!htbp]
+\centering
+\caption{Result of the two-vendor merge (snapshot of 30/10/2026).}
+\label{tab:c3_merge}
+\small
+\begin{tabularx}{\linewidth}{X L}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Rows Vietcap / SSI / common & 81,652 / 81,151 / 81,104 \\
+Only in Vietcap / only in SSI & 548 / 47 \\
+Final OHLCV source: both / Vietcap / SSI / none & 79,729 / 1,921 / 49 / 45 \\
+Rows inserted to complete the session calendar & 45 \\
+Price disagreement between vendors & 1,375 rows, only in 2020 and 2021 \\
+Reference price fixed with the ceiling/floor midpoint & 7 rows \\
+Ceiling/floor recomputed & 49 rows \\
+Foreign-flow disagreement & 341 rows; 2,879 zero foreign-flow rows confirmed \\
+Non-trading sessions & 559 rows, of which ITA 522 \\
+Invalid order-book rows & 173 rows \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Macroeconomic Data Details}
+
+\paragraph{Origin and availability date.} The macro store has 14 series and 22,926 observations (Table~\ref{tab:c3_macro}); every raw response is stored with its URL, parameters, hash and download time, and requests to government and bank sources are rate-limited (one per 10 seconds, stop on 403 or 429). Every row carries its own availability date instead of one global lag: session $t$ takes the latest observation available by $t$, a value beyond its age limit becomes missing with a flag, and a negative age stops the pipeline. The SBV rate is available on day $d$ (or the next day if posted after 09:00) with a 10-day age limit and is masked in 110 sessions (6.46\%). USD, Brent and S\&P 500 are available on $d+1$, i.e.\ only $d<t$ is used; VN-Index is used on the same day. Gasoline prices are available one day after the pricing period with a 45-day age limit and are masked in 324 sessions (19.03\%). Vietcombank and Brent from FRED (Federal Reserve Economic Data; $d+14$, an unverified safe bound) do not enter features.
+
+\paragraph{Problems and fixes.}
+\begin{itemize}
+    \item \textbf{SBV.} Of 1,907 API records, 323 weekend records repeating Friday's notice were dropped, leaving 1,584. Only 352 records have a real posting time, 344 of them before 09:00 (earliest 07:32), so the ``morning publication'' assumption for records before 2025 remains an assumption. The series misses about the last week of each month in 2019--2024 and is almost empty from 25/12/2024 to 10/06/2025; the portal does not store the missing records.
+    \item \textbf{Vietcombank as replacement.} Pre-registered criteria (history $\ge 2$ years, daily-return correlation with SBV $\ge 0.8$, longest constant run $\le 10$ sessions, same-day coverage $\ge 98\%$): only history passed (about 6.74 years; correlation 0.1859 on 979 pairs, longest run 16 sessions, coverage 88.84\%). The thresholds were not lowered; SBV is kept degraded and the two exchange-rate features do not enter the model.
+    \item \textbf{Brent.} Futures roll-overs create false jumps. Replacing returns with FRED values would tie the series to FRED's unverified publication calendar, so the current version replaces nothing and only flags 10 suspected roll days and 20 spot--futures gap days; the low of 21/04/2020 (19.33~USD) is kept.
+    \item \textbf{Gasoline.} Parsed from notices of the Ministry of Industry and Trade (MOIT): 903 pages read, 171 with an E5 price, 684 failed (many pages only link a PDF); 65 periods are missing and 2021 is only 18\% covered (Figure~\ref{fig:c3_macro}(a)).
+    \item \textbf{Policy rate.} The SBV portal has only one decision since June 2023; the model uses 17 rows from 10 decisions in 2019--2023 taken from a secondary source, not checked against the original documents.
+\end{itemize}
+
+\paragraph{Features and value.} The macro pipeline produces 16 features, of which 12 are used (USD, Brent, S\&P 500, VN-Index), computed on each series' own calendar and joined as-of onto sessions; the 4 exchange-rate and gasoline columns are dropped for low coverage. The macro token group of head~1 has 23 columns: 8 legacy aggregate columns, the 12 pipeline columns and 3 policy-rate columns; the live version keeps 15. Four level columns (Brent, the US dollar index DXY, the 10-year US Treasury yield US10Y, USD/VND) of an earlier 27-column version were dropped because they drift and the model used them as a clock (according to internal project logs, MCC on 2024 / validation $+0.045$ / $+0.063$ with full macro, $+0.052$ / $+0.095$ without the level columns, $+0.060$ / $+0.097$ without macro). An event branch builds 5 shock types for head~2 text only. Truncation on 200 sessions (5,600 values) and an adversarial perturbation of all post-$t$ observations changed 0 values; the scaler is fitted only on the 1,245 training days; external checks agree (S\&P 500 within 0.1189\% of FRED; return correlation 0.7664 for DXY against FRED's broad USD index, 0.8219 for Brent, 0.9531 for VN-Index with the mean of the 48 stocks). One check \textbf{failed}: a model using only masks and data ages reached AUC 0.5390 / 0.5261 / 0.5077 / 0.5257 against the requirement $0.5 \pm 0.02$, because data age encodes the calendar (US series have age 3 on Mondays; SBV age is large at month end), so age and mask columns of every group were removed. On the predictive value (Figure~\ref{fig:c3_macro}(b)), only one of four folds has a block-bootstrap interval excluding 0 (2023 with 16 columns: $+0.0794$ [$+0.0227$, $+0.1316$]), and the gain disappears without the degraded columns ($-0.0010$ [$-0.0408$, $+0.0322$]); changing only the row set moves AUC by up to $\pm 0.06$, and with many such tests a strict threshold is appropriate~\cite{harvey2016and}. Macro has therefore not been shown to help prediction. The overlap of the 2025 and 2026 folds of this measurement with the later validation and test periods is noted in Section~\ref{sec:c3_macro}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Macro series. Lag is the median of availability date minus observation date (days).}
+\label{tab:c3_macro}
+\small
+\begin{tabularx}{\linewidth}{X L L c L L}
+\toprule
+\textbf{Series} & \textbf{Source} & \textbf{Frequency} & \textbf{Lag} & \textbf{Obs.} & \textbf{Role} \\
+\midrule
+Central exchange rate & SBV & Working day & 0 & 1,584 & Feature, many gaps \\
+DXY & Yahoo & US day & 1 & 1,990 & Main \\
+Brent, Brent continuous & Yahoo & Daily & 1 & 1,991 each & Main \\
+S\&P 500 & Yahoo & US day & 1 & 1,987 & Main \\
+VN-Index & vnstock & VN session & 0 & 1,973 & Main \\
+Gasoline E5 RON92, diesel & MOIT & Pricing period & 1 & 161; 208 & Single source \\
+Bank sell / transfer rate & Vietcombank & Daily & 1 & 1,513 each & Cross-check \\
+DXY, Brent, S\&P 500 reference & FRED & Daily & 1; 14; 1 & 1,970; 2,000; 1,986 & Cross-check \\
+USD/VND reference & Yahoo & Daily & 1 & 2,059 & Sanity check \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/p2_macro.png}
+\caption[(a) Yearly coverage per session of the 12 used macro features (green, 100\%), the SBV exchange rate on the exact day (blue) and gasoline prices (orange), snapshot of 30/10/2026.]{(a) Yearly coverage per session of the 12 used macro features (green, 100\%), the SBV exchange rate on the exact day (blue) and gasoline prices (orange), snapshot of 30/10/2026. (b) AUC of a two-class gradient-boosting measurement model with 21 OHLCV features alone and with 16 or 12 macro features added, on the same rows, per yearly fold.}
+\label{fig:c3_macro}
+\end{figure}
+
+\section{Financial Statement Details}
+
+\paragraph{Origin and processing.} Financial-statement PDFs were downloaded from public content delivery networks (CDNs) using 29 URL patterns per period, accepted only on HTTP 200, size above 5,000 bytes and a PDF signature, and stored by hash; later the Vietcap IQ API became the main numeric source (1,633 periods $\times$ 2,102 columns, 2018--2026). The dataset covers 48 stocks and 1,226 periods (920 corporate, 306 bank) from 31/03/2020 to 30/06/2026, with 1,215 PDFs (9.02 billion bytes; 1,214 open, 1,208 match a period); 18 periods without a PDF are filled from the API. The PDFs total 65,778 pages (65,612 in the OCR output), median 50 and at most 195 per file, and 46.4\% of sampled files had no page with enough text, so most are scans (period counts per step in Figure~\ref{fig:c3_bctc}(a)). Traditional OCR (below 15\% match), the PDF text layer (below 20\% readable) and cloud LLMs (cost and rate limits) were abandoned. The final pipeline uses a local vision model, Qwen2.5-VL~7B~\cite{wang2024qwen}, at temperature 0 for pages with fewer than 120 characters, landscape pages or pages with numbers but no table, re-reading a page up to 2 times at higher resolution if accounting rules fail; structured summaries use Qwen2.5~14B~\cite{yang2024qwen25} on the first 9 and last 3 pages.
+
+\paragraph{Which quality checks are real.} The accounting rules (tolerance 1,000~VND) pass for 725 of 1,215 periods and 9,988 of 10,514 rules (95.0\%), but they run only when enough numbers are read, so banks are hardly scored, and the borrowing rule always passes because the code assigns a pass without comparing (without it, 95.8\% on 764 periods). The strongest check is OCR against Vietcap: after cleaning, 3,782 of 5,610 cells match within 2\%, i.e.\ \textbf{67.4\%}, from 39.6\% (net profit attributable to parent) to 90.1\% (total assets) (Figure~\ref{fig:c3_bctc}(b)). OCR numbers are therefore used only for cross-checking and the main numbers come from the API. The often-quoted ``100\% balanced'' result is not a test: liabilities are computed as total assets minus equity, so the equation always holds, and ``0 negative debt'' is likewise guaranteed by code.
+
+\paragraph{Main data errors.} (1) \textbf{Mixed units}: against Vietcap on 5 columns at a threshold of about 316$\times$, 173 periods of 25 stocks (7 at banks) have unit errors; the count depends on the threshold (257 at 10$\times$, 123 at 1,000$\times$, on 4 columns), and an earlier count of 281 could not be reproduced. The OCR column is kept with a flag and a corrected column; no OCR number enters head~1. (2) \textbf{Year-to-date operating cash flow} (median ratio to Q1 1.00 / 1.44 / 2.58 / 3.56; 54.6\% of rows lack it); quarterly values now come from Vietcap. (3) \textbf{Hallucinated numbers} such as 555.555.555 in 12 summaries (a lower bound). (4) \textbf{Wrong line code} 62 instead of 61 in 220 old-format periods (column not used). (5) \textbf{Contradictory MD\&A} in 69 periods (4,553 rows; 50 with unit errors, 22 with false zeros, 3 both), removed in ground truth v5. (6) Four \textbf{hand-typed KDH periods} marked as passing, removed before training. (7) A \textbf{legacy vnstock-style table} whose operating cash flow equalled net profit $\times$ 1.05 in 2,418 of 3,690 rows, discarded.
+
+\paragraph{Publication date.} The original dataset used assumed dates from filing deadlines; for POW Q2/2024 the assigned date was 15/08/2024 while the real publication was 28/08/2024 at 18:00, so 10 observations were used early. Signature date, period end and filing deadline are therefore never used as publication date. Direct evidence was found for only 60 periods (16.64\% of observations), so a two-vendor consensus rule is used: per vendor take the latest date within 150 days after period end and not earlier than the signature date, drop the period if vendors differ by more than 14 days, then take the latest date. A backtest on the 60 verified periods gave a date for 53, 0 earlier than the true date, median lag $+1$ day, maximum $+64$ days (from internal project logs). The final status is in Table~\ref{tab:c3_bctc_dates}; a statement is used from the session after its date. 75,435 training rows (94.68\%) are linked to a statement (1,110 periods); the 4,241 without one are all in 2020. 95.2\% of linked rows rely on a consensus date not checked against a PDF; the test found 0 availability dates later than the prediction time (from internal project logs), which shows that the join respects the recorded date, not that the date is correct.
+
+\paragraph{Feature selection: no numeric feature survived.} Two selection rounds both gave 0 passing features. Round 2 tested 22 financial-statement features from Vietcap numbers plus the number of days since publication as a timing control (23 columns in the gate): 10 corporate features (SUE~\cite{bernard1989post}, growth, margin and ROE changes, accruals, asset growth, leverage, inventory, a Piotroski-style F-score~\cite{piotroski2000value}), 12 bank features (SUE, growth, NIM, NPL, credit cost, coverage, the share of current and savings accounts (CASA), cost-to-income). The gate required coverage $\ge 30\%$; Rank-IC with the 20-session excess return with Newey--West $p$ (12 lags)~\cite{newey1987a} and BH-FDR at $q = 0.10$~\cite{benjamini1995controlling}; the same sign in at least 3 of 4 years and within stock; and finally ablation. 2/23 passed $p < 0.05$ uncorrected and \textbf{0/23} passed BH-FDR (Table~\ref{tab:c3_bctc_gate}). The bottleneck is sample size (about 25 periods $\times$ 48 stocks; the first BH-FDR rank needs $p \le 0.0045$ while the smallest $p$ was 0.0207), not dirty data, since OCR and API numbers both give 0 passing columns. With 0 of the 23 tested columns passing (neither any of the 22 features nor the control), no signal could be detected; this does not mean that statements are worthless. An event-style retry with the v4 label also failed ($\Delta$IC on validation $-0.036$ [$-0.064$, $-0.010$]). \textbf{Head~1 uses no financial-statement number.} Head~2 uses statements as text: a line of Vietcap figures (revenue, parent net profit, gross margin, cash flow; for banks also credit, NPL, CASA) and a filtered MD\&A paragraph; 45,933 statement numbers in 37,484 samples agree with Vietcap within $\pm 2\%$ for 98.1--100\% depending on the item (from internal project logs).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/p2_bctc.png}
+\caption[(a) Financial-statement periods from the theoretical $48 \times 26 = 1{,}248$ to 1,226 in the dataset, 1,121 with a usable publication date and 1,110 actually used in the training table.]{(a) Financial-statement periods from the theoretical $48 \times 26 = 1{,}248$ to 1,226 in the dataset, 1,121 with a usable publication date and 1,110 actually used in the training table. (b) Share of cleaned OCR cells matching Vietcap within 2\%, per line item (5,610 cells; 67.4\% overall).}
+\label{fig:c3_bctc}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Publication-date status of the 1,226 financial-statement periods.}
+\label{tab:c3_bctc_dates}
+\small
+\fitwidth{\begin{tabular}{l r l}
+\toprule
+\textbf{Status} & \textbf{Periods} & \textbf{Usable} \\
+\midrule
+Verified by official PDF & 23 & Yes \\
+Verified by statement inside the PDF & 37 & Yes \\
+Vendor consensus & 1,061 & Yes \\
+Vendor conflict & 79 & No \\
+Unverified & 18 & No \\
+Version mismatch & 8 & No \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Gate results for the 22 financial-statement features and the days-since-publication control (23 columns).}
+\label{tab:c3_bctc_gate}
+\small
+\fitwidth{\begin{tabular}{l l}
+\toprule
+\textbf{Gate} & \textbf{Passed} \\
+\midrule
+Coverage & 23/23 \\
+$p < 0.05$, uncorrected & 2/23 (bank cost-to-income; accruals) \\
+BH-FDR & \textbf{0/23} \\
+Same sign in $\ge$ 3 of 4 years & 11/23 \\
+Within stock & 6/23 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Annual Report and ESG Details}
+
+\paragraph{Origin and extraction.} Of the 48 stocks $\times$ 7 years = 336 cells, 283 usable reports cover 283 of the 288 fiscal-year cells for 2020--2025 (98.3\%; the 48 cells of 2026 are not yet due; missing DCM 2020, GAS 2024, ITA 2020, ITA 2025, SBT 2025). All 285 files came with HTTP 200 from Vietstock's static store (204 PDF, 45 rar, 36 zip, 4.88~GB), and a manual re-download of 19 reports matched all 19 hashes. The reports total 37,765 pages (mean 133.4). Full OCR was estimated at about 210 GPU hours, so the text layer is read first. Of 5,783 pages without text, a 72~DPI scan discarded 5,393, and 390 were examined at 150~DPI with 4-bit Qwen2.5-VL~7B~\cite{wang2024qwen}, which recovered no feature. 265 reports have OCR-read pages (22,649 pages), 5 use the text layer and 13 scanned reports have no text. On 15/10/2026 an independent audit scored readiness 30/100 with 8 critical errors (e.g.\ 9 feature columns 100\% empty, the CEO-duality flag False in all 283 reports, missing Booleans turned into False); version v3.2.0 of 16/10/2026 rebuilt the foundation and is the official version (27 default plus 4 optional features).
+
+\paragraph{ESG scale and grounded Booleans.} An 18-criterion 0--3 rubric was built from the Corporate Sustainability Index (CSI) 2025, the Global Reporting Initiative (GRI) standards, the ASEAN governance scorecard and a study of ESG disclosure in Vietnam~\cite{ha2024the}. It is a self-built research scale, not licensed by any organisation, and it is \textbf{not usable}: 12 of 18 criteria are 0 in every report, and of 5,094 cells 3,625 are level 0, 1,205 level 1, 246 level 2, 0 level 3 and 18 not applicable, so the mean score of 11.14/100 reflects text extraction, not disclosure. No aggregate score enters any model. Five yes/no indicators were rebuilt with three states: TRUE requires an affirmative sentence with page and quote, UNKNOWN otherwise; TRUE counts fell sharply (Figure~\ref{fig:c3_esg}(b)), manual checks gave 25/30 before tuning and 19/20 on a held-out sample (from internal project logs; recall not measured), FALSE is 0 for every indicator, and independent assurance (3 TRUE, one stock) was moved to the optional set.
+
+\paragraph{Publication date.} Joining by fiscal year would let the model see the year-$Y$ report during year $Y$. The 225 ``verified'' reports of v3.0 were rejected (128 audit-signature dates, 25 digital signatures, 72 other regex matches, only 5 real publication statements); after separating signature from publication dates and querying HOSE and SSC portals, 267 are verified (Figure~\ref{fig:c3_esg}(a)): 199 via HOSE, 62 via SSC, 3 inside the document, 3 amended and 16 unverified. The main mode is \emph{strict}: only verified reports, effective from the first trading session after publication. Strict coverage is 71.68\% on train and 100\% on validation, because 2020 samples have no previous-year report, which risks teaching the model that ``missing means early period''.
+
+\paragraph{Check against the original PDFs and role.} On 26/10/2026, 20 random ESG rows were checked by hand against the PDFs: 8/20 matched, 12/20 partly, none entirely wrong, and all five verbatim quotes matched with the correct page. Summary rows were worse: of 66 facts, \textbf{41 were correct and 25 wrong (38\%)} (Table~\ref{tab:c3_esg_check}), from causes such as the wrong board term, mismatched numerator and denominator, counting occurrences of ``independent'', assuming 7 members and machine-written evidence absent from the PDF; yes/no flags were correct in 14/14. These errors were not fixed, since that requires re-extraction and rebuilding the fact sheets. v3.2.0 has 27 default features carrying only 11 signals (4 E, 2 S, 5 G). Numeric ESG was removed from head~1 because values are almost constant per stock (effectively 283 observations), coverage differs between train and validation, the experiment passed 0/3 folds and worsened 2023 ($\Delta$AUC $-0.030$), the information is old (median age 179--265 days) and numeric quality is low. \textbf{ESG is used only as text in head~2}, with low priority: 39.2\% of training and validation samples have at least one ESG fact in the fact sheet, drawn from 2,202 evidence sentences (249 reports, 1,763 of acceptable quality) with at most 2 per report.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/p2_esg.png}
+\caption[(a) Annual reports with a verified publication date across versions; the 225 of v3.0 were mostly audit-signature dates and were rejected; the official v3.2.0 has 267 of 283.]{(a) Annual reports with a verified publication date across versions; the 225 of v3.0 were mostly audit-signature dates and were rejected; the official v3.2.0 has 267 of 283. (b) Reports with TRUE for the five yes/no indicators, before (grey) and after (blue) requiring a page and a quote.}
+\label{fig:c3_esg}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Manual check of 66 facts in ESG summary rows against the PDF (correct / total).}
+\label{tab:c3_esg_check}
+\small
+\fitwidth{\begin{tabular}{l r l r}
+\toprule
+\textbf{Fact type} & \textbf{Correct} & \textbf{Fact type} & \textbf{Correct} \\
+\midrule
+GRI, Sustainable Development Goals (SDGs), greenhouse gas (GHG) inventory, renewables & 14/14 & Board size & 7/14 \\
+Number of board meetings & 7/8 & Women on board & 3/6 \\
+Number of employees & 1/1 & Independent board share & \textbf{4/12} \\
+Female employee share & 5/7 & Board meeting attendance & \textbf{0/4} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{News Details}
+
+\paragraph{Origin and funnel.} News for all 48 stocks was collected from Vietstock, CafeF and Tin Nhanh Chứng Khoán with an asynchronous HTTP crawler (0.5--1.2~s spacing, URL normalisation) and a four-layer DOM cleaner combining LXML, Trafilatura~\cite{barbaresi2021trafilatura}, regular expressions and a fallback for content under 50 characters. Figure~\ref{fig:c3_news} shows the funnel (counts per source in Table~\ref{tab:c3_news_sources}). A deterministic filter (years 2020--2026, length $\ge 600$ characters) removed 21,776 articles without any LLM call. Among the 12,560 articles the LLM judged not useful were 4,292 price-movement recaps, 4,119 promotional, 2,851 passing mentions, 638 administrative, 536 charity and 124 empty. From 20,907 articles about the company itself, clustering left 15,355 events.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/p2_news.png}
+\caption{News funnel of the V2 branch: 78,006 collected links (from internal project logs, original file no longer available), 61,173 cleaned articles, 39,397 after the year and length filter, 26,837 useful according to the LLM, 20,907 with the company as subject and 20,904 after removing suspected look-ahead (V2.3, the version used by the ground truth).}
+\label{fig:c3_news}
+\end{figure}
+
+\paragraph{Versions.} V1 called the LLM before filtering, and its event-type label was correct in 51.3\% of a 200-article set against 82.9\% for V2. V2.1 fixed three timing errors: offline clustering looked into the future for 5,901 articles (14.98\%), 1,151 articles posted between 14:15 and 14:45 were missed, and 1,941 weekend articles were placed inside a session. V2.2 added precise timestamps, multi-ticker digest detection, plausibility checks that masked 266 articles, 4 post-hoc cluster labels forbidden as input and an LLM arbiter for 5,073 disputed articles; V2.3 fixed clustering and the natural language inference (NLI) filter. The ground truth from v8 onwards uses V2.3 (20,904 articles); the news token features use V2.4 (21,389 articles, adding daily news from 24/09/2026 to 21/10/2026), but the sample frame stops at 16/09/2026.
+
+\paragraph{LLM extraction and measured error.} Gemini 3.8 Flash Low extracts 28 of the 40 canonical columns for all 39,397 articles (4 entity/direction, 4 classification, 12 numeric and 8 bilingual summary columns) under six prompt rules (e.g.\ fill numbers only when the company is the subject, keep the direction of change, use a fixed event-type table). There is no separate sentiment model: the direction column is the direction of the number in the article, not good or bad news. On the 200-article set the error rate was 17.0\% [12.4, 22.8] for event type, 8.5\% [5.4, 13.2] for direction, 5.0\% [2.7, 9.0] for entity and 15.2\% [12.0, 19.0] for 415 numbers; on a blind holdout, arbitration lowered articles with a wrong number from 13.2\% to 9.9\% and event-type errors from 21.7\% to 18.1\%. All graders are LLMs; no human grader has been used. NLI with BKAI and DeBERTa~\cite{he2020deberta} was tried as a quality gate, but about 87\% of the articles it removed in a blind check of 339 were useful, so it is no longer the main filter.
+
+\paragraph{Clustering and timing.} Clustering counts media attention and avoids repeating one event in a fact sheet. The final design is online per ticker: a new article is compared only with the first and latest article of a cluster, which lives at most 36 hours, so only past information is used. On 420 stratified same-ticker pairs (two LLM graders agreed on 393/420, $\kappa = 0.89$), six embedding models tied on duplicate-detection AUC (0.948--0.971); bge-m3~\cite{chen2024m} (1024 dimensions) was chosen for its event-type classification (macro-F1 0.646). With threshold 0.787 and the per-type blocking rule removed, F1 rose from 0.659 to 0.765 ($+0.108$ [$+0.046$, $+0.171$]), tuned on the same pairs, so out of sample the gain shrinks to $+0.052$. V2.3 has 32,629 clusters; 29.4\% of articles are in clusters of at least 2. Articles posted on a trading day up to 08:45:00 go to the same-day opening (2,416), those posted 08:45:01--14:15:00 to the same-day session (6,966), and later or non-trading-day articles to the next session's opening (11,522). A sample's news is the set of articles with effective session from $t-4$ to $t$, with an assertion that none is posted after 14:15 of day $t$; V2.3 has 0 violations.
+
+\paragraph{Features and predictive value.} Head~1 receives 18 news-coverage columns: 17 one-session attention columns (article count, useful share, source count and Herfindahl--Hirschman index (HHI), largest cluster, 30- and 60-minute velocity, earnings, corporate-event and debt flags) plus the 5-session article count, with 0 and a flag when no attention row exists. 51.0\% of samples have news in the last 5 sessions and 23.5\% have an attention row. No news variant (dropping attention, adding 14 LLM content columns, adding 32 embedding components) won all 3 folds; the reason, and why legal-news flags were given to head~2, is discussed in Section~\ref{sec:c3_news}.
+
+\begin{table}[!htbp]
+\centering
+\caption{News articles per source across versions.}
+\label{tab:c3_news_sources}
+\small
+\fitwidth{\begin{tabular}{l r r r r}
+\toprule
+\textbf{Set} & \textbf{Vietstock} & \textbf{CafeF} & \textbf{TNCK} & \textbf{Total} \\
+\midrule
+V1 enriched & 27,436 & 22,719 & 11,018 & 61,173 \\
+V2.3 after deterministic filter & 8,340 & 20,846 & 10,211 & 39,397 \\
+V2.3 training-ready & 4,518 & 10,789 & 5,597 & 20,904 \\
+V2.4 training-ready & 4,592 & 11,108 & 5,689 & 21,389 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Technical Feature Definitions}
+
+The main technical features are defined on the point-in-time price $A$ and the daily log return $r$: RET5 $= \ln(A_t/A_{t-5})$; MA20GAP $= A_t/\mathrm{MA}_{20}(A) - 1$; MA20\_50 $= \mathrm{MA}_{20}(A)/\mathrm{MA}_{50}(A) - 1$; MOM\_120\_20 $= \ln(A_{t-20}/A_{t-120})$; DIST\_HI252 and DIST\_LO252 $= A_t/\max(A) - 1$ and $A_t/\min(A) - 1$ over 252 sessions; VOL20 $= \mathrm{sd}_{20}(r)$; BBW $= 4\,\mathrm{sd}_{20}(A)/\mathrm{MA}_{20}(A)$; BETA60 $= \mathrm{cov}(r, r_m)/\mathrm{var}(r_m)$ over 60 sessions; RS20 $= \sum_{20} r - \sum_{20} r_m$, with $r_m$ the market mean return. The order-book features are OBI5, the 5-session mean of $(B-S)/(B+S)$ with $B, S$ the bid and ask order volumes, and SZR5, the 5-session mean of $\ln\frac{B/B_c}{S/S_c}$ with $B_c, S_c$ the order counts.
+
+\section{Label Systems and Example Fact Sheet}
+
+Table~\ref{tab:c3_labels} compares the original $\pm 1$~pp label with the v4 label of Section~\ref{sec:c3_gt}. Two of the six lines of one sample read:
+\begin{quote}
+\small
+Mã ACB, phiên 20/01/2025. (xung quanh; +) Nhóm ngân hàng tăng 2,9\% trong 20 phiên, mạnh nhất trong 7 nhóm ngành, dòng tiền đang ưu tiên nhóm ngành này. (quá khứ; -) Tỷ lệ tin tiêu cực trong 60 phiên đạt 20,0\%, tăng 17,4 điểm \% so với trung bình từ 01/2020, sắc thái tin tức về doanh nghiệp đang xấu đi.
+\end{quote}
+(``ACB, session 20/01/2025. (surroundings; +) The banking group rose 2.9\% over 20 sessions, the strongest of 7 sectors; money flow currently favours this sector. (past; $-$) The share of negative news over 60 sessions reached 20.0\%, 17.4 points above the average since 01/2020; news sentiment about the company is worsening.'')
+
+\begin{table}[!htbp]
+\centering
+\caption{The two label systems. Class shares in the order FLAT / DOWN / UP.}
+\label{tab:c3_labels}
+\small
+\begin{tabularx}{\linewidth}{X L L}
+\toprule
+\textbf{Criterion} & \textbf{$\pm 1$~pp label (packages v1--v3)} & \textbf{v4 label (from package v4)} \\
+\midrule
+FLAT threshold & Fixed $\pm 1$~pp & $0.270749 \times \sigma \times \sqrt{5}$ \\
+Train distribution & 26.5 / 36.2 / 37.3\% & 26.52 / 36.14 / 37.34\% \\
+Validation distribution & 32.8 / 32.2 / 35.1\% & 26.11 / 35.98 / 37.91\% \\
+FLAT by 5 volatility bins (low to high) & 35.6\% down to 17.9\% & 26.5 / 26.7 / 27.4 / 26.8 / 25.3\% \\
+FLAT by year & 20.2--34.8\% & 24.9--28.6\% \\
+FLAT by stock & 16.4--40.6\% & 22.0--31.2\% \\
+LightGBM MCC 2023 / 2024 / val & 0.094 / 0.046 / 0.106 & 0.064 / 0.018 / 0.029 \\
+LightGBM AUC UP/DOWN & 0.572 / 0.524 / 0.519 & 0.578 / 0.522 / 0.518 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ground-Truth Versions and Training Packages}
+
+Figure~\ref{fig:c3_lineage} shows the three version lines of the training data, Table~\ref{tab:c3_gt_versions} the ground-truth versions and Table~\ref{tab:c3_packages} the training packages. In Table~\ref{tab:c3_gt_versions}, ``Rewritten'' is the number of explanations changed from the previous version, and the pass rate is measured with the check set of that version (C1--C7 up to v9, C1--C8 at v10, C1--C10 from v11). Package v4 temporarily disabled the samples whose label changed, leaving 73,691.
+
+Among the tier-2 writers tried (from internal project logs), Gemini 3.8 Flash passed 97.0\% on 300 samples, against 80\% for a large open model (which invented numbers in 2 of 10 samples), 20\% for Claude Sonnet (too long) and 47.9\% for a local Qwen3.5 on 48 samples.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/lineage.png}
+\caption[Three version lines of the training data: line~A (first training table, deterministic templates, v1--v5), line~B (LLM-written ground truth, v6--v12) and line~C (training packages, v1--v4.4+ext).]{Three version lines of the training data: line~A (first training table, deterministic templates, v1--v5), line~B (LLM-written ground truth, v6--v12) and line~C (training packages, v1--v4.4+ext). Grey arrows show which ground-truth version enters each package; the official combination is ground truth v12 in package v4.4.}
+\label{fig:c3_lineage}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Ground-truth versions. Ver.: version; Rewritten: explanations changed from the previous version; Pass: pass rate under the check set of that version; FINAL combines the numbers of v6 and the text of v7.}
+\label{tab:c3_gt_versions}
+\small
+\begin{tabularx}{\linewidth}{l l L L r l}
+\toprule
+\textbf{Ver.} & \textbf{Date (2026)} & \textbf{Main change} & \textbf{Reason} & \textbf{Rewritten} & \textbf{Pass} \\
+\midrule
+v1 & 12/10 & Deterministic template, $\pm 1$~pp label & First packaging & 79,676 & No checks \\
+v2, v3 & 15/10 & Vietcap fact sheet and MD\&A; v3 equals v2 & 9 statement cells lowered val macro-F1 & n/a; 0 & None \\
+v4 & 15/10 & Remove future-return sentence and false zeros & Label leaked into 100\% of explanations & 79,676 & 9/9 criteria \\
+v5 & 16/10 & Remove contradictory MD\&A and 5 dirty columns & Audit of 16/10/2026 & 4,553 & 0 ``0 VND'' rows \\
+v6 & 17/10 & Rebuild text: raw price, news V2.2, strict ESG & Back-adjusted price leaked future in 91.7\% of train & 79,676 & 0 violations \\
+v7 & 18/10 & Two tiers, 7 modules, 6-fact selector, LLM writer & Expert, selective text & 79,676 & 99.7\% \\
+FINAL & 18/10 & Numbers of v6 and text of v7 & One training table & 0 & As v7 \\
+v8 & 21/10 & News V2.3, bge-m3 clustering & News-pair F1 0.66 to 0.77 & 6,974 & 99.6\% \\
+v9 & 21/10 & Follow v4 label & Old headings followed old label & 5,656 & 99.6\% \\
+v10 & 22/10 & Legal-risk priority, add C8 & 801 samples missed legal news & 1,499 & 99.6\% \\
+v11 & 22/10 & Stricter style, add C9, C10 & About 13.5\% over-assertive, 3\% invented mechanism & 17,316 & 99.7\% \\
+\textbf{v12} & 22/10 & Remove procedural MD\&A and self-contradicting breadth facts & 3,378 fact sheets with empty MD\&A & 3,441 & 99.67\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Training packages (line C).}
+\label{tab:c3_packages}
+\small
+\begin{tabularx}{\linewidth}{L L r X L r}
+\toprule
+\textbf{Package} & \textbf{Date (2026)} & \textbf{Columns} & \textbf{Change} & \textbf{GT} & \textbf{Head-2 samples} \\
+\midrule
+v1 & 19/10 & 120 & Table from GT FINAL, 7 token groups added & FINAL & 79,334 \\
+v2 & 19/10 & 120 & Remove leaking price columns and level features; fix false media values in 79.4\% of rows & FINAL & 79,334 \\
+v3 & 21/10 & 120 & Cleaned news, bge-m3 replaces BKAI embeddings & v8 & 79,331 \\
+v4 & 21/10 & 127 & v4 label and 7 new columns & v8 & 73,691 \\
+v4.1 & 21/10 & 127 & Rewrite 5,656 relabelled samples & v9 & 79,322 \\
+v4.2 & 22/10 & 127 & Risk priority & v10 & 79,302 \\
+v4.3 & 22/10 & 127 & Stricter style & v11 & 79,267 \\
+\textbf{v4.4} & 22/10 & 127 & Clean MD\&A. \textbf{Official} & v12 & \textbf{79,187} \\
+v4.4 ext & 26/10 & 142 & 15 extra columns, not selected & v12 & 79,187 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Point-in-Time Audit}
+
+Table~\ref{tab:c3_audit} lists, for every source, the checks run against the point-in-time rule, their result and what each check covers.
+
+\begin{table}[!htbp]
+\centering
+\caption{Point-in-time audit. Check: the test run; Result: its outcome; Scope: what the check covers and what it leaves out.}
+\label{tab:c3_audit}
+\small
+\begin{tabularx}{\linewidth}{L X L X}
+\toprule
+\textbf{Source} & \textbf{Check} & \textbf{Result} & \textbf{Scope} \\
+\midrule
+Price & Truncation, 200 samples, tolerance $10^{-9}$ & 0 differences & Does not cover the merge step \\
+Macro & Truncation, 200 sessions, 5,600 values; adversarial perturbation & 0; 0 changed & 12-column pipeline, not the 8 legacy columns \\
+Macro & Model on masks and ages only & \textbf{Failed}, AUC up to 0.5390 & Columns removed \\
+Statements & Availability vs.\ prediction time & 0 violations (from internal project logs) & Recorded date; 95.2\% consensus dates \\
+Statements & Backtest of consensus date on verified periods & 0 early in 53 & Small sample \\
+ESG & Effective session vs.\ prediction date & 0/63,252 & Recorded date; SSC dates without time \\
+News & Posting time vs.\ 14:15 & 0 violations on V2.3 & Posting time may be inaccurate \\
+Ground truth & Perturbing post-$t$ data, 30 samples per module & 0 changed (after fixing one checker bug) & Sampled \\
+Label & 5-session embargo & 0 violations & From internal project logs \\
+Live data & Rebuild fact sheets with data up to that day & 47 + 47 identical & Two sessions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

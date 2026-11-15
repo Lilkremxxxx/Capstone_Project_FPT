@@ -1,0 +1,193 @@
+\chapter{Additional Results}
+\label{app:results}
+
+This appendix collects secondary tables and figures of Chapter~\ref{chap:results}. The numbers are unchanged from the analyses described there.
+
+\section{Head-1 Experiments}
+
+Figure~\ref{fig:c5_forest} plots the harmonised development benchmark of Table~\ref{tab:c5_bench} (Section~\ref{sec:c5_dev}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/forest.png}
+\caption[Harmonised UP/DOWN AUC, mean of the three development folds, with 95\% block-bootstrap intervals.]{Harmonised UP/DOWN AUC, mean of the three development folds, with 95\% block-bootstrap intervals. Orange: final model and live version; grey: momentum baseline; dashed line: AUC 0.5.}
+\label{fig:c5_forest}
+\end{figure}
+
+Table~\ref{tab:c5_ladder} lists the main head-1 experiments in chronological order with the numbers as logged at run time, summarised in Section~\ref{sec:c5_ladder}. $\Delta$AUC is the mean change over three folds relative to the reference in the ``Base'' column, and ``Folds'' counts the folds that improved. The keep rule is $\Delta\text{AUC}\geq+0.005$ and at least 2 of 3 folds.
+
+\begin{table}[!htbp]
+\centering
+\caption[Head-1 experiment ladder (numbers as logged).]{Head-1 experiment ladder (numbers as logged). Keep rule: $\Delta$AUC $\geq +0.005$ and $\geq 2/3$ folds. Base codes: P48, the reference trained on the 48 universe stocks only; M0, internal reference configuration of the macro study; NUM, the neural network on the numeric features (NN\_NUM); screening, a screening grid of cells without a single reference model; other codes as in Table~\ref{tab:c5_bench}.}
+\label{tab:c5_ladder}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{lLllcp{2.6cm}}
+\toprule
+\textbf{ID} & \textbf{Hypothesis} & \textbf{Base} & \textbf{$\Delta$AUC} & \textbf{Folds} & \textbf{Outcome} \\
+\midrule
+E10 & Cross-sectional features, rank label & A\_ob & $-$0.0021 & & Tie \\
+E11 & Corporate event calendar & A\_ob & slightly negative & & Tie \\
+E13 & Blend LightGBM with PatchTST & A\_ob & $+$0.0070 & 2 & Pass, driven by val \\
+E15 & 83 extra tickers in training & P48 & $-$0.0035 & 1 & Fail \\
+E16 & Five macro treatments & M0 & at most $+$0.002 & & Fail \\
+E17 & Quarterly retraining & S\_nt & $+$0.0004 & 1 & Tie \\
+E18 & Null-importance feature filtering & S\_nt & $-$0.0008 & 0 & Fail \\
+E20 & Gemini news sentiment & S\_nt & $+$0.0018 & 3 & Tie \\
+E22 & Ownership changes from news & A\_ob & $+$0.0046 & 2 & Short by 0.0004 \\
+E23 & Attention network reading news & NUM & $-$0.0077 & 0 & Fail \\
+E25 & Market-wide sentiment & S\_nt & $-$0.0010 & 0 & Fail \\
+E26 & Library of 91 patterns & S\_nt & passed 1/3 & 1 & Fail \\
+E27 & HOSE disclosures on money flow & S\_nt & did not pass & & Fail \\
+E30 & Limit-up/limit-down expert & S\_nt & did not pass & & Fail \\
+\textbf{E31} & \textbf{Multi-horizon 1--5} & \textbf{S\_nt} & \textbf{$+$0.0136} & \textbf{2} & \textbf{Pass} \\
+E32 & Multi-horizon with quarterly retraining & Q\_nt & $+$0.0131 & 3 & Pass (label not yet corrected) \\
+E33 & Horizons 10 and 20; beta-neutral label & MHc & $-$0.0098; $-$0.0345 & 1 & Fail \\
+\textbf{E34} & \textbf{MHQc (corrected label)} & \textbf{Q\_nt} & \textbf{$+$0.0144} & \textbf{3} & \textbf{Pass, final candidate} \\
+E35 & DoubleEnsemble~\cite{zhang2020doubleensemble} & MHc & $-$0.0018 & 1 & Fail \\
+E36 & Market-regime gate & MHc & $-$0.0090 & 1 & Fail \\
+E37 & Gate v2, 17 market-health features & screening & 6/15 cells passed & & Fail \\
+E40 & 83 extra tickers, full features & MHc & $+$0.0021 & 2 & Fail \\
+E41 & Sector features & MHc & $-$0.0017 & 1 & Fail \\
+E42 & Separate UP and DOWN models & MHc & $-$0.0016 & 2 & Fail \\
+E44 & Five per-source experts plus combiner & MHc & $-$0.0058 & 2 & Fail \\
+E45 & Absolute (not relative) direction & always UP & accuracy 0.368 vs 0.412 & 1 & Fail \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:c5_adddata} groups the attempts to add data sources to head~1 (Section~\ref{sec:c5_ladder}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Data sources tried as head-1 inputs.}
+\label{tab:c5_adddata}
+\small
+\begin{tabularx}{\linewidth}{LXXL}
+\toprule
+\textbf{Group tried} & \textbf{Form} & \textbf{Result} & \textbf{Decision} \\
+\midrule
+Financial statements (numeric) & 22 audited features; event form for 10 sessions after release & 0/22 passed; $\Delta$IC val $-$0.036 [$-$0.064, $-$0.010] & Closed \\
+ESG (numeric) & 18 columns & 0/3 folds; hurt 2023 ($\Delta$AUC $-$0.030) & Dropped \\
+News embedding & Per-sample mean, PCA 32 & $\Delta$AUC about 0 in all 3 folds & Dropped \\
+Article-level news network & Attention over up to 16 articles & Below the numeric branch; level with shuffled-news control & Dropped \\
+Gemini news sentiment & 21,389 headlines, Cohen's $\kappa$ 0.80, 6 columns & $+$0.0018, below threshold & Moved to head 2 \\
+Non-news text & Signs, numbers, bge-m3 vectors & 12/12 comparisons with CI containing 0 & Dropped \\
+Corporate event calendar & 7 columns & Tie; real but rare signal & Not in model \\
+CafeF flows and index calendar (\texttt{ext\_*}) & 15 columns, lagged 1 session & $-$0.0085, 0/3 folds & Not used \\
+83 extra HOSE tickers in training & 23,174 rows & $+$0.0021, 2/3 folds & Stopped \\
+Sector features & 11 columns & $-$0.0017, 1/3 folds & Dropped \\
+Order book, lagged 1 session & 8 columns & Positive in every fold; only useful group besides price & \textbf{Kept} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:c5_devtest} compares dev and test AUC for the five models that have a test number (Section~\ref{sec:c5_test}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{Images/devtest.png}
+\caption{Dev AUC (blue, mean of three folds) and test AUC (orange, scored once, with 95\% interval) for the five models that have a test number.}
+\label{fig:c5_devtest}
+\end{figure}
+
+Figure~\ref{fig:c5_quarter} splits the test AUC of MHQc and A\_ob by calendar quarter (Section~\ref{sec:c5_test}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/quarter.png}
+\caption{Test UP/DOWN AUC by calendar quarter for MHQc and the A\_ob baseline. Dashed line: AUC 0.5.}
+\label{fig:c5_quarter}
+\end{figure}
+
+Figure~\ref{fig:c5_selective} plots the selective-prediction results of Table~\ref{tab:c5_selective} (Section~\ref{sec:c5_selective}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/selective.png}
+\caption{MHQc UP/DOWN AUC as a function of the share of stocks kept per session, on the three development folds.}
+\label{fig:c5_selective}
+\end{figure}
+
+\section{The Joint Model T1}
+
+Table~\ref{tab:c5_t1} records all runs of the original joint LLM model (generation T1) on the old label, discussed in Section~\ref{sec:c5_discussion}.
+
+\begin{table}[!htbp]
+\centering
+\caption[All runs of the joint LLM model T1 on the old label (validation).]{All runs of the joint LLM model T1 on the old label (validation). $\mu$ weights the language loss. Early runs chose checkpoints on validation, which makes them optimistic by 0.014--0.040 MCC.}
+\label{tab:c5_t1}
+\small
+\fitwidth{\begin{tabular}{llccllc}
+\toprule
+\textbf{Run} & \textbf{Data} & \textbf{$\mu$} & \textbf{LoRA lr} & \textbf{Status} & \textbf{MCC [95\% CI]} & \textbf{AUC} \\
+\midrule
+run1 & v1 & 1 & $2\times10^{-4}$ & Finished & 0.073 [0.046, 0.096] & 0.489 \\
+run2a & v1 & 0 & $2\times10^{-4}$ & Collapsed, stopped & 0.000 & 0.538 \\
+run2a\_lr5 & v1 & 0 & $5\times10^{-5}$ & Finished & 0.071 [0.032, 0.106] & 0.482 \\
+run2c\_lr5 & v1 & 0 & $5\times10^{-5}$ & Died at step 3,100 & 0.096 [0.066, 0.128] & 0.492 \\
+run2b & v1 & 0.5 & $5\times10^{-5}$ & Finished (two-phase) & 0.086 [0.059, 0.106] & 0.480 \\
+v2\_run1 & v2 & 1 & $2\times10^{-4}$ & Finished & 0.059 [0.029, 0.082] & 0.477 \\
+v2\_f2023 & v2 & 1 & $2\times10^{-4}$ & Head 1 collapsed, 2023 & $-$0.011 [$-$0.025, $+$0.002] & not logged \\
+v2\_f2023\_s1 & v2 & 1 & $2\times10^{-4}$ & Finished, 2023, seed 1 & 0.069 [0.049, 0.090] & not logged \\
+v2\_f2024 & v2 & 1 & $2\times10^{-4}$ & Finished, 2024 & 0.070 [0.052, 0.089] & not logged \\
+v2\_abl\_facts & v2 & 1 & $2\times10^{-4}$ & Collapsed, no fact sheet & 0.000 & 0.498 \\
+v2\_abl\_num & v2 & 1 & $2\times10^{-4}$ & Stopped at 65\% & not scored & \\
+v4\_run1 & v4 & 1 & $2\times10^{-4}$ & Trained, not scored on val & inner 0.024 & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Head-2 Model Size}
+
+Table~\ref{tab:c5_h2ladder} compares four head-2 models on the same 200 validation samples with the same LightGBM scenarios on package v4.1, which contains 64 counter-scenario samples (Section~\ref{sec:c5_h2_quant}). The 99.0\% of ck1872 in this table differs from the 99.5\% in Table~\ref{tab:c5_h2ck} because the ladder re-ran ck1872 on package v4.1 with LightGBM scenarios, the setting in which the 3B and 7B runs had been made, whereas Table~\ref{tab:c5_h2ck} uses package v4.4 with MHQc scenarios. Figure~\ref{fig:c5_ladder} shows the inner-split language-model loss during training for the three sizes.
+
+\begin{table}[!htbp]
+\centering
+\caption[Head-2 model ladder on the same 200 validation samples (C1--C7).]{Head-2 model ladder on the same 200 validation samples (C1--C7). s/sample is the generation time per sample (batches of 8 on one desktop PC). VRAM is the peak allocated GPU memory during \emph{training}: ck800 for steps 1--800 on the 8\,GB laptop, ck1872 for the continuation (steps 800--1,875) on a desktop PC.}
+\label{tab:c5_h2ladder}
+\small
+\fitwidth{\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Pass C1--C7} & \textbf{C7 counter} & \textbf{ROUGE-L} & \textbf{bge-m3} & \textbf{s/sample} & \textbf{VRAM} \\
+\midrule
+Qwen2.5-3B & \textbf{99.5\%} & 100\% & 0.426 & 0.892 & 4.50 & 8.62\,GB \\
+Qwen2.5-7B 4-bit & 98.0\% & 100\% & 0.426 & 0.889 & 6.42 & 8.91\,GB \\
+Qwen2.5-1.5B ck800 & 97.5\% & 95.3\% & 0.417 & 0.886 & 2.14 & 5.29\,GB \\
+\textbf{Qwen2.5-1.5B ck1872} & \textbf{99.0\%} & 100\% & 0.424 & 0.889 & 2.16 & 4.08\,GB \\
+Reference explanations & 100\% & & & & & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/ladder.png}
+\caption[Inner-split language-model loss by training step for Qwen2.5-1.5B, 3B and 7B (4-bit).]{Inner-split language-model loss by training step for Qwen2.5-1.5B, 3B and 7B (4-bit). The 1.5B run uses package v4.4 and the other two package v4.1, so absolute levels are not directly comparable.}
+\label{fig:c5_ladder}
+\end{figure}
+
+\section{Design Comparison with Related Works}
+
+Table~\ref{tab:c5_compare_qual} compares the design of the closest works reviewed in Chapter~\ref{chap:theoretical_background} with FinSTAR (Section~\ref{sec:c5_compare}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Design comparison with the closest works (from the literature review); FinSTAR row describes the delivered system.}
+\label{tab:c5_compare_qual}
+\small
+\begin{tabularx}{\linewidth}{LXXX}
+\toprule
+\textbf{Work} & \textbf{Inputs} & \textbf{Output} & \textbf{Difference from this work} \\
+\midrule
+Pei et al.~\cite{pei2025cross} & Prices, macro, news, reports & Price direction, 5 FTSE100 stocks & No explanations, no ESG \\
+Zong et al.~\cite{zong2025stock} & Indicators, news, relation graph & Up/down on public benchmarks & No explanations \\
+MASTER~\cite{li2024master} & Numeric factors, market information & Returns on CSI~300/800 & No text, no explanations \\
+Stockformer~\cite{ma2025stockformer} & Price and volume factors & Returns and trend, Chinese stocks & No text, no ESG \\
+PEN~\cite{li2023pen} & Prices, tweets or news & Direction plus extracted sentences & Extracts, does not generate \\
+SEP~\cite{koa2024learning} & Prices, tweets & Direction plus explanation & Large LLM, multi-stage; no number check \\
+STRUX~\cite{lu2025strux} & Earnings calls & Decision plus explanation table & No price series \\
+FinDVer~\cite{zhao2024findver} & SEC filings & Claim verification with evidence & No forecasting \\
+\textbf{FinSTAR} & Prices, order flow (lagged), news, macro, calendar; fact sheets from statements, ESG and news & Beat/lag market (5 sessions) plus Vietnamese explanation & Separate heads; explanations checked by C1--C7 and E3; point-in-time cut-off at 14:45 \\
+\bottomrule
+\end{tabularx}
+\end{table}
