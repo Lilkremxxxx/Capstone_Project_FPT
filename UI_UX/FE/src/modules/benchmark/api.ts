@@ -48,13 +48,23 @@ export const useTickerHistory = (ticker: string | null) =>
   useQuery({ queryKey: ["benchmark", "history", ticker], enabled: !!ticker, queryFn: () => get<HistoryItem[]>(`/tickers/${ticker}`) });
 
 export const SYSTEM_NAME: Record<string, string> = {
-  gemini: "Agent AI có web (Gemini 3.8 Flash)", team: "FinSTAR (model của nhóm)",
+  gemini: "Agent AI có web, tin đến sáng hôm sau (Gemini 3.8 Flash, đến phiên 16/11)",
+  gemini_close: "Agent AI có web, tin đến 14:15 (Gemini 3.8 Flash, từ phiên 17/11)",
+  team: "FinSTAR (model của nhóm)",
   naive_flat: "Mốc: luôn ĐI NGANG", naive_momentum: "Mốc: động lượng 5 phiên",
 };
+/** From this session Gemini runs on the evening of day t with sources before 14:15 of t, like FinSTAR (PROTOCOL §8, 16/11). */
+export const GEMINI_CLOSE_FROM = "2026-11-17";
+/** Shown to admins only (user's decision, 16/11/2026). */
+export const ADVANTAGE_NOTE =
+  "Lưu ý cho quản trị viên: ở các phiên trước 17/11/2026, Agent AI chạy lúc 07:30 sáng hôm sau và được tìm web không giới hạn giờ, " +
+  "nên đã thấy thêm tin tối và tin sáng mà FinSTAR (chỉ dùng tin đến 14:15 ngày t) không có. Ở giai đoạn này Agent có lợi thế thông tin rõ " +
+  "so với model của nhóm, nên kết quả của Agent là cận trên, không phải so sánh cân bằng. Từ phiên 17/11, Agent chạy ngay tối ngày t và chỉ " +
+  "dùng nguồn đăng trước 14:15, cùng điều kiện với FinSTAR; hai giai đoạn được chấm thành hai dòng riêng.";
 export const BACKFILL_NAME = "Agent AI KHÔNG web (Gemini 3.8 Flash) · chạy bù";
 /** Shown wherever a back-filled agent forecast replaces an empty live one. */
 export const BACKFILL_NOTE =
-  "Phiên này agent có web không chạy được (lỗi tài khoản agy, 10–13/11). Bản chạy bù ngày 16/11 không có web và không công cụ: " +
+  "Phiên này agent có web không chạy được (sự cố kỹ thuật, 10–13/11). Bản chạy bù ngày 16/11 không có web và không công cụ: " +
   "chỉ dùng giá, khối ngoại và tin tức nhóm thu thập đăng trước giờ mở cửa phiên kế tiếp. Chỉ để tham khảo, không niêm phong, không tính điểm.";
 export const LABEL_VI: Record<Label, string> = { UP: "TĂNG", DOWN: "GIẢM", FLAT: "ĐI NGANG" };
 export const MIN_SESSIONS = 40;

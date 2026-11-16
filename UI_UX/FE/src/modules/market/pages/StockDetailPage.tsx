@@ -2,6 +2,7 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { useCanSeeInternal } from "@/app/providers/internal";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { ForecastCard } from "@/modules/benchmark/components/ForecastCard";
 import { fetchSimilar, type Interval, type SimilarNews, useOhlcv, useOverview, useQuotes, useStock } from "@/modules/market/api";
@@ -39,14 +40,27 @@ const DAILY: [string, string, (v: number) => string][] = [
   ["foreign_buy_val", "NN mua", money], ["foreign_sell_val", "NN bán", money], ["foreign_owned_pct", "NN sở hữu", (v) => (v * 100).toFixed(2) + "%"], ["foreign_current_room", "Room còn", money],
   ["buy_order_vol", "KL đặt mua", money], ["sell_order_vol", "KL đặt bán", money], ["shares_outstanding", "CP lưu hành", money], ["market_cap", "Vốn hoá", money],
 ];
-const FEATS: [string, string][] = [["rsi14", "RSI 14"], ["macd_h", "MACD hist"], ["pctb", "%B Bollinger"], ["ma50gap", "Gap MA50"], ["obv20", "OBV 20"], ["fnet20", "NN ròng 20"], ["rng20", "Biên độ 20"], ["downvol20", "Down-vol 20"], ["ret1", "Lợi suất 1"], ["ret20", "Lợi suất 20"], ["ret60", "Lợi suất 60"], ["obc5", "OBC 5"]];
+const FEATS: [string, string, string][] = [
+  ["rsi14", "RSI 14", "RSI 14 phiên"],
+  ["macd_h", "MACD hist", "Biểu đồ cột MACD"],
+  ["pctb", "%B Bollinger", "%B dải Bollinger"],
+  ["ma50gap", "Gap MA50", "Độ lệch MA50"],
+  ["obv20", "OBV 20", "Khối lượng cân bằng (OBV) 20 phiên"],
+  ["fnet20", "NN ròng 20", "Khối ngoại mua ròng 20 phiên"],
+  ["rng20", "Biên độ 20", "Biên độ giá 20 phiên"],
+  ["downvol20", "Down-vol 20", "Biến động chiều giảm 20 phiên"],
+  ["ret1", "Lợi suất 1", "Lợi suất 1 phiên"],
+  ["ret20", "Lợi suất 20", "Lợi suất 20 phiên"],
+  ["ret60", "Lợi suất 60", "Lợi suất 60 phiên"],
+  ["obc5", "OBC 5", "Chỉ báo OBC 5 phiên"],
+];
 const ANNUAL: [string, string, (v: number) => string][] = [["annual_return", "Lợi suất năm", (v) => (v * 100).toFixed(1) + "%"], ["volatility_ann", "Biến động", (v) => (v * 100).toFixed(1) + "%"], ["max_drawdown", "Max drawdown", (v) => (v * 100).toFixed(1) + "%"], ["avg_matched_value", "GTGD TB", money], ["fown_change", "Δ NN sở hữu", (v) => (v * 100).toFixed(2) + "%"], ["n_traded", "Phiên GD", String]];
 
-function Grid({ row, fields }: { row: Row; fields: [string, string, ((v: number) => string)?][] }) {
+function Grid({ row, fields }: { row: Row; fields: [string, string, (((v: number) => string) | undefined)?, string?][] }) {
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-      {fields.map(([k, label, f]) => (
-        <div key={k}><dt className="text-[11px] text-muted-foreground">{label}</dt><dd className="font-mono">{row[k] == null ? "–" : typeof row[k] === "number" ? (f ?? ((v: number) => v.toFixed(3)))(row[k] as number) : String(row[k])}</dd></div>
+      {fields.map(([k, label, f, tip]) => (
+        <div key={k}><dt className="text-[11px] text-muted-foreground" title={tip}>{label}</dt><dd className="font-mono">{row[k] == null ? "–" : typeof row[k] === "number" ? (f ?? ((v: number) => v.toFixed(3)))(row[k] as number) : String(row[k])}</dd></div>
       ))}
     </dl>
   );
@@ -54,6 +68,7 @@ function Grid({ row, fields }: { row: Row; fields: [string, string, ((v: number)
 
 export function StockDetailPage() {
   const symbol = (useParams().symbol ?? "").toUpperCase();
+  const canSeeInternal = useCanSeeInternal();
   const [interval, setInterval] = useState<Interval>("1D");
   const [tab, setTab] = useState<(typeof TABS)[number]>("Tổng quan");
   const detail = useStock(symbol);
@@ -70,6 +85,12 @@ export function StockDetailPage() {
   const pctV = row?.pct ?? null;
   const watched = prefs.watchlist.includes(symbol);
   const esg = d.esg ? Object.entries(d.esg).filter(([k, v]) => (k.startsWith("norm_") || k.startsWith("state_") || k.startsWith("log_")) && v != null) : [];
+  const feats: [string, string, (((v: number) => string) | undefined)?, string?][] = FEATS.map(([k, short, vi]) => [
+    k,
+    canSeeInternal ? short : vi,
+    undefined,
+    short,
+  ]);
 
   return (
     <div className="space-y-4 p-4 md:p-6">
@@ -108,14 +129,14 @@ export function StockDetailPage() {
 
       <section className="surface p-4">
         {tab === "Tổng quan" && (d.daily ? <Grid row={d.daily} fields={DAILY} /> : <p className="text-sm text-muted-foreground">Không có dữ liệu ngày.</p>)}
-        {tab === "Kỹ thuật" && (d.features ? <><p className="mb-2 text-xs text-muted-foreground">{String(d.features.date)}</p><Grid row={d.features} fields={FEATS} /></> : <p className="text-sm text-muted-foreground">Chưa có đặc trưng kỹ thuật.</p>)}
+        {tab === "Kỹ thuật" && (d.features ? <><p className="mb-2 text-xs text-muted-foreground">{String(d.features.date)}</p><Grid row={d.features} fields={feats} /></> : <p className="text-sm text-muted-foreground">Chưa có đặc trưng kỹ thuật.</p>)}
         {tab === "Tài chính" && <div className="mb-6"><FundamentalsPanel symbol={symbol} /></div>}
         {tab === "Tài chính" && (d.annual.length ? (
           <table className="w-full text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="px-2 py-1 text-left">Năm</th>{ANNUAL.map(([k, l]) => <th key={k} className="px-2 py-1 text-right font-medium">{l}</th>)}</tr></thead>
             <tbody>{d.annual.map((r) => <tr key={String(r.year)} className="border-t border-foreground/5"><td className="px-2 py-1 font-semibold">{String(r.year)}{r.is_partial_year ? "*" : ""}</td>{ANNUAL.map(([k, , f]) => <td key={k} className="px-2 py-1 text-right font-mono text-xs">{r[k] == null ? "–" : f(r[k] as number)}</td>)}</tr>)}</tbody></table>
         ) : <p className="text-sm text-muted-foreground">Chưa có tổng kết năm.</p>)}
         {tab === "Tin tức" && (<><NewsList items={d.news.map((n) => ({ ...n, ticker: symbol }))} showTicker={false} /><Archive items={d.archive.map((n) => ({ id: n.id, title: n.title, time: n.time, url: n.url }))} /></>)}
-        {tab === "ESG" && (esg.length ? <><p className="mb-2 text-xs text-muted-foreground">Báo cáo năm {String(d.esg!.fiscal_year)}</p><dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">{esg.map(([k, v]) => <div key={k}><dt className="truncate text-[11px] text-muted-foreground">{k.replace(/^(norm|state|log)_/, "")}</dt><dd className="font-mono">{typeof v === "number" ? v.toFixed(3) : String(v)}</dd></div>)}</dl></> : <p className="text-sm text-muted-foreground">Chưa có dữ liệu ESG.</p>)}
+        {tab === "ESG" && (canSeeInternal && esg.length ? <><p className="mb-2 text-xs text-muted-foreground">Báo cáo năm {String(d.esg!.fiscal_year)}</p><dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">{esg.map(([k, v]) => <div key={k}><dt className="truncate text-[11px] text-muted-foreground">{k.replace(/^(norm|state|log)_/, "")}</dt><dd className="font-mono">{typeof v === "number" ? v.toFixed(3) : String(v)}</dd></div>)}</dl></> : <p className="text-sm text-muted-foreground">{esg.length ? "Chi tiết điểm ESG chỉ hiển thị cho thành viên nhóm." : "Chưa có dữ liệu ESG."}</p>)}
       </section>
     </div>
   );

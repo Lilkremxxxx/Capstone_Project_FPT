@@ -3,6 +3,7 @@ import { Check, Copy, Settings2 } from "lucide-react";
 import { useState } from "react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
+import { useCanSeeInternal } from "@/app/providers/internal";
 import { Button } from "@/components/ui/button";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { ContextMenu, copyItem } from "@/components/ui/context-menu";
@@ -10,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
   CATEGORY_LABEL,
+  isCategoryVisible,
   notificationsApi,
   timeAgo,
   type AppNotification,
@@ -53,6 +55,7 @@ function Row({ n, onRead }: { n: AppNotification; onRead: (id: string) => void }
 function Settings({ settings }: { settings: NotificationSettings }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const canSeeInternal = useCanSeeInternal();
   const [note, setNote] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: notificationsApi.saveSettings,
@@ -66,9 +69,11 @@ function Settings({ settings }: { settings: NotificationSettings }) {
     },
   });
 
+  const visibleCategories = settings.categories.filter((c) => isCategoryVisible(c, canSeeInternal));
+
   return (
     <div className="space-y-3 border-t border-foreground/10 p-3">
-      {settings.categories.map((c) => (
+      {visibleCategories.map((c) => (
         <label key={c} className="flex min-h-11 items-center justify-between gap-3 text-sm">
           {CATEGORY_LABEL[c] ?? c}
           <Switch
@@ -86,7 +91,7 @@ function Settings({ settings }: { settings: NotificationSettings }) {
       <label className="flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 pt-3 text-sm">
         <span>
           Gửi cả qua Telegram
-          {!settings.telegram_configured ? <span className="block text-xs text-muted-foreground">Chưa cấu hình bot trên máy chủ.</span> : null}
+          {!settings.telegram_configured ? <span className="block text-xs text-muted-foreground">Thông báo qua bot chưa được bật.</span> : null}
         </span>
         <Switch
           aria-label="Gửi qua Telegram"
@@ -110,6 +115,7 @@ function Settings({ settings }: { settings: NotificationSettings }) {
 
 export function NotificationPanel() {
   const queryClient = useQueryClient();
+  const canSeeInternal = useCanSeeInternal();
   const [showSettings, setShowSettings] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState<"all" | "unread">("all");
   const list = useQuery({ queryKey: ["notifications"], queryFn: notificationsApi.list, refetchInterval: 15_000 });
@@ -121,7 +127,7 @@ export function NotificationPanel() {
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["notifications"], exact: true });
   const read = useMutation({ mutationFn: notificationsApi.read, onSuccess: refresh });
   const readAll = useMutation({ mutationFn: notificationsApi.readAll, onSuccess: refresh });
-  const items = list.data?.items ?? [];
+  const items = (list.data?.items ?? []).filter((n) => isCategoryVisible(n.kind.split(".")[0], canSeeInternal));
 
   return (
     <div className="flex max-h-[70dvh] flex-col">

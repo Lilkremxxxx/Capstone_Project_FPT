@@ -11,10 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.exceptions import AppError
 from app.db.fincap import get_fincap
-from app.modules.auth.permissions import get_current_principal
+from app.modules.auth.permissions import require_permissions
 from app.modules.market.service import bar, require_symbol
 
-router = APIRouter(dependencies=[Depends(get_current_principal)])
+router = APIRouter(dependencies=[Depends(require_permissions("ops:read"))])
 GT_COLS = (
     "sample_id, ticker, date, split, label_direction, excess_return_5d, forward_return_5d, raw_close, raw_ref_price, "
     "explanation_vi, fact_sheet_vi, gt_ohlcv_vi, gt_market_vi, gt_news_vi, gt_bctc_vi, gt_sector_vi, gt_esg_vi, "

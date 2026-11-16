@@ -18,7 +18,7 @@ export function AuthLayout({ title, subtitle, children, footer }: Props) {
           <img src="/logo-128.png" alt="" width={44} height={44} className="size-11 object-contain drop-shadow-[0_0_14px_rgb(62_199_211_/_0.45)]" />
           <div>
             <p className="text-sm font-semibold leading-tight">FinSTAR Console</p>
-            <p className="text-xs text-muted-foreground">minipc · 48 mã HOSE</p>
+            <p className="text-xs text-muted-foreground">48 mã HOSE</p>
           </div>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>

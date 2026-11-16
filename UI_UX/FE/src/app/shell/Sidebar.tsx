@@ -26,10 +26,10 @@ export function Sidebar() {
     <aside className="glass-chrome hidden w-[76px] shrink-0 flex-col rounded-4xl p-3 md:flex">
       <div
         className="grid size-11 shrink-0 place-items-center rounded-2xl border border-ink/20 bg-ink/10"
-        title="FinSTAR Console · minipc · 48 mã HOSE"
+        title="FinSTAR Console · 48 mã HOSE"
       >
         <img src="/logo-128.png" alt="" width={28} height={28} className="size-7 object-contain" />
-        <span className="sr-only">FinSTAR Console · minipc · 48 mã HOSE</span>
+        <span className="sr-only">FinSTAR Console · 48 mã HOSE</span>
       </div>
 
       <nav aria-label="Điều hướng chính" className="mt-6 flex flex-col gap-1">

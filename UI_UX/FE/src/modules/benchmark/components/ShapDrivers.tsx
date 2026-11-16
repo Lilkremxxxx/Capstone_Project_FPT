@@ -1,7 +1,9 @@
+import { useCanSeeInternal } from "@/app/providers/internal";
 import type { Detail } from "@/modules/benchmark/api";
 
 /** Head 1 dựa vào gì: đóng góp TreeSHAP lấy thẳng từ 25 cây LightGBM (live_benchmark/team/explain_shap.py), không qua LLM. */
 export function ShapDrivers({ d }: { d: Detail }) {
+  const canSeeInternal = useCanSeeInternal();
   if (!d.team_shap?.length) return null;
   const top = d.team_shap.reduce((a, x) => a + x.share, 0);
   return (
@@ -17,8 +19,10 @@ export function ShapDrivers({ d }: { d: Detail }) {
         ))}
       </ul>
       <p className="text-[11px] text-muted-foreground">
-        Tính trực tiếp từ head 1 bằng TreeSHAP, không qua mô hình ngôn ngữ. % là phần ảnh hưởng trong tổng
-        của mọi đặc trưng; 3 đặc trưng này chiếm {Math.round(top * 100)}%.
+        {canSeeInternal
+          ? "Tính trực tiếp từ head 1 bằng TreeSHAP, không qua mô hình ngôn ngữ."
+          : "Các yếu tố ảnh hưởng nhiều nhất đến dự báo, tính trực tiếp từ model (không do AI viết)."}{" "}
+        % là phần ảnh hưởng trong tổng của mọi đặc trưng; 3 đặc trưng này chiếm {Math.round(top * 100)}%.
       </p>
     </div>
   );

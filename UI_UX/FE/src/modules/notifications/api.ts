@@ -25,8 +25,19 @@ export const CATEGORY_LABEL: Record<string, string> = {
   container: "Container",
   security: "Bảo mật & đăng ký",
   script: "Script",
-  knowledge: "Knowledge_OS",
 };
+
+export const OPS_CATEGORIES = ["resource", "service", "container", "script"] as const;
+
+export function isOpsCategory(category: string): boolean {
+  return (OPS_CATEGORIES as readonly string[]).includes(category);
+}
+
+export function isCategoryVisible(category: string, canSeeInternal: boolean): boolean {
+  if (category === "knowledge" || category === "Knowledge_OS") return false;
+  if (isOpsCategory(category)) return canSeeInternal;
+  return true;
+}
 
 export function timeAgo(iso: string, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));

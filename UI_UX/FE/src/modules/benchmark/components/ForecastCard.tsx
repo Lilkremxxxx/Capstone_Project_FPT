@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { useCanSeeInternal } from "@/app/providers/internal";
 import { cn } from "@/lib/utils";
 import { ShapDrivers } from "@/modules/benchmark/components/ShapDrivers";
 import { dmy, expectedResultDate, num, parseExplanation, pct, useStatus, useTicker, type Label } from "@/modules/benchmark/api";
@@ -13,6 +14,7 @@ const REL: Record<Label, { name: string; bar: string; chip: string }> = {
 
 /** Dự báo FinSTAR (head 1 + head 2) cho một mã ở phiên `session` (mặc định: phiên live benchmark niêm phong gần nhất). */
 export function ForecastCard({ symbol, session: pinned }: { symbol: string; session?: string | null }) {
+  const canSeeInternal = useCanSeeInternal();
   const status = useStatus();
   const session = pinned ?? status.data?.last ?? null;
   const q = useTicker(session, symbol);
@@ -50,7 +52,7 @@ export function ForecastCard({ symbol, session: pinned }: { symbol: string; sess
           {d.team_explanation?.trim()
             ? <div className="space-y-1 text-sm">{parseExplanation(d.team_explanation).map((s, i) => <p key={i} className="whitespace-pre-wrap">{s.head ? <b>{s.head} </b> : null}{s.body}</p>)}</div>
             : <p className="text-sm text-muted-foreground">Chưa có lời giải thích.</p>}
-          <p className="text-[11px] text-muted-foreground">Head 1: MHQc (LightGBM 5 kỳ hạn) · Head 2: Qwen2.5-1.5B LoRA · lập sau phiên {dmy(session)}, trước giờ mở cửa phiên kế tiếp. Không phải khuyến nghị đầu tư.</p>
+          <p className="text-[11px] text-muted-foreground">{canSeeInternal ? "Head 1: MHQc (LightGBM 5 kỳ hạn) · Head 2: Qwen2.5-1.5B LoRA" : "Dự báo: model của nhóm · Lời giải thích: model ngôn ngữ của nhóm"} · lập sau phiên {dmy(session)}, trước giờ mở cửa phiên kế tiếp. Không phải khuyến nghị đầu tư.</p>
         </>
       )}
     </section>

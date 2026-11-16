@@ -1,9 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ForecastCard } from "./ForecastCard";
+
+let mockCanSeeInternal = false;
+const mockIsAdmin = false;
+vi.mock("@/app/providers/internal", () => ({
+  useCanSeeInternal: () => mockCanSeeInternal,
+  useIsAdmin: () => mockIsAdmin,
+  INTERNAL_PERMISSION: "ops:read",
+}));
 
 const API: Record<string, unknown> = {
   "/benchmark/status": { n_sealed: 4, first: "2026-10-22", last: "2026-10-27", n_scored: 0 },
@@ -27,12 +35,28 @@ const show = (symbol: string, session?: string) =>
   render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ForecastCard symbol={symbol} session={session} /></QueryClientProvider></MemoryRouter>);
 
 describe("ForecastCard", () => {
+  afterEach(() => {
+    cleanup();
+    mockCanSeeInternal = false;
+  });
+
   it("shows the latest team forecast in market-relative words", async () => {
     show("FPT");
     expect(await screen.findByText("MẠNH HƠN THỊ TRƯỜNG")).toBeTruthy();
     expect(screen.getByText("45,0%")).toBeTruthy();
     expect(screen.getByText("Luận điểm chính:")).toBeTruthy();
     expect(screen.getByText(/5 phiên sau 27\/10\/2026/)).toBeTruthy();
+  });
+
+  it("shows plain model description for normal viewers, technical specs for internal", async () => {
+    mockCanSeeInternal = false;
+    show("FPT");
+    expect(await screen.findByText(/Dự báo: model của nhóm · Lời giải thích: model ngôn ngữ của nhóm/)).toBeTruthy();
+    cleanup();
+
+    mockCanSeeInternal = true;
+    show("FPT");
+    expect(await screen.findByText(/Head 1: MHQc \(LightGBM 5 kỳ hạn\) · Head 2: Qwen2.5-1.5B LoRA/)).toBeTruthy();
   });
 
   it("shows an older session with its outcome and whether FinSTAR was right", async () => {

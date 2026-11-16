@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import { INTERNAL_PERMISSION } from "@/app/providers/internal";
 import { ProtectedRoute } from "@/modules/auth/components/ProtectedRoute";
 import { LoginPage } from "@/modules/auth/pages/LoginPage";
 import { LegalPage } from "@/modules/legal/LegalPage";
@@ -24,12 +25,15 @@ const Splash = () => <div className="grid min-h-dvh place-items-center text-whit
 const PAGES = [
   { path: "market", Page: MarketPage },
   { path: "market/:symbol", Page: StockDetailPage },
-  { path: "predictions", Page: PredictionsPage },
   { path: "benchmark", Page: BenchmarkPage },
+  { path: "security", Page: SecurityPage },
+];
+
+const INTERNAL_PAGES = [
+  { path: "predictions", Page: PredictionsPage },
   { path: "mlops", Page: MlopsPage },
   { path: "data", Page: DataPage },
   { path: "pipeline", Page: PipelinePage },
-  { path: "security", Page: SecurityPage },
 ];
 
 export function AppRouter() {
@@ -70,6 +74,19 @@ export function AppRouter() {
                 }
               />
             ))}
+            <Route element={<ProtectedRoute permission={INTERNAL_PERMISSION} />}>
+              {INTERNAL_PAGES.map(({ path, Page }) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <Page />
+                    </Suspense>
+                  }
+                />
+              ))}
+            </Route>
             <Route element={<ProtectedRoute permission="admin:read" />}>
               <Route
                 path="admin"

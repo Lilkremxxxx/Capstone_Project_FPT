@@ -14,13 +14,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError
 from app.db.session import SessionLocal, get_session
-from app.modules.auth.permissions import get_current_principal
+from app.modules.auth.permissions import get_current_principal, require_permissions
 from app.modules.mlops import service
 from app.modules.mlops.auth import Writer, get_writer, hash_token, new_token
 from app.modules.mlops.models import ApiToken, Prediction
 from app.modules.mlops.schemas import EventIn, ExperimentIn, FinishIn, HeartbeatIn, RunIn, TokenIn
 
 router = APIRouter()
+internal_router = APIRouter(dependencies=[Depends(require_permissions("ops:read"))])
 PING_SECONDS = 20  # Cloudflare drops idle HTTP connections at ~100 s
 
 
@@ -83,15 +84,15 @@ async def upload_artifact(
     return {"id": str(art.id), "filename": art.filename, "sha256": art.sha256, "size": art.size, "status": art.status}
 
 
-# --- readers: anyone signed in ------------------------------------------------------------------------------------
+# --- readers: anyone with ops:read --------------------------------------------------------------------------------
 
 
-@router.get("/machines")
+@internal_router.get("/machines")
 async def machines(_=Depends(get_current_principal), session: AsyncSession = Depends(get_session)) -> list[dict]:
     return await service.machines(session)
 
 
-@router.get("/experiments")
+@internal_router.get("/experiments")
 async def experiments(_=Depends(get_current_principal), session: AsyncSession = Depends(get_session)) -> list[dict]:
     from app.modules.mlops.models import Experiment
 
@@ -99,14 +100,14 @@ async def experiments(_=Depends(get_current_principal), session: AsyncSession = 
     return [service._d(e, "id", "name", "direction", "encoder", "note", "created_at") for e in rows]
 
 
-@router.get("/runs")
+@internal_router.get("/runs")
 async def runs(
     experiment: str | None = None, _=Depends(get_current_principal), session: AsyncSession = Depends(get_session)
 ) -> list[dict]:
     return await service.list_runs(session, experiment)
 
 
-@router.get("/runs/{run_id}")
+@internal_router.get("/runs/{run_id}")
 async def run_detail(
     run_id: UUID,
     unlock: bool = False,
@@ -116,19 +117,19 @@ async def run_detail(
     return await service.run_detail(session, run_id, unlock=_unlock(principal, unlock))
 
 
-@router.get("/leaderboard")
+@internal_router.get("/leaderboard")
 async def leaderboard(
     unlock: bool = False, principal=Depends(get_current_principal), session: AsyncSession = Depends(get_session)
 ) -> list[dict]:
     return await service.leaderboard(session, unlock=_unlock(principal, unlock))
 
 
-@router.get("/stats")
+@internal_router.get("/stats")
 async def stats(_=Depends(get_current_principal), session: AsyncSession = Depends(get_session)) -> dict:
     return await service.stats(session)
 
 
-@router.get("/runs/{run_id}/predictions")
+@internal_router.get("/runs/{run_id}/predictions")
 async def predictions(
     run_id: UUID,
     ticker: str | None = None,
@@ -170,7 +171,7 @@ async def predictions(
     ]
 
 
-@router.get("/runs/{run_id}/stream")
+@internal_router.get("/runs/{run_id}/stream")
 async def stream(
     run_id: UUID, after: int = 0, _=Depends(get_current_principal), session: AsyncSession = Depends(get_session)
 ) -> StreamingResponse:
@@ -211,13 +212,13 @@ def _owner(principal=Depends(get_current_principal)):
     return principal
 
 
-@router.get("/tokens")
+@internal_router.get("/tokens")
 async def list_tokens(_=Depends(_owner), session: AsyncSession = Depends(get_session)) -> list[dict]:
     rows = (await session.scalars(select(ApiToken).order_by(ApiToken.created_at.desc()))).all()
     return [service._d(t, "id", "name", "prefix", "created_at", "last_used_at", "revoked_at") for t in rows]
 
 
-@router.post("/tokens", status_code=201)
+@internal_router.post("/tokens", status_code=201)
 async def create_token(body: TokenIn, principal=Depends(_owner), session: AsyncSession = Depends(get_session)) -> dict:
     raw = new_token()
     t = ApiToken(name=body.name, prefix=raw[:12], token_hash=hash_token(raw), created_by=principal.user.id)
@@ -226,10 +227,13 @@ async def create_token(body: TokenIn, principal=Depends(_owner), session: AsyncS
     return {"id": str(t.id), "name": t.name, "prefix": t.prefix, "token": raw}  # shown once
 
 
-@router.delete("/tokens/{token_id}", status_code=204)
+@internal_router.delete("/tokens/{token_id}", status_code=204)
 async def revoke_token(token_id: UUID, _=Depends(_owner), session: AsyncSession = Depends(get_session)) -> None:
     t = await session.get(ApiToken, token_id)
     if t is None:
         raise AppError(code="not_found", message="Không tìm thấy token.", status_code=404)
     t.revoked_at = datetime.now(UTC)
     await session.commit()
+
+
+router.include_router(internal_router)

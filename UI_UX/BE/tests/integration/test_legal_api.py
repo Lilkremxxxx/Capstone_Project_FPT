@@ -10,5 +10,8 @@ async def test_legal_documents_are_public() -> None:
             body = r.json()
             assert r.status_code == 200 and body["title"] and len(body["sections"]) >= 8
             assert "max-age" in r.headers["cache-control"]
-        assert "Google" in (await client.get("/api/v1/legal/privacy")).text
+        privacy_text = (await client.get("/api/v1/legal/privacy")).text
+        assert "Google" in privacy_text
+        assert "Dữ liệu được lưu trên máy chủ của nhóm và chỉ truy cập qua kết nối được mã hoá." in privacy_text
+        assert "PostgreSQL" not in privacy_text
         assert (await client.get("/api/v1/legal/other")).status_code == 404

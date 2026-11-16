@@ -44,7 +44,7 @@ DOCS: dict[str, dict] = {
             {
                 "heading": "5. Nơi lưu trữ và bên xử lý",
                 "body": [
-                    "Dữ liệu được lưu trong cơ sở dữ liệu PostgreSQL đặt trên máy chủ riêng của nhóm. Truy cập từ internet đi qua Cloudflare (proxy và tunnel). Đăng nhập Google do Google LLC xử lý theo chính sách riêng của Google."
+                    "Dữ liệu được lưu trên máy chủ của nhóm và chỉ truy cập qua kết nối được mã hoá. Đăng nhập Google do Google LLC xử lý theo chính sách riêng của Google."
                 ],
             },
             {

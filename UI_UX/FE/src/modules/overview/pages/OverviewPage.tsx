@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { usePreferences } from "@/app/providers/PreferencesProvider";
+import { useCanSeeInternal } from "@/app/providers/internal";
 import { Button } from "@/components/ui/button";
 import { SimpleSelect } from "@/components/ui/select";
 import { itemVariants, listVariants } from "@/design/motion";
@@ -22,11 +23,38 @@ import { useLeaderboard, useStats } from "@/modules/mlops/api";
 
 const dateVi = (iso: string | null) => (iso ? new Date(iso + "T00:00:00").toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) : "–");
 
-export function OverviewPage() {
-  const ov = useOverview();
-  const quotes = useQuotes();
+export function TransformerOpsBlock({ asOf }: { asOf: string | null }) {
   const lb = useLeaderboard(false);
   const mlStats = useStats();
+
+  return (
+    <motion.article variants={itemVariants} className="surface p-4">
+      <h2 className="text-sm font-semibold">Transformer Ops</h2>
+      {lb.data?.length ? (
+        <ul className="mt-1 space-y-1 text-sm">
+          {lb.data.slice(0, 4).map((r) => (
+            <li key={r.id} className="flex justify-between gap-2">
+              <Link to={`/app/mlops?run=${r.id}`} className="truncate hover:underline">
+                {r.name} <span className="text-muted-foreground">· {r.experiment?.name}</span>
+              </Link>
+              <span className="font-mono text-xs">{r.val?.mcc != null ? `MCC ${r.val.mcc.toFixed(3)}` : r.status}</span>
+            </li>
+          ))}
+          <li className="text-xs text-muted-foreground">{mlStats.data?.runs_running ?? 0} đang chạy · {mlStats.data?.runs_total ?? 0} run</li>
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm text-muted-foreground">Chưa có run nào.</p>
+      )}
+      <h2 className="mt-4 text-sm font-semibold">Pipeline dữ liệu</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Dữ liệu tới ngày {asOf ?? "–"}.</p>
+    </motion.article>
+  );
+}
+
+export function OverviewPage() {
+  const canSeeInternal = useCanSeeInternal();
+  const ov = useOverview();
+  const quotes = useQuotes();
   const { prefs, update } = usePreferences();
   const [showAll, setShowAll] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -50,7 +78,7 @@ export function OverviewPage() {
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Tổng quan</h1>
           <p className="text-sm text-muted-foreground">
             Phiên {dateVi(data.as_of)} · 48 mã HOSE ·{" "}
-            {live ? <span className="text-up">● Intraday 1m, cập nhật {relativeTime(quotes.data!.updated_at)}</span> : <span>dữ liệu cuối ngày{quotes.data?.last_error ? " · worker lỗi" : ""}</span>}
+            {live ? <span className="text-up">● Intraday 1m, cập nhật {relativeTime(quotes.data!.updated_at)}</span> : <span>dữ liệu cuối ngày{canSeeInternal && quotes.data?.last_error ? " · worker lỗi" : ""}</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -96,25 +124,11 @@ export function OverviewPage() {
       <FlowAndEventsCards />
 
       <section className="grid gap-3 lg:grid-cols-3">
-        <motion.article variants={itemVariants} className="surface p-4 lg:col-span-2">
+        <motion.article variants={itemVariants} className={canSeeInternal ? "surface p-4 lg:col-span-2" : "surface p-4 lg:col-span-3"}>
           <h2 className="mb-1 text-sm font-semibold">Tin mới (48 mã)</h2>
           <NewsList items={data.news} />
         </motion.article>
-        <motion.article variants={itemVariants} className="surface p-4">
-          <h2 className="text-sm font-semibold">Transformer Ops</h2>
-          {lb.data?.length ? (
-            <ul className="mt-1 space-y-1 text-sm">
-              {lb.data.slice(0, 4).map((r) => (
-                <li key={r.id} className="flex justify-between gap-2"><Link to={`/app/mlops?run=${r.id}`} className="truncate hover:underline">{r.name} <span className="text-muted-foreground">· {r.experiment?.name}</span></Link><span className="font-mono text-xs">{r.val?.mcc != null ? `MCC ${r.val.mcc.toFixed(3)}` : r.status}</span></li>
-              ))}
-              <li className="text-xs text-muted-foreground">{mlStats.data?.runs_running ?? 0} đang chạy · {mlStats.data?.runs_total ?? 0} run</li>
-            </ul>
-          ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Chưa có run nào.</p>
-          )}
-          <h2 className="mt-4 text-sm font-semibold">Pipeline dữ liệu</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Dữ liệu tới ngày {ov.data.as_of ?? "–"}.</p>
-        </motion.article>
+        {canSeeInternal ? <TransformerOpsBlock asOf={ov.data.as_of} /> : null}
       </section>
     </motion.div>
   );

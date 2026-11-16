@@ -7,10 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from app.db.fincap import get_fincap
 from app.db.session import get_session
-from app.modules.auth.permissions import get_current_principal
+from app.modules.auth.permissions import require_permissions
 from app.modules.pipeline import service
 
-router = APIRouter(dependencies=[Depends(get_current_principal)])
+router = APIRouter(dependencies=[Depends(require_permissions("ops:read"))])
 
 
 @router.get("/status")

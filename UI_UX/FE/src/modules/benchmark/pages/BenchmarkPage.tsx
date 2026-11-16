@@ -1,11 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useCanSeeInternal, useIsAdmin } from "@/app/providers/internal";
 import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import {
-  BACKFILL_NAME, BACKFILL_NOTE, dmy, expectedResultDate, interval, LABEL_FIX_SESSIONS, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
+  ADVANTAGE_NOTE, BACKFILL_NAME, BACKFILL_NOTE, dmy, GEMINI_CLOSE_FROM, expectedResultDate, interval, LABEL_FIX_SESSIONS, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
   useLeaderboard, useSession, useSessions, useStatus, useTicker,
   type Detail, type Label, type Row, type SessionDetail,
 } from "@/modules/benchmark/api";
@@ -13,7 +14,7 @@ import { ShapDrivers } from "@/modules/benchmark/components/ShapDrivers";
 
 const TONE: Record<Label, string> = { UP: "bg-up/15 text-up", DOWN: "bg-down/15 text-down", FLAT: "bg-flat/15 text-flat" };
 const dt = (iso: string) => new Date(iso).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
-const TEAM_PENDING = "Model của nhóm đang hoàn thiện; dự đoán sẽ được chạy bù đúng thời điểm cho các phiên từ 22/10";
+const TEAM_PENDING = "Chưa có dự báo của FinSTAR cho phiên này.";
 
 const Chip = ({ label }: { label: Label | null }) =>
   label ? <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", TONE[label])}>{LABEL_VI[label]}</span> : <span className="text-muted-foreground">–</span>;
@@ -21,6 +22,7 @@ const Mark = ({ label, outcome }: { label: Label | null; outcome: Label | null }
   label && outcome ? <span className={label === outcome ? "text-up" : "text-down"} aria-label={label === outcome ? "đúng" : "sai"}>{label === outcome ? "✓" : "✗"}</span> : null;
 
 export function BenchmarkPage() {
+  const canSeeInternal = useCanSeeInternal();
   const status = useStatus();
   const board = useLeaderboard();
   const sessions = useSessions();
@@ -32,7 +34,7 @@ export function BenchmarkPage() {
       <PageHeader
         eyebrow="Benchmark"
         title="Benchmark: Agent vs FinSTAR"
-        description="Dự báo 5 phiên tới của 47 cổ phiếu mỗi ngày: Agent AI có web (Gemini 3.8 Flash) và FinSTAR (LightGBM + Qwen2.5-1.5B LoRA), đối chiếu với hai mốc ngây thơ."
+        description={`Dự báo 5 phiên tới của 47 cổ phiếu mỗi ngày: Agent AI có web (Gemini 3.8 Flash) và ${canSeeInternal ? "FinSTAR (LightGBM + Qwen2.5-1.5B LoRA)" : "FinSTAR (model của nhóm)"}, đối chiếu với hai mốc ngây thơ.`}
       />
       {err ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(err)}</p> : null}
       <p className="text-sm text-muted-foreground">
@@ -49,6 +51,7 @@ export function BenchmarkPage() {
 }
 
 function Grading() {
+  const canSeeInternal = useCanSeeInternal();
   return (
     <details className="surface p-4 text-sm">
       <summary className="cursor-pointer font-semibold">Cách chấm &amp; giao thức</summary>
@@ -58,7 +61,7 @@ function Grading() {
         <li><b>Độ chính xác</b>; <b>MCC</b> (−1..1, 0 = như đoán bừa); <b>AUC UP/DOWN</b> (0,5 = ngẫu nhiên); <b>Log-loss</b> (càng thấp càng tốt, đánh giá xác suất có đúng mức tự tin không).</li>
         <li><b>KTC 95%:</b> bootstrap theo phiên, vì các mã cùng phiên biến động cùng nhau.</li>
         <li><b>Kết quả chính đã đăng ký trước:</b> chênh lệch ghép cặp so với mốc ngây thơ. Dưới {MIN_SESSIONS} phiên chỉ mang tính mô tả.</li>
-        <li>Chi tiết giao thức: <code>live_benchmark/PROTOCOL.md</code>.</li>
+        <li>{canSeeInternal ? <>Chi tiết giao thức: <code>live_benchmark/PROTOCOL.md</code>.</> : "Luật benchmark được chốt trước khi chạy; mọi thay đổi đều được ghi lại công khai."}</li>
       </ul>
     </details>
   );
@@ -69,6 +72,7 @@ function Leaderboard({ board, scored }: { board?: { cumulative: import("@/module
   const maxSessions = Math.max(0, ...cum.map((c) => c.n_sessions));
   const nOf = (system: string) => cum.find((c) => c.system === system)?.n_sessions;
   const vs = nOf("team") !== nOf("gemini") ? board?.paired.find((p) => p.system === "team" && p.baseline === "gemini") : undefined;
+  const isAdmin = useIsAdmin();
   return (
     <section className="surface space-y-3 p-4" aria-label="Bảng xếp hạng">
       <h2 className="text-sm font-semibold">Bảng xếp hạng (cộng dồn)</h2>
@@ -76,6 +80,9 @@ function Leaderboard({ board, scored }: { board?: { cumulative: import("@/module
         <p className="text-sm text-muted-foreground">{scored === 0 ? "Chưa có phiên nào đủ 5 phiên." : "Đang tải…"}</p>
       ) : (
         <>
+          {isAdmin && cum.some((c) => c.system === "gemini") ? (
+            <p role="note" className="rounded-xl bg-down/10 px-3 py-2 text-sm text-down">{ADVANTAGE_NOTE}</p>
+          ) : null}
           {maxSessions < MIN_SESSIONS ? (
             <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">Mới {maxSessions} phiên: kết quả chỉ mang tính mô tả, chưa đủ để kết luận hệ nào tốt hơn.</p>
           ) : null}
@@ -128,6 +135,7 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
   const [onlyDiff, setOnlyDiff] = useState(false);
   const [correct, setCorrect] = useState<"all" | "agent" | "team" | "wrong">("all");
   const [query, setQuery] = useState("");
+  const isAdmin = useIsAdmin();
   const current = session ?? items[0]?.session ?? null;
   const detail = useSession(current);
   useEffect(() => { setTicker(null); setCorrect("all"); }, [current]);
@@ -161,6 +169,9 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
       {d ? <Transparency d={d} /> : null}
       {current && LABEL_FIX_SESSIONS.includes(current) ? (
         <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">Phiên này có lỗi tên lớp ở FinSTAR (phát hiện 27/10): nhãn ĐI NGANG thực ra là GIẢM của model, xác suất ĐI NGANG và GIẢM bị đổi chỗ, lời giải thích của các mã đó viết theo kịch bản ĐI NGANG. File đã niêm phong giữ nguyên và điểm chính thức chấm theo nhãn này.</p>
+      ) : null}
+      {isAdmin && current && current < GEMINI_CLOSE_FROM ? (
+        <p role="note" className="rounded-xl bg-down/10 px-3 py-2 text-sm text-down">{ADVANTAGE_NOTE}</p>
       ) : null}
       {d && d.rows.some((r) => !r.agent_label && r.backfill_label) ? (
         <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">{BACKFILL_NOTE} Cột Agent hiện bản chạy bù, đánh dấu “chạy bù”.</p>
@@ -201,12 +212,19 @@ function Transparency({ d }: { d: SessionDetail }) {
   return (
     <div className="surface space-y-1 p-3 text-xs text-muted-foreground" aria-label="Minh bạch">
       <p>Dự đoán được ghi, băm sha256 và lưu git + máy chủ trước khi có kết quả; mỗi phiên chỉ niêm phong một lần. Niêm phong lúc <b>{dt(d.sealed_at)}</b>.</p>
-      {d.runs.map((r) => (r.started_at ? <p key={r.system}>{systemName(r.system)} bắt đầu chạy lúc {dt(r.started_at)}</p>
-        : r.system === "team" ? <p key={r.system}>{systemName(r.system)}: file phiên này không ghi giờ chạy (có từ phiên 29/10)</p> : null))}
-      {Object.entries(d.files).map(([name, sha]) => (
-        <p key={name} className="font-mono">{name}: <button className="underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? sha : `${sha.slice(0, 12)}…`}</button></p>
-      ))}
-      <p>Khác biệt thông tin: FinSTAR chỉ dùng dữ liệu nhóm thu thập (giá đến hết phiên, tin tức đến 14:15 của phiên). Agent tự tìm web đến lúc bắt đầu chạy (giờ ghi ở trên, thường 07:30 sáng phiên kế tiếp), nên thấy thêm tin ra sau giờ đóng cửa; lợi thế này nghiêng về agent.</p>
+      <details>
+        <summary className="cursor-pointer">Chi tiết niêm phong</summary>
+        <div className="mt-1 space-y-1">
+          {d.runs.map((r) => (r.started_at ? <p key={r.system}>{systemName(r.system)} bắt đầu chạy lúc {dt(r.started_at)}</p>
+            : r.system === "team" ? <p key={r.system}>{systemName(r.system)}: file phiên này không ghi giờ chạy (có từ phiên 29/10)</p> : null))}
+          {Object.entries(d.files).map(([name, sha]) => (
+            <p key={name} className="font-mono">{name}: <button className="underline" onClick={() => setOpen(open === name ? null : name)}>{open === name ? sha : `${sha.slice(0, 12)}…`}</button></p>
+          ))}
+        </div>
+      </details>
+      {d.session >= GEMINI_CLOSE_FROM
+        ? <p>Cùng mốc thông tin: FinSTAR dùng dữ liệu nhóm thu thập (giá đến hết phiên, tin tức đến 14:15 của phiên); Agent chạy ngay tối ngày phiên và chỉ được dùng nguồn web đăng trước 14:15 của phiên.</p>
+        : <p>Khác biệt thông tin: FinSTAR chỉ dùng dữ liệu nhóm thu thập (giá đến hết phiên, tin tức đến 14:15 của phiên). Agent tự tìm web đến lúc bắt đầu chạy (giờ ghi ở trên, thường 07:30 sáng phiên kế tiếp), nên thấy thêm tin ra sau giờ đóng cửa; lợi thế này nghiêng về agent.</p>}
     </div>
   );
 }

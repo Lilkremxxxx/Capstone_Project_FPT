@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dmy, expectedResultDate, interval, num, parseExplanation, significant, topProb } from "./api";
+import { BACKFILL_NOTE, dmy, expectedResultDate, interval, num, parseExplanation, significant, topProb } from "./api";
 
 describe("benchmark helpers", () => {
   it("formats vi numbers and dates", () => {
@@ -39,5 +39,9 @@ describe("benchmark helpers", () => {
   it("shows the top class probability", () => {
     expect(topProb("UP", 0.45, 0.2, 0.35)).toBe("TĂNG 45,0%");
     expect(topProb(null, null, null, null)).toBe("–");
+  });
+  it("uses the updated backfill note wording", () => {
+    expect(BACKFILL_NOTE).toContain("(sự cố kỹ thuật, 10–13/11)");
+    expect(BACKFILL_NOTE).not.toContain("lỗi tài khoản agy");
   });
 });

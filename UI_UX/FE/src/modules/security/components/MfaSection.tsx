@@ -28,7 +28,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
     const url = URL.createObjectURL(new Blob([`FinSTAR Console - mã khôi phục\n\n${text}\n`], { type: "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "linux-dashboard-recovery-codes.txt";
+    link.download = "finstar-recovery-codes.txt";
     link.click();
     URL.revokeObjectURL(url);
   };
