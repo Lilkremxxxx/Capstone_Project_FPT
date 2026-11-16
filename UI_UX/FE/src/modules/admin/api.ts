@@ -18,7 +18,7 @@ export const adminApi = {
   users(status?: AccountStatus) {
     return apiRequest<AdminUser[]>(`/admin/users${status ? `?account_status=${status}` : ""}`);
   },
-  patchUser(id: string, body: { account_status?: "active" | "disabled"; role?: Exclude<Role, "admin"> }) {
+  patchUser(id: string, body: { account_status?: "active" | "disabled"; role?: Role }) {
     return apiRequest<AdminUser>(`/admin/users/${id}`, { method: "PATCH", body: json(body) });
   },
   resetMfa(userId: string) {

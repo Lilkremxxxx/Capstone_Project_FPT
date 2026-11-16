@@ -120,13 +120,12 @@ export function UsersTab() {
     copyItem("Sao chép email", u.email, Copy),
   ];
 
-  const myRank = me?.is_superuser ? OWNER_RANK : ROLE_RANK.co_admin;
+  const myRank = me?.is_superuser ? OWNER_RANK : ROLE_RANK.admin;
   const canManage = (target: AdminUser) =>
     target.id !== me?.id &&
     myRank > (target.is_superuser ? OWNER_RANK : ROLE_RANK[target.role]);
-  const assignable: Exclude<Role, "admin">[] = me?.is_superuser
-    ? ["normal", "teammate", "co_admin"]
-    : ["normal", "teammate"];
+  // Two roles since 16/11/2026: only the owner makes someone admin.
+  const assignable: Role[] = me?.is_superuser ? ["normal", "admin"] : ["normal"];
 
   return (
     <div className="space-y-4">
@@ -220,7 +219,7 @@ export function UsersTab() {
                     <SimpleSelect
                       aria-label={`Vai trò của ${u.full_name}`}
                       className="w-auto min-w-36"
-                      value={u.role as Exclude<Role, "admin">}
+                      value={u.role}
                       disabled={patch.isPending}
                       onChange={(role) =>
                         patch.mutate({ id: u.id, body: { role } })
@@ -232,7 +231,7 @@ export function UsersTab() {
                     />
                   ) : (
                     <span className="rounded-full border border-foreground/15 px-3 py-1 text-xs font-medium">
-                      {ROLE_LABEL[u.role]}
+                      {u.is_superuser ? "Owner" : ROLE_LABEL[u.role]}
                     </span>
                   )}
                 </div>

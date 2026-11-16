@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
+import { useAuth } from "@/app/providers/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { itemVariants, listVariants, spring } from "@/design/motion";
 import { cn } from "@/lib/utils";
 import { adminApi } from "@/modules/admin/api";
 import { AuditTab } from "@/modules/admin/components/AuditTab";
 import { errorText, UsersTab } from "@/modules/admin/components/UsersTab";
-import { useAuth } from "@/app/providers/AuthProvider";
 
 const STATS = [
   { key: "total_users", label: "Người dùng" },
@@ -22,7 +22,7 @@ const TABS = [
 ] as const;
 
 export function AdminPage() {
-  const { user } = useAuth();
+  const { user, canPreview, setPreview } = useAuth();
   const tabs = TABS.filter((t) => !t.ownerOnly || user?.is_superuser);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("users");
   const statsQuery = useQuery({ queryKey: ["admin", "stats"], queryFn: () => adminApi.stats() });
@@ -30,6 +30,21 @@ export function AdminPage() {
   return (
     <motion.div variants={listVariants} initial="initial" animate="animate" className="space-y-6 p-5 md:p-8">
       <PageHeader eyebrow="Quản trị" title="Người dùng và phân quyền" />
+
+      {canPreview ? (
+        <div className="surface flex flex-wrap items-center gap-2 rounded-2xl p-3 text-sm">
+          <span className="text-muted-foreground">Xem thử giao diện với quyền:</span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setPreview("normal")}
+              className="rounded-xl border border-foreground/15 px-3 py-1.5 text-xs font-medium hover:bg-foreground/5 transition-colors"
+            >
+              Người dùng
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {statsQuery.error ? (
         <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">

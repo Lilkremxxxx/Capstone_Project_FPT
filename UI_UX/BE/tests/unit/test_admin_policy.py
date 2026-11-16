@@ -33,12 +33,15 @@ def test_nobody_manages_themselves_or_a_peer() -> None:
 
 
 def test_role_assignment_limits() -> None:
-    ensure_can_assign_role(OWNER, "co_admin")
-    ensure_can_assign_role(CO_ADMIN, "teammate")
+    admin = Actor(is_superuser=False, role="admin")
+    ensure_can_assign_role(OWNER, "admin")  # only two roles since 16/11/2026: normal and admin
+    ensure_can_assign_role(OWNER, "normal")
+    ensure_can_assign_role(admin, "normal")
     with pytest.raises(AppError):
-        ensure_can_assign_role(CO_ADMIN, "co_admin")  # cannot mint a peer
-    with pytest.raises(AppError):
-        ensure_can_assign_role(OWNER, "admin")  # owner role is bootstrap-only
+        ensure_can_assign_role(admin, "admin")  # cannot mint a peer
+    for retired in ("teammate", "co_admin"):
+        with pytest.raises(AppError):
+            ensure_can_assign_role(OWNER, retired)
 
 
 def test_only_the_owner_can_allow_destructive() -> None:

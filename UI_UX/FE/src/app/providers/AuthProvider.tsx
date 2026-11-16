@@ -5,6 +5,8 @@ import { authApi, LoginPayload, type MfaLoginPayload, RegisterPayload } from "@/
 import { passkeysApi } from "@/modules/auth/passkeys";
 import { clearAccessToken, hasSessionHint, setAccessToken } from "@/modules/auth/session";
 
+export type PreviewRole = "normal" | "teammate" | null;
+
 type AuthContextValue = {
   ready: boolean;
   user: UserOut | null;
@@ -18,9 +20,38 @@ type AuthContextValue = {
   register: (payload: RegisterPayload) => Promise<RegisterResponse>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
+  preview: PreviewRole;
+  setPreview: (preview: PreviewRole) => void;
+  realUser: UserOut | null;
+  realPermissions: string[];
+  canPreview: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const PREVIEW_KEY = "finstar.preview";
+
+function readStoredPreview(): PreviewRole {
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_KEY);
+    if (raw === "normal" || raw === "teammate") return raw;
+  } catch {
+    // sessionStorage might be restricted
+  }
+  return null;
+}
+
+function writeStoredPreview(value: PreviewRole) {
+  try {
+    if (value) {
+      sessionStorage.setItem(PREVIEW_KEY, value);
+    } else {
+      sessionStorage.removeItem(PREVIEW_KEY);
+    }
+  } catch {
+    // sessionStorage might be restricted
+  }
+}
 
 function applyAuthState(
   response: AuthResponse | CurrentUserResponse,
@@ -35,40 +66,64 @@ function applyAuthState(
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [ready, setReady] = useState(false);
-  const [user, setUser] = useState<UserOut | null>(null);
-  const [permissions, setPermissions] = useState<string[]>([]);
+  const [realUser, setRealUser] = useState<UserOut | null>(null);
+  const [realPermissions, setRealPermissions] = useState<string[]>([]);
   const [mfaSetupRequired, setMfaSetupRequired] = useState(false);
+  const [preview, setPreviewState] = useState<PreviewRole>(() => readStoredPreview());
+
+  const canPreview = Boolean(
+    realUser?.is_superuser || realPermissions.includes("admin:read") || realPermissions.includes("*"),
+  );
+  const activePreview: PreviewRole = canPreview ? preview : null;
+
+  const setPreview = (next: PreviewRole) => {
+    if (!canPreview && next !== null) return;
+    setPreviewState(next);
+    writeStoredPreview(next);
+  };
+
+  const effectiveUser = useMemo(() => {
+    if (!activePreview || !realUser) return realUser;
+    return { ...realUser, is_superuser: false };
+  }, [activePreview, realUser]);
+
+  const effectivePermissions = useMemo(() => {
+    if (!activePreview) return realPermissions;
+    return activePreview === "teammate" ? ["ops:read"] : [];
+  }, [activePreview, realPermissions]);
+
+  const effectiveMfa = activePreview ? false : mfaSetupRequired;
 
   const refresh = async () => {
     const response = await authApi.refresh();
     setAccessToken(response.access_token);
-    applyAuthState(response, setUser, setPermissions, setMfaSetupRequired);
+    applyAuthState(response, setRealUser, setRealPermissions, setMfaSetupRequired);
   };
 
   const login = async (payload: LoginPayload) => {
     const response = await authApi.login(payload);
     if ("mfa_required" in response) return response;
     setAccessToken(response.access_token);
-    applyAuthState(response, setUser, setPermissions, setMfaSetupRequired);
+    applyAuthState(response, setRealUser, setRealPermissions, setMfaSetupRequired);
     return null;
   };
 
   const loginWithMfa = async (payload: MfaLoginPayload) => {
     const response = await authApi.loginMfa(payload);
     setAccessToken(response.access_token);
-    applyAuthState(response, setUser, setPermissions, setMfaSetupRequired);
+    applyAuthState(response, setRealUser, setRealPermissions, setMfaSetupRequired);
   };
 
   const loginWithPasskey = async () => {
     const response = await passkeysApi.signIn();
     setAccessToken(response.access_token);
-    applyAuthState(response, setUser, setPermissions, setMfaSetupRequired);
+    applyAuthState(response, setRealUser, setRealPermissions, setMfaSetupRequired);
   };
 
   // After turning 2FA on or off the server's idea of "setup required" changes; ask again.
   const markMfaDone = async () => {
     const me = await authApi.me();
-    applyAuthState(me, setUser, setPermissions, setMfaSetupRequired);
+    applyAuthState(me, setRealUser, setRealPermissions, setMfaSetupRequired);
   };
 
   const register = async (payload: RegisterPayload) => {
@@ -80,8 +135,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       await authApi.logout();
     } finally {
       clearAccessToken();
-      setUser(null);
-      setPermissions([]);
+      setRealUser(null);
+      setRealPermissions([]);
+      setPreviewState(null);
+      writeStoredPreview(null);
     }
   };
 
@@ -101,8 +158,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       } catch {
         clearAccessToken();
         if (mounted) {
-          setUser(null);
-          setPermissions([]);
+          setRealUser(null);
+          setRealPermissions([]);
         }
       } finally {
         if (mounted) {
@@ -121,9 +178,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const value = useMemo<AuthContextValue>(
     () => ({
       ready,
-      user,
-      permissions,
-      mfaSetupRequired,
+      user: effectiveUser,
+      permissions: effectivePermissions,
+      mfaSetupRequired: effectiveMfa,
       loginWithMfa,
       loginWithPasskey,
       markMfaDone,
@@ -131,8 +188,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
       register,
       logout,
       refresh,
+      preview: activePreview,
+      setPreview,
+      realUser,
+      realPermissions,
+      canPreview,
     }),
-    [mfaSetupRequired, permissions, ready, user],
+    [
+      ready,
+      effectiveUser,
+      effectivePermissions,
+      effectiveMfa,
+      activePreview,
+      realUser,
+      realPermissions,
+      canPreview,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

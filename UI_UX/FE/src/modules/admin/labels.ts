@@ -1,10 +1,10 @@
 import type { AccessLevel, AccountStatus, ResourceType, Role } from "@/shared/types/api";
 
 export const ROLE_LABEL: Record<Role, string> = {
-  normal: "Thường",
-  teammate: "Teammate",
-  co_admin: "Co-admin",
-  admin: "Owner",
+  normal: "Người dùng",
+  teammate: "Teammate (cũ)",
+  co_admin: "Co-admin (cũ)",
+  admin: "Admin",
 };
 
 // Mirrors backend ROLE_RANK; the server is the authority, this only decides which buttons to show.
