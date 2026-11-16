@@ -38,6 +38,23 @@ def load(name):
     return mod
 
 
+def scope_breaks(api):
+    """(ticker, year, quarter) whose consolidation scope changed against the same quarter a year earlier (T-048).
+    Sign: the minority share of NPAT, 1 - isa22/isa20, moves by >= 10 points and one side is about 0 (FPT from Q1/2026:
+    0.16 -> 0.00), in this quarter AND the previous one; a single-quarter swing is usually a small-profit artefact
+    (PDR, PVD) or a stake sale that keeps control (MWG). The first quarter of a real break is therefore missed.
+    Revenue of a flagged period is not comparable with its history, so its level and YoY are withheld."""
+    a = api[["ticker", "year", "quarter", "isa20", "isa22"]].copy()
+    a["year"] = a.year.astype(int)
+    a["pidx"] = a.year * 4 + a.quarter.str[1].astype(int)
+    m = a.merge(a.assign(pidx=a.pidx + 4)[["ticker", "pidx", "isa20", "isa22"]], on=["ticker", "pidx"], suffixes=("", "_ly"))
+    mi, mi_ly = 1 - m.isa22 / m.isa20, 1 - m.isa22_ly / m.isa20_ly
+    brk = (m.isa20 > 0) & (m.isa20_ly > 0) & ((mi - mi_ly).abs() >= 0.10) & (np.minimum(mi.abs(), mi_ly.abs()) <= 0.02)
+    hit = set(zip(m.ticker[brk], m.pidx[brk]))
+    keep = m[brk & np.array([(t, p - 1) in hit for t, p in zip(m.ticker, m.pidx)], dtype=bool)]
+    return set(zip(keep.ticker, keep.year, keep.quarter))
+
+
 def pillar2(f, ticker, q, y, vn):
     """03_synthesize_xai_explanations fundamental pillar, without the MD&A bullet."""
     ok = lambda k: k in f and f[k] is not None and np.isfinite(f[k])  # noqa: E731
@@ -67,6 +84,9 @@ def main():
     ap.add_argument("--v5", required=True, help="parquet: ticker, bctc_filing_id, bctc_line, pillar2 of each ticker's last v5 row")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    toy = pd.DataFrame({"ticker": ["X"] * 4 + ["Y"] * 4, "year": [2025, 2025, 2026, 2026] * 2, "quarter": ["Q2", "Q3"] * 4,
+                        "isa20": [100.0] * 8, "isa22": [84, 84, 100, 100, 84, 84, 84, 100]})
+    assert scope_breaks(toy) == {("X", 2026, "Q3")}  # X: two quarters at 0% after 16% -> break; Y: one quarter only
 
     d5, v4 = load("05d_bctc_api_features.py"), load("07_package_v4.py")
     banks = json.load(open(UNIVERSE, encoding="utf-8"))["categories"]["banking"]["symbols"]
@@ -106,6 +126,10 @@ def main():
     last_pidx = last[1] * 4 + last[0]
     facts["pidx"] = facts.year * 4 + facts.q
     new = facts[facts.ticker.isin(last.index) & (facts.pidx > facts.ticker.map(last_pidx)) & (facts.published_date != "")].copy()
+    brk = scope_breaks(api)
+    sb = [(t, int(y), q) in brk for t, y, q in zip(new.ticker, new.year, new.quarter)]
+    new.loc[sb, ["revenue", "revenue_yoy"]] = np.nan
+    print("Đổi phạm vi hợp nhất, bỏ doanh thu + YoY (T-048):", new.filing_id[sb].tolist())
     rows = []
     for r in new.itertuples():
         line, pil = texts(r)
