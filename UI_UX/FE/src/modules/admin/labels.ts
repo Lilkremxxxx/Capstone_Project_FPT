@@ -3,7 +3,7 @@ import type { AccessLevel, AccountStatus, ResourceType, Role } from "@/shared/ty
 export const ROLE_LABEL: Record<Role, string> = {
   normal: "Người dùng",
   teammate: "Teammate (cũ)",
-  co_admin: "Co-admin (cũ)",
+  co_admin: "Co-admin",
   admin: "Admin",
 };
 

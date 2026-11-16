@@ -71,11 +71,11 @@ async def test_owner_approves_and_assigns_roles(world) -> None:
     assert str(world["pending"].id) in [u["id"] for u in pending.json()]
 
     approved = await owner.patch(
-        f"/api/v1/admin/users/{world['pending'].id}", json={"account_status": "active", "role": "admin"}
+        f"/api/v1/admin/users/{world['pending'].id}", json={"account_status": "active", "role": "co_admin"}
     )
     assert approved.status_code == 200
     assert approved.json()["account_status"] == "active"
-    assert approved.json()["role"] == "admin"
+    assert approved.json()["role"] == "co_admin"
 
     logs = await owner.get("/api/v1/admin/audit-logs", params={"limit": 50})
     assert any(
@@ -95,7 +95,7 @@ async def test_co_admin_limits(world) -> None:
     assert disable_peer.status_code == 403
     demote_owner = await co.patch(f"/api/v1/admin/users/{world['owner'].id}", json={"role": "normal"})
     assert demote_owner.status_code == 403
-    mint_peer = await co.patch(f"/api/v1/admin/users/{world['normal'].id}", json={"role": "admin"})
+    mint_peer = await co.patch(f"/api/v1/admin/users/{world['normal'].id}", json={"role": "co_admin"})
     assert mint_peer.status_code == 403
 
     target = world["normal"].id

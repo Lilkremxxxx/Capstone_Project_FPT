@@ -41,7 +41,7 @@ class UserPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     account_status: Literal["active", "disabled"] | None = None
-    role: Literal["normal", "admin"] | None = None
+    role: Literal["normal", "co_admin"] | None = None
 
 
 ResourceType = Literal["folder", "database", "schema", "container", "unit", "script", "ssh", "agent"]

@@ -10,9 +10,10 @@ from app.core.exceptions import AppError
 
 ROLE_RANK = {"normal": 0, "teammate": 1, "co_admin": 2, "admin": 3}
 OWNER_RANK = 4  # is_superuser: above every role, including `admin`
-# 16/11/2026: only two roles in use, "Người dùng" (normal) and "Admin" (admin); teammate/co_admin stay in the DB, unused.
-# Only the owner can make someone admin (rank check below); owner itself is is_superuser, never assigned.
-ASSIGNABLE_ROLES = ("normal", "admin")
+# 16/11/2026: the UI shows "Admin" (the is_superuser account), "Co-admin" (co_admin) and "Người dùng" (normal).
+# Only the Admin can make someone co-admin (rank check below); teammate stays in the DB, unused; role `admin` belongs to
+# the superuser account only.
+ASSIGNABLE_ROLES = ("normal", "co_admin")
 
 RESOURCE_TYPES = ("folder", "database", "schema", "container", "unit", "script", "ssh", "agent", "project")
 ACCESS_LEVELS = ("read", "write", "operate")
