@@ -1,0 +1,432 @@
+{
+ "system": "gemini (gemini-3.8-flash-high, agy, KHÔNG web, chạy bù)",
+ "session": "2026-11-11",
+ "cutoff": "2026-11-12 09:00",
+ "model": "gemini-3.8-flash-high",
+ "web": false,
+ "reference_only": "chạy bù 16/11/2026 sau sự cố tài khoản agy; KHÔNG chấm, không vào ledger (PROTOCOL §8)",
+ "price_max_date": "2026-11-11",
+ "n_news_before_cutoff": 465,
+ "news_dropped_late_date": [
+  {
+   "ticker": "KDH",
+   "title": "KDH bị loại khỏi VNDiamond, các quỹ ETF sẽ giảm tỷ trọng cổ phiếu ngân hàng và FPT",
+   "late_dates": [
+    "13/11/2026"
+   ]
+  },
+  {
+   "ticker": "MSN",
+   "title": "Yến Linh muốn bán cổ phiếu Masan, dồn hơn 600 tỷ cho dự án kinh doanh riêng",
+   "late_dates": [
+    "13/11/2026"
+   ]
+  }
+ ],
+ "explanations_late_date_to_review": [
+  {
+   "ticker": "DXG",
+   "dates": [
+    "02/12/2026"
+   ]
+  },
+  {
+   "ticker": "BVH",
+   "dates": [
+    "26/11/2026"
+   ]
+  },
+  {
+   "ticker": "PNJ",
+   "dates": [
+    "17/11/2026"
+   ]
+  },
+  {
+   "ticker": "SAB",
+   "dates": [
+    "29/12/2026"
+   ]
+  }
+ ],
+ "run_at": "2026-11-16T17:14:26+07:00",
+ "predictions": [
+  {
+   "ticker": "DCM",
+   "label": "DOWN",
+   "p_flat": 0.28,
+   "p_down": 0.48,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: Cổ phiếu chịu áp lực bán chủ động mạnh và khối ngoại liên tục rút ròng khiến hiệu suất suy yếu so với thị trường chung.\nBằng chứng:\n- Sự kiện đã xác nhận: DCM giảm từ 32.400 đồng ngày 05/11 xuống 30.000 đồng ngày 11/11 (dữ liệu nhóm). Khối ngoại liên tục bán ròng 3 phiên gần nhất gồm -9,1 tỷ đồng (09/11), -30,1 tỷ đồng (10/11) và -21,6 tỷ đồng (11/11) (dữ liệu nhóm). Chênh lệch lợi suất so với trung vị 47 mã ghi nhận âm liên tiếp, thấp nhất là -3,94% ngày 10/11 (dữ liệu nhóm). Trước đó, KQKD Q3/2026 ghi nhận LNST 430 tỷ đồng, tăng 31% YoY (vietstock 05/11/2026).\n- Suy đoán / kỳ vọng: Áp lực cơ cấu danh mục của khối ngoại và việc chốt lời sau khi tin KQKD quý 3 được công bố có thể tiếp tục tạo áp lực cung trong ngắn hạn (suy đoán).\nBối cảnh: Ngành phân bón mang tính chu kỳ cao và phụ thuộc nhiều vào diễn biến giá urê thế giới (kiến thức nền).\nYếu tố ngược chiều: Kỳ vọng hưởng lợi từ đề xuất giảm thuế xuất khẩu phân bón về 0% (tinnhanhchungkhoan 02/11/2026) có thể kích hoạt lực cầu bắt đáy quanh mốc hỗ trợ 30.000 đồng (dữ liệu nhóm).\nKết luận: Dự báo hiệu suất kém hơn nhóm 47 mã; điều kiện khiến dự báo này sai là khi khối ngoại ngừng bán ròng và giá phục hồi vượt mức 30.500 đồng với thanh khoản cải thiện."
+  },
+  {
+   "ticker": "DGC",
+   "label": "FLAT",
+   "p_flat": 0.52,
+   "p_down": 0.26,
+   "p_up": 0.22,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: Cổ phiếu duy trì tích lũy trong biên độ hẹp với thanh khoản thấp, thiếu động lực bứt phá nhưng không chịu áp lực bán tháo.\nBằng chứng:\n- Sự kiện đã xác nhận: Giá đóng cửa 5 phiên gần đây biến động trong biên độ hẹp từ 32.700 đến 33.400 đồng (dữ liệu nhóm). Khối lượng giao dịch phiên 11/11 chỉ đạt 0,27 triệu cổ phiếu, khối ngoại bán ròng không đáng kể -1,5 tỷ đồng (dữ liệu nhóm). Tin tức gần nhất ghi nhận LNST Q3/2026 giảm 37% YoY đạt 507 tỷ đồng (cafef_search 30/10/2026) và Khai trường 25 tạm dừng hoạt động (tinnhanhchungkhoan 29/10/2026); trong tháng 11 dữ liệu tin hạn chế và không có thông tin mới.\n- Suy đoán / kỳ vọng: Các rủi ro về pháp lý và kết quả kinh doanh suy giảm đã được thị trường chiết khấu phần lớn vào giá trong nhịp giảm trước (suy đoán).\nBối cảnh: Doanh nghiệp hóa chất phụ thuộc lớn vào việc tự chủ nguồn quặng apatit đầu vào (kiến thức nền).\nYếu tố ngược chiều: Rủi ro pháp lý liên quan đến ý kiến kiểm toán ngoại trừ vẫn có thể gây áp lực giảm nếu xuất hiện thông tin bất lợi mới (tinnhanhchungkhoan 28/10/2026).\nKết luận: Dự báo đi ngang so với nhóm 47 mã; điều kiện khiến dự báo này sai là khi xuất hiện kết luận thanh tra mới về khai trường hoặc giá biến động vượt ngưỡng 1,27% kèm thanh khoản đột biến."
+  },
+  {
+   "ticker": "DPM",
+   "label": "FLAT",
+   "p_flat": 0.48,
+   "p_down": 0.24,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: Giá cổ phiếu giằng co quanh vùng cân bằng với khối lượng giao dịch sụt giảm, chưa xuất hiện xung lực bứt phá rõ nét.\nBằng chứng:\n- Sự kiện đã xác nhận: Trong 5 phiên gần nhất từ 05/11 đến 11/11, giá đóng cửa dao động trong vùng hẹp 19.300 - 19.650 đồng (dữ liệu nhóm). Khối lượng giao dịch phiên 11/11 giảm về 0,84 triệu cổ phiếu và khối ngoại bán ròng nhẹ -1,0 tỷ đồng (dữ liệu nhóm). Doanh nghiệp đã chính thức điều chỉnh tăng kế hoạch LNST năm 2026 lên 1.445 tỷ đồng, tăng 112% (vietstock 05/11/2026, tinnhanhchungkhoan 05/11/2026).\n- Suy đoán / kỳ vọng: Thông tin nâng mạnh kế hoạch lợi nhuận đóng vai trò hỗ trợ giữ giá nhưng chưa đủ thu hút dòng tiền mua gom quyết liệt (suy đoán).\nBối cảnh: Doanh nghiệp phân bón duy trì bảng cân đối tài chính lành mạnh nhờ lượng tiền mặt lớn nhưng biên lợi nhuận phụ thuộc giá khí nguyên liệu (kiến thức nền).\nYếu tố ngược chiều: Đề xuất thuế xuất khẩu phân bón về 0% ước tính giúp tiết kiệm 93 tỷ đồng thuế mỗi năm (tinnhanhchungkhoan 02/11/2026), có thể kích cầu ngắn hạn.\nKết luận: Dự báo biến động trong ngưỡng đi ngang so với nhóm; điều kiện khiến dự báo này sai là khi giá xuyên thủng mốc đáy 19.050 đồng hoặc khối ngoại bất ngờ mua ròng đột biến."
+  },
+  {
+   "ticker": "DXG",
+   "label": "UP",
+   "p_flat": 0.26,
+   "p_down": 0.2,
+   "p_up": 0.54,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: Dòng tiền tổ chức và khối ngoại mua ròng liên tục tạo lực đỡ vượt trội so với diễn biến bình quân của thị trường.\nBằng chứng:\n- Sự kiện đã xác nhận: Quỹ Dragon Capital đã mua 5 triệu cổ phiếu, nâng tỷ lệ sở hữu lên 5,21% và trở lại làm cổ đông lớn (vietstock 11/11/2026, cafef_search 09/11/2026). Thành viên HĐQT đăng ký mua 15 triệu cổ phiếu từ 03/11 đến 02/12 (vietstock 30/10/2026). Khối ngoại liên tục mua ròng 5 phiên gần nhất với giá trị lần lượt +23,7 tỷ (05/11), +45,5 tỷ (06/11), +18,4 tỷ (09/11), +52,1 tỷ (10/11) và +22,5 tỷ đồng (11/11) (dữ liệu nhóm). Lợi suất cổ phiếu vượt trung vị nhóm 47 mã ở 3/5 phiên gần nhất (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Động thái gia tăng sở hữu từ lãnh đạo và khối ngoại củng cố niềm tin định giá vùng đáy và thu hút dòng tiền theo đà (suy đoán).\nBối cảnh: Doanh nghiệp bất động sản dân cư phụ thuộc vào tiến độ cấp phép và bán hàng của các dự án trọng điểm (kiến thức nền).\nYếu tố ngược chiều: Kết quả kinh doanh Q3/2026 suy yếu với lợi nhuận ròng giảm 84% YoY và dòng tiền kinh doanh âm (vietstock 31/10/2026).\nKết luận: Dự báo tăng tương đối so với nhóm 47 mã; điều kiện khiến dự báo này sai là khi khối ngoại đảo chiều bán ròng mạnh hoặc giá đóng cửa gãy mốc 10.700 đồng."
+  },
+  {
+   "ticker": "FPT",
+   "label": "UP",
+   "p_flat": 0.28,
+   "p_down": 0.22,
+   "p_up": 0.5,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: Nhiều thông tin hỗ trợ tích cực về kết quả kinh doanh và mở rộng liên doanh công nghệ cao xuất hiện trước giờ giao dịch kỳ vọng thúc đẩy thị giá.\nBằng chứng:\n- Sự kiện đã xác nhận: FPT công bố KQKD 9T2026 với doanh thu 40.023 tỷ đồng (+12,4% YoY), LNTT 8.770 tỷ đồng (+17% YoY) và doanh thu AI tăng 55% (vietstock 12/11/2026, cafef_search 11/11/2026). Doanh nghiệp ký kết MoU với SBI Holdings hợp tác nghiên cứu đầu tư nhà máy đóng gói, kiểm thử chip nhớ tại Hà Nội (cafef_search 11/11/2026, tinnhanhchungkhoan 11/11/2026) và hợp tác phát triển UAV tại Nhật Bản (tinnhanhchungkhoan 10/11/2026). Phiên 11/11, giá giữ tham chiếu 50.900 đồng và giá trị bán ròng ngoại giảm xuống -48,3 tỷ đồng so với các phiên trước (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Dòng tin tức chiến lược ngoài giờ giao dịch sẽ kích hoạt lực cầu nội địa hấp thụ áp lực bán ngoại (suy đoán).\nBối cảnh: Ngành công nghệ thông tin duy trì động lực từ xuất khẩu phần mềm và chuyển dịch sang mảng bán dẫn, AI (kiến thức nền).\nYếu tố ngược chiều: Áp lực rút vốn của khối ngoại nếu kéo dài có thể cản trở đà tăng (dữ liệu nhóm).\nKết luận: Dự báo tăng tương đối so với nhóm 47 mã; điều kiện khiến dự báo này sai là khi khối ngoại bán ròng vượt 150 tỷ đồng/phiên khiến giá thủng mốc hỗ trợ 50.000 đồng."
+  },
+  {
+   "ticker": "FRT",
+   "label": "UP",
+   "p_flat": 0.31,
+   "p_down": 0.23,
+   "p_up": 0.46,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: Cổ phiếu duy trì đà hồi phục tích cực và thu hút dòng tiền ngoại nhờ kết quả kinh doanh 9 tháng bứt phá, nhiều khả năng tiếp tục đạt hiệu suất vượt trội hơn nhóm 47 mã.\nBằng chứng:\n- Sự kiện đã xác nhận: LNTT 9 tháng đạt 1.724 tỷ đồng, tăng 114% YoY (vietstock 30/10/2026); khối ngoại mua ròng 5 phiên liên tiếp từ 05/11 đến 11/11 (dữ liệu nhóm); hiệu suất vượt trung vị 47 mã 3 phiên liền (+0,89%, +1,17%, +1,09%) (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Tâm lý thị trường kỳ vọng chuỗi Long Châu tiếp tục là động lực tăng trưởng cốt lõi giúp định giá cổ phiếu mở rộng (suy đoán).\nBối cảnh: Mảng bán lẻ dược phẩm có tính phòng thủ và tiềm năng tăng trưởng quy mô cao trong ngành bán lẻ (kiến thức nền).\nYếu tố ngược chiều: Báo cáo SSI Research cảnh báo tăng trưởng tiêu dùng và chu kỳ ICT suy giảm trong quý IV/2026 (tinnhanhchungkhoan 07/11/2026); thanh khoản phiên 11/11 sụt giảm còn 0,18 triệu cổ phiếu (dữ liệu nhóm).\nKết luận: Dự báo TĂNG GIÁ. Kịch bản sẽ sai nếu áp lực chốt lời gia tăng khi tiếp cận vùng cản 150.000 đồng hoặc khối ngoại bất ngờ đảo chiều bán ròng khiến giá rơi thủng 142.000 đồng."
+  },
+  {
+   "ticker": "GAS",
+   "label": "UP",
+   "p_flat": 0.32,
+   "p_down": 0.24,
+   "p_up": 0.44,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: GAS phát tín hiệu tạo đáy kỹ thuật tại vùng 73.000 đồng và có khả năng phục hồi với hiệu suất cao hơn rổ 47 mã nhờ hỗ trợ từ nền tảng tiền mặt lớn và dòng vốn ngoại mua ròng trở lại.\nBằng chứng:\n- Sự kiện đã xác nhận: Lãi ròng Q3/2026 tăng 80% YoY đạt gần 4.580 tỷ đồng, lượng tiền mặt và tiền gửi đạt hơn 50,8 ngàn tỷ đồng (vietstock 04/11/2026); phiên 11/11 giá tăng 1,78%, chênh lệch trung vị +1,78% cùng khối ngoại mua ròng 27,2 tỷ đồng (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Kỳ vọng lực cầu bắt đáy sau đợt sụt giảm sâu từ vùng 80.000 đồng sẽ tiếp diễn, đưa giá phục hồi về vùng 76.000 đồng (suy đoán).\nBối cảnh: Doanh nghiệp độc quyền phân phối khí tự nhiên và phát triển hạ tầng LNG với đặc tính phòng thủ cao (kiến thức nền).\nYếu tố ngược chiều: Khối ngoại từng bán ròng đột biến 45 tỷ đồng ngày 05/11 và cổ phiếu từng giảm dưới trung vị ở 4 phiên trước đó (dữ liệu nhóm); rủi ro biến động giá dầu thế giới (kiến thức nền).\nKết luận: Dự báo TĂNG GIÁ. Kịch bản sẽ sai nếu giá dầu thế giới suy yếu mạnh hoặc khối ngoại quay lại bán ròng khiến giá xuyên thủng ngưỡng hỗ trợ 72.500 đồng."
+  },
+  {
+   "ticker": "GMD",
+   "label": "FLAT",
+   "p_flat": 0.48,
+   "p_down": 0.24,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: Cổ phiếu GMD nhiều khả năng biến động đi ngang đồng pha với nhóm 47 mã do thiếu chất xúc tác thông tin mới và biên độ dao động đang thu hẹp về vùng cân bằng.\nBằng chứng:\n- Sự kiện đã xác nhận: Dữ liệu tin tức không ghi nhận thông tin nào công bố trước 12/11/2026, phản ánh dữ liệu tin hạn chế; chênh lệch lợi suất so với trung vị 47 mã 3 phiên gần nhất rất hẹp, chỉ đạt +0,14%, +0,17% và +0,19% (dữ liệu nhóm); khối ngoại mua ròng nhẹ trở lại 3 phiên từ 09/11 đến 11/11 (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Cổ phiếu được kỳ vọng tiếp tục tích lũy chặt chẽ trong biên độ 53.000 - 54.000 đồng trong các phiên tới (suy đoán).\nBối cảnh: Doanh nghiệp vận hành cảng biển và logistics quy mô lớn, biến động giá thường phản ánh sát nhịp vận động chung của thị trường (kiến thức nền).\nYếu tố ngược chiều: Áp lực bán ròng từng lên tới hơn 75 tỷ đồng mỗi phiên đầu tháng 11 có thể quay lại bất ngờ (dữ liệu nhóm).\nKết luận: Dự báo ĐI NGANG. Kịch bản sẽ sai nếu xuất hiện thông tin bất thường về sản lượng cảng biển hoặc dòng tiền ngoại mua gom đột biến đẩy giá vượt 55.000 đồng, khiến mức chênh lệch vượt ngưỡng 0,90%."
+  },
+  {
+   "ticker": "HAG",
+   "label": "DOWN",
+   "p_flat": 0.31,
+   "p_down": 0.45,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: HAG có rủi ro tụt hậu so với nhóm 47 mã do động lực từ việc niêm yết công ty con đã qua và chất lượng lợi nhuận phụ thuộc nhiều vào thu nhập tài chính một lần.\nBằng chứng:\n- Sự kiện đã xác nhận: Lợi nhuận 9 tháng tăng đột biến nhờ miễn giảm lãi trái phiếu 1.534 tỷ đồng từ DATC (cafef_search 31/10/2026); công ty con HGI đã giao dịch UPCoM từ 09/11/2026 (cafef_search 09/11/2026); lợi suất 2 phiên gần nhất đều kém hơn trung vị nhóm (-0,62% và -0,36%) (dữ liệu nhóm).\n- Suy đoán / kỳ vọng: Dòng tiền đầu cơ có xu hướng thoái lui sau khi tin tức IPO hoàn tất, làm cạn kiệt lực cầu đẩy giá (suy đoán).\nBối cảnh: Doanh nghiệp nông nghiệp chịu áp lực nợ vay lớn và chu kỳ nông sản biến động (kiến thức nền).\nYếu tố ngược chiều: HAG dự kiến nhận gần 99 tỷ đồng cổ tức từ HGI (cafef_search 09/11/2026); biên gộp cây ăn trái đạt gần 46% (vietstock 31/10/2026).\nKết luận: Dự báo GIẢM GIÁ. Kịch bản sẽ sai nếu dòng tiền đầu cơ bất ngờ mua mạnh kéo giá vượt 14.200 đồng, đưa mức chênh lệch vượt ngưỡng 0,64%."
+  },
+  {
+   "ticker": "HAH",
+   "label": "FLAT",
+   "p_flat": 0.46,
+   "p_down": 0.26,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: Cổ phiếu HAH nhiều khả năng tiếp tục đi ngang biến động sát trung vị thị trường do thanh khoản cạn kiệt và chưa có thông tin hỗ trợ trực tiếp mới.\nBằng chứng:\n- Sự kiện đã xác nhận: Thanh khoản 3 phiên gần đây (09/11 - 11/11) giảm mạnh về mức 0,09 - 0,18 triệu cp/phiên (dữ liệu nhóm); chênh lệch lợi suất so với trung vị phiên 11/11 bằng 0,00% (dữ liệu nhóm); tin tức ghi nhận việc VSC nắm giữ 22,3% vốn nhưng phản ánh tài chính của VSC chứ không đại diện cho hoạt động của HAH (cafef_search 05/11/2026).\n- Suy đoán / kỳ vọng: Cổ phiếu tiếp tục trạng thái tích lũy chặt chẽ trong vùng giá 47.500 - 48.500 đồng do thiếu vắng dòng tiền chủ động (suy đoán).\nBối cảnh: Hãng tàu container nội địa hàng đầu với kết quả kinh doanh phụ thuộc vào giá cước vận tải và lưu lượng hàng qua cảng (kiến thức nền).\nYếu tố ngược chiều: Kỳ vọng liên kết chuỗi giá trị logistics cảng biển với cổ đông lớn VSC có thể tạo lực đỡ tâm lý dài hạn (cafef_search 05/11/2026).\nKết luận: Dự báo ĐI NGANG. Kịch bản sẽ sai nếu thanh khoản tăng vọt bất ngờ kèm theo biến động giá vượt 49.500 đồng hoặc thủng 47.000 đồng, khiến mức chênh lệch vượt ngưỡng 1,04%."
+  },
+  {
+   "ticker": "ACB",
+   "label": "FLAT",
+   "p_flat": 0.44,
+   "p_down": 0.29,
+   "p_up": 0.27,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: ACB nhiều khả năng biến động đi ngang quanh vùng 20.300–20.700 đồng, bám sát trung vị 47 mã do lợi nhuận và cổ tức hỗ trợ nhưng bị kiềm chế bởi áp lực bán ròng ngoại. Bằng chứng: Sự kiện đã xác nhận là LNTT 9 tháng đạt hơn 16.600 tỷ đồng, dự kiến cổ tức 2026 tỷ lệ 25% (cafef_search 11/11/2026); khối ngoại bán ròng 35,4 tỷ đồng phiên 11/11 và bán ròng đa số 20 phiên qua (dữ liệu nhóm). Suy đoán: dòng vốn ngoại rút ròng cản trở bứt phá, giữ giá trong biên độ hẹp. Bối cảnh: Ngành ngân hàng đối mặt áp lực dự phòng (vietstock 11/11/2026); ACB duy trì nền tảng quản trị rủi ro và chất lượng tài sản lành mạnh (kiến thức nền). Yếu tố ngược chiều: Khối ngoại đảo chiều mua ròng đột biến có thể kích hoạt nhãn tăng. Kết luận: Dự báo đi ngang sẽ sai nếu giá đóng cửa thủng hỗ trợ 20.200 đồng hoặc vượt 21.000 đồng (dữ liệu nhóm), khiến chênh lệch lợi suất vượt ngưỡng 0,74%."
+  },
+  {
+   "ticker": "BID",
+   "label": "FLAT",
+   "p_flat": 0.43,
+   "p_down": 0.28,
+   "p_up": 0.29,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: BID có xu hướng dao động giằng co quanh vùng 32.000–32.700 đồng, bám sát mức sinh lời trung vị của nhóm 47 mã do KQKD quý 3 tích cực bị đối trọng bởi sự suy giảm tỷ trọng thu ngoài lãi và lực cản bán ròng kéo dài. Bằng chứng: Sự kiện đã xác nhận gồm LNTT quý 3/2026 đạt 10.579 tỷ đồng, tăng 39% YoY (vietstock 05/11/2026) và thành lập liên doanh quản lý quỹ (cafef_search 09/11/2026). Ngược lại, lãi thuần dịch vụ 9 tháng chỉ tăng 5,5% YoY (cafef_search 04/11/2026); khối ngoại bán ròng liên tục nhiều phiên và chỉ đảo chiều mua nhẹ 5,5 tỷ đồng ngày 11/11 (dữ liệu nhóm). Suy đoán: dòng tiền ngoại chưa xác nhận xu hướng mua gom dứt khoát, khiến giá khó bứt phá khỏi kháng cự 32.750 đồng. Bối cảnh: Ngân hàng quốc doanh chịu áp lực NIM do giữ lãi suất huy động ổn định hỗ trợ nền kinh tế (vietstock 10/11/2026); BID có vốn hóa lớn và độ biến động thị giá thấp (kiến thức nền). Yếu tố ngược chiều: Dòng tiền ngoại mua ròng mạnh mẽ trở lại có thể giúp BID vượt trội hơn ngưỡng 0,51%. Kết luận: Kịch bản đi ngang sẽ sai nếu giá đóng cửa vượt dứt khoát 32.750 đồng hoặc rơi xuống dưới 31.700 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "BVH",
+   "label": "UP",
+   "p_flat": 0.26,
+   "p_down": 0.21,
+   "p_up": 0.53,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: BVH có khả năng đạt tỷ suất sinh lời vượt trội hơn ngưỡng 1,48% so với trung vị 47 mã nhờ lực cầu mua ròng bền bỉ từ khối ngoại và chất xúc tác mạnh từ thông báo chốt quyền chi trả cổ tức tiền mặt. Bằng chứng: Sự kiện đã xác nhận là BVH công bố ngày giao dịch không hưởng quyền 26/11/2026 nhận cổ tức tiền mặt tỷ lệ 8,09% (tinnhanhchungkhoan 11/11/2026); KQKD 9 tháng khả quan với LNST đạt gần 2.700 tỷ đồng, tăng 24% YoY (vietstock 30/10/2026). Khối ngoại liên tục mua ròng 8 phiên gần nhất, riêng phiên 11/11 mua ròng 19,8 tỷ đồng (dữ liệu nhóm). Suy đoán: thông tin cổ tức tiền mặt vừa công bố sau phiên 11/11 sẽ kích hoạt dòng tiền đầu tư giá trị gia nhập cùng khối ngoại đẩy giá bứt phá. Bối cảnh: Thị trường đang tìm kiếm cơ hội phòng thủ có lợi suất cổ tức thực tế cao; BVH là doanh nghiệp đầu ngành bảo hiểm với sức mạnh tài chính vững chắc (kiến thức nền). Yếu tố ngược chiều: Thị trường chung suy yếu đột ngột có thể cản trở đà tăng của cổ phiếu. Kết luận: Kịch bản tăng giá sẽ sai nếu khối ngoại bất ngờ dừng mua và quay sang bán ròng khiến giá rơi về dưới 62.400 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "CII",
+   "label": "DOWN",
+   "p_flat": 0.25,
+   "p_down": 0.51,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: CII đối mặt nguy cơ sinh lời kém hơn trung vị 47 mã vượt ngưỡng 1,23% do đà hưng phấn từ thông tin dự án hạ nhiệt, trong khi áp lực tài chính nặng nề và khối ngoại liên tục bán ròng. Bằng chứng: Sự kiện đã xác nhận: đề xuất TOD Hàng Xanh mới ở mức ý tưởng nghiên cứu sơ bộ, chưa có chấp thuận chủ trương đầu tư hay giao đất (cafef_search 04/11/2026); BCTC quý 3 ghi nhận nợ vay và trái phiếu lên tới 28.800 tỷ đồng, LNST 9 tháng giảm 32% YoY xuống 39 tỷ đồng (vietstock 04/11/2026). Khối ngoại bán ròng 4/5 phiên gần nhất (dữ liệu nhóm). Suy đoán: dòng tiền đầu cơ kỹ thuật suy yếu khi thanh khoản giảm từ 18 triệu cp phiên 04/11 xuống 9 triệu cp phiên 11/11 (dữ liệu nhóm), dẫn tới rủi ro chốt lời điều chỉnh. Bối cảnh: Doanh nghiệp hạ tầng BOT có đòn bẩy tài chính cao rất nhạy cảm với chi phí vốn và tiến độ pháp lý (kiến thức nền). Yếu tố ngược chiều: Dòng tiền đầu cơ trong nước bất ngờ gia tăng mua đuổi có thể giúp cổ phiếu giữ giá. Kết luận: Kịch bản giảm giá tương đối sẽ sai nếu CII tiếp tục thu hút dòng tiền đột biến đưa giá đóng cửa vượt đỉnh ngắn hạn 14.400 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "CTG",
+   "label": "UP",
+   "p_flat": 0.26,
+   "p_down": 0.22,
+   "p_up": 0.52,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: CTG có xác suất cao đạt mức sinh lời vượt trội hơn ngưỡng 0,60% so với trung vị 47 mã nhờ kết quả kinh doanh tăng trưởng vượt bậc, vốn cấp 2 được củng cố và sức mua gom bền bỉ của khối ngoại. Bằng chứng: Sự kiện đã xác nhận gồm thu nhập lãi thuần 9 tháng đạt 61.931 tỷ đồng (+28%), LNTT đạt 39.557 tỷ đồng (+34%) (vietstock 11/11/2026); phát hành thành công gần 12.000 tỷ đồng trái phiếu bổ sung vốn cấp 2 (vietstock 09/11/2026). Khối ngoại liên tục mua ròng 8 phiên liên tiếp, đạt quy mô hàng trăm tỷ đồng (dữ liệu nhóm). Suy đoán: dòng tiền tổ chức tiếp tục tích lũy sau 3 phiên cổ phiếu tạm nghỉ tích lũy trên vùng giá 31.600 đồng (dữ liệu nhóm), tạo lực đẩy giá tiếp diễn đà tăng. Bối cảnh: CTG là ngân hàng quốc doanh trụ cột có lợi thế huy động vốn lớn và chất lượng tín dụng ổn định (kiến thức nền). Yếu tố ngược chiều: Áp lực trích lập dự phòng rủi ro toàn ngành (vietstock 11/11/2026) có thể làm chậm nhịp tăng giá. Kết luận: Dự báo tăng giá sẽ sai nếu khối ngoại quay đầu xả hàng mạnh khiến giá đóng cửa rơi xuống dưới mốc hỗ trợ 31.000 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "NVL",
+   "label": "DOWN",
+   "p_flat": 0.26,
+   "p_down": 0.48,
+   "p_up": 0.26,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: Áp lực tâm lý từ việc lãnh đạo thoái vốn cùng khối ngoại bán ròng mạnh có thể khiến NVL diễn biến kém hơn nhóm 47 mã.\nBằng chứng: Sự kiện đã xác nhận: Tổng giám đốc bán thỏa thuận hơn 10,63 triệu cổ phiếu NVL (tinnhanhchungkhoan 11/11/2026); phiên 11/11/2026 giá giảm 2,76%, chênh lệch trung vị âm 2,76% và khối ngoại bán ròng 39,2 tỷ đồng (dữ liệu nhóm); nợ gốc quá hạn ghi nhận 14.975 tỷ đồng (cafef_search 11/11/2026). Suy đoán: Việc lãnh đạo cấp cao bán vốn làm suy giảm niềm tin ngắn hạn của nhà đầu tư.\nBối cảnh: Doanh nghiệp bất động sản đang chịu áp lực nợ vay lớn và chi phí tài chính cao (kiến thức nền).\nYếu tố ngược chiều: Kỳ vọng bàn giao sản phẩm từ Aqua City (vietstock 08/11/2026) có thể kích hoạt lực cầu hỗ trợ thị giá.\nKết luận: Dự báo sai nếu dòng tiền bắt đáy kéo giá tăng với mức chênh lệch vượt 1,21% so với trung vị 47 mã."
+  },
+  {
+   "ticker": "PDR",
+   "label": "FLAT",
+   "p_flat": 0.44,
+   "p_down": 0.28,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: Thanh khoản sụt giảm mạnh và thiếu thông tin mới khiến PDR nhiều khả năng tiếp tục giằng co tích lũy, biến động bám sát trung vị nhóm 47 mã.\nBằng chứng: Sự kiện đã xác nhận: Phiên 11/11/2026 khối lượng khớp lệnh giảm xuống 2,93 triệu cổ phiếu, giá giảm 0,84%, khối ngoại mua ròng 1,6 tỷ đồng (dữ liệu nhóm); dữ liệu tin tức gần nhất ngày 03/11/2026 ghi nhận dư nợ vay 13.638 tỷ đồng (cafef_search 03/11/2026), dữ liệu tin tức hạn chế trong những phiên gần đây. Suy đoán: Khối lượng giao dịch sụt giảm phản ánh cả cung lẫn cầu đều thăm dò quanh vùng giá 11.800 đồng.\nBối cảnh: Ngành bất động sản phân hóa mạnh khi các doanh nghiệp tập trung giải quyết áp lực nợ vay (kiến thức nền).\nYếu tố ngược chiều: Áp lực từ chi phí lãi vay cao trên 13%/năm (cafef_search 03/11/2026) có thể kích hoạt áp lực bán nếu thị trường chung suy yếu.\nKết luận: Dự báo sai nếu xuất hiện dòng tiền đột biến đẩy chênh lệch lợi suất vượt biên độ ±0,74% so với trung vị 47 mã."
+  },
+  {
+   "ticker": "PLX",
+   "label": "UP",
+   "p_flat": 0.25,
+   "p_down": 0.25,
+   "p_up": 0.5,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: Kết quả kinh doanh 9 tháng tăng trưởng vượt trội cùng dấu hiệu cạn kiệt nguồn cung bán ra tạo xung lực cho PLX hồi phục vượt trội hơn nhóm 47 mã.\nBằng chứng: Sự kiện đã xác nhận: Quý 3/2026 lãi ròng hơn 1,2 ngàn tỷ đồng, gấp đôi cùng kỳ (vietstock 03/11/2026); LNTT 9 tháng đạt 4.688 tỷ đồng, hoàn thành 139% kế hoạch năm (cafef_search 02/11/2026); phiên 11/11/2026 khối lượng giảm mạnh chỉ còn 0,81 triệu cổ phiếu và giá giữ sắc xanh nhẹ 0,15% (dữ liệu nhóm). Suy đoán: Áp lực bán đã suy kiệt sau chuỗi phiên điều chỉnh từ vùng giá 35.800 đồng, mở ra cơ hội bật tăng kỹ thuật.\nBối cảnh: Doanh nghiệp phân phối xăng dầu đầu ngành hưởng lợi khi nhu cầu tiêu thụ và giá năng lượng ổn định (kiến thức nền).\nYếu tố ngược chiều: Dòng tiền kinh doanh 9 tháng âm gần 2,5 ngàn tỷ đồng do tồn kho tăng (vietstock 03/11/2026) có thể gây thận trọng.\nKết luận: Dự báo sai nếu áp lực chốt lời toàn thị trường khiến PLX giảm điểm và chênh lệch lợi suất thấp hơn 1,15% so với trung vị 47 mã."
+  },
+  {
+   "ticker": "PNJ",
+   "label": "DOWN",
+   "p_flat": 0.23,
+   "p_down": 0.52,
+   "p_up": 0.25,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: Khủng hoảng tài chính trầm trọng cùng biến động nhân sự cấp cao tiếp tục tạo áp lực tiêu cực lên thị giá PNJ so với nhóm 47 mã.\nBằng chứng: Sự kiện đã xác nhận: Kế hoạch kinh doanh năm 2026 điều chỉnh sang lỗ 6.271 tỷ đồng, Giám đốc cao cấp Tài chính từ nhiệm từ ngày 17/11/2026 (cafef_search 10/11/2026); phiên 11/11/2026 thị giá giảm 1,02%, thanh khoản sụt giảm về 4,00 triệu cổ phiếu sau phiên bắt đáy ngày 10/11/2026 (dữ liệu nhóm); khối ngoại từng bán ròng mạnh như 84,4 tỷ đồng phiên 09/11/2026 (dữ liệu nhóm). Suy đoán: Nhịp hồi phục kỹ thuật nhanh chóng kết thúc trước áp lực cắt lỗ của nhà đầu tư.\nBối cảnh: Ngành bán lẻ trang sức chịu ảnh hưởng lớn từ rủi ro thanh khoản và trích lập dự phòng giá trị hàng hóa (kiến thức nền).\nYếu tố ngược chiều: Thông tin PNJ được thêm vào rổ MSCI Frontier Markets Index (vietstock 12/11/2026) có thể kích thích lực mua từ khối ngoại.\nKết luận: Dự báo sai nếu lực cầu ngoại đón đầu cơ cấu quỹ giúp giá phục hồi với mức chênh lệch cao hơn -2,24% so với trung vị 47 mã."
+  },
+  {
+   "ticker": "POW",
+   "label": "UP",
+   "p_flat": 0.24,
+   "p_down": 0.22,
+   "p_up": 0.54,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: Động lực mua ròng đột biến của khối ngoại cùng kết quả kinh doanh quý 3 tăng trưởng vượt bậc là bệ phóng giúp POW vượt trội so với nhóm 47 mã.\nBằng chứng: Sự kiện đã xác nhận: Khối ngoại mua ròng đột biến liên tiếp hai phiên 10/11/2026 và 11/11/2026 với giá trị lần lượt là 76,9 tỷ đồng và 78,1 tỷ đồng (dữ liệu nhóm); phiên 11/11/2026 giá tăng 1,60%, vượt trội 1,60% so với trung vị (dữ liệu nhóm); LNST 9 tháng đạt 6.899 tỷ đồng, vượt 614% kế hoạch năm (cafef_search 08/11/2026). Suy đoán: Lực mua quyết liệt của tổ chức ngoại sẽ tiếp tục dẫn dắt dòng tiền thị trường trong các phiên tới.\nBối cảnh: Nhóm cổ phiếu điện có tính phòng thủ cao và hưởng lợi khi các dự án nguồn điện mới đi vào vận hành thương mại (kiến thức nền).\nYếu tố ngược chiều: Dư nợ vay ngắn hạn tăng 72,6% và chi phí lãi vay gia tăng (cafef_search 04/11/2026) có thể tạo áp lực tài chính dài hạn.\nKết luận: Dự báo sai nếu khối ngoại dừng giải ngân và thị trường chung điều chỉnh khiến mức chênh lệch lợi suất thấp hơn 0,60% so với trung vị 47 mã."
+  },
+  {
+   "ticker": "HDB",
+   "label": "UP",
+   "p_flat": 0.3,
+   "p_down": 0.25,
+   "p_up": 0.45,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: HDB có khả năng sinh lời vượt trội so với trung vị 47 mã nhờ lực đỡ từ quỹ nội và khối ngoại mua ròng.\nBằng chứng: Sự kiện đã xác nhận: Quỹ SSI-SCA tăng 53,8% khối lượng nắm giữ HDB trong tháng 10/2026 (tinnhanhchungkhoan 11/11/2026); HDB được chấp thuận tăng vốn lên hơn 65.000 tỷ đồng (cafef_search 09/11/2026); khối ngoại mua ròng liên tiếp 48,6 tỷ đồng ngày 10/11 và 42,0 tỷ đồng ngày 11/11 (dữ liệu nhóm). Suy đoán: dòng tiền tổ chức tiếp tục hỗ trợ thị giá vượt ngưỡng 0,75% trong 5 phiên tới.\nBối cảnh: Tăng trưởng tiền gửi 9 tháng của HDB đạt 26,5%, vượt bình quân ngành (cafef_search 06/11/2026), giúp đảm bảo nguồn vốn (kiến thức nền).\nYếu tố ngược chiều: Chi phí trích lập dự phòng toàn ngành gia tăng có thể ảnh hưởng biên lợi nhuận (vietstock 11/11/2026).\nKết luận: Kịch bản tăng giá bị phá vỡ nếu khối ngoại quay lại bán ròng mạnh hoặc cổ phiếu chịu áp lực chốt lời khiến chênh lệch lợi suất 5 phiên không đạt ngưỡng 0,75%."
+  },
+  {
+   "ticker": "HPG",
+   "label": "UP",
+   "p_flat": 0.29,
+   "p_down": 0.27,
+   "p_up": 0.44,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: HPG có khả năng đạt hiệu suất cao hơn trung vị 47 mã nhờ kết quả kinh doanh quý 3 tăng trưởng đột biến và dòng tiền ngoại mua ròng trở lại.\nBằng chứng: Sự kiện đã xác nhận: HPG đạt LNST quý 3/2026 là 8.265 tỷ đồng, tăng 106% so với cùng kỳ, sản lượng tiêu thụ thép đạt 4,2 triệu tấn (vietstock 06/11/2026); khối ngoại mua ròng 36,7 tỷ đồng ngày 10/11 và 37,9 tỷ đồng ngày 11/11 (dữ liệu nhóm). Suy đoán: đà tích lũy giá quanh 21.350 đồng cạn kiệt nguồn cung bán ra (khối lượng ngày 11/11 giảm xuống 10,17 triệu cp - dữ liệu nhóm) tạo tiền đề tăng giá vượt ngưỡng 0,76%.\nBối cảnh: Ngành thép hưởng lợi từ tiến độ giải ngân đầu tư công trong nước và mở rộng xuất khẩu tôn mạ sang Nhật Bản (tinnhanhchungkhoan 02/11/2026; kiến thức nền).\nYếu tố ngược chiều: Giao dịch nội bộ chỉ hoàn tất 20% lượng đăng ký (cafef_search 06/11/2026) cùng rủi ro biến động giá nguyên liệu (vietstock 06/11/2026).\nKết luận: Dự báo sẽ sai nếu giá thép diễn biến tiêu cực hoặc áp lực bán từ thị trường chung khiến excess 5 phiên của HPG dưới 0,76%."
+  },
+  {
+   "ticker": "HSG",
+   "label": "DOWN",
+   "p_flat": 0.3,
+   "p_down": 0.44,
+   "p_up": 0.26,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: HSG đối mặt nguy cơ sinh lời kém hơn trung vị 47 mã do kết quả kinh doanh niên độ suy yếu và áp lực tài chính từ kế hoạch rót vốn lớn.\nBằng chứng: Sự kiện đã xác nhận: HSG thông qua chi 1.980 tỷ đồng mua cổ phần Hoa Sen Home trong khi dòng tiền kinh doanh âm 247,9 tỷ đồng và LNST niên độ giảm 48,7% (tinnhanhchungkhoan 10/11/2026); biên lợi nhuận chịu rào cản phòng vệ thương mại xuất khẩu (vietstock 06/11/2026). Suy đoán: gánh nặng tài chính tái đầu tư và lợi nhuận đi lùi có thể kích hoạt tâm lý bán ra, khiến excess 5 phiên rơi xuống dưới -0,76%.\nBối cảnh: Ngành tôn mạ gặp khó khăn tại thị trường xuất khẩu, buộc doanh nghiệp dịch chuyển sang bán lẻ nội địa (vietstock 31/10/2026; kiến thức nền).\nYếu tố ngược chiều: Phiên 11/11 ghi nhận giá hồi phục +1,38% cùng khối ngoại mua ròng nhẹ 2,2 tỷ đồng (dữ liệu nhóm), và LNST đạt 623 tỷ đồng đã vượt kế hoạch năm (cafef_search 30/10/2026).\nKết luận: Dự báo giảm giá sẽ sai nếu dòng tiền đầu cơ gia tăng mạnh vào nhóm tôn mạ giúp HSG duy trì chênh lệch lợi suất cao hơn -0,76%."
+  },
+  {
+   "ticker": "KBC",
+   "label": "FLAT",
+   "p_flat": 0.46,
+   "p_down": 0.3,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: KBC nhiều khả năng biến động đi ngang tương đối quanh trung vị 47 mã do thiếu vắng động lực thông tin mới và thị giá đang tích lũy chặt chẽ.\nBằng chứng: Sự kiện đã xác nhận: dữ liệu tin tức hạn chế, đề xuất làm chủ đầu tư cụm công nghiệp Láng Le - Bàu Cò mới ở khâu thẩm định chưa phát sinh dòng tiền (vietstock 10/11/2026); thị giá KBC giữ nguyên mức 27.200 đồng trong hai phiên 10/11 và 11/11 với chênh lệch so với trung vị là 0,00% (dữ liệu nhóm). Suy đoán: việc thiếu chất xúc tác ngắn hạn sẽ giữ mức chênh lệch lợi suất 5 phiên dao động trong biên độ hẹp dưới 0,50%.\nBối cảnh: Bất động sản khu công nghiệp phụ thuộc nhiều vào chu kỳ bàn giao quỹ đất (kiến thức nền).\nYếu tố ngược chiều: Áp lực bán ròng từ khối ngoại (-8,7 tỷ đồng ngày 10/11 và -9,3 tỷ đồng ngày 11/11 - dữ liệu nhóm) hoặc dự báo lợi nhuận năm 2026 suy giảm từ công ty chứng khoán (tinnhanhchungkhoan 09/11/2026) có thể kích hoạt đà giảm.\nKết luận: Dự báo đi ngang sẽ sai nếu xuất hiện thông tin phê duyệt dự án bất ngờ hoặc dòng tiền ngoại tháo chạy khiến độ lệch lợi suất vượt ngưỡng ±0,50%."
+  },
+  {
+   "ticker": "KDH",
+   "label": "DOWN",
+   "p_flat": 0.27,
+   "p_down": 0.48,
+   "p_up": 0.25,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: KDH đối diện nguy cơ giảm giá tương đối so với trung vị 47 mã do áp lực chốt lời lớn sau nhịp tăng nóng và kết quả kinh doanh cốt lõi chạm đáy.\nBằng chứng: Sự kiện đã xác nhận: doanh thu quý 3/2026 giảm 96,2% so với cùng kỳ, rơi về mức thấp nhất 12 năm (vietstock 31/10/2026); sau khi VinaCapital gom xong lượng lớn cổ phiếu (tinnhanhchungkhoan 11/11/2026), phiên 11/11 KDH đã giảm 2,52% (chênh lệch trung vị -2,52%) với khối lượng 14,01 triệu cp và khối ngoại bán ròng 17,0 tỷ đồng (dữ liệu nhóm). Suy đoán: đà xả hàng kỹ thuật sau nhịp tăng hơn 20% sẽ kéo hiệu suất 5 phiên tới giảm sâu hơn ngưỡng -1,17%.\nBối cảnh: Ngành bất động sản dân cư đang gặp khó khăn về điểm rơi bàn giao sản phẩm khiến biên lãi gộp bị thu hẹp (cafef_search 02/11/2026; kiến thức nền).\nYếu tố ngược chiều: Lũy kế 9 tháng LNST vẫn tăng 50,8% (tinnhanhchungkhoan 03/11/2026) và uy tín quỹ đất của KDH có thể thu hút lực cầu bắt đáy.\nKết luận: Dự báo giảm giá sẽ sai nếu các quỹ ngoại tiếp tục mua ròng quy mô lớn giữ nhịp thị giá, khiến chênh lệch lợi suất không giảm quá -1,17%."
+  },
+  {
+   "ticker": "VPB",
+   "label": "UP",
+   "p_flat": 0.32,
+   "p_down": 0.23,
+   "p_up": 0.45,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: VPB có triển vọng sinh lợi vượt trội so với nhóm 47 mã nhờ thông tin hỗ trợ nguồn vốn và áp lực bán thu hẹp. Bằng chứng: Sự kiện đã xác nhận gồm công bố khoản vay hợp vốn quốc tế 730 triệu USD từ IFC và SMBC (vietstock 11/11/2026); khối ngoại mua ròng 84,9 tỷ đồng ngày 09/11 và 29,0 tỷ đồng ngày 10/11 (dữ liệu nhóm); phiên 11/11 giá giảm 1,11% nhưng khối lượng cạn kiệt còn 9,32 triệu cổ phiếu (dữ liệu nhóm). Suy đoán: dòng tiền sẽ sớm kích hoạt nhịp hồi phục vượt ngưỡng 0,92% khi cung cạn. Bối cảnh: Ngành ngân hàng chịu áp lực dự phòng (vietstock 11/11/2026); nguồn cung tăng từ 2,07 tỷ cổ phiếu cổ tức (cafef_search 07/11/2026). Yếu tố ngược chiều: Khối ngoại bán ròng 4,3 tỷ đồng ngày 11/11 (dữ liệu nhóm) và áp lực chi phí vốn dài hạn (cafef_search 10/11/2026). Kết luận: Dự báo VPB tăng; kịch bản sai nếu áp lực bán gia tăng mạnh đẩy giá thủng mốc 21.200 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "VRE",
+   "label": "FLAT",
+   "p_flat": 0.46,
+   "p_down": 0.3,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: VRE nhiều khả năng biến động đi ngang quanh vùng giá hiện tại trong biên độ hẹp so với nhóm 47 mã do thiếu vắng động lực mới. Bằng chứng: Dữ liệu tin tức hạn chế, sự kiện đã xác nhận gần nhất là kết quả kinh doanh 9 tháng lãi 4.737 tỷ đồng công bố ngày 29/10 (cafef_search 29/10/2026); phiên 11/11 giá đứng yên tại 24.100 đồng với khối lượng sụt giảm mạnh về 1,74 triệu cổ phiếu (dữ liệu nhóm). Suy đoán: dòng tiền thờ ơ khiến biên độ dao động khó vượt ngưỡng 0,88% trong 5 phiên tới. Bối cảnh: Doanh nghiệp bất động sản bán lẻ duy trì vận hành ổn định nhưng thanh khoản chung suy yếu (kiến thức nền). Yếu tố ngược chiều: Khối ngoại duy trì chuỗi bán ròng như -14,3 tỷ đồng ngày 10/11 và -6,3 tỷ đồng ngày 11/11 (dữ liệu nhóm), tạo sức ép giảm. Kết luận: Dự báo VRE đi ngang; kịch bản sai nếu khối ngoại gia tăng bán tháo khiến giá thủng hỗ trợ 23.000 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "PVD",
+   "label": "DOWN",
+   "p_flat": 0.26,
+   "p_down": 0.49,
+   "p_up": 0.25,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: Cổ phiếu PVD đối mặt áp lực giảm tương đối so với nhóm 47 mã do phản ứng tiêu cực kéo dài từ kết quả kinh doanh quý III suy yếu cùng đà giảm giá liên tiếp. Bằng chứng: Sự kiện đã xác nhận: LNST quý III/2026 giảm 70,5% YoY xuống 81,7 tỷ đồng do chi phí lãi vay tăng (tinnhanhchungkhoan, 02/11/2026; tinnhanhchungkhoan, 11/11/2026). Giá PVD giảm từ 17,200 đồng về 16,350 đồng trong 2 phiên gần nhất, chênh lệch so với trung vị 47 mã lần lượt là -4.26% ngày 10/11 và -2.10% ngày 11/11 (dữ liệu nhóm). Suy đoán: Kỳ vọng thị trường tiếp tục điều chỉnh giảm định giá ngắn hạn sau kết quả kinh doanh tiêu cực. Bối cảnh: Ngành dịch vụ khoan dầu khí có tính chu kỳ cao (kiến thức nền); khối ngoại bán ròng đột biến 28.6 tỷ đồng phiên 06/11 (dữ liệu nhóm). Yếu tố ngược chiều: Giá dầu neo cao hỗ trợ nhu cầu khoan (tinnhanhchungkhoan, 11/11/2026); Vietcap định giá mục tiêu 21,000 đồng/cp (vietstock, 09/11/2026). Kết luận: Dự báo giảm sẽ sai nếu dòng tiền bắt đáy quay lại giúp tỷ suất 5 phiên của PVD vượt trung vị nhóm 47 mã quá ngưỡng 1.12%."
+  },
+  {
+   "ticker": "SAB",
+   "label": "UP",
+   "p_flat": 0.28,
+   "p_down": 0.22,
+   "p_up": 0.5,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: SAB có khả năng diễn biến vượt trội so với trung vị nhóm 47 mã nhờ lực mua ròng mạnh liên tục từ khối ngoại và thông tin chia cổ tức tiền mặt lớn nâng đỡ tâm lý. Bằng chứng: Sự kiện đã xác nhận: SAB chốt tạm ứng cổ tức tiền mặt tỷ lệ 30% với tổng chi gần 3.848 tỷ đồng, ngày ĐKCC 29/12/2026 (cafef_search, 30/10/2026). Khối ngoại mua ròng liên tiếp 4 phiên, trong đó phiên 10/11 đạt +11.6 tỷ đồng và 11/11 đạt +11.8 tỷ đồng (dữ liệu nhóm). Giá tăng từ 41,700 đồng ngày 02/11 lên 43,350 đồng ngày 11/11, chênh trung vị phiên 11/11 đạt +1.05% (dữ liệu nhóm). Suy đoán: Kỳ vọng dòng vốn ngoại duy trì mua ròng để đón cổ tức tiền mặt. Bối cảnh: SAB là doanh nghiệp đầu ngành bia có tính phòng thủ cao (kiến thức nền); biên lợi nhuận gộp 9 tháng cải thiện lên 38% (vietstock, 30/10/2026). Yếu tố ngược chiều: LNST quý III/2026 sụt giảm 9,4% YoY còn 1.272 tỷ đồng (cafef_search, 30/10/2026). Kết luận: Kịch bản tăng sẽ sai nếu khối ngoại đảo chiều bán ròng mạnh khiến mức chênh lợi suất 5 phiên thấp hơn ngưỡng 0.55%."
+  },
+  {
+   "ticker": "SBT",
+   "label": "FLAT",
+   "p_flat": 0.5,
+   "p_down": 0.26,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: SBT nhiều khả năng biến động đi ngang tương đối so với nhóm 47 mã do giá tích lũy biên độ hẹp và thiếu vắng xung lực thông tin ngắn hạn. Bằng chứng: Sự kiện đã xác nhận: ĐHĐCĐ thường niên thông qua kế hoạch doanh thu 28.000 tỷ đồng, LNTT 956 tỷ đồng niên độ 2026-2027 và trả cổ tức cổ phiếu 6% (vietstock, 03/11/2026; vietstock, 05/11/2026). Giá SBT đóng cửa đi ngang quanh 21,050 - 21,100 đồng trong 4 phiên gần nhất, khối lượng ổn định 1.1 - 1.2 triệu cp/phiên, chênh trung vị phiên 11/11 là 0.00% (dữ liệu nhóm). Dữ liệu tin tức tuần qua hạn chế. Suy đoán: Thị trường cần thêm thời gian tích lũy trước khi xác lập xu hướng mới. Bối cảnh: SBT là doanh nghiệp ngành đường chiếm thị phần lớn (kiến thức nền); khối ngoại duy trì bán ròng nhẹ 1.1 - 3.4 tỷ đồng mỗi phiên (dữ liệu nhóm). Yếu tố ngược chiều: Áp lực tâm lý pha loãng từ phát hành 56 triệu cổ phiếu trả cổ tức (vietstock, 28/10/2026). Kết luận: Dự báo đi ngang sẽ sai nếu có biến động bất ngờ về giá hàng hóa kéo theo mức chênh lệch lợi suất 5 phiên vượt ngưỡng 0.82%."
+  },
+  {
+   "ticker": "SHB",
+   "label": "UP",
+   "p_flat": 0.25,
+   "p_down": 0.23,
+   "p_up": 0.52,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: SHB có triển vọng tăng giá vượt trội so với nhóm 47 mã nhờ thanh khoản bùng nổ dẫn dắt dòng tiền và kết quả kinh doanh quý III tăng trưởng đột biến. Bằng chứng: Sự kiện đã xác nhận: LNTT quý III/2026 đạt gần 5.166 tỷ đồng (+57% YoY), 9 tháng đạt 14.308 tỷ đồng (+17% YoY) (vietstock, 11/11/2026; cafef_search, 31/10/2026). Lãi thuần dịch vụ 9 tháng đạt 5.744 tỷ đồng, gấp 3 lần cùng kỳ (vietstock, 11/11/2026). Phiên 11/11, giá tăng lên 11,150 đồng (+2.29%) với thanh khoản đột biến 60.80 triệu cp, chênh trung vị đạt +2.29% (dữ liệu nhóm). Suy đoán: Kỳ vọng dòng tiền lớn tiếp tục duy trì ưu thế tăng giá. Bối cảnh: SHB thuộc nhóm ngân hàng thương mại có thanh khoản cao (kiến thức nền); khối ngoại mua ròng mạnh 51.4 tỷ đồng phiên 10/11 (dữ liệu nhóm). Yếu tố ngược chiều: Áp lực chi phí trích lập dự phòng rủi ro gia tăng toàn ngành ngân hàng (vietstock, 11/11/2026). Kết luận: Kịch bản tăng sẽ bị phá vỡ nếu áp lực chốt lời gia tăng mạnh khiến chênh lệch lợi suất 5 phiên không vượt được ngưỡng 0.82%."
+  },
+  {
+   "ticker": "SSI",
+   "label": "FLAT",
+   "p_flat": 0.44,
+   "p_down": 0.26,
+   "p_up": 0.3,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: SSI nhiều khả năng biến động đi ngang tương đối so với nhóm 47 mã do thanh khoản sụt giảm mạnh và thiếu thông tin doanh nghiệp mới mang tính dẫn dắt. Bằng chứng: Sự kiện đã xác nhận: SSI Research khuyến nghị tích lũy thận trọng và không mua đuổi (cafef_search, 08/11/2026). HOSE nhắc nhở SSI về quy trình đặt lệnh CW (vietstock, 31/10/2026). Dữ liệu tin tức trực tiếp về KQKD tuần qua hạn chế. Giá SSI phiên 11/11 giảm về 20,550 đồng, chênh trung vị -0.48%; khối lượng giao dịch thu hẹp về 12.48 triệu cp so với 34.18 triệu cp phiên 10/11 (dữ liệu nhóm). Suy đoán: Cổ phiếu bước vào giai đoạn củng cố tích lũy quanh vùng 20,500 đồng. Bối cảnh: SSI là công ty chứng khoán đầu ngành nhạy với thị trường chung (kiến thức nền); khối ngoại giao dịch biến động đan xen (dữ liệu nhóm). Yếu tố ngược chiều: Triển vọng triển khai cơ chế Non-prefunding hỗ trợ ngành chứng khoán (tinnhanhchungkhoan, 04/11/2026). Kết luận: Dự báo đi ngang sẽ sai nếu dòng tiền thị trường bùng nổ kéo theo nhóm chứng khoán khiến mức chênh lợi suất vượt ngưỡng 0.78%."
+  },
+  {
+   "ticker": "LPB",
+   "label": "FLAT",
+   "p_flat": 0.44,
+   "p_down": 0.26,
+   "p_up": 0.3,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG]\nLuận điểm chính: LPB nhiều khả năng tích lũy quanh vùng 35.500–37.000 đồng khi lực cầu suy yếu, khiến mức chênh lệch lợi suất khó vượt ngưỡng 1,33% so với trung vị 47 mã.\nBằng chứng: Sự kiện đã xác nhận: LPB đạt 10.421 tỷ đồng LNTT 9T2026 (vietstock 11/11/2026), mua lại trước hạn 173 tỷ đồng trái phiếu (vietstock 10/11/2026); phiên 11/11 giá chốt 36.200 đồng, thanh khoản giảm còn 1,27 triệu cp, khối ngoại bán ròng 5,8 tỷ đồng (dữ liệu nhóm). Suy đoán: Tin tức lợi nhuận đã phản ánh phần lớn vào nhịp hồi trước đó, khiến giá gặp cản quanh 37.000 đồng.\nBối cảnh: Ngành ngân hàng phân hóa trước áp lực dự phòng rủi ro tăng (vietstock 11/11/2026); cổ phiếu ngân hàng thường vận động đồng pha với thị trường chung (kiến thức nền).\nYếu tố ngược chiều: Dòng tiền lớn quay lại mua ròng giúp giá vượt dứt khoát 37.100 đồng.\nKết luận: Dự báo đi ngang. Kịch bản bị phá vỡ nếu dòng tiền đẩy giá vượt đỉnh 37.100 đồng đưa excess ≥ 1,33% hoặc rơi thủng hỗ trợ 34.500 đồng."
+  },
+  {
+   "ticker": "MBB",
+   "label": "UP",
+   "p_flat": 0.28,
+   "p_down": 0.28,
+   "p_up": 0.44,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: MBB có triển vọng tăng vượt trội so với trung vị 47 mã nhờ kết quả kinh doanh quý 3 tăng trưởng cao và áp lực bán ròng từ khối ngoại hạ nhiệt, dễ dàng đạt excess ≥ 0,55%.\nBằng chứng: Sự kiện đã xác nhận: MBB đạt 10.330 tỷ đồng LNTT Q3/2026 (+42% YoY) (vietstock 31/10/2026), thu nhập lãi thuần 9T đạt 49.643 tỷ đồng (+34% YoY) (vietstock 11/11/2026); khối ngoại mua ròng phiên 09/11 (+61,5 tỷ) và 10/11 (+23,4 tỷ) sau chuỗi bán ròng mạnh đầu tháng (dữ liệu nhóm). Suy đoán: Động thái bán ròng của khối ngoại đã suy giảm, tạo dư địa cho lực cầu nội đưa giá bứt phá.\nBối cảnh: Ngành ngân hàng phân hóa về biên lãi ròng và nợ xấu (vietstock 11/11/2026), nhưng MBB duy trì vị thế hàng đầu về hiệu quả kinh doanh (kiến thức nền).\nYếu tố ngược chiều: Khối ngoại bán ròng lớn trở lại hoặc tâm lý thị trường chung suy yếu kéo tụt nhóm ngân hàng.\nKết luận: Dự báo tăng giá. Kịch bản bị phá vỡ nếu khối ngoại xả mạnh khiến giá thủng hỗ trợ 19.000 đồng làm excess ≤ -0,55%."
+  },
+  {
+   "ticker": "MSN",
+   "label": "UP",
+   "p_flat": 0.26,
+   "p_down": 0.27,
+   "p_up": 0.47,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: MSN có khả năng vượt trội so với nhóm 47 mã nhờ LNST 9 tháng tăng trưởng đột biến, thương vụ MSR hợp tác Sojitz và dòng vốn ngoại mua ròng mạnh, giúp excess ≥ 0,79%.\nBằng chứng: Sự kiện đã xác nhận: MSN đạt 8.042 tỷ đồng LNST mẹ 9T2026 (+205,3% YoY) (vietstock 10/11/2026), ký MOU bán 5% vốn MSR cho Sojitz (tinnhanhchungkhoan 09/11/2026); khối ngoại mua ròng lớn nhiều phiên như 04/11 (+174,7 tỷ), 06/11 (+85,7 tỷ) và 11/11 (+30,8 tỷ) (dữ liệu nhóm); cổ đông nội bộ đăng ký bán thỏa thuận 610 tỷ đồng (tinnhanhchungkhoan 11/11/2026). Suy đoán: Giao dịch nội bộ thỏa thuận không ảnh hưởng cung cầu sàn, trong khi định giá mảng vonfram và tăng trưởng lợi nhuận sẽ kích hoạt nhịp tăng mới.\nBối cảnh: Ngành tiêu dùng đầu ngành phục hồi doanh thu (cafef_search 11/11/2026, kiến thức nền).\nYếu tố ngược chiều: Khối ngoại bất ngờ đảo chiều bán ròng hoặc áp lực chốt lời gia tăng tại vùng cản 74.000 đồng.\nKết luận: Dự báo tăng giá. Kịch bản bị phá vỡ nếu giá bị bán mạnh xuyên thủng hỗ trợ 69.400 đồng làm excess ≤ -0,79%."
+  },
+  {
+   "ticker": "MWG",
+   "label": "DOWN",
+   "p_flat": 0.28,
+   "p_down": 0.44,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ]\nLuận điểm chính: MWG có nguy cơ tụt hậu so với trung vị 47 mã do thiếu chất xúc tác ngắn hạn sau khi KQKD Q3 đã phản ánh và tâm lý thận trọng về tăng trưởng quý 4, khiến excess ≤ -0,63%.\nBằng chứng: Sự kiện đã xác nhận: SSI Research dự báo ngành tiêu dùng tăng trưởng chậm lại trong quý IV/2026 (tinnhanhchungkhoan 07/11/2026); khoản tăng 8.368 tỷ LNST chưa phân phối từ IPO Điện Máy Xanh không sinh dòng tiền kinh doanh trực tiếp (cafef_search 03/11/2026); phiên 11/11 giá giảm -0,41%, khối ngoại chỉ mua ròng nhẹ 1,3 tỷ đồng (dữ liệu nhóm). Suy đoán: Vùng cản 75.000–76.000 đồng xuất hiện áp lực chốt lời lớn, trong khi dòng tiền ngắn hạn có xu hướng rút lui.\nBối cảnh: Nhóm cổ phiếu bán lẻ chịu áp lực điều chỉnh định giá trước lo ngại sức mua hạ nhiệt (tinnhanhchungkhoan 07/11/2026, kiến thức nền).\nYếu tố ngược chiều: Dòng tiền bất ngờ đổ mạnh vào nhóm bán lẻ đẩy giá vượt mốc 75.000 đồng.\nKết luận: Dự báo giảm giá. Kịch bản bị phá vỡ nếu dòng tiền lớn kéo giá vượt đỉnh 75.000 đồng đưa excess ≥ 0,63%."
+  },
+  {
+   "ticker": "NKG",
+   "label": "UP",
+   "p_flat": 0.25,
+   "p_down": 0.32,
+   "p_up": 0.43,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nLuận điểm chính: NKG có triển vọng tăng vượt trội so với trung vị 47 mã nhờ KQKD Q3 bứt phá và tín hiệu phục hồi tích cực phiên 11/11, giúp excess ≥ 1,16%.\nBằng chứng: Sự kiện đã xác nhận: NKG đạt lãi ròng Q3/2026 126 tỷ đồng (+155% YoY) nhờ tiêu thụ nội địa phục hồi (vietstock 06/11/2026), biên gộp tăng lên 9% nhờ nhà máy mới vận hành (tinnhanhchungkhoan 29/10/2026); phiên 11/11 giá tăng +1,65% (chênh trung vị +1,65%), thanh khoản 7,21 triệu cp và khối ngoại mua ròng 6,9 tỷ đồng (dữ liệu nhóm). Suy đoán: Nhịp điều chỉnh đã kết thúc quanh mốc 12.000 đồng, lực cầu gia tăng sẽ thúc đẩy giá hướng về vùng đỉnh cũ 12.600–12.800 đồng.\nBối cảnh: Ngành thép phân hóa mạnh, NKG ngược dòng tăng trưởng so với đối thủ cùng ngành tôn mạ (vietstock 06/11/2026, kiến thức nền).\nYếu tố ngược chiều: Rào cản phòng vệ thương mại tại thị trường xuất khẩu tạo áp lực tiêu thụ.\nKết luận: Dự báo tăng giá. Kịch bản bị phá vỡ nếu NKG quay đầu giảm thủng mốc hỗ trợ 11.700 đồng làm excess ≤ -1,16%."
+  },
+  {
+   "ticker": "VIB",
+   "label": "FLAT",
+   "p_flat": 0.42,
+   "p_down": 0.3,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: VIB duy trì trạng thái tích lũy chặt chẽ với biến động giá sát trung vị thị trường và thanh khoản thu hẹp, khả năng duy trì biên độ chênh lệch trong ngưỡng hẹp 0,58%. Bằng chứng: Sự kiện đã xác nhận: Phiên 11/11/2026, VIB đóng cửa tại 14.050 đồng với biến động 0,00% và chênh lệch so với trung vị 47 mã là 0,00%, thanh khoản đạt 2,76 triệu cổ phiếu - mức thấp nhất trong 20 phiên, khối ngoại mua ròng nhẹ 4,5 tỷ đồng (dữ liệu nhóm). VIB đạt lợi nhuận trước thuế 9 tháng gần 7.600 tỷ đồng, tăng 8% so với cùng kỳ (cafef_search 29/10/2026). Suy đoán / kỳ vọng: Áp lực trích lập dự phòng toàn ngành có thể kìm hãm đà bứt phá (vietstock 11/11/2026), khiến dòng tiền duy trì tâm lý thận trọng ngắn hạn. Bối cảnh: Cổ phiếu ngân hàng phân hóa mạnh trong bối cảnh chi phí vốn và NIM chịu sức ép (vietstock 03/11/2026), VIB biến động chậm lại sau nhịp hồi phục đầu tháng 11. Yếu tố ngược chiều: Dòng tiền ngoại bất ngờ gia tăng mua ròng đột biến tương tự các phiên đầu tháng (dữ liệu nhóm) có thể kích hoạt nhịp tăng vượt ngưỡng. Kết luận: Dự báo đi ngang sẽ sai nếu xuất hiện lực cầu đột biến đẩy giá bứt phá dứt khoát khỏi vùng kháng cự 14.250 đồng với khối lượng vượt mức trung bình 20 phiên."
+  },
+  {
+   "ticker": "VIC",
+   "label": "UP",
+   "p_flat": 0.26,
+   "p_down": 0.26,
+   "p_up": 0.48,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: VIC đang có xung lực tăng giá vượt trội so với thị trường chung nhờ dòng tiền ngoại mua ròng đột biến và sự bứt phá lên mức giá cao nhất 20 phiên. Bằng chứng: Sự kiện đã xác nhận: Ngày 11/11/2026, VIC đóng cửa tại 245.200 đồng (+1,32%, chênh trung vị 47 mã +1,32%), khối ngoại mua ròng 138,8 tỷ đồng sau khi đã mua ròng 45,6 tỷ đồng phiên 10/11/2026 (dữ liệu nhóm). Báo cáo ghi nhận VIC và VHM đóng góp tới 54,5% phần lợi nhuận tăng thêm toàn thị trường trong quý III/2026 (tinnhanhchungkhoan 05/11/2026). Suy đoán / kỳ vọng: Tiến độ thi công sân vận động và đại dự án quốc tế (cafef_search 09/11/2026) kỳ vọng tiếp tục nâng đỡ tâm lý giới đầu tư. Bối cảnh: Nhóm cổ phiếu vốn hóa lớn dẫn dắt thị trường (tinnhanhchungkhoan 05/11/2026), VIC thu hút dòng vốn chủ lực. Yếu tố ngược chiều: Áp lực nhu cầu vốn đầu tư lớn giai đoạn 2026–2030 (cafef_search 09/11/2026) hoặc khối ngoại quay lại bán ròng mạnh như phiên 30/10/2026 (dữ liệu nhóm). Kết luận: Kịch bản tăng giá tương đối sẽ bị phá vỡ nếu khối ngoại đột ngột đảo chiều bán ròng quy mô trên 100 tỷ đồng khiến giá rơi thủng mốc hỗ trợ 235.000 đồng."
+  },
+  {
+   "ticker": "VJC",
+   "label": "FLAT",
+   "p_flat": 0.46,
+   "p_down": 0.26,
+   "p_up": 0.28,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: VJC đang trong giai đoạn tích lũy ổn định quanh vùng giá 135.000–136.500 đồng với biên độ biến động rất sát trung vị thị trường, khó tạo chênh lệch vượt ngưỡng 0,83%. Bằng chứng: Sự kiện đã xác nhận: Phiên 11/11/2026, VJC đóng cửa tại 136.500 đồng (+0,07%, chênh trung vị 47 mã +0,07%), khối lượng giao dịch đạt 0,85 triệu cổ phiếu, khối ngoại mua ròng 8,6 tỷ đồng (dữ liệu nhóm). Doanh thu 9 tháng đạt 74.385 tỷ đồng (+41% so với cùng kỳ) và lợi nhuận sau thuế đạt 1.721 tỷ đồng (cafef_search 02/11/2026). Suy đoán / kỳ vọng: Thị trường đã phản ánh xong kết quả kinh doanh quý III và thỏa thuận mở đường bay mới tại Đà Nẵng (cafef_search 04/11/2026), khiến cổ phiếu thiếu chất xúc tác tạo sóng ngắn hạn. Bối cảnh: VJC biến động đồng pha chặt chẽ với thị trường trong 4 phiên gần nhất với mức chênh trung vị dao động hẹp từ -0,15% đến +0,18% (dữ liệu nhóm). Yếu tố ngược chiều: Khối ngoại đẩy mạnh mua ròng kéo giá vượt vùng cản đỉnh cũ 137.000 đồng (dữ liệu nhóm). Kết luận: Dự báo đi ngang sẽ sai nếu xuất hiện thông tin biến động giá nhiên liệu mạnh (kiến thức nền) hoặc dòng tiền đột biến đẩy giá bứt phá vượt hẳn ngưỡng 138.000 đồng."
+  },
+  {
+   "ticker": "VND",
+   "label": "DOWN",
+   "p_flat": 0.3,
+   "p_down": 0.44,
+   "p_up": 0.26,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: VND đối mặt áp lực điều chỉnh tương đối do chạm vùng kháng cự mạnh quanh 15.000 đồng khi thanh khoản suy giảm và kết quả kinh doanh quý III sụt giảm sâu. Bằng chứng: Sự kiện đã xác nhận: Phiên 11/11/2026, VND đóng cửa tại 14.900 đồng (0,00%, chênh trung vị 47 mã 0,00%) với thanh khoản giảm mạnh xuống 9,57 triệu cổ phiếu so với hơn 40,47 triệu phiên 06/11/2026 (dữ liệu nhóm). Lợi nhuận sau thuế quý III/2026 của VND sụt giảm 64,5% dù lũy kế 9 tháng tăng 5% (cafef_search 05/11/2026). Suy đoán / kỳ vọng: Đợt tăng giá vừa qua chủ yếu phản ánh thông tin tổ chức ĐHĐCĐ bất thường (cafef_search 05/11/2026), áp lực chốt lời tại vùng giá cao có thể gia tăng khi lực cầu suy yếu. Bối cảnh: Cổ phiếu ngành chứng khoán thường có tính thị trường cao và nhạy cảm với áp lực lãi suất (tinnhanhchungkhoan 09/11/2026; kiến thức nền). Yếu tố ngược chiều: Dòng tiền đầu cơ gia tăng mạnh trước kỳ họp ĐHĐCĐ bất thường đẩy giá vượt dứt khoát vùng 15.100 đồng (dữ liệu nhóm). Kết luận: Dự báo giảm giá tương đối sẽ sai nếu thanh khoản thị trường chung bùng nổ giúp VND vượt cản 15.100 đồng với khối lượng trên 25 triệu cổ phiếu."
+  },
+  {
+   "ticker": "VNM",
+   "label": "DOWN",
+   "p_flat": 0.3,
+   "p_down": 0.46,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: VNM chịu áp lực suy yếu tương đối so với thị trường chung do lực bán chốt lời sau ngày giao dịch không hưởng quyền và áp lực bán ròng trở lại từ khối ngoại. Bằng chứng: Sự kiện đã xác nhận: Ngày 11/11/2026 là ngày giao dịch không hưởng quyền nhận cổ tức tiền mặt 2.500 đồng/cổ phiếu (tinnhanhchungkhoan 28/10/2026), VNM giảm 1,62% (chênh trung vị 47 mã -1,62%), đóng cửa tại mức thấp nhất ngày 54.500 đồng và khối ngoại bán ròng 12,6 tỷ đồng (dữ liệu nhóm). Doanh thu quý III đạt 18.465 tỷ đồng (+8,7%) và lãi ròng công ty mẹ đạt 2.964 tỷ đồng (+17,3%) (vietstock 31/10/2026). Suy đoán / kỳ vọng: Áp lực thoái vốn của dòng tiền ngắn hạn sau khi chốt quyền cổ tức tiền mặt (kiến thức nền) có thể tiếp tục đè nặng lên thị giá trong các phiên kế tiếp. Bối cảnh: Cổ phiếu phòng thủ nhóm ngành tiêu dùng thường hạ nhiệt giao dịch sau các sự kiện chi trả cổ tức lớn (kiến thức nền). Yếu tố ngược chiều: Khối ngoại bất ngờ mua ròng mạnh trở lại như phiên 10/11/2026 (+52,0 tỷ đồng) hoặc 06/11/2026 (+63,7 tỷ đồng) (dữ liệu nhóm). Kết luận: Dự báo giảm giá tương đối sẽ sai nếu lực cầu bắt đáy hấp thụ hết lượng hàng chốt lời và đẩy giá phục hồi vượt ngưỡng 56.000 đồng."
+  },
+  {
+   "ticker": "STB",
+   "label": "DOWN",
+   "p_flat": 0.3,
+   "p_down": 0.46,
+   "p_up": 0.24,
+   "explanation": "[DỰ BÁO 5 PHIÊN: GIẢM GIÁ] Luận điểm chính: STB có nguy cơ giảm tương đối so với nhóm do áp lực chi phí vốn và khối ngoại duy trì bán ròng. Bằng chứng: Về sự kiện đã xác nhận, Sacombank niêm yết lãi suất huy động 12 tháng ở mức cao 7,0%/năm (cafef_search 11/11/2026), nợ xấu đạt 5,99% (vietstock 10/11/2026), và khối ngoại bán ròng 26,3 tỷ đồng trong phiên 11/11 (dữ liệu nhóm). Về suy đoán / kỳ vọng, thị trường suy đoán biên lãi thuần (NIM) co hẹp ngắn hạn khi lãi suất đầu vào cao và thanh khoản sụt giảm với khối lượng ngày 11/11 chỉ đạt 0,98 triệu cp (dữ liệu nhóm). Bối cảnh: Toàn ngành ngân hàng chịu chi phí trích lập dự phòng tăng 25% trong 9 tháng (vietstock 11/11/2026). Yếu tố ngược chiều: Kỳ vọng tái khởi động xử lý lô 32,5% cổ phần Trầm Bê (vietstock 10/11/2026) hỗ trợ định giá dài hạn (kiến thức nền). Kết luận: Dự báo STB giảm tương đối; kịch bản bị phá vỡ nếu khối ngoại quay lại mua ròng mạnh hoặc có thông tin phê duyệt phương án xử lý cổ phần."
+  },
+  {
+   "ticker": "TCB",
+   "label": "UP",
+   "p_flat": 0.28,
+   "p_down": 0.23,
+   "p_up": 0.49,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: TCB có triển vọng tăng vượt trội so với nhóm nhờ động lực tăng vốn điều lệ dẫn đầu hệ thống và dòng tiền tổ chức. Bằng chứng: Về sự kiện đã xác nhận, Techcombank hoàn tất trả cổ tức 50%, nâng vốn lên 106.293 tỷ đồng (vietstock 11/11/2026), LNTT 9 tháng đạt 28,9 nghìn tỷ đồng, tăng 23,7% YoY (vietstock 11/11/2026), và quỹ SSI-SCA gia tăng tỷ trọng TCB (tinnhanhchungkhoan 11/11/2026). Về suy đoán / kỳ vọng, thị trường kỳ vọng quy mô vốn mới sẽ thúc đẩy định giá dài hạn (suy đoán), trong khi giá đóng cửa 21.850 đồng duy trì nền tích lũy vững (dữ liệu nhóm). Bối cảnh: Lãi suất huy động 12 tháng ở mức 6,25%/năm giúp ngân hàng giữ vững biên lãi thuần (cafef_search 11/11/2026). Yếu tố ngược chiều: Nguồn cung cổ phiếu trả cổ tức có thể tạo áp lực bán kỹ thuật từ khối cá nhân (kiến thức nền). Kết luận: Dự báo TCB tăng giá tương đối; kịch bản bị phá vỡ nếu áp lực chốt lời cổ tức khiến giá đóng cửa thủng hỗ trợ 21.400 đồng (dữ liệu nhóm)."
+  },
+  {
+   "ticker": "VCB",
+   "label": "UP",
+   "p_flat": 0.28,
+   "p_down": 0.22,
+   "p_up": 0.5,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: VCB có khả năng tăng vượt trội so với nhóm nhờ ngưỡng dao động thấp 0,47%, áp lực bán ngoại cạn kiệt và xúc tác phát hành riêng lẻ. Bằng chứng: Về sự kiện đã xác nhận, Mizuho Bank xúc tiến kế hoạch rót thêm vốn vào VCB qua chào bán riêng lẻ (cafef_search 10/11/2026), VCB dẫn đầu toàn hệ thống với LNTT 9 tháng đạt 40.440 tỷ đồng, tăng 22% YoY (vietstock 11/11/2026), và đà bán ròng của khối ngoại giảm mạnh còn -3,2 tỷ đồng ngày 11/11 (dữ liệu nhóm). Về suy đoán / kỳ vọng, thị trường kỳ vọng thương vụ phát hành riêng lẻ sớm hoàn thành (suy đoán), hỗ trợ giá phục hồi từ 53.600 lên 54.200 đồng (dữ liệu nhóm). Bối cảnh: VCB duy trì lãi suất huy động 12 tháng ở mức 6,8%/năm giúp tối ưu chi phí vốn (cafef_search 11/11/2026). Yếu tố ngược chiều: Khối ngoại có thể quay lại bán ròng nếu thị trường biến động (kiến thức nền). Kết luận: Dự báo VCB tăng giá tương đối; kịch bản bị phá vỡ nếu khối ngoại bán ròng đột biến kéo giá đóng cửa thủng mốc 53.500 đồng."
+  },
+  {
+   "ticker": "VCI",
+   "label": "FLAT",
+   "p_flat": 0.45,
+   "p_down": 0.3,
+   "p_up": 0.25,
+   "explanation": "[DỰ BÁO 5 PHIÊN: ĐI NGANG] Luận điểm chính: VCI nhiều khả năng biến động đi ngang quanh vùng 19.500–20.500 đồng do dữ liệu tin hạn chế và thiếu xúc tác riêng biệt. Bằng chứng: Về sự kiện đã xác nhận, thông tin riêng về KQKD của VCI rất hạn chế, ghi nhận quỹ SSI-SCA đã bán hết VCI (tinnhanhchungkhoan 11/11/2026), 4 lãnh đạo chi 649 tỷ mua cổ phiếu BVB với tư cách cá nhân (cafef_search 06/11/2026), và khối ngoại bán ròng 14,9 tỷ đồng phiên 11/11 (dữ liệu nhóm). Về suy đoán / kỳ vọng, thị trường suy đoán VCI tích lũy giằng co sau phiên tăng trần 04/11 khi thanh khoản hạ nhiệt về 7,59 triệu cổ phiếu (dữ liệu nhóm). Bối cảnh: Báo cáo của Vietcap nhận định thị trường giằng co, dòng tiền ngắn hạn còn yếu (cafef_search 09/11/2026). Yếu tố ngược chiều: Nhóm chứng khoán có tính thị trường cao, dễ biến động mạnh theo chỉ số chung (kiến thức nền). Kết luận: Dự báo VCI đi ngang do thiếu tín hiệu bứt phá; kịch bản bị phá vỡ nếu thị trường chung bùng nổ thanh khoản kích hoạt sóng dòng chứng khoán vượt ngưỡng 1,07%."
+  },
+  {
+   "ticker": "VHM",
+   "label": "UP",
+   "p_flat": 0.29,
+   "p_down": 0.22,
+   "p_up": 0.49,
+   "explanation": "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: VHM có triển vọng tăng vượt trội so với nhóm nhờ LNST kỷ lục, hợp tác chiến lược Mitsubishi và khối ngoại quay lại mua ròng. Bằng chứng: Về sự kiện đã xác nhận, Vinhomes ký MoU với Mitsubishi Corporation (cafef_search 10/11/2026), LNST 9 tháng đạt kỷ lục hơn 75.000 tỷ đồng, vượt 25% kế hoạch năm (cafef_search 10/11/2026), và khối ngoại mua ròng hai phiên liên tiếp +59,3 tỷ và +47,0 tỷ đồng (dữ liệu nhóm). Về suy đoán / kỳ vọng, thị trường kỳ vọng dòng vốn FDI từ Nhật Bản hỗ trợ định giá dài hạn (suy đoán), thúc đẩy giá hồi phục lên 62.500 đồng (dữ liệu nhóm). Bối cảnh: VHM và VIC đóng góp 54,5% mức tăng trưởng lợi nhuận toàn thị trường quý 3 (tinnhanhchungkhoan 05/11/2026). Yếu tố ngược chiều: Nhu cầu vốn lớn cho dự án thể thao 1,22 triệu tỷ và việc quỹ SSI-SCA thoái vốn (cafef_search 10/11/2026, tinnhanhchungkhoan 11/11/2026) tạo tâm lý thận trọng. Kết luận: Dự báo VHM tăng giá tương đối; kịch bản bị phá vỡ nếu khối ngoại bán ròng đột biến kéo giá thủng mốc 60.400 đồng."
+  }
+ ],
+ "n_expected": 47
+}

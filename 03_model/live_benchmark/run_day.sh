@@ -21,6 +21,11 @@ fi
 $PY -c "import lib, sys; sys.exit('$T' not in {e['session'] for e in lib.ledger()})" && { echo "$T đã niêm phong"; exit 0; }
 echo "== phiên $T =="
 $PY predict_naive.py $T
+if [[ ! "$T" < "2026-11-16" ]]; then
+  # Từ phiên 16/11 Gemini chạy tối ngày t (run_evening.sh, nguồn trước 14:15 ngày t; PROTOCOL §8 16/11). Buổi sáng KHÔNG
+  # được chạy lại Gemini (sẽ thấy tin qua đêm). Không có file từ tối qua: ghi gemini.json rỗng, mã thiếu = ĐI NGANG.
+  [ -f predictions/$T/gemini.json ] || $PY -c "import json, lib; json.dump({'system': 'gemini (không chạy được tối ngày t)', 'session': '$T', 'predictions': [], 'n_expected': len(lib.UNIVERSE), 'wall_s': 0, 'error': 'run_evening.sh không ra file trước 22:30 ngày t'}, open('predictions/$T/gemini.json', 'w'), ensure_ascii=False, indent=1)"
+else
 $PY predict_gemini.py $T --model gemini-3.8-flash-high
 # cả đợt 0 mã hợp lệ (vd. 26/10 agy tự cập nhật giữa lúc chạy: "Text file busy") mà còn giờ: chưa niêm phong, đợi 1 phút
 # rồi gọi lại cả đợt; đợt mới chỉ bắt đầu trước 08:15 (còn 15 phút tới hạn 08:30). Bản raw hỏng giữ ở logs/.
@@ -31,5 +36,6 @@ while [ "$(n_gem)" = 0 ] && [ "$(date +%H%M)" -lt 0815 ]; do
   try=$((try + 1)); echo "gemini 0 mã: đợi 60 s rồi gọi lại cả đợt (lần $try)"; sleep 60
   $PY predict_gemini.py $T --model gemini-3.8-flash-high
 done
+fi
 $PY seal.py $T
 $PY score.py || true

@@ -20,7 +20,17 @@ import lib
 
 # (session, system) left out of every score: technical failure, decided before the outcome (PROTOCOL.md §8); the sealed
 # files stay as they are
-EXCLUDED = {("2026-10-23", "gemini"): "agy tự cập nhật giữa lúc chạy, 0/47 (quyết định 26/10)"}
+EXCLUDED = {("2026-10-23", "gemini"): "agy tự cập nhật giữa lúc chạy, 0/47 (quyết định 26/10)",
+            ("2026-11-10", "gemini"): "danh sách tài khoản agy rỗng, 0/47 (quyết định 16/11)",
+            ("2026-11-11", "gemini"): "danh sách tài khoản agy rỗng, 0/47 (quyết định 16/11)",
+            ("2026-11-12", "gemini"): "danh sách tài khoản agy rỗng, 0/47 (quyết định 16/11)",
+            ("2026-11-13", "gemini"): "danh sách tài khoản agy rỗng, 0/47 (quyết định 16/11)",
+            }
+
+
+# From session 16/11/2026 Gemini runs on the evening of day t with web sources only before 14:15 of t (same news cut as
+# the team model); before that it ran at 07:30 of t+1 and saw overnight news. The two are scored as two systems.
+CLOSE_FROM = pd.Timestamp("2026-11-16")
 
 
 def auc_updown(y, p):
@@ -60,6 +70,8 @@ def main():
             miss = df["label"].isna()
             df.loc[miss, ["label", "p_flat", "p_down", "p_up"]] = ["FLAT", 1 / 3, 1 / 3, 1 / 3]
             sysname = os.path.basename(f)[:-5]
+            if sysname == "gemini" and day >= CLOSE_FROM:  # end-of-session Gemini is a separate system (PROTOCOL §8)
+                sysname = "gemini_close"
             rows.append({"session": day.date(), "system": sysname, "missing": int(miss.sum()), **metrics(df)})
             pooled.append(df.rename_axis("ticker").reset_index().assign(session=day.date(), system=sysname))
     if not rows:
@@ -96,6 +108,8 @@ def main():
     pairs = [(a, b) for a in systems for b in ("naive_flat", "naive_momentum") if a != b and b in systems]
     if {"gemini", "team"} <= set(systems):
         pairs.append(("team", "gemini"))
+    if {"gemini_close", "team"} <= set(systems):
+        pairs.append(("team", "gemini_close"))
     lines += ["", "## Chênh lệch ghép cặp (kết quả chính; KTC 95% bootstrap theo phiên)", "",
               "| Hệ − mốc | số phiên | Δ độ chính xác [KTC] | Δ log-loss [KTC] (âm = tốt hơn) |", "|---|---|---|---|"]
     for a_, b_ in pairs:

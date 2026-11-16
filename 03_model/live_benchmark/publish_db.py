@@ -11,6 +11,9 @@ Tables (the website only reads them):
   benchmark.scores_cumulative (system): pooled metrics + MCC CI (bootstrap by session)
   benchmark.scores_paired     (system, baseline): paired Δaccuracy / Δlog-loss with CI (pre-registered primary endpoint)
   benchmark.v_compare         view: gemini vs team side by side per (session, ticker), with the outcome
+  benchmark.gemini_backfill   (session, ticker): reference back-fill, Gemini WITHOUT web, for sessions whose live Gemini
+                              run failed (10-13/11/2026, PROTOCOL §8). Never scored, not sealed: rebuilt each run from
+                              predictions_backfill/<t>/gemini_noweb.json.
 Derived tables (outcomes, scores_*) are rebuilt in one transaction each run. Never write to schema `finstar`
 (the minipc OHLCV cron drops and rebuilds it).
 """
@@ -44,6 +47,9 @@ create table if not exists benchmark.scores_cumulative (
 create table if not exists benchmark.scores_paired (
   system text, baseline text, n_sessions int, d_acc real, d_acc_lo real, d_acc_hi real, d_logloss real,
   d_logloss_lo real, d_logloss_hi real, updated_at timestamptz default now(), primary key (system, baseline));
+create table if not exists benchmark.gemini_backfill (
+  session date, ticker text, label text, p_flat real, p_down real, p_up real, explanation text, cutoff timestamptz,
+  run_at timestamptz, note text, primary key (session, ticker));
 create or replace view benchmark.v_compare as
   select o.session, o.ticker, o.label as outcome, o.excess_pct,
          g.label as agent_label, g.p_up as agent_p_up, g.p_down as agent_p_down, g.p_flat as agent_p_flat,
@@ -91,8 +97,16 @@ def frames():
         ["system", "n_sessions", "n", "acc", "mcc", "mcc_lo", "mcc_hi", "f1_macro", "auc_updown", "logloss"]]
     par = rd("paired.csv", ["system", "baseline", "n_sessions", "d_acc", "d_acc_lo", "d_acc_hi", "d_logloss", "d_logloss_lo",
                             "d_logloss_hi"])
+    bf = []
+    for f in sorted(glob.glob(os.path.join(lib.HERE, "predictions_backfill", "*", "gemini_noweb.json"))):
+        js = json.load(open(f))
+        bf += [{"session": js["session"], "ticker": x["ticker"], "label": x["label"], "p_flat": x["p_flat"],
+                "p_down": x["p_down"], "p_up": x["p_up"], "explanation": x.get("explanation"),
+                "cutoff": js["cutoff"] + "+07", "run_at": js["run_at"], "note": js["reference_only"]} for x in js["predictions"]]
+    bf = pd.DataFrame(bf, columns=["session", "ticker", "label", "p_flat", "p_down", "p_up", "explanation", "cutoff", "run_at",
+                                   "note"])
     return {"sessions": sess, "predictions": pred, "outcomes": out, "scores_session": per, "scores_cumulative": cum,
-            "scores_paired": par}
+            "scores_paired": par, "gemini_backfill": bf}
 
 
 def main():
@@ -110,7 +124,7 @@ def main():
             # chỉ điền explanation đang trống (team_h2_raw.json niêm phong bổ sung, PROTOCOL §8 27/10); không ghi đè
             "update benchmark.predictions p set explanation = s.explanation from s_predictions s where p.session = s.session "
             "and p.ticker = s.ticker and p.system = s.system and p.explanation is null and s.explanation is not null;"]
-    for n in ("outcomes", "scores_session", "scores_cumulative", "scores_paired"):
+    for n in ("outcomes", "scores_session", "scores_cumulative", "scores_paired", "gemini_backfill"):
         sql += [f"delete from benchmark.{n};", f"insert into benchmark.{n} select * from s_{n};"]
     sql += ["commit;", "select 'predictions', count(*) from benchmark.predictions union all "
             "select 'sessions', count(*) from benchmark.sessions union all select 'outcomes', count(*) from benchmark.outcomes;"]

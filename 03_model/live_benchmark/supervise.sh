@@ -4,6 +4,7 @@
 # Tối đa 3 vòng. Claude lỗi thì chỉ còn script (vẫn đủ: night.sh tự niêm phong trước 09:00). Dùng tài khoản Claude của chủ
 # máy (người dùng đồng ý 22/10/2026).
 cd "$(dirname "$0")"; mkdir -p logs
+export LB_BENCH=1   # agy của benchmark (kể cả lượt đọc quota của status.py) mang dấu này; kill_agy chỉ giết chúng
 PY=${LB_PY:-/home/zafkiel/miniconda3/envs/capstone/bin/python}
 LOG=logs/supervisor_$(date +%F).log
 CLAUDE=${CLAUDE_BIN:-$HOME/.nvm/versions/node/v25.7.0/bin/claude}
@@ -13,9 +14,9 @@ say() { echo "[$(date '+%F %T')] $*" >> $LOG; }
 session() { $PY -c "import lib; print(lib.prices(20).date.max().date())" 2>/dev/null; }
 sealed() { $PY -c "import lib, sys; sys.exit('$1' not in {e['session'] for e in lib.ledger()})"; }
 hhmm() { date +%H%M; }
-kill_agy() {  # agy + dbus/gnome-keyring của các profile benchmark (status.py đọc quota cũng bật chúng lại)
-  for pid in $(pgrep -u "$(id -u)" -x agy) $(pgrep -u "$(id -u)" -x dbus-daemon) $(pgrep -u "$(id -u)" -f gnome-keyring-daemon); do
-    tr '\0' '\n' 2>/dev/null < /proc/$pid/environ | grep -q "^HOME=$HOME/.agy_profiles/" && kill -9 $pid
+kill_agy() {  # chỉ agy do benchmark bật (LB_BENCH=1); hub của chủ máy dùng chung ~/.agy_profiles từ 9/11, dbus/keyring để yên
+  for pid in $(pgrep -u "$(id -u)" -x agy); do
+    tr '\0' '\n' 2>/dev/null < /proc/$pid/environ | grep -qx "LB_BENCH=1" && kill -9 $pid
   done
 }
 act() {  # $1 = việc Claude chọn; chỉ làm khi điều kiện đúng
@@ -29,7 +30,8 @@ act() {  # $1 = việc Claude chọn; chỉ làm khi điều kiện đúng
                      $PY seal.py $T >> $LOG 2>&1
                    else say "bỏ qua seal_naive (đã niêm phong hoặc ngoài 08:30–08:58)"; fi ;;
     rerun_publish) say "làm: rerun_publish"; $PY publish_db.py >> $LOG 2>&1 ;;
-    clean_disk)    say "làm: clean_disk"; find $HOME/.agy_profiles/acc*/.gemini/antigravity-cli/conversations -name '*.db*' -mmin +60 -delete ;;
+    # clean_disk: chỉ profile của benchmark (_accN), không đụng acc1/acc7 của hub chủ máy
+    clean_disk)    say "làm: clean_disk"; find $HOME/.agy_profiles/_acc*/.gemini/antigravity-cli/conversations -name '*.db*' -mmin +60 -delete ;;
     kill_agy)      if [ -n "$T" ] && sealed $T; then say "làm: kill_agy"; kill_agy; else say "bỏ qua kill_agy (chưa niêm phong)"; fi ;;
     *)             say "bỏ qua việc lạ: $1" ;;
   esac
