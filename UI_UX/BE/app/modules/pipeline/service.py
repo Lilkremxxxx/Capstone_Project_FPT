@@ -18,7 +18,7 @@ FRESHNESS = {  # label -> (sql on fin_cap)
     "finstar.ohlcv_daily": "SELECT max(date) FROM finstar.ohlcv_daily WHERE close IS NOT NULL",
     "finstar.features_explain": "SELECT max(date) FROM finstar.features_explain",
     "finstar.macro_series (vnindex)": "SELECT max(obs_date) FROM finstar.macro_series WHERE series = 'vnindex'",
-    "news.news_articles_daily": "SELECT max(publish_time)::date FROM news.news_articles_daily",
+    "news.news_articles_live": "SELECT max(publish_time)::date FROM news.news_articles_live",
     "finstar_gt.ground_truth_final": "SELECT max(date) FROM finstar_gt.ground_truth_final",
 }
 

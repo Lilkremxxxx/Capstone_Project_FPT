@@ -16,7 +16,7 @@ export function PipelinePage() {
 
   return (
     <motion.div variants={listVariants} initial="initial" animate="animate" className="space-y-4 p-4 md:p-6">
-      <PageHeader eyebrow="Pipeline" title="Pipeline dữ liệu" description="finstar/daily.py · timer auto-crawl · backup fin_cap · chỉ đọc" />
+      <PageHeader eyebrow="Pipeline" title="Pipeline dữ liệu" description="Chỉ đọc" />
       {q.error ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(q.error)}</p> : null}
       {!d ? <div className="surface h-24 animate-pulse" aria-hidden /> : null}
 

@@ -110,10 +110,10 @@ export function OverviewPage() {
               <li className="text-xs text-muted-foreground">{mlStats.data?.runs_running ?? 0} đang chạy · {mlStats.data?.runs_total ?? 0} run</li>
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Chưa có run nào. Máy GPU đẩy kết quả qua API MLOps (docs/MLOPS_API.md).</p>
+            <p className="mt-1 text-sm text-muted-foreground">Chưa có run nào.</p>
           )}
           <h2 className="mt-4 text-sm font-semibold">Pipeline dữ liệu</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Dữ liệu ngày tới {ov.data.as_of ?? "–"} · trạng thái chi tiết ở tab Pipeline (Phase 3).</p>
+          <p className="mt-1 text-sm text-muted-foreground">Dữ liệu tới ngày {ov.data.as_of ?? "–"}.</p>
         </motion.article>
       </section>
     </motion.div>

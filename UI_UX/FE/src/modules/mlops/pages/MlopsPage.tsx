@@ -147,7 +147,7 @@ export function MlopsPage() {
 
   return (
     <motion.div variants={listVariants} initial="initial" animate="animate" className="space-y-4 p-4 md:p-6">
-      <PageHeader eyebrow="MLOps" title="Transformer Ops" description="Máy GPU đẩy run/metric qua API (docs/MLOPS_API.md); web trên minipc chỉ nhận và chấm." />
+      <PageHeader eyebrow="MLOps" title="Transformer Ops" />
       <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full bg-foreground/10 px-3 py-1">Runs: <b>{stats.data?.runs_total ?? "–"}</b></span>
         <span className="rounded-full bg-up/15 px-3 py-1 text-up">Đang chạy: <b>{stats.data?.runs_running ?? "–"}</b></span>

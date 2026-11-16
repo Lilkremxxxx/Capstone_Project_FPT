@@ -39,3 +39,8 @@ async def session_detail(session: date, fincap: AsyncConnection = Depends(get_fi
 @router.get("/sessions/{session}/{ticker}")
 async def ticker_detail(session: date, ticker: str, fincap: AsyncConnection = Depends(get_fincap)) -> dict:
     return await service.ticker_detail(fincap, session, ticker)
+
+
+@router.get("/tickers/{ticker}")
+async def ticker_history(ticker: str, fincap: AsyncConnection = Depends(get_fincap)) -> list:
+    return await service.ticker_history(fincap, ticker)

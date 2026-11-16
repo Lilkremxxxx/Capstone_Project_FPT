@@ -66,7 +66,7 @@ export function MarketPage() {
 
   return (
     <div className="space-y-4 p-4 md:p-6">
-      <PageHeader eyebrow="Thị trường" title="48 mã nghiên cứu" description={data ? `Phiên ${data.as_of} · bấm một mã để xem chi tiết` : undefined} />
+      <PageHeader eyebrow="Thị trường" title="48 mã nghiên cứu" description={data ? `Phiên ${data.as_of}` : undefined} />
       {data ? (
         <>
           <div className="flex flex-wrap items-center gap-3">

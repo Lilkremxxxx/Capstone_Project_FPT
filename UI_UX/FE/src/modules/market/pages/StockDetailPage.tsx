@@ -21,7 +21,7 @@ function Archive({ items }: { items: { id: number; title: string; time: string |
   if (!items.length) return null;
   return (
     <div className="mt-4 border-t border-foreground/10 pt-3">
-      <h3 className="mb-1 text-sm font-semibold">Kho tin lịch sử · tìm tin tương tự (pgvector)</h3>
+      <h3 className="mb-1 text-sm font-semibold">Kho tin lịch sử</h3>
       {items.map((n) => (
         <div key={n.id} className="py-1 text-sm">
           <div className="flex gap-2"><span className="min-w-0 flex-1 truncate"><span className="font-mono text-[11px] text-muted-foreground">{(n.time ?? "").slice(0, 10)}</span> {n.title}</span><button onClick={() => find(n.id)} className="shrink-0 text-xs underline">Tương tự</button></div>
@@ -81,6 +81,9 @@ export function StockDetailPage() {
         <span className={`font-mono text-3xl font-semibold ${toneClass[tone(pctV)]}`}>{price(closeV)}</span>
         <span className={`rounded-full px-2 py-0.5 font-mono text-sm ${toneClass[tone(pctV)]}`}>{arrow(pctV)} {pct(pctV)}</span>
         <span className="font-mono text-xs text-muted-foreground">Trần {price(row?.ceiling)} · TC {price(row?.ref)} · Sàn {price(row?.floor)} · phiên {row?.last_date ?? d.daily?.date}</span>
+        {row && ov.data?.as_of && row.last_date < ov.data.as_of && (
+          <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs text-muted-foreground">Đã đóng cửa — giá là phiên cuối cùng có giao dịch ({row.last_date.split("-").reverse().join("/")})</span>
+        )}
         <button onClick={() => update({ watchlist: watched ? prefs.watchlist.filter((s) => s !== symbol) : [...prefs.watchlist, symbol].slice(0, 8) })} aria-pressed={watched} className="ml-auto inline-flex items-center gap-1 rounded-md border border-foreground/15 px-3 py-1.5 text-sm hover:bg-foreground/10">
           <Star className={`size-4 ${watched ? "fill-flat text-flat" : ""}`} /> {watched ? "Đang theo dõi" : "Theo dõi"}
         </button>
@@ -105,7 +108,7 @@ export function StockDetailPage() {
 
       <section className="surface p-4">
         {tab === "Tổng quan" && (d.daily ? <Grid row={d.daily} fields={DAILY} /> : <p className="text-sm text-muted-foreground">Không có dữ liệu ngày.</p>)}
-        {tab === "Kỹ thuật" && (d.features ? <><p className="mb-2 text-xs text-muted-foreground">finstar.features_explain · {String(d.features.date)}</p><Grid row={d.features} fields={FEATS} /></> : <p className="text-sm text-muted-foreground">Chưa có đặc trưng kỹ thuật.</p>)}
+        {tab === "Kỹ thuật" && (d.features ? <><p className="mb-2 text-xs text-muted-foreground">{String(d.features.date)}</p><Grid row={d.features} fields={FEATS} /></> : <p className="text-sm text-muted-foreground">Chưa có đặc trưng kỹ thuật.</p>)}
         {tab === "Tài chính" && <div className="mb-6"><FundamentalsPanel symbol={symbol} /></div>}
         {tab === "Tài chính" && (d.annual.length ? (
           <table className="w-full text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="px-2 py-1 text-left">Năm</th>{ANNUAL.map(([k, l]) => <th key={k} className="px-2 py-1 text-right font-medium">{l}</th>)}</tr></thead>

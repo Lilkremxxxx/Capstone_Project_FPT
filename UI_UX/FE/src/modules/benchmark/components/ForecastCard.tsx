@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
-import { dmy, expectedResultDate, parseExplanation, pct, useStatus, useTicker, type Label } from "@/modules/benchmark/api";
+import { ShapDrivers } from "@/modules/benchmark/components/ShapDrivers";
+import { dmy, expectedResultDate, num, parseExplanation, pct, useStatus, useTicker, type Label } from "@/modules/benchmark/api";
 
 // Head 1 so mã với trung vị 47 mã của live benchmark (không có ITA), không phải giá tuyệt đối (live benchmark PROTOCOL §8, 28/10/2026).
 const REL: Record<Label, { name: string; bar: string; chip: string }> = {
@@ -10,10 +11,10 @@ const REL: Record<Label, { name: string; bar: string; chip: string }> = {
   DOWN: { name: "YẾU HƠN THỊ TRƯỜNG", bar: "bg-down", chip: "bg-down/15 text-down" },
 };
 
-/** Dự báo mới nhất của FinSTAR (head 1 + head 2) cho một mã: hệ `team` ở phiên live benchmark niêm phong gần nhất. */
-export function ForecastCard({ symbol }: { symbol: string }) {
+/** Dự báo FinSTAR (head 1 + head 2) cho một mã ở phiên `session` (mặc định: phiên live benchmark niêm phong gần nhất). */
+export function ForecastCard({ symbol, session: pinned }: { symbol: string; session?: string | null }) {
   const status = useStatus();
-  const session = status.data?.last ?? null;
+  const session = pinned ?? status.data?.last ?? null;
   const q = useTicker(session, symbol);
   const d = q.data;
   const note = status.isError ? "Không đọc được dữ liệu dự báo."
@@ -30,7 +31,9 @@ export function ForecastCard({ symbol }: { symbol: string }) {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("rounded-full px-3 py-1 text-sm font-semibold", REL[d.team_label].chip)}>{REL[d.team_label].name}</span>
-            <span className="text-xs text-muted-foreground">so với trung vị 47 mã, không phải giá tuyệt đối · có kết quả khoảng {expectedResultDate(session)}</span>
+            <span className="text-xs text-muted-foreground">so với trung vị 47 mã, không phải giá tuyệt đối · {d.outcome
+              ? <>kết quả thật: <b className={REL[d.outcome].chip.split(" ")[1]}>{REL[d.outcome].name.toLowerCase()}</b> (excess {num(d.excess_pct)}%) {d.team_label === d.outcome ? "✓ đúng" : "✗ sai"}</>
+              : `có kết quả khoảng ${expectedResultDate(session)}`}</span>
           </div>
           {(["UP", "FLAT", "DOWN"] as const).map((k) => {
             const v = { UP: d.team_p_up, FLAT: d.team_p_flat, DOWN: d.team_p_down }[k];
@@ -42,6 +45,7 @@ export function ForecastCard({ symbol }: { symbol: string }) {
               </div>
             );
           })}
+          <ShapDrivers d={d} />
           {/* React escapes the text; whitespace-pre-wrap keeps the line breaks. */}
           {d.team_explanation?.trim()
             ? <div className="space-y-1 text-sm">{parseExplanation(d.team_explanation).map((s, i) => <p key={i} className="whitespace-pre-wrap">{s.head ? <b>{s.head} </b> : null}{s.body}</p>)}</div>

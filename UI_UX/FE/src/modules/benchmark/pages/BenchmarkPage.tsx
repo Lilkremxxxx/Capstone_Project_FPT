@@ -5,10 +5,11 @@ import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import {
-  dmy, expectedResultDate, interval, LABEL_FIX_SESSIONS, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
+  BACKFILL_NAME, BACKFILL_NOTE, dmy, expectedResultDate, interval, LABEL_FIX_SESSIONS, LABEL_VI, MIN_SESSIONS, num, parseExplanation, pct, significant, systemName, topProb,
   useLeaderboard, useSession, useSessions, useStatus, useTicker,
   type Detail, type Label, type Row, type SessionDetail,
 } from "@/modules/benchmark/api";
+import { ShapDrivers } from "@/modules/benchmark/components/ShapDrivers";
 
 const TONE: Record<Label, string> = { UP: "bg-up/15 text-up", DOWN: "bg-down/15 text-down", FLAT: "bg-flat/15 text-flat" };
 const dt = (iso: string) => new Date(iso).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -23,7 +24,6 @@ export function BenchmarkPage() {
   const status = useStatus();
   const board = useLeaderboard();
   const sessions = useSessions();
-  const [tab, setTab] = useState<"history" | "live">("history");
   const s = status.data;
   const err = status.error ?? board.error ?? sessions.error;
 
@@ -32,7 +32,7 @@ export function BenchmarkPage() {
       <PageHeader
         eyebrow="Benchmark"
         title="Benchmark: Agent vs FinSTAR"
-        description="So sánh hằng ngày hai cách dự báo diễn biến 5 phiên tới của 47 cổ phiếu, mỗi bên kèm lời giải thích: Agent AI có web (Gemini 3.8 Flash, tự tìm tin trên mạng) và FinSTAR, model của nhóm chạy cục bộ (LightGBM đoán xu hướng, Qwen2.5-1.5B LoRA viết lời giải thích). Hai mốc ngây thơ dùng để đối chiếu."
+        description="Dự báo 5 phiên tới của 47 cổ phiếu mỗi ngày: Agent AI có web (Gemini 3.8 Flash) và FinSTAR (LightGBM + Qwen2.5-1.5B LoRA), đối chiếu với hai mốc ngây thơ."
       />
       {err ? <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(err)}</p> : null}
       <p className="text-sm text-muted-foreground">
@@ -43,11 +43,7 @@ export function BenchmarkPage() {
       <Grading />
       <Leaderboard board={board.data} scored={s?.n_scored ?? 0} />
 
-      <div role="tablist" className="flex gap-2">
-        <button role="tab" aria-selected={tab === "history"} onClick={() => setTab("history")} className={cn("rounded-full px-3 py-1 text-sm", tab === "history" ? "bg-foreground/10 font-medium" : "text-muted-foreground")}>Lịch sử theo ngày</button>
-        <button role="tab" aria-selected={tab === "live"} disabled title="Sắp có" className="cursor-not-allowed rounded-full px-3 py-1 text-sm text-muted-foreground/60">Chạy thử ngay · Sắp có</button>
-      </div>
-      {tab === "history" ? <History items={sessions.data ?? []} loading={sessions.isLoading} /> : null}
+      <History items={sessions.data ?? []} loading={sessions.isLoading} />
     </div>
   );
 }
@@ -166,6 +162,9 @@ function History({ items, loading }: { items: { session: string; sealed_at: stri
       {current && LABEL_FIX_SESSIONS.includes(current) ? (
         <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">Phiên này có lỗi tên lớp ở FinSTAR (phát hiện 27/10): nhãn ĐI NGANG thực ra là GIẢM của model, xác suất ĐI NGANG và GIẢM bị đổi chỗ, lời giải thích của các mã đó viết theo kịch bản ĐI NGANG. File đã niêm phong giữ nguyên và điểm chính thức chấm theo nhãn này.</p>
       ) : null}
+      {d && d.rows.some((r) => !r.agent_label && r.backfill_label) ? (
+        <p role="status" className="rounded-xl bg-flat/15 px-3 py-2 text-sm text-flat">{BACKFILL_NOTE} Cột Agent hiện bản chạy bù, đánh dấu “chạy bù”.</p>
+      ) : null}
       {detail.error ? <p role="alert" className="text-sm text-destructive">{errorText(detail.error)}</p> : null}
       {d ? <p className="text-xs text-muted-foreground">Đang hiện {rows.length}/{d.rows.length} mã{rows.length < d.rows.length ? " theo bộ lọc" : ""}</p> : null}
       <div className="surface overflow-x-auto p-2">
@@ -186,7 +185,9 @@ function OverviewRow({ r, active, onOpen }: { r: Row; active: boolean; onOpen: (
     <>
     <tr className={cn("cursor-pointer border-t border-foreground/5 hover:bg-foreground/5", active && "bg-foreground/5")} onClick={onOpen}>
       <td className="p-2 font-mono font-medium"><button className="flex items-center gap-1" aria-expanded={active}><ChevronRight aria-hidden className={cn("size-4 text-muted-foreground transition-transform", active && "rotate-90")} />{r.ticker}</button></td>
-      <td className="p-2"><Chip label={r.agent_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.agent_label, r.agent_p_up, r.agent_p_down, r.agent_p_flat).split(" ").pop()}</span> <Mark label={r.agent_label} outcome={r.outcome} /></td>
+      <td className="p-2">{!r.agent_label && r.backfill_label
+        ? <span title={BACKFILL_NOTE}><Chip label={r.backfill_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.backfill_label, r.backfill_p_up ?? null, r.backfill_p_down ?? null, r.backfill_p_flat ?? null).split(" ").pop()}</span> <Mark label={r.backfill_label} outcome={r.outcome} /> <span className="rounded bg-foreground/10 px-1 text-[10px] text-muted-foreground">chạy bù</span></span>
+        : <><Chip label={r.agent_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.agent_label, r.agent_p_up, r.agent_p_down, r.agent_p_flat).split(" ").pop()}</span> <Mark label={r.agent_label} outcome={r.outcome} /></>}</td>
       <td className="p-2">{r.team_label ? <><Chip label={r.team_label} /> <span className="font-mono text-xs text-muted-foreground">{topProb(r.team_label, r.team_p_up, r.team_p_down, r.team_p_flat).split(" ").pop()}</span> <Mark label={r.team_label} outcome={r.outcome} /></> : <span className="text-xs text-muted-foreground">chưa có</span>}</td>
       <td className="p-2">{r.outcome ? <><Chip label={r.outcome} /> <span className="font-mono text-xs">{num(r.excess_pct)}%</span></> : <span className="text-xs text-muted-foreground">chờ kết quả (dự kiến {expectedResultDate(r.session)})</span>}</td>
     </tr>
@@ -219,19 +220,23 @@ function Compare({ session, ticker, onClose }: { session: string; ticker: string
     <section className="surface space-y-3 p-4" aria-label={`So sánh ${ticker}`}>
       <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">{ticker} · phiên {dmy(session)}</h2><button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground">▲ Thu gọn</button></div>
       <div className="grid gap-4 md:grid-cols-2">
-        <Side title={systemName("gemini")} label={d.agent_label} p={[d.agent_p_up, d.agent_p_flat, d.agent_p_down]} text={d.agent_explanation} empty="Không có lời giải thích" />
+        {!d.agent_label && d.backfill_label
+          ? <Side title={BACKFILL_NAME} label={d.backfill_label} p={[d.backfill_p_up ?? null, d.backfill_p_flat ?? null, d.backfill_p_down ?? null]} text={d.backfill_explanation ?? null} empty="Không có lời giải thích" note={BACKFILL_NOTE} />
+          : <Side title={systemName("gemini")} label={d.agent_label} p={[d.agent_p_up, d.agent_p_flat, d.agent_p_down]} text={d.agent_explanation} empty="Không có lời giải thích" />}
         <Side title={systemName("team")} label={d.team_label} p={[d.team_p_up, d.team_p_flat, d.team_p_down]} text={d.team_explanation} empty={d.team_label ? "Không có lời giải thích" : TEAM_PENDING} />
       </div>
+      <ShapDrivers d={d} />
       <p className="text-sm">Kết quả thật: {d.outcome ? <><Chip label={d.outcome} /> <span className="font-mono">excess {num(d.excess_pct)}%</span></> : <span className="text-muted-foreground">chờ kết quả (sau 5 phiên, dự kiến {expectedResultDate(session)})</span>}</p>
     </section>
   );
 }
 
-function Side({ title, label, p, text, empty }: { title: string; label: Label | null; p: (number | null)[]; text: Detail["agent_explanation"]; empty: string }) {
+function Side({ title, label, p, text, empty, note }: { title: string; label: Label | null; p: (number | null)[]; text: Detail["agent_explanation"]; empty: string; note?: string }) {
   const bars: [string, string, number | null][] = [["TĂNG", "bg-up", p[0]], ["ĐI NGANG", "bg-flat", p[1]], ["GIẢM", "bg-down", p[2]]];
   return (
     <div className="space-y-2 rounded-xl border border-foreground/10 p-3">
       <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-medium">{title}</h3><Chip label={label} /></div>
+      {note ? <p role="note" className="rounded-lg bg-flat/15 px-2 py-1 text-xs text-flat">{note}</p> : null}
       {label ? bars.map(([name, color, v]) => (
         <div key={name} className="flex items-center gap-2 text-xs">
           <span className="w-16 text-muted-foreground">{name}</span>

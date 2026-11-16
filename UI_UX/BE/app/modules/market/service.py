@@ -33,6 +33,15 @@ def require_symbol(symbol: str) -> str:
     return sym
 
 
+# daily = backlog to 21/10/2026, live = news pipeline since (disjoint ids and urls, same schema)
+NEWS_ALL = (
+    "(SELECT ticker, title, publish_time, source, catalyst_type, url, sum_event_vi, sum_context_vi, is_useful "
+    "FROM news.news_articles_daily UNION ALL "
+    "SELECT ticker, title, publish_time, source, catalyst_type, url, sum_event_vi, sum_context_vi, is_useful "
+    "FROM news.news_articles_live) n"
+)
+
+
 def shape_overview(
     last_rows: list[dict[str, Any]], hist_rows: list[dict[str, Any]], vni: list[dict], macro: dict, news: list[dict]
 ) -> dict[str, Any]:
@@ -139,9 +148,9 @@ async def overview(fincap: AsyncConnection) -> dict[str, Any]:
     news = (
         await fincap.execute(
             text(
-                """
+                f"""
                 SELECT ticker, title, publish_time, source, catalyst_type, url, sum_event_vi
-                FROM news.news_articles_daily WHERE is_useful ORDER BY publish_time DESC LIMIT 12
+                FROM {NEWS_ALL} WHERE is_useful ORDER BY publish_time DESC LIMIT 12
                 """
             )
         )
@@ -349,10 +358,10 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
         (
             await fincap.execute(
                 text(
-                    """
+                    f"""
                 SELECT title, publish_time, source, catalyst_type, url, sum_event_vi,
                        sum_context_vi, is_useful
-                FROM news.news_articles_daily WHERE ticker = :s ORDER BY publish_time DESC LIMIT 20
+                FROM {NEWS_ALL} WHERE ticker = :s ORDER BY publish_time DESC LIMIT 20
                 """
                 ),
                 p,

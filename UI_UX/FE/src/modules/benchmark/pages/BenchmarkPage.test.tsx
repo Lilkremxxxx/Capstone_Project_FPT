@@ -69,6 +69,21 @@ describe("BenchmarkPage", () => {
     expect(filter.value).toBe("all");
   });
 
+  it("shows the no-web back-fill only where the live agent forecast is missing, marked as not scored", async () => {
+    const session = API["/benchmark/sessions/2026-10-22"] as object;
+    const bf = { ...row, agent_label: null, agent_p_up: null, agent_p_down: null, agent_p_flat: null,
+      backfill_label: "UP", backfill_p_up: 0.5, backfill_p_down: 0.2, backfill_p_flat: 0.3 };
+    API["/benchmark/sessions/2026-10-22"] = { ...session, rows: [bf, { ...row, ticker: "ACB", backfill_label: "FLAT" }] };
+    API["/benchmark/sessions/2026-10-22/FPT"] = { ...bf, agent_explanation: null, team_explanation: null,
+      backfill_explanation: "[DỰ BÁO 5 PHIÊN: TĂNG GIÁ] Luận điểm chính: chạy bù", backfill_cutoff: "2026-10-23T02:00:00Z" };
+    page();
+    expect(await screen.findByText(/Cột Agent hiện bản chạy bù/)).toBeTruthy();
+    expect(screen.getAllByText("chạy bù")).toHaveLength(1); // ACB has a live forecast: its back-fill stays hidden
+    fireEvent.click(await screen.findByRole("button", { name: "FPT" }));
+    expect(await screen.findByText(/KHÔNG web/)).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toMatch(/không tính điểm/);
+  });
+
   it("expands the explanations right under the clicked row", async () => {
     render(<QueryClientProvider client={new QueryClient()}><BenchmarkPage /></QueryClientProvider>);
     const open = await screen.findByRole("button", { name: "FPT" });

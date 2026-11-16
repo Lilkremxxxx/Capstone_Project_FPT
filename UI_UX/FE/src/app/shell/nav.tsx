@@ -22,7 +22,7 @@ export type NavItem = {
   ownerOnly?: boolean;
 };
 
-// Order follows design/DESIGN.md. Sections beyond Tổng quan/Quản trị/Bảo mật are placeholders until their phase.
+// Order follows design/DESIGN.md.
 export const NAV_ITEMS: NavItem[] = [
   { to: "/app", label: "Tổng quan", icon: LayoutDashboard, end: true },
   { to: "/app/market", label: "Thị trường", icon: ChartCandlestick },

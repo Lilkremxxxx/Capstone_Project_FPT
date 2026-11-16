@@ -17,8 +17,14 @@ export type Row = {
   session: string; ticker: string; outcome: Label | null; excess_pct: number | null;
   agent_label: Label | null; agent_p_up: number | null; agent_p_down: number | null; agent_p_flat: number | null;
   team_label: Label | null; team_p_up: number | null; team_p_down: number | null; team_p_flat: number | null;
+  /** Gemini without web, re-run 16/11/2026 for sessions whose live run failed (10-13/11). Never scored. */
+  backfill_label?: Label | null; backfill_p_up?: number | null; backfill_p_down?: number | null; backfill_p_flat?: number | null;
 };
-export type Detail = Row & { agent_explanation: string | null; team_explanation: string | null };
+export type ShapDriver = { feature: string; name: string; contrib: number; share: number; present?: boolean };
+export type Detail = Row & {
+  agent_explanation: string | null; team_explanation: string | null; team_shap: ShapDriver[] | null; team_shap_tilt: number | null;
+  backfill_explanation?: string | null; backfill_cutoff?: string | null;
+};
 export type SessionDetail = {
   session: string; sealed_at: string; files: Record<string, string>;
   runs: { system: string; started_at: string | null; sha: string | null }[]; rows: Row[];
@@ -36,10 +42,20 @@ export const useSession = (session: string | null) =>
 export const useTicker = (session: string | null, ticker: string | null) =>
   useQuery({ queryKey: ["benchmark", "ticker", session, ticker], enabled: !!session && !!ticker, queryFn: () => get<Detail>(`/sessions/${session}/${ticker}`) });
 
+export type HistoryItem = Row & { team_explanation: string | null };
+/** Every live session of one ticker, newest first (FinSTAR, agent and the outcome once scored). */
+export const useTickerHistory = (ticker: string | null) =>
+  useQuery({ queryKey: ["benchmark", "history", ticker], enabled: !!ticker, queryFn: () => get<HistoryItem[]>(`/tickers/${ticker}`) });
+
 export const SYSTEM_NAME: Record<string, string> = {
   gemini: "Agent AI có web (Gemini 3.8 Flash)", team: "FinSTAR (model của nhóm)",
   naive_flat: "Mốc: luôn ĐI NGANG", naive_momentum: "Mốc: động lượng 5 phiên",
 };
+export const BACKFILL_NAME = "Agent AI KHÔNG web (Gemini 3.8 Flash) · chạy bù";
+/** Shown wherever a back-filled agent forecast replaces an empty live one. */
+export const BACKFILL_NOTE =
+  "Phiên này agent có web không chạy được (lỗi tài khoản agy, 10–13/11). Bản chạy bù ngày 16/11 không có web và không công cụ: " +
+  "chỉ dùng giá, khối ngoại và tin tức nhóm thu thập đăng trước giờ mở cửa phiên kế tiếp. Chỉ để tham khảo, không niêm phong, không tính điểm.";
 export const LABEL_VI: Record<Label, string> = { UP: "TĂNG", DOWN: "GIẢM", FLAT: "ĐI NGANG" };
 export const MIN_SESSIONS = 40;
 // Sealed with the wrong class names (PROTOCOL §8, 27/10). Sealed files never change, so the page has to say it.
