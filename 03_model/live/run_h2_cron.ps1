@@ -11,6 +11,11 @@ if ($Dry) {
     & pwsh -NoProfile -File "$PSScriptRoot\run_h2_day.ps1" -T 2026-10-26 -Preds dry_ssh -Out dry_ssh_expl
     say "dry exit $LASTEXITCODE"; exit $LASTEXITCODE
 }
+# Chạy lần lượt (16/11): task TeamH2 tự chạy thì chờ tin tức và head 1 (TeamDaily, nó tự gọi head 2) xong trước, tối đa 120 phút.
+if (-not $env:FINSTAR_CHAIN) {
+    $t0 = Get-Date
+    while ((Get-ScheduledTask -TaskName FinSTAR_NewsDaily, FinSTAR_TeamDaily -ErrorAction SilentlyContinue | Where-Object State -eq "Running") -and ((Get-Date) - $t0).TotalMinutes -lt 120) { Start-Sleep 30 }
+}
 $T = Get-ChildItem team_predictions -Directory | Where-Object { (Test-Path "$($_.FullName)\team.json") -and -not (Test-Path "$($_.FullName)\team_with_expl.json") } |
     Sort-Object Name | Select-Object -Last 1 -ExpandProperty Name
 if (-not $T) { say "không có phiên chờ head 2"; exit 0 }

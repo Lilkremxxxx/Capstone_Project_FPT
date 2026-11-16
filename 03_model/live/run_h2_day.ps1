@@ -1,4 +1,4 @@
-# Head 2 cho phiên T: minipc dựng fact sheet (h2_facts/build_day.sh, khoảng 7 phút) → PC1 sinh + chấm (gen_live_h2.py, GPU)
+# Head 2 cho phiên T: PC1 dựng fact sheet (h2_facts/build_day.sh, khoảng 4 phút; trước 16/11 chạy trên minipc) → PC1 sinh + chấm (gen_live_h2.py, GPU)
 # → <Preds>/<T>/team_with_expl.json. Không tự gửi lên minipc: chỉ dùng cho benchmark khi PROTOCOL §8 đã ghi pipeline này.
 # Chạy tay: pwsh -File run_h2_day.ps1 -T 2026-10-27 [-Preds dry -Out dry_expl]
 param([string]$T = (Get-Date -Format "yyyy-MM-dd"), [string]$Preds = "team_predictions", [string]$Out = "explanations")
@@ -10,11 +10,16 @@ $log = "$PSScriptRoot\h2_day.log"
 function say($m) { "$(Get-Date -Format s) $T $m" | Out-File $log -Append -Encoding utf8 }
 if (-not (Test-Path "$Preds\$T\team.json")) { say "chưa có team.json (head 1) của phiên này"; exit 1 }
 $D = $T -replace "-", ""
-$F = "~/FPT_Capstone/New_method_training/Seperate_task/b2/h2_facts"
-ssh -n minipc "cd $F && ./build_day.sh $T" 2>&1 | Select-Object -Last 3 | Out-File $log -Append -Encoding utf8
+# Fact sheet dựng trên PC1 từ 16/11/2026 (minipc hết RAM 05, 09, 10/11): bản chép h2_facts ở ~/FPT_Capstone (junction →
+# D:\finstar_h2home), env h2facts cùng phiên bản pandas/pyarrow với minipc (13/11 dựng lại khớp từng byte); DB đọc qua ssh minipc.
+$F = "$env:USERPROFILE\FPT_Capstone\New_method_training\Seperate_task\b2\h2_facts"
+$env:PY = "C:/Users/NhatBang/.conda/envs/h2facts/python.exe"
+& "C:\Program Files\Git\bin\bash.exe" -c "cd '$($F -replace '\\','/')' && ./build_day.sh $T" 2>&1 | Select-Object -Last 3 | Out-File $log -Append -Encoding utf8
 if ($LASTEXITCODE -ne 0) { say "lỗi dựng fact sheet (exit $LASTEXITCODE; 2 = DB chưa đủ dữ liệu phiên)"; exit 1 }
 New-Item -ItemType Directory -Force h2_facts_live | Out-Null
-scp -q "minipc:FPT_Capstone/New_method_training/Seperate_task/b2/h2_facts/live/fact_sheets_$D.parquet" "h2_facts_live/"
+Copy-Item "$F\live\fact_sheets_$D.parquet" "h2_facts_live\" -Force
+$M = "FPT_Capstone/New_method_training/Seperate_task/b2/h2_facts/live/fact_sheets_$D.parquet"
+ssh -n minipc "test -e $M"; if ($LASTEXITCODE -ne 0) { scp -q "$F\live\fact_sheets_$D.parquet" "minipc:$M" }  # bản lưu, không ghi đè
 & "C:/Users/NhatBang/.conda/envs/finstar/python.exe" "$PSScriptRoot\gen_live_h2.py" --facts "h2_facts_live/fact_sheets_$D.parquet" `
     --preds $Preds --out $Out --sessions $T *>> $log
 if ($LASTEXITCODE -ne 0) { say "lỗi sinh head 2"; exit 1 }
