@@ -1,0 +1,1 @@
+while ((Get-Date) -lt [datetime]'2026-11-20 21:30') { Start-Sleep 60 }; Enable-ScheduledTask -TaskName FinSTAR_TeamDaily | Out-Null; "FinSTAR_TeamDaily re-enabled $(Get-Date -Format s)" | Out-File "D:\Learning\FPT\Semester 9\AI Capstone\Training_model\runs\t1\chain_v4_seeds_20261120.log" -Append
