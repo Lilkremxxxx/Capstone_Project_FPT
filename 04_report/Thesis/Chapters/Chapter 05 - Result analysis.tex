@@ -1,0 +1,308 @@
+\chapter{Results Analysis}
+\label{chap:results}
+
+% ---------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:c5_setup}
+
+All experiments use the training table of Chapter~\ref{chap:data_processing}: 79,676 stock-days of the 48 HOSE stocks, split by time into training (2020--2024), validation (2025H1) and test (08/07/2025--16/09/2026, 13,959 rows, 297 sessions). Models were trained on an RTX~5060~Ti with 16\,GB and an RTX~4060 with 8\,GB. The protocol of Section~\ref{sec:c4_eval} applies throughout: an inner split chooses epochs, trees and checkpoints, the development folds F2023, F2024 and Fval (Table~\ref{tab:c3_folds}) score candidates, and the test split is scored once per model. Intervals are paired 95\% five-session block bootstraps~\cite{kunsch1989the}. The multi-task Transformer is scored with MCC~\cite{matthews1975comparison} on validation and with UP/DOWN AUC in its single test scoring, the LightGBM forecaster with UP/DOWN AUC on non-FLAT rows, and explanations with the checks C1--C7 of Table~\ref{tab:c3_checks}. Run counts come from the project experiment log, which records every run.
+
+Two tree models appear in this chapter. The \emph{LightGBM baseline} is a tree model trained on the same earlier table versions as the multi-task Transformer and scored with MCC; it exists only for that comparison. The \emph{LightGBM forecaster} (MHQc) is the multi-horizon, quarterly-refit model of the decoupled variant (Section~\ref{sec:c4_head1}), trained on the final table version and scored with UP/DOWN AUC.
+
+% ---------------------------------------------------------------
+\section{The Transformer as Forecaster}
+\label{sec:c5_tforecast}
+
+The central hypothesis is that one Qwen2.5-1.5B model~\cite{yang2024qwen25} with LoRA~\cite{hu2022lora}, reading numeric tokens and a fact sheet, can both forecast and explain the relative direction (Section~\ref{sec:c4_mtt}). Twelve development runs of the multi-task Transformer varied the loss weight $\mu$, the learning rate and the inputs; two extra seeds of the final-label run were trained for the test comparison.
+
+Table~\ref{tab:c5_tvt} reports the final-label runs on validation and test, and Table~\ref{tab:c5_tvt_dev} reports the runs on the earlier fixed-band label as a label ablation. In both tables $\mu$ is the weight of the language-model loss and intervals are paired 95\% block bootstraps. In Table~\ref{tab:c5_tvt_dev}, --- marks a value not logged or not computed. In Table~\ref{tab:c5_tvt}, $\Delta$ is the Transformer minus MHQc on the test split, and --- marks a cell with no value. The three-seed mean averages ranks, so it has no class prediction for an MCC, and the MHQc row gives only the reference test AUC.
+
+\begin{table}[!htbp]
+\centering
+\caption{Final-Label Multi-Task Transformer Against the LightGBM Forecaster.}
+\label{tab:c5_tvt}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{\begin{tabular}{lccccc}
+\toprule
+\textbf{Run ($\mu=1$)} & \textbf{Val.\ MCC} & \textbf{Val.\ AUC [95\% CI]} & \textbf{Test MCC} & \textbf{Test AUC [95\% CI]} & \textbf{$\Delta$ vs MHQc [95\% CI]} \\
+\midrule
+Seed 0$^{a}$ & $-$0.032 & 0.457 [0.408, 0.508] & $-$0.010 & 0.489 [0.469, 0.510] & $-$0.031 [$-$0.050, $-$0.014] \\
+Seed 1$^{b}$ & 0.000 & 0.528 [0.501, 0.554] & 0.000 & 0.509 [0.493, 0.523] & $-$0.012 [$-$0.038, $+$0.015] \\
+Seed 2$^{b}$ & 0.015 & 0.481 [0.440, 0.520] & 0.008 & 0.511 [0.495, 0.526] & $-$0.009 [$-$0.039, $+$0.021] \\
+Three-seed mean$^{c}$ & --- & 0.484 [0.437, 0.527] & --- & 0.504 [0.489, 0.521] & $-$0.016 [$-$0.036, $+$0.004] \\
+\midrule
+MHQc (reference) & --- & --- & --- & 0.520 [0.497, 0.544] & --- \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\footnotesize\raggedright $^{a}$Final-label development run, selected at inner MCC 0.024; validation and test scored once after the freeze. $^{b}$Retrained identically; seed 1 predicts nearly one class (MCC 0). $^{c}$Averages each seed's percentile rank of $p_{\text{UP}} - p_{\text{DOWN}}$ over the split.\par}
+\end{table}
+
+The multi-task Transformer was scored once on test, as a comparison added after the freeze and after the test scorings of MHQc and the text-only explainer. The run, its two extra seeds and the scoring rule were fixed before scoring, and each seed chose its checkpoint on the inner split. As shown in Table~\ref{tab:c5_tvt}, seed 0 reaches a test AUC of 0.489 [0.469, 0.510], significantly below MHQc's 0.520 ($-0.031$ [$-0.050$, $-0.014$]). The three-seed mean reaches 0.504 [0.489, 0.521] and trails MHQc by $-0.016$ [$-0.036$, $+0.004$], an interval that includes zero. No seed's test interval lies above 0.5, so the multi-task Transformer does not demonstrate forecasting skill on test.
+
+Seed 1 chose inner step 412 and nearly collapsed to one class (MCC 0), consistent with the training instability below. Its validation interval still lies above 0.5 because the AUC ranks the continuous score $p_{\text{UP}} - p_{\text{DOWN}}$ rather than the collapsed label; its test interval does not.
+
+The earlier label with a fixed FLAT band of $\pm 1$ point (Section~\ref{sec:c3_label}) serves as a label ablation. Eleven development runs used it, on two table versions scored with three-class MCC. Runs on table version 1 chose their checkpoint on validation and are optimistic by 0.014--0.040 MCC, whereas runs on version 2 chose it on the inner split. In Table~\ref{tab:c5_tvt_dev}, $\Delta$ is the Transformer minus the LightGBM baseline on validation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Multi-Task Transformer Runs on the Fixed-Band Label.}
+\label{tab:c5_tvt_dev}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{\begin{tabular}{llccc}
+\toprule
+\textbf{Configuration} & \textbf{Status} & \textbf{Val.\ MCC [95\% CI]} & \textbf{Val.\ AUC} & \textbf{$\Delta$ MCC vs baseline [95\% CI]} \\
+\midrule
+\multicolumn{5}{l}{\emph{Table version 1 (validation selection); LightGBM baseline MCC 0.112}} \\
+$\mu=1$, lr $2\times10^{-4}$ & finished & 0.073 [0.046, 0.096] & 0.489 & --- \\
+$\mu=0$, lr $2\times10^{-4}$ & collapsed, stopped & 0.000 & 0.538 & --- \\
+$\mu=0$, lr $5\times10^{-5}$ & finished & 0.071 [0.032, 0.106] & 0.482 & --- \\
+$\mu=0$, extra feature token & stopped at step 3,100 & 0.096 [0.066, 0.128] & 0.492 & --- \\
+$\mu=0.5$, two phases & finished & 0.086 [0.059, 0.106] & 0.480 & --- \\
+\midrule
+\multicolumn{5}{l}{\emph{Table version 2 (inner-split selection); LightGBM baseline MCC 0.107}} \\
+$\mu=1$, validation fold$^{a}$ & finished & 0.059 [0.029, 0.082] & 0.477 & $-$0.048 [$-$0.079, $-$0.019] \\
+$\mu=1$, 2023 fold, seed 0 & collapsed & $-$0.011 [$-$0.025, $+$0.002] & --- & --- \\
+$\mu=1$, 2023 fold, seed 1 & finished & 0.069 [0.049, 0.090] & --- & --- \\
+$\mu=1$, 2024 fold & finished & 0.070 [0.052, 0.089] & --- & --- \\
+$\mu=1$, no fact sheet & collapsed & 0.000 & 0.498 & --- \\
+$\mu=1$, no numeric tokens & stopped at 65\% & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\footnotesize\raggedright $^{a}$Inner-selected run; its explanations pass C1--C7 on 96.5\% of 200 validation samples.\par}
+\end{table}
+
+No run on the fixed-band label matched the LightGBM baseline. As shown in Table~\ref{tab:c5_tvt_dev}, the inner-selected run on table version 2 reaches an MCC of 0.059 [0.029, 0.082], against 0.107 for the baseline on the same data, a paired difference of $-0.048$ [$-0.079$, $-0.019$]. Training was unstable: two of the five scored runs on table version 2 collapsed, and on the 2023 fold one seed collapsed while another learned.
+
+On the two fixed-band table versions, every run that learned had an UP/DOWN AUC between 0.477 and 0.492; the only values near or above 0.5 (0.498 and 0.538) come from runs that collapsed to a constant prediction. These runs chose their checkpoint on three-class MCC. The run log attributes their positive MCC to separating FLAT from the other two classes, not to ordering UP against DOWN. Every logged interval of these AUCs includes 0.5, so the values below 0.5 show no direction skill rather than a reliable inversion of the ordering.
+
+Switching the explanation loss off did not close the gap: with $\mu = 0$ the forecast head reached an MCC of 0.071 [0.032, 0.106] against 0.112 for the baseline on table version 1, an optimistic comparison chosen on validation. The explanation head, in contrast, learned in every run; in the inner-selected run on table version 2 it passed C1--C7 on 96.5\% of 200 validation samples (Table~\ref{tab:c5_tvt_dev}, note~$a$).
+
+A Transformer designed for time series does no better. Table~\ref{tab:c5_tsenc} compares PatchTST~\cite{nie2023a} and a grid of neural encoders with MHQc on the final table version. It reports the development AUC computed on within-day percentile ranks (the \emph{harmonised} scale, used for every model so that differences are paired); $\Delta$ is the paired difference to MHQc.
+
+\begin{table}[!htbp]
+\centering
+\caption{Time-Series Encoders Against the LightGBM Forecaster.}
+\label{tab:c5_tsenc}
+\footnotesize
+\fitwidth{\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Development AUC [95\% CI]} & \textbf{$\Delta$ vs MHQc [95\% CI]} \\
+\midrule
+MHQc & 0.559 [0.542, 0.577] & --- \\
+PatchTST, 5 seeds & 0.537 [0.519, 0.556] & $-$0.023 [$-$0.039, $-$0.006] \\
+MHQc + PatchTST rank blend & 0.553 [0.535, 0.571] & $-$0.007 [$-$0.015, $+$0.002] \\
+Neural grid, inner-selected$^{a}$ (504 runs) & 0.510 & LightGBM 0.534; no CI \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\footnotesize\raggedright $^{a}$LSTM, GRU, TCN, PatchTST, iTransformer and a group-feature network; one inner-selected configuration.\par}
+\end{table}
+
+As shown in Table~\ref{tab:c5_tsenc}, PatchTST trails MHQc by a significant $-0.023$ [$-0.039$, $-0.006$], and blending the two does not improve on MHQc alone. In the grid of 504 neural sequence runs, including iTransformer~\cite{liu2024itransformer}, the inner-selected configuration reached 0.510 against 0.534 for LightGBM on the same inputs.
+
+% ---------------------------------------------------------------
+\section{The Transformer Backbone as Explainer}
+\label{sec:c5_h2_quant}
+
+The test results in this section come from the text-only explainer of the decoupled variant (Section~\ref{sec:c4_head1}). It uses the same Qwen2.5-1.5B backbone and LoRA recipe as the multi-task Transformer but has no soft tokens or forecast head; the explanation head of the multi-task Transformer has only the validation result of Section~\ref{sec:c5_tforecast}. Two checkpoints of the text-only explainer, defined in Section~\ref{sec:c4_head1}, are reported: the test-scored checkpoint and the deployed checkpoint.
+
+Table~\ref{tab:c5_h2test} reports the test-scored checkpoint. The upper block reports the checks C1--C7 on validation and test; the lower block reports a stricter checker on 200 validation samples with baselines. This checker adds three ground-truth filters to C1--C7: a risk-tagged fact must be mentioned (C8), no over-assertive phrasing (C9) and no market mechanism absent from the facts (C10). Its rows are therefore not comparable with the test column.
+
+\begin{table}[!htbp]
+\centering
+\caption{Explanation Quality of the Test-Scored Checkpoint.}
+\label{tab:c5_h2test}
+\small
+\fitwidth{\begin{tabular}{lcc}
+\toprule
+\textbf{Measure} & \textbf{Validation (200)} & \textbf{Test (1,000)} \\
+\midrule
+Pass C1--C7 & 97.5\% & \textbf{97.4\%} \\
+C1 / C2 / C3 / C4 & 100 / 100 / 99.5 / 100\% & 100 / 100 / 100 / 100\% \\
+C5 / C6 / C7 & 99.5 / 100 / 98.5\% & 99.9 / 100 / 97.5\% \\
+Refusals (E3) & 0.5\% & 0.0\% \\
+ROUGE-L~\cite{lin2004rouge} / bge-m3~\cite{chen2024m} & 0.448 / 0.892 & 0.431 / 0.881 \\
+C7 on counter-scenario samples, DOWN / UP & 100 / 91.4\% & 99.3 / 87.6\% \\
+Generation time & --- & 2.17 s/sample \\
+\midrule
+\multicolumn{3}{l}{\emph{Stricter checker, 200 validation samples}} \\
+Test-scored checkpoint & 97.5\% & --- \\
+Fixed template & 93.5\% & --- \\
+Difference, model $-$ template & $+4.0$ points [$+1.0$, $+7.5$] & --- \\
+Base Qwen2.5-1.5B, no fine-tuning & 0\% & --- \\
+Copied explanation of another sample & 0\% & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The test-scored checkpoint passes all of C1--C7 on 97.4\% of 1,000 test samples, close to its 97.5\% on validation. Every number in every test explanation appears in its fact sheet (C3 100\%), and the refusal step E3 refused none. The main weakness is the UP scenario whose facts mostly oppose it: only 87.6\% of these 186 counter-scenario samples pass C7, against 99.3\% for DOWN, so about one in eight does not acknowledge the opposing signal.
+
+Because the checks could reward formulaic text, baselines were also scored on this stricter checker. On 200 validation samples the model passes 97.5\% and a fixed template 93.5\%, a gain of $+4.0$ points [$+1.0$, $+7.5$], while the base model without fine-tuning and a copied explanation of another sample pass 0\%. Fine-tuning is thus necessary and beats the template, but the margin is small.
+
+Model size did not change this result. In a separate comparison of text-only explainers on 200 validation samples, the deployed 1.5B checkpoint passes 99.0\%, Qwen2.5-3B 99.5\% and a 4-bit 7B model 98.0\%. The checker cannot separate them, and on validation the deployed 1.5B checkpoint needs 2.16 s per sample against 4.50 s for 3B. The deployed checkpoint passes 99.3\% of all 5,296 validation samples, while the 97.4\% on test certifies the test-scored checkpoint only. Adding the forecaster's probabilities and per-source opinions to the fact sheet lowered counter-scenario C7 from 94.3\% to 37.1\%, because the model used them as support for the scenario, so these inputs were left out of the fact sheet.
+
+\subsection{Qualitative Example}
+\label{sec:c5_qual}
+
+Figure~\ref{fig:c5_example} shows a real output of the deployed checkpoint for MBB on 10/04/2025 (validation, DOWN scenario): the fact sheet, the explanation verbatim and an English gloss. The sample was chosen by a rule fixed before reading: the shortest DOWN explanation in a 40-sample reading set. Every number is copied from the fact sheet, but the text also calls the foreign selling continuous (``liên tục'') and the pressure spreading (``lan tỏa''), which the fact sheet does not state and no check catches.
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\begin{minipage}{0.94\linewidth}
+\small
+\textbf{Fact sheet (input to the text-only explainer, verbatim):}\par
+Mã MBB, phiên 10/04/2025.\par
+- (hiện tại; +) Mở khoảng trống giá tăng 6,8\% đầu phiên, cho thấy nhà đầu tư sẵn sàng mua giá cao ngay từ đầu phiên\par
+- (hiện tại; -) Khối ngoại bán ròng 5 phiên -28,6\% giá trị khớp lệnh, khối ngoại đang tạo áp lực bán\par
+- (xung quanh; -) VN-Index 5 phiên -11,3\%, tâm lý chung của thị trường đang tiêu cực\par
+- (quá khứ; -) Khối lượng thấp nhất kể từ 07/2020, dòng tiền đang thờ ơ với cổ phiếu\par
+- (quá khứ; +) LNST quý đạt 6.284 tỷ, cao nhất trong 18 quý có dữ liệu kể từ 03/2020, lợi nhuận đạt đỉnh trong giai đoạn quan sát\par
+- (quá khứ; +) Tổng thu nhập hoạt động quý đạt 16.564 tỷ, cao nhất trong 18 quý có dữ liệu kể từ 03/2020, quy mô kinh doanh đạt đỉnh trong giai đoạn quan sát\par
+\medskip
+\textbf{Explanation (deployed checkpoint, DOWN scenario, 169 words):}\par
+{[}DỰ BÁO 5 PHIÊN: GIẢM GIÁ{]}\par
+Luận điểm chính: Áp lực bán lan tỏa khi khối ngoại bán ròng 5 phiên -28,6\% giá trị khớp lệnh và khối lượng thấp nhất kể từ 07/2020, phản ánh dòng tiền đang thờ ơ với cổ phiếu.\par
+Bằng chứng: Tâm lý thị trường chung tiêu cực khi VN-Index 5 phiên -11,3\%, trùng thời điểm khối ngoại liên tục bán ròng.\par
+Bối cảnh: Cổ phiếu mở khoảng trống giá tăng 6,8\% đầu phiên, dù LNST quý đạt 6.284 tỷ và tổng thu nhập hoạt động quý đạt 16.564 tỷ đều cao nhất trong 18 quý có dữ liệu kể từ 03/2020.\par
+Yếu tố ngược chiều: Việc mở khoảng trống giá tăng 6,8\% đầu phiên cùng kết quả kinh doanh đạt đỉnh là các yếu tố hỗ trợ tích cực.\par
+Kết luận: Dù nền tảng kinh doanh khả quan, áp lực bán ròng mạnh từ khối ngoại và xu hướng suy giảm của thị trường chung khiến kịch bản giảm giá chiếm ưu thế.
+\par\medskip
+\textbf{English gloss:} Foreign net selling (28.6\% of matched value) and a falling VN-Index ($-11.3\%$) outweigh the 6.8\% gap up and record quarterly profit, which are named as opposing factors.
+\end{minipage}}
+\caption{Explanation of the Deployed Checkpoint for One Stock.}
+\label{fig:c5_example}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{The Decoupled Variant: LightGBM Forecaster}
+\label{sec:c5_lgbm}
+
+\subsection{Development Folds}
+\label{sec:c5_dev}
+
+The decoupled variant is motivated by Section~\ref{sec:c5_tforecast}, where a LightGBM baseline reached a validation MCC of 0.107 against 0.059 for the multi-task Transformer. This section reports its LightGBM forecaster, MHQc, in AUC terms on the final label, the development folds and the test split. MHQc~\cite{ke2017lightgbm} trains one booster per horizon of 1--5 sessions, five seeds each, retrained every quarter on 79 point-in-time columns without stock identity. Table~\ref{tab:c5_bench} gives the key rows of an 18-model development benchmark, and Figure~\ref{fig:c5_forest} plots all of them. On the harmonised scale MHQc reaches 0.559 [0.542, 0.577]; on its own score (the \emph{native} scale) it reaches 0.561.
+
+In Table~\ref{tab:c5_bench}, the development columns give the harmonised UP/DOWN AUC, and $\Delta$ is the paired difference to MHQc. The test column gives native scores from a single scoring, with --- marking models not scored. Intervals are 95\% block bootstraps, and the model names match the rows of Figure~\ref{fig:c5_forest}.
+
+\begin{table}[!htbp]
+\centering
+\caption{LightGBM Forecaster on the Development Folds and the Test Split.}
+\label{tab:c5_bench}
+\label{tab:c5_test}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\fitwidth{\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{2023} & \textbf{2024} & \textbf{2025H1} & \textbf{Dev mean [95\% CI]} & \textbf{$\Delta$ vs MHQc [95\% CI]} & \textbf{Test [95\% CI]} \\
+\midrule
+Five-session momentum & 0.483 & 0.484 & 0.517 & 0.495 [0.478, 0.512] & $-$0.0648 [$-$0.090, $-$0.041] & --- \\
+Single horizon, stock identity &0.580 & 0.518 & 0.496 & 0.531 [0.509, 0.553] & $-$0.0281 [$-$0.042, $-$0.015] & 0.508 [0.483, 0.534] \\
+Single horizon, static &0.562 & 0.514 & 0.562 & 0.546 [0.525, 0.565] & $-$0.0137 [$-$0.028, $-$0.001] & 0.518 [0.492, 0.542] \\
+Single horizon, quarterly &0.546 & 0.533 & 0.559 & 0.546 [0.528, 0.564] & $-$0.0134 [$-$0.022, $-$0.006] & 0.506 [0.481, 0.529] \\
+Multi-horizon, static &0.570 & 0.533 & 0.577 & 0.560 [0.541, 0.579] & $+$0.0004 [$-$0.008, $+$0.008] & 0.522 [0.497, 0.545] \\
+Multi-horizon, static, XGBoost & 0.576 & 0.533 & 0.573 & 0.561 [0.542, 0.579] & $+$0.0013 [$-$0.007, $+$0.010] & --- \\
+\textbf{MHQc} & 0.561 & 0.544 & 0.573 & \textbf{0.559 [0.542, 0.577]} & --- & \textbf{0.520 [0.497, 0.544]} \\
+MHQc\_live (65 columns) & 0.559 & 0.544 & 0.569 & 0.558 [0.540, 0.575] & $-$0.0019 [$-$0.006, $+$0.003] & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+As shown in Table~\ref{tab:c5_bench}, MHQc belongs to a leading group whose intervals overlap: it is not significantly better than the static multi-horizon model, its XGBoost twin~\cite{chen2016xgboost} or the blend with PatchTST (Table~\ref{tab:c5_tsenc}). It is significantly better than the three single-horizon models, PatchTST and five-session momentum, which is no better than chance (0.495). MHQc\_live differs by $-0.0019$ [$-0.006$, $+0.003$]; it is better on none of the three folds but within the non-inferiority margin of $-0.005$ fixed in advance.
+
+Figure~\ref{fig:c5_forest} plots the mean development AUC of the 18 benchmarked models and the momentum baseline on the harmonised scale, with 95\% block-bootstrap intervals. MHQc and MHQc\_live are drawn in orange, momentum in grey, and the dashed line marks an AUC of 0.5. Rows not in Table~\ref{tab:c5_bench} are rank blends with PatchTST, extra-data variants, other multi-horizon set-ups and small neural networks; the XGBoost twin appears only in that table.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Images/forest_en.png}
+\caption{Mean Development AUC of the Benchmarked Models.}
+\label{fig:c5_forest}
+\end{figure}
+
+\subsection{Test Split}
+\label{sec:c5_test}
+
+On the test split, scored once, MHQc reaches an AUC of 0.520 [0.497, 0.544]. The lower bound lies below 0.5, so under the rule fixed in advance predictive skill is not demonstrated. All five test-scored models lose 0.023--0.040 AUC from their harmonised development mean to test, partly because of selection on the validation fold and partly because of the period (quarterly AUC 0.496--0.560). In a post hoc paired comparison, multi-horizon training gains $+0.014$ [$+0.002$, $+0.027$] over the single-horizon quarterly model, but the static pair gives only $+0.004$ (0.522 against 0.518). The multi-horizon gain is therefore labelled exploratory; part of it reflects the weak quarterly baseline (0.506).
+
+\subsection{Feature Groups and Additional Data}
+\label{sec:c5_logo}
+
+Removing each feature group of Table~\ref{tab:c3_features} from MHQc in turn (Table~\ref{tab:c5_logo}, a descriptive analysis fixed in advance) shows that price features carry most of the signal, followed by the order-flow columns lagged one session. The other groups each change the mean AUC by 0.005 or less. The model was not changed.
+
+Each row of Table~\ref{tab:c5_logo} gives the change of the mean development AUC when one group is removed, against MHQc's native-scale AUC per fold shown under the table. The groups regroup the 79 columns of Table~\ref{tab:c3_features}: News includes the five values extracted from news, and Price includes the daily return.
+
+\begin{table}[!htbp]
+\centering
+\caption{Feature-Group Ablation of MHQc.}
+\label{tab:c5_logo}
+\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{Group removed} & \textbf{Columns} & \textbf{$\Delta$ mean AUC} & \textbf{Note} \\
+\midrule
+Price & 21 & $-0.026$ & 2025H1 $-0.050$ [$-0.081$, $-0.022$] \\
+Order flow, lagged one session & 8 & $-0.012$ & 2025H1 $-0.023$ [$-0.037$, $-0.008$] \\
+Macro & 23 & $-0.005$ & mostly 2023 \\
+Calendar & 3 & $-0.004$ & --- \\
+News & 23 & $-0.001$ & --- \\
+Sector & 1 & $+0.000$ & sign flips across folds \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Reference (MHQc, native scale, F2023 / F2024 / Fval): 0.564 / 0.545 / 0.575.\par}
+\end{table}
+
+No extra source passed the keep rule, from financial statements and news to 83 extra HOSE stocks: statements are stale by the time they reach the model, and the relative label removes market-wide information. Of 56 logged comparisons of LightGBM-forecaster variants, eight met the keep rule: five multi-horizon variants, two PatchTST blends whose gain came only from the validation fold, and the public-data hypothesis of Section~\ref{sec:c5_public}.
+
+\subsection{Leakage Demonstration}
+\label{sec:c5_leak}
+
+One static LightGBM was scored on each development fold under four evaluation designs. The correct time split with inner split and purge gives a mean AUC of 0.546, whereas a random split of the pooled rows gives 0.877. Adjacent days share almost the same five-session label, so the neighbours of each test day fall into training. Adding one future column, the excess return of session $t+1$, gives 0.745, and removing the purge gives 0.540. Leakage alone can thus produce gaps of this size, so accuracies from randomly split studies cannot be compared with the 0.52--0.56 AUC of FinSTAR.
+
+% ---------------------------------------------------------------
+\section{Live Benchmark and External Comparison}
+\label{sec:c5_live}
+
+Since 22/10/2026 the frozen decoupled variant has been evaluated alongside an always-FLAT baseline, a five-session momentum baseline and a Gemini~3.8 Flash agent with web search, with every forecast sealed by a hash before the outcome is known. The agent could read news published after FinSTAR's 14:15 cut-off, so its numbers are an upper bound. Thirteen sessions (22/10--09/11/2026) had complete outcomes, far below the 40 fixed in advance for any conclusion, so Table~\ref{tab:c5_live} is descriptive. FinSTAR reaches 36.2\% accuracy, AUC 0.510 and log-loss 1.099, against 35.8\%, 0.466 and 1.145 for the agent, 33.9\% for momentum and 29.5\% for always-FLAT. The accuracy difference to the agent, $+0.007$ [$-0.064$, $+0.080$], is a tie.
+
+In Table~\ref{tab:c5_live}, the agent covers 12 of the 13 scored sessions. $\Delta$ is FinSTAR minus the row system on the same stocks and sessions, with 95\% session-level bootstrap intervals, so a negative $\Delta$ log-loss favours FinSTAR.
+
+\begin{table}[!htbp]
+\centering
+\caption{Live Benchmark Scores.}
+\label{tab:c5_live}
+\small
+\fitwidth{\begin{tabular}{@{}lrccccc@{}}
+\toprule
+\textbf{System} & \textbf{Forecasts} & \textbf{Accuracy} & \textbf{AUC} & \textbf{Log-loss} & \textbf{$\Delta$ accuracy} & \textbf{$\Delta$ log-loss} \\
+\midrule
+FinSTAR & 611 & 0.362 & 0.510 & 1.099 & --- & --- \\
+Gemini agent & 564 & 0.358 & 0.466 & 1.145 & $+0.007$ [$-0.064$, $+0.080$] & $-0.050$ [$-0.092$, $-0.010$] \\
+Momentum & 611 & 0.339 & 0.487 & 1.174 & $+0.023$ [$-0.039$, $+0.080$] & $-0.076$ [$-0.107$, $-0.040$] \\
+Always FLAT & 611 & 0.295 & 0.500 & 1.286 & $+0.067$ [$-0.018$, $+0.147$] & $-0.187$ [$-0.255$, $-0.110$] \\
+Uniform & --- & --- & 0.500 & 1.0986 & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+FinSTAR's log-loss of 1.099 is indistinguishable from the uniform forecast's $\ln 3 = 1.0986$, so no probabilistic skill is shown. Its difference to the agent, $-0.050$ [$-0.092$, $-0.010$], shows only that the agent is worse than uniform. The intervals come from a paired bootstrap that resamples whole sessions (2,000 draws), which ignores the five-session overlap of the labels and is therefore too narrow. Two FinSTAR sessions are a back-fill, and explanations are not yet scored.
+
+\subsection{Public Data and Published Results}
+\label{sec:c5_public}
+
+Against the public Alpha158 features of Qlib~\cite{yang2020qlib}, computed from the same Vietnamese prices, FinSTAR's 79 columns gain $+0.007$ AUC with an interval containing zero. Only a post hoc union of both sets gains $+0.021$ over Alpha158 alone [$+0.009$, $+0.033$], which is exploratory. On the public China Securities Index 300 (CSI300) benchmark the same pipeline reproduces Qlib's LightGBM (rank-IC 0.054, against 0.050 measured and 0.047 published). Its UP/DOWN AUC on CSI300 is also 0.559.
+
+% ---------------------------------------------------------------
+\section{Error Analysis and Discussion}
+\label{sec:c5_discussion}
+
+As a forecaster, the multi-task Transformer did not match a LightGBM baseline on validation, and Transformer time-series encoders trailed the LightGBM forecaster on the development folds. The target is a weak, period-dependent signal: the relative label removes everything common to the market, and even the LightGBM forecaster reaches only 0.520 on test. This weak target likely gives a large backbone little to learn, which is consistent with the collapsed runs. Explanation is likely easier because the target text is largely determined by the fact sheet in the input, so every token supervises the model. Three main types of error were observed.
+
+The first error type is check failures and check gaps. Of 5,296 validation explanations of the deployed checkpoint, 39 fail a check, 20 of them C5 on the word ``đảm bảo'' (guarantee) copied from the fact sheet. C3 matches numeric strings, not the quantity they belong to, and C7 checks only the opening sentence.
+
+The second is advocacy rather than model reasoning. Explanations argue for the scenario they receive: 63.7\% of test explanations were written for a label different from the realised one, which the checker does not penalise. They describe facts for and against a scenario, not why LightGBM produced its score.
+
+The third is misleading facts. From Q1/2026 FPT's statements exclude a large subsidiary, so in 96 test and 10 live fact sheets a revenue fall of about 20\% compares two different groups, and the checks pass it.

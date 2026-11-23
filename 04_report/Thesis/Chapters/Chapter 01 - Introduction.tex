@@ -1,0 +1,102 @@
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Background and Motivation}
+\label{sec:c1_background}
+
+Forecasting individual stock returns is a low signal-to-noise problem~\cite{gu2020empirical}. Recurrent~\cite{fischer2018deep} and price-and-text models~\cite{xu2018stock} report accuracy only moderately above chance, and among many experiments some look significant by chance~\cite{harvey2016and}. Sources also arrive at different times; if one is joined too early, the model silently uses future information~\cite{prado2018advances,kaufman2012leakage}. With model and features unchanged, a random instead of time-ordered split raises the development area under the receiver operating characteristic curve (AUC) of one LightGBM model from 0.546 to 0.877 (Section~\ref{sec:c5_leak}). Data timing and the evaluation protocol are therefore part of the method.
+
+Prior work on Vietnamese stocks includes price-trend forecasting for VN30 stocks~\cite{phuoc2024applying} and a study of environmental, social and governance disclosure and stock prices~\cite{ha2024the}. No public point-in-time dataset with Vietnamese-language explanations was found for these stocks (Section~\ref{sec:c3_description}). Free data are scattered: many company reports are scanned PDFs, and vendors often omit publication dates. An investor choosing between stocks needs to know which one will do better than the others, not where the whole market is heading. The task is therefore defined relative to the market: predict whether a stock beats or lags the same-day median return of its universe (Section~\ref{sec:c2_concepts}).
+
+A bare score gives a user no reason to trust or reject it. Large language models (LLMs) built on the Transformer~\cite{vaswani2017attention} have been used to forecast and explain stock movements~\cite{koa2024learning}, but a fluent explanation may cite wrong numbers, and a plausible one need not reflect the model's decision~\cite{jain2019attention,siegel2024the,parcalabescu2024on}. Financial text should be judged by its numbers and evidence~\cite{chen2021finqa,zhao2024findver}. One model that reads the same inputs for both tasks could let the explanation draw on what the forecaster learns, and small models trained jointly on labels and rationales can outperform much larger ones~\cite{hsieh2023distilling}. This thesis investigates whether one multi-task Transformer can both forecast the relative direction and explain it from verifiable facts. The resulting system is named FinSTAR (FinStar in the registered title); it is a research prototype, not a trading system.
+
+\section{Literature Review Summary}
+\label{sec:c1_literature}
+
+This section provides a thematic narrative review of 48 works published between 2021 and 2026, grouped into three themes.
+
+\textbf{Transformer and LLM forecasters:} PatchTST~\cite{nie2023a} splits a series into linearly projected patches, Time-LLM~\cite{jin2024time} maps numeric patches into an LLM through text prototypes, and AutoTimes~\cite{liu2024autotimes} projects patches into the embeddings of a decoder-only LLM. Related works feed numbers as text, tune only the outer layers of a frozen core, or build shared and tabular foundation models~\cite{gruver2023large,zhou2023one,wang2025chattime,gao2024units,goswami2024moment,loza2025multivariategpt,hollmann2025accurate}. Most are evaluated on non-financial benchmarks, and gains there do not transfer automatically to stock returns.
+
+\textbf{Multimodal and financial models:} Prices, macroeconomic data, news and reports are fed into one network and fused by concatenation, cross-attention or gating~\cite{pei2025cross,koval2024financial,zong2025stock,karadas2025multimodal,koval2025multimodal,bonnier2024revisiting}. Financial LLMs~\cite{xie2023pixiu,yang2023fingpt,bhatia2024fintral,li2024alphafin} adapt general models to finance, FinGPT with low-rank adaptation (LoRA)~\cite{hu2022lora}, and Transformers such as MASTER and Stockformer~\cite{li2024master,ma2025stockformer} model correlations between stocks. These works report gains over their own baselines, but the forecasting models among them stop at the forecast and write no explanation.
+
+\textbf{Explanation and verification:} Several works attach a rationale to the forecast. PEN~\cite{li2023pen} extracts only the sentences aligned with the forecast. SEP~\cite{koa2024learning} runs a summarise--explain--predict loop with a self-reflective agent, STRUX~\cite{lu2025strux} condenses documents into a fact table before deciding, and Verbal Technical Analysis~\cite{koa2026reasoning} adds a reasoning trace to price forecasts. Benchmarks such as FinQA, TAT-QA and FinDVer~\cite{chen2021finqa,zhu2021tat,zhao2024findver} judge financial text by its numerical reasoning and evidence. Within the reviewed works, those that explain forecasts do not check the numbers they cite, and those that verify claims do not forecast (Section~\ref{sec:c2_gaps}).
+
+\section{Existing Frameworks and Comparative Analysis}
+\label{sec:c1_frameworks}
+
+Existing approaches to stock forecasting differ mainly in what they read and what they write. Figure~\ref{fig:c1_paradigms} groups these approaches into three paradigms and contrasts them with FinSTAR by what each model reads and outputs. Table~\ref{tab:c1_compare} compares the same paradigms by key technique, strengths and weaknesses; its FinSTAR row summarises the results of Chapter~\ref{chap:results}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/c1_paradigms.png}
+\caption{Three Forecasting Paradigms and FinSTAR.}
+\label{fig:c1_paradigms}
+\end{figure}
+
+Price-only models, from gradient-boosted trees~\cite{chen2016xgboost,ke2017lightgbm} to recurrent networks~\cite{hochreiter1997long} and Transformer encoders~\cite{nie2023a}, give strong baselines but no explanation. Fusion models invite look-ahead bias when sources published at different times are joined, and LLM explainers do not check the numbers they cite. FinSTAR tests whether one multi-task Transformer can produce the forecast and the explanation together from point-in-time data, with every explanation checked against its fact sheet. LightGBM serves as the forecasting reference for both the multi-task Transformer and the time-series encoders (Section~\ref{sec:c5_setup}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of Forecasting Paradigms.}
+\label{tab:c1_compare}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{0.19\linewidth} >{\RaggedRight\arraybackslash}p{0.24\linewidth} >{\RaggedRight\arraybackslash}p{0.23\linewidth} >{\RaggedRight\arraybackslash}p{0.23\linewidth}}
+\toprule
+\textbf{Paradigm} & \textbf{Key technique} & \textbf{Strengths} & \textbf{Weaknesses} \\
+\midrule
+Price-only & Trees, recurrent networks, Transformers & Simple, fast, strong & No text, no explanation \\
+Multimodal fusion & Fused separate encoders & Extra text information & No explanation, timing risk \\
+LLM explanation & LLM writes a rationale & Readable explanation & Large models, unchecked numbers \\
+\midrule
+\textbf{FinSTAR} & \textbf{Multi-task Transformer (Qwen2.5-1.5B); LightGBM in a decoupled variant} & \textbf{Point-in-time data, checked text} & \textbf{Transformer forecaster below LightGBM baseline; skill not shown on test} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Statement}
+\label{sec:c1_problem}
+
+For each trading session $t$ and each of the 48 stocks of the research list, called ``48 HOSE stocks'' after the Ho Chi Minh City Stock Exchange (Section~\ref{sec:c1_scope}), the system must:
+\begin{enumerate}
+    \item predict whether the stock will \emph{outperform} or \emph{underperform} the market over the next 5 sessions, where ``the market'' is the same-day cross-sectional median return of the universe, not the VN-Index; and
+    \item write a Vietnamese-language explanation of that forecast, stated as a fixed \emph{scenario sentence} for the forecast class; every number in the explanation must appear in a fact sheet built from data that existed for that stock and day.
+\end{enumerate}
+Figure~\ref{fig:c1_task} illustrates the task: for each stock and session, the system gives a relative five-session direction forecast and a Vietnamese-language explanation. Only information available before 14:45 of session $t$ may be used; news is cut at 14:15, and order-book and foreign-flow figures, published after the close, enter lagged by one session. The product output is two-class, while the training label also has a FLAT class for excess returns that are small relative to the stock's own volatility (Section~\ref{sec:c2_math}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/c1_task.png}
+\caption{The FinSTAR Task.}
+\label{fig:c1_task}
+\end{figure}
+
+\section{Objectives and Contributions}
+\label{sec:c1_objectives}
+\label{sec:c1_contrib}
+
+The primary objective of this thesis is to test whether a single multi-task Transformer, Qwen2.5-1.5B with LoRA, can both forecast the five-session relative direction of Vietnamese stocks and explain it in Vietnamese with numbers traceable to point-in-time data. To achieve this objective, the following key contributions are proposed:
+\begin{itemize}
+    \item \textbf{Point-in-time multi-source dataset (main contribution):} A dataset for 48 HOSE stocks. Every value is joined by its recorded publication time and enters session $t$ only if that time precedes 14:45, with the timing exceptions listed in Chapter~\ref{chap:conclusion}. The table has 79,676 stock-days with a relative label, and 79,187 carry a checked Vietnamese-language explanation (Chapter~\ref{chap:data_processing}).
+    \item \textbf{Multi-task Transformer study:} Qwen2.5-1.5B~\cite{yang2024qwen25} with LoRA reads numeric tokens and a fact sheet and feeds a forecast head and an explanation head (Section~\ref{sec:c4_mtt}). On validation it trails a LightGBM baseline, with a Matthews correlation coefficient (MCC) of 0.059 against 0.107. On test, scored once after the models and scoring rules were frozen, its AUC is 0.489 (three-seed mean 0.504) against 0.520 for the LightGBM forecaster.
+    \item \textbf{Text-only explainer with automatic checks:} The text-only explainer of the decoupled variant, the same backbone trained for explanation only, passes seven code checks (C1--C7) on 97.4\% of 1,000 test samples, with no number outside the fact sheet. On a stricter checker with 200 validation samples it beats a fixed template by 4.0 points (Section~\ref{sec:c5_h2_quant}).
+    \item \textbf{Leakage-safe protocol and sealed live benchmark:} Purged time-ordered folds, inner-split selection, a keep rule fixed in advance and a test split scored once. The LightGBM forecaster reaches a test AUC of 0.520 [0.497, 0.544], so skill is not demonstrated. The prototype covers every session from 22/10/2026 (the first two back-filled), each forecast sealed by hash before its outcome (Section~\ref{sec:c5_live}).
+\end{itemize}
+The delivered prototype runs this decoupled variant: the LightGBM forecaster replaces the forecast head and the text-only explainer writes the explanation.
+
+\section{Scope and Limitations}
+\label{sec:c1_scope}
+
+The universe has 48 stocks in ten groups, including six former large caps, from 02/01/2020 to 16/09/2026, and no delisted stock is included (Section~\ref{sec:c3_description}). Forty-seven of them trade on HOSE; ITA trades on the Unlisted Public Company Market (UPCoM) and was halted on 26/09/2024, but the list keeps the name ``48 HOSE stocks''. One decoder-only backbone, Qwen2.5-1.5B with LoRA, serves the multi-task Transformer and the text-only explainer, and a LightGBM forecaster replaces the forecast head in the decoupled variant. Larger backbones (3B, 7B) were compared only as text-only explainers. Forecasting skill is not demonstrated on test, so no profit is claimed. The limits of the automatic checks and of the test evidence are stated in Chapter~\ref{chap:conclusion}.
+
+\section{Structure of the Thesis}
+\label{sec:c1_structure}
+
+The thesis has six chapters. The remaining five are structured as follows:
+\begin{itemize}
+    \item \textbf{Chapter~\ref{chap:theoretical_background} -- Theoretical Background:} introduces the relative label, point-in-time data, decoder-only Transformers with multi-task learning, LoRA, the evaluation metrics and the model components used in FinSTAR.
+    \item \textbf{Chapter~\ref{chap:data_processing} -- Data Processing:} describes the five sources, their point-in-time cleaning, the label, the fact sheets and reference explanations, the model inputs and the anti-leakage splits.
+    \item \textbf{Chapter~\ref{chap:methodology} -- Methodology:} presents the framework, the multi-task Transformer, explanation generation with its automatic checks, the decoupled variant, the training setup, the evaluation protocol and the implementation.
+    \item \textbf{Chapter~\ref{chap:results} -- Results Analysis:} evaluates the Transformer as forecaster and as explainer, the LightGBM forecaster of the decoupled variant and the live benchmark.
+    \item \textbf{Chapter~\ref{chap:conclusion} -- Conclusion:} answers the hypothesis, states the limitations and proposes future work.
+\end{itemize}

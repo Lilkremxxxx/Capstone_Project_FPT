@@ -1,0 +1,113 @@
+\chapter{Theoretical Background}
+\label{chap:theoretical_background}
+
+\section{Fundamental Concepts}
+\label{sec:c2_concepts}
+
+\subsection{Low Signal-to-Noise Prediction and the Relative Label}
+
+Individual stock returns are hard to forecast: strong machine-learning models explain only a small fraction of the out-of-sample variance of United States stock returns~\cite{gu2020empirical}. A small data error can thus exceed the true signal, and among many experiments some look significant by chance alone~\cite{harvey2016and,bailey2014the}. Accordingly, the evaluation protocol forms part of the method (Section~\ref{sec:c4_eval}).
+
+An absolute-return label is dominated by the market factor. A \emph{relative} label removes this common movement by subtracting the same-day cross-sectional median return of the universe. A stock is UP when it beats this benchmark, DOWN when it lags it, and FLAT when the difference is within noise. A fixed neutral band would put low-volatility stocks into FLAT more often; scaling the band by each stock's volatility removes this shortcut (Equation~\eqref{eq:c2_label}).
+
+\subsection{Point-in-Time Data and Look-Ahead Bias}
+
+\emph{Look-ahead bias}, or leakage, occurs when a model uses information that was not available at forecast time~\cite{kaufman2012leakage}. In finance it arises from revised figures, backward price adjustments and label windows that cross the train--test boundary~\cite{prado2018advances}. A \emph{point-in-time} dataset stores the moment each value became known and admits it for session $t$ only if that moment precedes the forecast time.
+
+\subsection{Decoder-Only Transformers and Multi-Task Learning}
+
+A Transformer~\cite{vaswani2017attention} stacks layers of self-attention, through which every position reads from other positions, and position-wise feed-forward blocks. A \emph{decoder-only} model applies a causal mask so that position $j$ attends only to positions $\le j$; it is trained to predict the next token and generates text one token at a time. Qwen2.5~\cite{yang2024qwen25} is a family of open decoder-only models whose 1.5-billion-parameter member has 28 layers and a hidden size of 1,536. Under the causal mask only the last position sees the whole input, so a single summary vector is read there.
+
+Multi-task learning trains one model on several related tasks~\cite{caruana1997multitask}. In \emph{hard parameter sharing}, all tasks share one backbone and differ only in small output heads, so features useful for one task are learned with help from the others and overfitting a single noisy target becomes less likely. Hsieh et al.~\cite{hsieh2023distilling} show that a small model trained jointly on labels and rationales can outperform much larger models, although on language tasks. Sharing can also hurt when tasks compete for capacity. This thesis transfers the idea to stocks: one backbone with a forecast head and an explanation head.
+
+\subsection{Grounded Explanations}
+
+An explanation is \emph{plausible} if a human finds it convincing and \emph{faithful} if it reflects the reasons the model actually used. Attention weights cannot simply be read as explanations~\cite{jain2019attention}, and faithfulness tests may measure self-consistency instead~\cite{siegel2024the,parcalabescu2024on}. In this thesis an explanation is \emph{grounded} when every number it states appears in a pre-built fact sheet, as checked by deterministic rules separate from the generator. Because it describes the selected scenario and not the forecaster's computation, it is grounded but not faithful.
+
+\section{Mathematical Basis}
+\label{sec:c2_math}
+
+\subsection{Relative-to-Market Label}
+
+Let $A_{i,t}$ be the price of stock $i$ at session $t$, adjusted only for corporate actions known by session $t$. The 5-session forward return is $R_{i,t} = A_{i,t+5}/A_{i,t} - 1$ and the excess return is $e_{i,t} = R_{i,t} - \operatorname{med}_{j \in \mathcal{U}_t} R_{j,t}$, where $t+5$ counts trading sessions and $\mathcal{U}_t$ is the set of valid stocks. The idiosyncratic volatility $\sigma_{i,t}$ is the 60-session standard deviation of the stock's daily return minus the daily median return, using data up to session $t$ only. The training label is:
+\begin{equation}
+    y_{i,t} =
+    \begin{cases}
+        \text{FLAT} & \text{if } |e_{i,t}| < k\,\sigma_{i,t}\sqrt{5}, \\
+        \text{UP}   & \text{if } e_{i,t} > 0 \text{ and outside the band}, \\
+        \text{DOWN} & \text{if } e_{i,t} < 0 \text{ and outside the band},
+    \end{cases}
+    \label{eq:c2_label}
+\end{equation}
+where $\sqrt{5}$ scales daily volatility to the horizon and $k$ is fitted once on the training data. Low-volatility and volatile stocks are thus FLAT on similar shares of days. $R_{i,t}$, $e_{i,t}$ and $y_{i,t}$ are targets only, never inputs.
+
+\subsection{Low-Rank Adaptation and the Language-Model Loss}
+
+LoRA~\cite{hu2022lora} avoids storing gradients for all weights of a large model. It keeps a pre-trained matrix $W_0 \in \mathbb{R}^{d \times m}$ frozen and learns a low-rank update:
+\begin{equation}
+    W = W_0 + \frac{\alpha}{r} B A, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times m},\; r \ll \min(d, m),
+    \label{eq:c2_lora}
+\end{equation}
+where $B$ starts at zero, so training begins exactly at the pre-trained model. Trainable parameters fall from $dm$ to $r(d+m)$; QLoRA~\cite{dettmers2023qlora} also stores the frozen weights in 4 bits. Fine-tuning minimises the negative log-likelihood of the target tokens $\mathcal{S}$ given all earlier tokens:
+\begin{equation}
+    \mathcal{L}_{\text{LM}} = -\frac{1}{|\mathcal{S}|} \sum_{j \in \mathcal{S}} \log p_{\theta}\left( x_j \mid x_{<j} \right).
+    \label{eq:c2_lm}
+\end{equation}
+Prompt tokens are not scored, so the model learns to write the target rather than repeat the prompt. A low loss does not show that generated numbers are correct, hence the separate rule-based checks.
+
+\subsection{Evaluation Metrics and Block Bootstrap}
+
+A forecaster outputs a score $s$ that should be high for UP and low for DOWN. With $\mathcal{P}$ the UP and $\mathcal{N}$ the DOWN samples, FLAT excluded, the area under the receiver operating characteristic (ROC) curve (AUC) is the probability that a random UP sample outscores a random DOWN sample:
+\begin{equation}
+    \text{AUC} = \frac{1}{|\mathcal{P}|\,|\mathcal{N}|} \sum_{a \in \mathcal{P}} \sum_{b \in \mathcal{N}} \left( \mathbf{1}[s_a > s_b] + \tfrac{1}{2}\,\mathbf{1}[s_a = s_b] \right).
+    \label{eq:c2_auc}
+\end{equation}
+An AUC of 0.5 means no discrimination; the metric needs no threshold and ignores the FLAT share. The Matthews correlation coefficient (MCC), used in its $3 \times 3$ form, is 0 for a random or constant classifier and suits imbalanced classes~\cite{matthews1975comparison,chicco2020the}. The daily rank information coefficient (rank IC) is the Spearman correlation across stocks between score and excess return. Probabilities are judged by the Brier score~\cite{brier1950verification}, the log-loss and the expected calibration error~\cite{guo2017on}.
+
+Random cross-validation is invalid here because the label of session $t$ uses prices up to $t+5$~\cite{prado2018advances}. \emph{Purging} keeps only training samples whose label window ends before the evaluation period, and an \emph{embargo} leaves a further gap of 5 sessions between splits. Overlapping labels also make the ordinary bootstrap too narrow. The block bootstrap~\cite{kunsch1989the} cuts the $n$ sessions into blocks of $\ell$ sessions, draws $\lceil n/\ell \rceil$ blocks with replacement and recomputes the statistic $\hat{\theta}^{*}$. Repeating this $B$ times gives the 95\% confidence interval (CI):
+\begin{equation}
+    \text{CI}_{95\%} = \left[ \hat{\theta}^{*}_{(2.5\%)},\; \hat{\theta}^{*}_{(97.5\%)} \right],
+    \label{eq:c2_boot}
+\end{equation}
+where $\ell = 5$ and $B = 1{,}000$ in this thesis. Two models resampled on the same sessions give an interval for their paired difference, which is much tighter than two separate intervals.
+
+\section{Model Components Used in FinSTAR}
+\label{sec:exist_frameworks_algorithms}
+
+\subsection{Time-Series Encoders}
+
+As illustrated in Figure~\ref{fig:c2_tsencoder}, a sequence encoder reads a window of past sessions, compresses it into a summary vector and passes it to a classifier head that predicts UP or DOWN. A recurrent encoder such as LSTM~\cite{hochreiter1997long} updates a gated hidden state one session at a time. A Transformer encoder instead lets every session of the window attend to every other session. PatchTST~\cite{nie2023a} cuts each input series into short patches, projects each patch linearly into one token and processes every channel independently. iTransformer~\cite{liu2024itransformer} instead turns the whole history of each variable into one token, so attention runs across variables. Such encoders learn temporal patterns without hand-made lags, but they need more data than trees and readily fit spurious patterns at low signal-to-noise.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/c2_tsencoder.png}
+\caption{Generic Sequence-Encoder Forecaster.}
+\label{fig:c2_tsencoder}
+\end{figure}
+
+\subsection{LoRA Fine-Tuning and the Qwen2.5 Family}
+
+A pre-trained decoder-only LLM is adapted to a writing task with the loss of Equation~\eqref{eq:c2_lm}. As illustrated in Figure~\ref{fig:c2_lora}, LoRA passes the input through the frozen weight $W_0$ and through two trained low-rank matrices $A$ and $B$ of rank $r$, and adds the two outputs (Equation~\eqref{eq:c2_lora}). Only $A$ and $B$ are trained, which keeps memory low enough for consumer-grade hardware~\cite{yang2023fingpt}. Qwen2.5~\cite{yang2024qwen25} offers several sizes under one design with Vietnamese support, so model size can be compared directly. A fine-tuned model still generates by probability and can write fluent text with wrong numbers.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.35\textwidth]{Images/c2_lora.png}
+\caption{LoRA Adapter on a Frozen Layer.}
+\label{fig:c2_lora}
+\end{figure}
+
+\subsection{Gradient-Boosted Trees}
+
+As illustrated in Figure~\ref{fig:c2_gbdt}, gradient-boosted trees, used as the forecaster of the decoupled variant, add regression trees in sequence, each reducing the loss of the ensemble so far, and sum their outputs into one score~\cite{chen2016xgboost}. LightGBM~\cite{ke2017lightgbm} speeds this up with histogram splits and leaf-wise growth. Trees need no scaling, tolerate missing values and are the usual tabular reference~\cite{hollmann2025accurate}, but they ignore temporal order unless given lagged features and cannot read text.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{Images/c2_gbdt.png}
+\caption{Gradient-Boosted Tree Ensemble.}
+\label{fig:c2_gbdt}
+\end{figure}
+
+\section{Limitations and Research Motivation}
+\label{sec:c2_gaps}
+
+The reviewed works leave the following gaps. Joint training on labels and rationales~\cite{hsieh2023distilling} was tested on language tasks, not on stock returns. Explaining forecasters~\cite{koa2026reasoning,lu2025strux} lack a number checker, while verifiers~\cite{zhao2024findver,zhu2021tat} do not forecast. None of the reviewed works centres its data design on when each input was published, and work on environmental, social and governance (ESG) reports~\cite{yang2026esglens} stops at scoring. The publication-time gap is a data problem, so a point-in-time dataset for Vietnamese stocks had to be built before any model could be tested (Section~\ref{sec:c3_description}).
