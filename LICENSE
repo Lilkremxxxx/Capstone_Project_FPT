@@ -1,0 +1,23 @@
+FinSTAR Dataset v1 — licence (DRAFT, to be confirmed by the team and supervisor before public release)
+
+Team-created content in this repository is intended to be released under the
+Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+The team-created content is:
+  - labels and derived features;
+  - fact sheets;
+  - checked explanations;
+  - source tables (links, dates and hashes);
+  - documentation and scripts.
+
+Third-party material is NOT covered by this licence and is not redistributed here:
+  - raw prices from Vietcap and SSI;
+  - macro data from its publishers;
+  - financial-statement PDFs;
+  - annual reports;
+  - news article text.
+URLs and titles are listed only to credit the publishers and to allow anyone to fetch the material again
+under each publisher's own terms of use.
+
+Copyright (c) 2026 Nguyen Nhat Bang, Dang Phuong Nam, Doan Minh Tuan, Vu The Dien — FPT University.
