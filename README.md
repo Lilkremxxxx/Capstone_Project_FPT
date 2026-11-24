@@ -1,6 +1,12 @@
 # FinSTAR Dataset v1 — Vietnamese stocks, point-in-time, with grounded explanations
 
 > **Status: not yet public.** This branch is the release candidate. The data is frozen. The licence and third-party terms are still under review (see [LICENSE](LICENSE) and [SOURCES.md](SOURCES.md)).
+>
+> **How to publish safely.** Do **not** make the project repository public, because that would also publish every other branch and its history. This branch is an orphan branch with no shared history, so publish it on its own:
+>
+> ```
+> git push <new-public-repo-url> dataset:main
+> ```
 
 This is the training table behind the FPT University AI capstone thesis *FinStar*. For each session *t* and each of 48 Vietnamese stocks, it gives:
 
@@ -15,7 +21,7 @@ This is the training table behind the FPT University AI capstone thesis *FinStar
 | Period | 02/01/2020 – 16/09/2026, 1,671 sessions |
 | Universe | 48 stocks: 47 on HOSE, ITA on UPCoM (ITA suspended since 26/09/2024). See `sources/stock_universe.json` |
 | Labels | `label_direction`: -1 FLAT, 0 DOWN, 1 UP. Train classes are 26.5% FLAT, 36.1% DOWN and 37.3% UP |
-| Explanations | 79,187 usable reference explanations. `head2_mask` marks the rows used as training targets |
+| Explanations | 79,355 rows pass all checks and are not a template. Of these, 79,322 also fit the token budget (`head2_mask`). The thesis reports 79,187 usable explanations, which applies one more filter that is not stored as a column here |
 | Source table | `ready_to_train_v4_1.parquet`, sha256 `b6528a1f…473259c` (frozen, hash-checked) |
 
 ## Files
@@ -62,6 +68,11 @@ df = pd.concat(pd.read_parquet(p) for p in sorted(glob.glob("data/*.parquet")))
 ## What is removed, and why
 
 The ten `raw_*` columns are removed. They held vendor prices, volume, matched value and foreign buy/sell value in VND. Redistributing vendor data is subject to the vendors' terms of use.
+
+Some text columns still contain small amounts of source material, because they are facts the explanations rely on. In a sample of 2,000 rows:
+- about 5% of fact sheets quote a price level in VND (for example a 52-week high);
+- about 19% mention foreign flow;
+- about 12% quote a short excerpt from the management discussion section (MD&A) of a financial statement.
 
 Everything that remains was derived by the team:
 - normalised windows (`ohlcv_window` holds returns and scaled volume, not prices);
