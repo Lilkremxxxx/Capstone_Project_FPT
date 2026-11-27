@@ -4,3 +4,4 @@
 03_model/live_benchmark/predictions/** -text
 03_model/live_benchmark/predictions_void/** -text
 03_model/live_benchmark/ledger.jsonl -text
+03_model/live_benchmark/predictions_backfill/** -text

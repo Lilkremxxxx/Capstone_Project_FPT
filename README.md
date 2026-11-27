@@ -52,7 +52,10 @@ Bắt đầu từ [`04_report/FINSTAR_BAN_CUOI.md`](04_report/FINSTAR_BAN_CUOI.m
 | `03_model/` | Code train head 1 và head 2, thí nghiệm, trọng số model, chuỗi chạy hằng ngày, live benchmark |
 | `04_report/` | Báo cáo chính, chương kết quả, đề cương, slide, báo cáo từng giai đoạn |
 | `05_web/` | Website FinSTAR (https://finstar.pp.ua) |
+| `06_demo/` | Mở cho hội đồng: `demo.py` chạy thử trên dữ liệu mẫu (train/val), bảng nối mục luận văn với code |
 | `process_phases/` | Nhật ký công việc, bảng nhiệm vụ, danh sách thư mục đã dọn và phần đóng góp của chúng |
+
+Nhánh `source` (27/11/2026) = `main` + phần code chạy thật mà `main` còn thiếu: test và audit ground truth, chuỗi tin tức hằng ngày (`02_data/news/news_daily/`), chấm test một lần của T1, live benchmark bản minipc (19 phiên), mã nguồn LaTeX luận văn (`04_report/Thesis/`). Từng file lấy từ máy nào: `SOURCE_PROVENANCE.md`.
 
 ## Những gì không có trong repo
 
