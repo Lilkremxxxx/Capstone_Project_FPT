@@ -16,6 +16,9 @@ create table if not exists benchmark.scores_cumulative (
 create table if not exists benchmark.scores_paired (
   system text, baseline text, n_sessions int, d_acc real, d_acc_lo real, d_acc_hi real, d_logloss real,
   d_logloss_lo real, d_logloss_hi real, updated_at timestamptz default now(), primary key (system, baseline));
+create table if not exists benchmark.gemini_backfill (
+  session date, ticker text, label text, p_flat real, p_down real, p_up real, explanation text, cutoff timestamptz,
+  run_at timestamptz, note text, primary key (session, ticker));
 create or replace view benchmark.v_compare as
   select o.session, o.ticker, o.label as outcome, o.excess_pct,
          g.label as agent_label, g.p_up as agent_p_up, g.p_down as agent_p_down, g.p_flat as agent_p_flat,
@@ -40,6 +43,8 @@ create temp table s_scores_cumulative (like benchmark.scores_cumulative includin
 \copy s_scores_cumulative (system,n_sessions,n,acc,mcc,mcc_lo,mcc_hi,f1_macro,auc_updown,logloss) from '/tmp/bench_load/scores_cumulative.csv' csv header
 create temp table s_scores_paired (like benchmark.scores_paired including defaults) on commit drop;
 \copy s_scores_paired (system,baseline,n_sessions,d_acc,d_acc_lo,d_acc_hi,d_logloss,d_logloss_lo,d_logloss_hi) from '/tmp/bench_load/scores_paired.csv' csv header
+create temp table s_gemini_backfill (like benchmark.gemini_backfill including defaults) on commit drop;
+\copy s_gemini_backfill (session,ticker,label,p_flat,p_down,p_up,explanation,cutoff,run_at,note) from '/tmp/bench_load/gemini_backfill.csv' csv header
 insert into benchmark.sessions select * from s_sessions on conflict (session) do nothing;
 insert into benchmark.predictions select * from s_predictions on conflict do nothing;
 update benchmark.predictions p set explanation = s.explanation from s_predictions s where p.session = s.session and p.ticker = s.ticker and p.system = s.system and p.explanation is null and s.explanation is not null;
@@ -51,5 +56,7 @@ delete from benchmark.scores_cumulative;
 insert into benchmark.scores_cumulative select * from s_scores_cumulative;
 delete from benchmark.scores_paired;
 insert into benchmark.scores_paired select * from s_scores_paired;
+delete from benchmark.gemini_backfill;
+insert into benchmark.gemini_backfill select * from s_gemini_backfill;
 commit;
 select 'predictions', count(*) from benchmark.predictions union all select 'sessions', count(*) from benchmark.sessions union all select 'outcomes', count(*) from benchmark.outcomes;
