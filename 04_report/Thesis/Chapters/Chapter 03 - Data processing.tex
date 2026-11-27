@@ -1,0 +1,181 @@
+\chapter{Data Processing}
+\label{chap:data_processing}
+
+\section{Dataset Description}
+\label{sec:c3_description}
+
+One rule governs every step of the data processing: a value may be used for session $t$ only if it was published before 14:45 of session $t$ (the \emph{point-in-time} rule). On HOSE, 14:45 is the end of the closing auction (ATC), the last order-matching period of the session. Other stock-forecasting works cited in this thesis draw their data from other markets, for example United States stocks~\cite{bui2025transformer}, FTSE 100 companies~\cite{pei2025cross} and Chinese stocks~\cite{ma2025stockformer}; the public CSI300 benchmark of Qlib~\cite{yang2020qlib} also covers Chinese stocks.
+
+Prior work on Vietnamese stocks exists. Phuoc et al.~\cite{phuoc2024applying} predict the price trend of VN-Index and VN30 stocks with an LSTM model and technical indicators, and Ha et al.~\cite{ha2024the} examine the impact of ESG disclosure on stock prices. To the best of the authors' knowledge, no public dataset for Vietnamese listed stocks records the publication time of every value, combines prices, macroeconomic series, financial statements, annual reports and news, and pairs each stock-day with a checked Vietnamese-language explanation. The dataset was therefore collected for this study from the five sources described below.
+
+The dataset combines daily prices, order-book and foreign-flow statistics from two vendors, 14 macroeconomic series, financial statements, annual reports and Vietnamese news from three sites. The universe has 48 stocks in 10 groups, including a six-stock control group of former large caps that later declined. Of these, 47 trade on HOSE and ITA on UPCoM, so ``48 HOSE stocks'' names the research list; ITA has not traded since 26/09/2024. No delisted stock is included, so survivorship bias is only partly reduced.
+
+All sources converge into one frozen, hash-checked training table of 79,676 stock-days and 127 columns, covering 1,671 sessions from 02/01/2020 to 16/09/2026. Each sample carries a three-class label relative to the market median, 79 numeric inputs and a Vietnamese fact sheet with a reference explanation; 79,187 samples have a usable explanation. The training classes are 26.5\% FLAT, 36.1\% DOWN and 37.3\% UP; FLAT is used only in training (Section~\ref{sec:c3_label}). The assembled dataset and the code are available to the examination committee on request; redistribution of the vendor data is subject to the vendors' terms of use.
+
+Table~\ref{tab:c3_sources} summarises the five sources with their sizes and their roles as forecaster input and in the fact sheets of the explainers. As illustrated in Figure~\ref{fig:c3_arch}, the five sources are cleaned in separate stores, joined by publication time into one training table, and passed to the forecasting models and the explainers. OHLCV denotes daily open, high, low, close and volume.
+
+\begin{table}[!htbp]
+\centering
+\caption{Data Sources and Their Roles.}
+\label{tab:c3_sources}
+\small
+\begin{tabularx}{\linewidth}{L X L L}
+\toprule
+\textbf{Source} & \textbf{Size} & \textbf{Forecaster input} & \textbf{Fact sheet} \\
+\midrule
+Prices (OHLCV) & 81,744 rows, 1,703 sessions, 48 stocks & Main source & Price facts \\
+Macro & 14 series, 22,926 observations & 23 columns (live: 15) & Macro facts \\
+Financial statements & 1,215 PDFs, 65,612 pages, 1,226 periods & Not used & Statement facts \\
+Annual reports / ESG & 283 reports & Not used & Flags, governance facts \\
+News & 61,173 cleaned articles, 20,904 usable & 18 coverage columns & Content, risk flags \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/c3_dataflow.png}
+\caption{Data Flow from Sources to Models.}
+\label{fig:c3_arch}
+\end{figure}
+
+\section{Data Preprocessing and Cleaning}
+\label{sec:c3_preprocessing}
+
+Each source has its own defects, so each was cleaned separately before the join. A few audit figures are reported as recorded in the project logs. All sources share the 14:45 prediction time, every dating rule errs on the late side, missing inputs are set to 0 and no data augmentation is used.
+
+\textbf{Prices:} Daily data come from Vietcap, the primary vendor, and SSI iBoard as a cross-check; the two are merged per cell, and the source of every value is recorded. The vendor's adjusted price is anchored at the last session, so a new dividend rewrites the past. A point-in-time price $A$ is therefore built from the exchange reference price, anchored at 1 in the first session:
+\begin{equation}
+A_{i,t} = \exp \sum_{s \le t} \ln\left(1 + \mathrm{ret}_{i,s}\right), \qquad \mathrm{ret}_{i,t} = \frac{\mathrm{close}_{i,t}}{\mathrm{ref}_{i,t}} - 1,
+\label{eq:c3_pit_price}
+\end{equation}
+where the reference price $\mathrm{ref}_{i,t}$ already reflects dividends and splits. Order-book and foreign-flow values are published after the close and later revised, so they are lagged by one session.
+
+\textbf{Macro series:} Every row carries its own availability date; US series dated $d$ are available on $d+1$. Data-age and mask columns were removed because a model using only them reached an AUC of 0.539: data age encodes the calendar.
+
+\textbf{Financial statements:} Only 67.4\% of 5,610 cells read by optical character recognition (OCR) from the PDFs match the Vietcap application programming interface (API) within 2\%, so OCR serves as a cross-check and the numbers come from the API. Filing deadlines proved unreliable as publication dates, so the consensus of two vendors serves as the publication date: a period is dropped when the vendors differ by more than 14 days, and otherwise the later date is kept. In total 1,121 periods have a usable date: 60 verified against a PDF and 1,061 from the consensus.
+
+\textbf{Annual reports and ESG:} An 18-criterion ESG rubric~\cite{ha2024the} proved unusable, so no ESG score enters any model. Five yes/no flags are kept, each requiring a quoted affirmative sentence. 267 reports have a verified publication date and take effect from the next session.
+
+\textbf{News:} Articles from Vietstock, CafeF and Tin Nhanh Chứng Khoán were cleaned with Trafilatura~\cite{barbaresi2021trafilatura}, a deterministic filter removes 21,776 short or out-of-range articles, and Gemini 3.8 Flash extracts 28 structured fields from the rest; 20,904 articles are usable. The news cut-off is 14:15, and later articles take effect at the next session. News is sparse: 16.5\% of stock-sessions have a usable article, so news enters the forecasting models mainly as coverage columns and serves chiefly the explanations.
+
+\section{Ground Truth Construction}
+\label{sec:c3_gt}
+
+\subsection{Direction Label}
+\label{sec:c3_label}
+
+The label follows Equation~\eqref{eq:c2_label} (Section~\ref{sec:c2_math}): the five-session excess return over the cross-sectional median, computed on the price $A$ of Equation~\eqref{eq:c3_pit_price}, is FLAT inside a band of $k\,\sigma_{i,t}\sqrt{5}$. Here $\sigma_{i,t}$ is the standard deviation of the stock's daily return minus the same-day median over the last 60 sessions (at least 20). The constant $k = 0.271$ is fitted on train so that 26.5\% of training rows are FLAT, then fixed for every fold. The cross-sectional median, rather than the VN-Index, serves as the benchmark because the median reproduced 100\% of the earlier labels against 83.9\% for the VN-Index.
+
+An earlier version of the label used a fixed band of $\pm 1$ point, under which FLAT mostly meant ``low volatility''; most multi-task Transformer runs of Section~\ref{sec:c5_tforecast} used that label. The final band scales with each stock's volatility. Under it, the MCC of a LightGBM baseline fell while its AUC remained nearly unchanged. Because FLAT is defined by the outcome, the primary forecasting metric is the AUC of UP against DOWN (Section~\ref{sec:c4_eval}), and the delivered forecast is two-class.
+
+\subsection{Reference Explanations and Automatic Checks}
+
+As illustrated in Figure~\ref{fig:c3_gt}, the reference explanations are built in two tiers. In the first tier, seven modules (price, market, news, statements, sector, ESG, event memory) produce facts without looking at the label, each with value, unit, period and source. A label-blind selector keeps at most six facts and adds an opposing fact when all agree. Positive facts are almost equally frequent across labels (57.3, 56.5 and 56.3\% for UP, FLAT and DOWN), which indicates that the selection does not reveal the label.
+
+In the second tier, Gemini 3.8 Flash receives the facts and the label's scenario and writes 120--220 Vietnamese words in five parts: claim, evidence, context, opposing factors and conclusion. When most facts oppose the scenario, the conclusion opens with a fixed acknowledgement sentence. Each explanation is scored by seven code checks, C1--C7 (Table~\ref{tab:c3_checks}), and passes only if all seven hold. The checks measure form and numeric adherence to the fact sheet~\cite{siegel2024the,parcalabescu2024on}, not the truth of each claim. Outputs failing twice are replaced by a template that is never a training target. The checks pass on 99.62\% of the 65,247 training and validation rows. Rows that fail a check, carry a template or exceed the 960-token input budget (421 rows) are excluded from explanation training, leaving 64,826 reference explanations (Table~\ref{tab:c3_splits}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/c3_gt.png}
+\caption{Ground-Truth Construction of Reference Explanations.}
+\label{fig:c3_gt}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Automatic Checks C1--C7.}
+\label{tab:c3_checks}
+\small
+\begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{1.1cm} >{\RaggedRight\arraybackslash}p{2.6cm} L}
+\toprule
+\textbf{Code} & \textbf{Name} & \textbf{Pass condition} \\
+\midrule
+C1 & Structure & Starts with the correct heading; all 5 sections in order \\
+C2 & Heading & The heading matching the label is present \\
+C3 & Numbers & Every number appears in the facts, the session date or the scenario sentence \\
+C4 & Stock & No other stock is mentioned unless a fact contains it \\
+C5 & Forbidden words & No certainty or prediction phrases (``sẽ tăng'', ``chắc chắn'', \ldots) \\
+C6 & Length & 100--280 words \\
+C7 & Honesty & If counter-scenario, the conclusion starts with the acknowledgement sentence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Feature Extraction}
+\label{sec:c3_features}
+
+The LightGBM forecaster reads only numeric columns. Table~\ref{tab:c3_features} lists its 79 columns; in Section~\ref{sec:c4_head1} it is called MHQc (multi-horizon, quarterly refit, corrected label, i.e.\ the final label of Section~\ref{sec:c3_label}). Its live version, MHQc\_live, uses only the 65 columns of the Live column, whose sources still run. Columns are scaled on train and clipped at $\pm 5$. The multi-task Transformer reads the price window, four related feature groups and the stock and sector as numeric tokens, but not the news-coverage columns (Section~\ref{sec:c4_mtt}). Numeric statements and ESG scores failed a screening gate, and news embeddings and headline sentiment failed the keep rule (Section~\ref{sec:c3_splitting}). The text-only explainer receives no numeric features; its input is the fact sheet of Section~\ref{sec:c3_gt}, which uses session-$t$ prices up to 14:45 by design. In the multi-task Transformer the explanation is generated after the soft tokens and can attend to them.
+
+\begin{table}[!htbp]
+\centering
+\caption{Numeric Input Groups of the Forecasting Models.}
+\label{tab:c3_features}
+\small
+\begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{2.6cm} >{\RaggedRight\arraybackslash}p{1.7cm} L c}
+\toprule
+\textbf{Group} & \textbf{Columns} & \textbf{Content} & \textbf{Live} \\
+\midrule
+Price and trading & 28 & Returns, momentum, volatility, liquidity, size, beta, relative strength, ceiling/floor hits, candle shape; lagged order-book imbalance, foreign flow and ownership & 28 \\
+News & 18 & Article count, useful share, source diversity, velocity, earnings, corporate-event and debt flags & 18 \\
+Macro & 23 & US dollar index (DXY), Brent, S\&P 500, VN-Index, policy rate; 8 legacy aggregate columns & 15 \\
+Calendar and sector & 4 & Days from quarter end, reporting season, distance to Tết; sector group & 4 \\
+Extracted values & 6 & Daily return and 5 numbers extracted from news & 0 \\
+\midrule
+\textbf{Total} & \textbf{79} & & \textbf{65} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Validation and Splitting Strategy}
+\label{sec:c3_splitting}
+
+\subsection{Splits and Folds}
+
+Because the label of session $t$ uses prices up to $t+5$, the data are split chronologically (Table~\ref{tab:c3_splits}) with 5-session embargo gaps equal to the label horizon; no random cross-validation is used. In each of the three development folds, the last 10\% of training days form the inner split, after a 5-session purge, on which trees, epochs and checkpoints are chosen; validation serves only for scoring. A change is kept only under a rule fixed in advance, the \emph{keep rule}: its AUC gain must average at least $+0.005$ over the three development folds and be positive on at least two of them. Because labels overlap, confidence intervals use a paired block bootstrap with 5-session blocks~\cite{kunsch1989the} and 1,000 resamples.
+
+Table~\ref{tab:c3_splits} also lists the three development folds. Embargo rows are counted in the totals but never used. For each fold, the right-hand cells give the rows used to fit, to select on the inner split and to score.
+
+\begin{table}[!htbp]
+\centering
+\caption{Chronological Splits and Development Folds.}
+\label{tab:c3_splits}
+\label{tab:c3_folds}
+\small
+\fitwidth{\begin{tabular}{l l r r r r}
+\toprule
+\textbf{Split} & \textbf{Date range} & \textbf{Sessions} & \textbf{Stocks} & \textbf{Rows} & \textbf{Explanations} \\
+\midrule
+Train & 02/01/2020 -- 31/12/2024 & 1,250 & 48 & 59,889 & 59,530 \\
+Embargo 1 & 02/01/2025 -- 08/01/2025 & 5 & 47 & 235 & 231 \\
+Validation & 09/01/2025 -- 30/06/2025 & 114 & 47 & 5,358 & 5,296 \\
+Embargo 2 & 01/07/2025 -- 07/07/2025 & 5 & 47 & 235 & 235 \\
+Test & 08/07/2025 -- 16/09/2026 & 297 & 47 & 13,959 & 13,895 \\
+\midrule
+Total & & 1,671 & & 79,676 & 79,187 \\
+\midrule
+\multicolumn{6}{l}{\textit{Development folds: rows fit / inner / scored}} \\
+F2023 & fit 2020--2022, score 2023 & \multicolumn{4}{r}{31,128 / 3,648 / 11,712} \\
+F2024 & fit 2020--2023, score 2024 & \multicolumn{4}{r}{41,928 / 4,800 / 11,686} \\
+Fval & fit 2020--2024, score validation & \multicolumn{4}{r}{52,728 / 5,926 / 5,358} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Anti-Leakage Layers}
+
+A minor data error can produce an attractive but false result~\cite{prado2018advances}. As illustrated in Figure~\ref{fig:c3_antileak}, leakage is blocked at seven stages, each named with the error it prevents. Three data stages build raw prices without hindsight adjustment, admit each value only after its availability date, and cut news at 14:15 so that late articles wait for the next session. Two split stages purge and embargo five sessions against overlapping labels and select models on the inner split, not on scoring data. Two scoring stages score the test split once and seal every live forecast so that it cannot be edited later.
+
+An asserted list of forbidden inputs also excludes labels, excess returns, explanations, check results, masks, raw day-$t$ prices, statement and ESG columns. Section~\ref{sec:c5_leak} shows how much a random split would inflate the development AUC of the same LightGBM model. These checks show that data are joined correctly by their recorded dates, not that the dates are correct.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.31\textwidth]{Images/c3_antileak.png}
+\caption{Anti-Leakage Stages Along the Pipeline.}
+\label{fig:c3_antileak}
+\end{figure}
+
+\subsection{Known Data Limitations}
+\label{sec:c3_limitations}
+
+Timing exceptions and data-quality limits are listed with the study limitations in Chapter~\ref{chap:conclusion}. One data issue affects the explanations directly: a change in FPT's consolidation scope makes some of its revenue facts compare two different groups (Section~\ref{sec:c5_discussion}).
