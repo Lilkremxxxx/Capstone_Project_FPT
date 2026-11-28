@@ -11,6 +11,7 @@ Implements safe chunked download to raw.pdf.part before atomic commit to raw.pdf
 """
 
 from pathlib import Path
+import json
 import re
 import time
 import logging

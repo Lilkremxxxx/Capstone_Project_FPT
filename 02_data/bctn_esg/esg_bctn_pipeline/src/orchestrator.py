@@ -14,6 +14,7 @@ CLI Examples:
 """
 
 import argparse
+import json
 import sys
 import logging
 from pathlib import Path

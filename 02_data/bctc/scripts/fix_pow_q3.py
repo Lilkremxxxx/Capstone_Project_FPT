@@ -14,6 +14,7 @@ s.headers.update({
 r = s.get('https://finance.vietstock.vn/POW/tai-lieu.htm', timeout=15)
 m = re.search(r'name=[\'"]?__RequestVerificationToken[\'"]?\s+type=[\'"]?hidden[\'"]?\s+value=[\'"]?([^\s>"\']+)', r.text)
 token = m.group(1) if m else None
+target_url = None  # first Q3/2020 financial statement found below
 
 for page in range(1, 8):
     res = s.post('https://finance.vietstock.vn/data/getdocument', data={'code': 'POW', 'type': 1, 'page': page, 'pageSize': 50, '__RequestVerificationToken': token}, timeout=15)
@@ -22,6 +23,8 @@ for page in range(1, 8):
         u = d.get('Url', '')
         if '2020' in t and ('bctc' in t.lower() or 'tài chính' in t.lower()):
             print(f'{t} -> {u}')
+            if target_url is None and ('quý 3' in t.lower() or 'q3' in t.lower()):
+                target_url = u
 
 if target_url:
     print('Downloading from:', target_url)
