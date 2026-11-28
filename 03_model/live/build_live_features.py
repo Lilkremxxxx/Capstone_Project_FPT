@@ -8,10 +8,16 @@ Luật (giống lúc train, token_features_v3_oblag1):
 - giá trị = clip((x − center)/scale, ±5), slog = sign·log1p|x| trước; binary giữ nguyên; thiếu = NaN (mask 0).
 - 8 cột sổ lệnh / khối ngoại lấy giá trị đã scale của phiên trước cùng mã (lag_ob_v4.py).
 - Bỏ `tab_*`, `macro.mt_*` (không có nguồn sau 23/09; eval_mhqc/RESULTS.md, MHQc_live).
+
+Biến môi trường (mặc định = bố cục máy của nhóm):
+- FINSTAR_TOKEN_SPEC: scaler đóng băng, mặc định bản trong repo (giống token_features_v3_oblag1/token_spec.json).
+- FINSTAR_TOKENS_DIR, FINSTAR_PARQUET: token train và bảng train, chỉ `--check` cần.
+- FINSTAR_PG_CONTAINER, PG_USER, PG_DATABASE: container PostgreSQL và DB để đọc dữ liệu phiên mới.
 """
 import argparse
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -19,9 +25,12 @@ import numpy as np
 import pandas as pd
 
 H = Path.home() / "FPT_Capstone"
-TOKDIR = H / "New_method_training/Seperate_task/data/token_features_v3_oblag1"
-TABLE = H / "New_method_training/ready_to_train_v4_4.parquet"
-SPEC = json.load(open(TOKDIR / "token_spec.json", encoding="utf-8"))
+REPO = Path(__file__).resolve().parents[2]
+TOKDIR = Path(os.environ.get("FINSTAR_TOKENS_DIR", H / "New_method_training/Seperate_task/data/token_features_v3_oblag1"))
+TABLE = Path(os.environ.get("FINSTAR_PARQUET", H / "New_method_training/ready_to_train_v4_4.parquet"))
+SPEC_PATH = Path(os.environ.get("FINSTAR_TOKEN_SPEC", REPO / "02_data/package_v4/token_features_v3/token_spec.json"))
+SPEC = json.load(open(SPEC_PATH, encoding="utf-8"))
+PG = (os.environ.get("FINSTAR_PG_CONTAINER", "postgres"), os.environ.get("PG_USER", "cloud"), os.environ.get("PG_DATABASE", "fin_cap"))
 G = SPEC["groups"]
 LAG = {"tech": ["obi5", "szr5", "fnet5", "fown", "fown_chg20", "m_foreign"], "trade": ["foreign_net_share", "foreign_gross_share"]}
 TET = pd.to_datetime(["2019-02-05", "2020-01-25", "2021-02-12", "2022-02-01", "2023-01-22", "2024-02-10", "2025-01-29",
@@ -31,7 +40,7 @@ POLICY_FROZEN = ("policy_last_change_pp", "policy_recent_change")  # không có 
 
 
 def q(sql):
-    out = subprocess.run(["docker", "exec", "postgres", "psql", "-U", "cloud", "-d", "fin_cap", "-c",
+    out = subprocess.run(["docker", "exec", PG[0], "psql", "-U", PG[1], "-d", PG[2], "-c",
                           f"COPY ({sql}) TO STDOUT CSV HEADER"], capture_output=True, text=True, check=True).stdout
     return pd.read_csv(io.StringIO(out))
 
