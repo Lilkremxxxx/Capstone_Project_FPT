@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "26_10_2026_Data_method" / "eval_mhqc"))
+sys.path.insert(0, str(HERE.parent / "26_10_2026_Data_method" / "eval_mhqc"))
 import run_mhqc_ext as E  # noqa: E402  (đặt FINSTAR_PARQUET + sys.path code laptop)
 
 R, MX = E.R, E.MX
