@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DM = HERE.parent
-CODE = DM.parent / "Seperate_task" / "laptop_head1_xs"
+CODE = DM.parent / "laptop_head1_xs"  # 03_model/experiments/laptop_head1_xs
 os.environ.setdefault("FINSTAR_PARQUET", str(DM / "base" / "ready_to_train_v4_4.parquet"))
 sys.path.insert(0, str(CODE))
 
