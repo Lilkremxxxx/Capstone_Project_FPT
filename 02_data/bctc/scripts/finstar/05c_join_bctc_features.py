@@ -19,7 +19,7 @@ import pandas as pd
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
-sys.path.insert(0, os.path.join(ROOT_DIR, "BCTC_Crawler", "scripts"))
+sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
 from point_in_time import ALL_PIT_STATUSES, VERIFIED_STATUSES, pit_join, prediction_times  # noqa: E402
 
 

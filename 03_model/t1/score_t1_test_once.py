@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 from sklearn.metrics import matthews_corrcoef
 
 ROOT = Path(__file__).resolve().parents[1]
-XS = ROOT.parent / "New_method_training" / "Seperate_task" / "laptop_head1_xs"
+XS = ROOT / "experiments" / "laptop_head1_xs"
 os.environ.setdefault("FINSTAR_PARQUET", str(ROOT.parent / "New_method_training" / "ready_to_train_v4_4.parquet"))
 sys.path[:0] = [str(XS), str(XS.parent / "laptop_head1")]
 import run_xs as R  # noqa: E402

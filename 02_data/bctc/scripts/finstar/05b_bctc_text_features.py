@@ -19,7 +19,7 @@ import yaml
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
-sys.path.insert(0, os.path.join(ROOT_DIR, "BCTC_Crawler", "financial_pipeline", "src", "processing"))
+sys.path.insert(0, os.path.join(BASE_DIR, "financial_pipeline", "src", "processing"))
 from text_normalizer import TextNormalizer  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("bctc_numeric", os.path.join(BASE_DIR, "scripts", "finstar", "05a_bctc_numeric_features.py"))

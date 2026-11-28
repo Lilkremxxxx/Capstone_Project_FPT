@@ -23,7 +23,7 @@ import pandas as pd
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
-API = os.path.join(ROOT_DIR, "BCTC_Crawler", "BCTC_Done", "vietcap_statements_quarterly.parquet")
+API = os.path.join(BASE_DIR, "BCTC_Done", "vietcap_statements_quarterly.parquet")
 OUTPUT = os.path.join(BASE_DIR, "BCTC_Done", "finstar", "05d_bctc_api_filing.parquet")
 FACTS = os.path.join(BASE_DIR, "BCTC_Done", "finstar", "05d_bctc_api_facts.parquet")
 RECON_CSV = os.path.join(BASE_DIR, "BCTC_Process", "11_Feature_Engineering_FinSTAR", "reports", "bctc_ocr_vs_api_reconciliation.csv")

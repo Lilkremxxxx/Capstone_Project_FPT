@@ -14,8 +14,8 @@ import pandas as pd
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
-DATASET = os.path.join(ROOT_DIR, "BCTC_Crawler", "BCTC_Done", "bctc_multimodal_dataset.parquet")
-VERSIONS = os.path.join(ROOT_DIR, "BCTC_Crawler", "BCTC_Done", "bctc_multimodal_versions.parquet")
+DATASET = os.path.join(BASE_DIR, "BCTC_Done", "bctc_multimodal_dataset.parquet")
+VERSIONS = os.path.join(BASE_DIR, "BCTC_Done", "bctc_multimodal_versions.parquet")
 OUTPUT = os.path.join(BASE_DIR, "BCTC_Done", "finstar", "05a_bctc_numeric_filing.parquet")
 
 TA = "total_assets_ty_vnd"
