@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import Path as PathParam
 from pydantic import BaseModel, Field
 
 from app.core.exceptions import AppError
 from app.modules.auth.permissions import get_current_principal, require_permissions
-from app.modules.data import explorer
+from app.modules.data import explorer, kg
 
 router = APIRouter(dependencies=[Depends(require_permissions("ops:read"))])
 
@@ -44,3 +45,14 @@ async def console(payload: ConsoleRequest, principal=Depends(get_current_princip
     if not principal.user.is_superuser:
         raise AppError(code="forbidden", message="Console SQL chỉ dành cho chủ sở hữu.", status_code=403)
     return await explorer.run_console(payload.database, payload.sql)
+
+
+# Relation graph (DB explorer tab "Đồ thị quan hệ"). Plain def: the first read of a changed file runs in the threadpool.
+@router.get("/kg/graph")
+def kg_graph(request: Request) -> Response:
+    return kg.graph(request)
+
+
+@router.get("/kg/edges/{edge_id}/evidence")
+def kg_evidence(request: Request, edge_id: str = PathParam(pattern=r"^[0-9a-f]{12}$")) -> Response:
+    return kg.evidence(request, edge_id)

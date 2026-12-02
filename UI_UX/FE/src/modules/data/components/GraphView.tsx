@@ -1,0 +1,587 @@
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ChevronDown, ExternalLink, PanelRightClose, PanelRightOpen, Search, SlidersHorizontal, X } from "lucide-react";
+import { type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { useMediaQuery } from "@/design/useMediaQuery";
+import { cn } from "@/lib/utils";
+import { errorText } from "@/modules/admin/components/UsersTab";
+import { dataApi } from "@/modules/data/api";
+import { type DrawEdge, type DrawNode, GraphCanvas, type Scene } from "@/modules/data/components/GraphCanvas";
+import {
+  CONF_LABEL,
+  EXTERNAL_COLOR,
+  type Evidence,
+  type Hop,
+  isOn,
+  type KgEdge,
+  type KgGraph,
+  links48,
+  monthSteps,
+  pairs48,
+  type RelType,
+  SECTOR_COLOR,
+  sinceAt,
+  SOURCE_LABEL,
+  TYPE_ORDER,
+  TYPES,
+  viDate,
+} from "@/modules/data/kg/model";
+
+/** DB explorer tab "Đồ thị quan hệ" (lazy chunk). Data: GET /data/kg/graph, evidence per edge on demand. */
+export default function GraphView() {
+  const graph = useQuery({ queryKey: ["data", "kg", "graph"], queryFn: dataApi.kgGraph, staleTime: 10 * 60_000, retry: false });
+  if (graph.error) return <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(graph.error)}</p>;
+  if (!graph.data) return <div className="surface h-[60dvh] animate-pulse" role="status" aria-label="Đang tải đồ thị" />;
+  return <Explorer graph={graph.data} />;
+}
+
+const pairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const splitKey = (k: string) => k.split("-").map(Number) as [number, number];
+const srcText = (srcs: Iterable<string>) => [...new Set([...srcs].map((s) => (s.startsWith("bctc") ? "BCTC" : SOURCE_LABEL[s] ?? s)))].join(", ");
+
+function Explorer({ graph }: { graph: KgGraph }) {
+  const { nodes, meta } = graph;
+  const [params, setParams] = useSearchParams();
+  const steps = useMemo(() => monthSteps(meta.range[0], meta.updated), [meta]);
+  const byId = useMemo(() => new Map(nodes.map((n, i) => [n.id, i])), [nodes]);
+  const phone = !useMediaQuery("(min-width: 768px)");
+  const wide = useMediaQuery("(min-width: 1280px)");
+
+  const [t, setT] = useState(() => {
+    const p = params.get("t");
+    return p && /^\d{4}-\d{2}-\d{2}$/.test(p) && p >= steps[0] && p <= meta.updated ? p : meta.updated;
+  });
+  const [types, setTypes] = useState<Set<RelType>>(() => new Set(TYPE_ORDER));
+  const [focus, setFocus] = useState<number | null>(() => byId.get(params.get("focus") ?? "") ?? byId.get((params.get("focus") ?? "").toUpperCase()) ?? null);
+  const [showExt, setShowExt] = useState(() => params.get("ext") === "1" || (focus !== null && !nodes[focus].t48));
+  const [pair, setPair] = useState<[number, number] | null>(null);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [sheet, setSheet] = useState(false);
+  const [filters, setFilters] = useState(false);
+  const [query, setQuery] = useState("");
+  const [notFound, setNotFound] = useState(false);
+
+  const sync = (patch: Record<string, string | null>) =>
+    setParams((prev) => {
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === null) prev.delete(k);
+        else prev.set(k, v);
+      }
+      return prev;
+    }, { replace: true });
+
+  const active = useMemo(() => graph.edges.filter((e) => types.has(e.type) && isOn(e, t)), [graph, types, t]);
+  const links = useMemo(() => links48(nodes, active), [nodes, active]);
+  const shown = useMemo(() => (showExt ? active : active.filter((e) => nodes[e.s].t48 && nodes[e.t].t48)), [active, nodes, showExt]);
+  const near = useMemo(() => {
+    if (focus === null) return pair ? new Set(pair) : null;
+    const s = new Set([focus]);
+    for (const e of shown) {
+      if (e.s === focus) s.add(e.t);
+      if (e.t === focus) s.add(e.s);
+    }
+    if (nodes[focus].t48)
+      for (const k of links.via.keys()) {
+        const [a, b] = splitKey(k);
+        if (a === focus) s.add(b);
+        if (b === focus) s.add(a);
+      }
+    return s;
+  }, [focus, pair, shown, links, nodes]);
+
+  const reducedMotion = typeof document !== "undefined" && document.documentElement.dataset.reduceMotion === "true";
+  const scene = useMemo<Scene>(() => {
+    const deg = new Map<number, number>();
+    for (const e of shown) for (const i of [e.s, e.t]) deg.set(i, (deg.get(i) ?? 0) + 1);
+    const draw = new Map<number, DrawNode>();
+    nodes.forEach((n, i) => {
+      if (!n.t48 && !deg.has(i)) return;
+      const d = deg.get(i) ?? 0;
+      draw.set(i, {
+        x: n.p[0],
+        y: n.p[1],
+        r: n.t48 ? 5 + Math.sqrt(d) * 1.3 : 2.5 + Math.sqrt(d) * 0.5,
+        color: n.t48 ? SECTOR_COLOR[n.sector ?? ""] ?? EXTERNAL_COLOR : EXTERNAL_COLOR,
+        label: n.t48 ? n.id : n.label,
+        ticker: Boolean(n.t48),
+        dim: near ? !near.has(i) : false,
+        label_on: Boolean(n.t48) || (focus !== null && (near?.has(i) ?? false)),
+      });
+    });
+    const fan = new Map<string, number>();
+    const hot = pair ? pairKey(...pair) : null;
+    const edges: DrawEdge[] = shown.map((e) => {
+      const k = pairKey(e.s, e.t), j = fan.get(k) ?? 0;
+      fan.set(k, j + 1);
+      const lit = near ? near.has(e.s) && near.has(e.t) && (focus === null || e.s === focus || e.t === focus || !nodes[e.s].t48 || !nodes[e.t].t48) : true;
+      return { a: e.s, b: e.t, color: TYPES[e.type].color, dashed: e.conf !== "nam", dim: !lit, bend: j ? Math.ceil(j / 2) * (j % 2 ? 1 : -1) : 0, pair: k, bold: k === hot || (Boolean(near) && lit && focus !== null) };
+    });
+    if (focus !== null && nodes[focus].t48 && !showExt)
+      for (const k of links.via.keys()) {
+        const [a, b] = splitKey(k);
+        if ((a === focus || b === focus) && !links.direct.has(k)) edges.push({ a, b, color: EXTERNAL_COLOR, dashed: true, dim: false, bend: 0, pair: k, bold: false });
+      }
+    const fit = near ? [...near].filter((i) => draw.has(i)) : [...draw.keys()];
+    return { nodes: draw, edges, fit, fitKey: `${focus}:${showExt}`, selected: focus };
+  }, [shown, nodes, near, focus, pair, links, showExt]);
+
+  const openDetails = () => (phone ? setSheet(true) : setPanelOpen(true));
+  const selectNode = (i: number) => {
+    setFocus(i);
+    setPair(null);
+    if (!nodes[i].t48) setShowExt(true);
+    sync({ focus: nodes[i].id });
+    openDetails();
+  };
+  const selectPair = (k: string) => {
+    setPair(splitKey(k));
+    openDetails();
+  };
+  const clear = () => {
+    setFocus(null);
+    setPair(null);
+    setSheet(false);
+    sync({ focus: null });
+  };
+  const search = (ev: FormEvent) => {
+    ev.preventDefault();
+    const s = query.trim().toLowerCase();
+    if (!s) return;
+    let i = byId.get(s.toUpperCase()) ?? nodes.findIndex((n) => n.label.toLowerCase() === s);
+    if (i < 0) i = nodes.findIndex((n) => n.label.toLowerCase().includes(s));
+    setNotFound(i < 0);
+    if (i >= 0) selectNode(i);
+  };
+  const stepIndex = Math.max(0, steps.findIndex((s) => s >= t));
+
+  const details = pair ? (
+    <PairPanel graph={graph} a={pair[0]} b={pair[1]} t={t} via={links.via.get(pairKey(...pair)) ?? []} onBack={() => setPair(null)} onPair={selectPair} onNode={selectNode} />
+  ) : focus !== null ? (
+    <NodePanel graph={graph} i={focus} t={t} active={active} links={links} onPair={selectPair} />
+  ) : (
+    <Overview graph={graph} t={t} active={active} onNode={selectNode} />
+  );
+
+  const canvas = (
+    <div className={cn("surface relative overflow-hidden p-0", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[70dvh]")}>
+      <GraphCanvas
+        scene={scene}
+        padRight={!wide && !phone && panelOpen ? 21 * 16 + 64 : 0}
+        reducedMotion={reducedMotion}
+        label={`Đồ thị quan hệ ngày ${viDate(t)}: ${scene.nodes.size} nút, ${shown.length} cạnh${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
+        onNode={selectNode}
+        onPair={selectPair}
+        onEmpty={clear}
+      />
+      {!wide && !phone ? (
+        <>
+          <Button variant="outline" className="absolute right-3 top-3 z-10 size-11 rounded-xl bg-background/70 p-0 backdrop-blur" aria-label={panelOpen ? "Ẩn khung chi tiết" : "Hiện khung chi tiết"} aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>
+            {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
+          </Button>
+          {panelOpen ? <aside aria-label="Chi tiết" className="glass-sheet absolute inset-y-3 right-16 z-10 w-[min(20rem,calc(100%-6rem))] overflow-y-auto rounded-2xl p-4">{details}</aside> : null}
+        </>
+      ) : null}
+      {phone && (focus !== null || pair) && !sheet ? (
+        <Button className="absolute right-3 top-3 z-10 h-11 rounded-xl" onClick={() => setSheet(true)}>Chi tiết</Button>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div className="space-y-3">
+      <section aria-label="Điều khiển đồ thị" className="surface space-y-2 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <form onSubmit={search} role="search" className="flex w-full min-w-0 gap-2 sm:w-72">
+            <input
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
+              list="kg-entities"
+              aria-label="Tìm mã hoặc công ty"
+              placeholder="Tìm mã (VIC) hoặc công ty…"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-foreground/15 bg-foreground/5 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <datalist id="kg-entities">
+              {nodes.map((n) => <option key={n.id} value={n.t48 ? n.id : n.label} />)}
+            </datalist>
+            <Button type="submit" className="size-11 shrink-0 rounded-xl p-0" aria-label="Tìm"><Search /></Button>
+          </form>
+          <div className="flex min-w-[16rem] flex-1 items-center gap-3 px-1">
+            <span className="shrink-0 text-xs text-muted-foreground" id="kg-date-label">Ngày xem</span>
+            <Slider
+              aria-label="Ngày xem"
+              min={0}
+              max={steps.length - 1}
+              step={1}
+              value={[stepIndex]}
+              onValueChange={([v]) => setT(steps[v])}
+              onValueCommit={([v]) => sync({ t: steps[v] === meta.updated ? null : steps[v] })}
+              className="min-w-0 flex-1"
+            />
+            <output aria-labelledby="kg-date-label" className="w-[5.5rem] shrink-0 text-right font-mono text-sm tabular-nums">{viDate(t)}</output>
+          </div>
+          <Button variant="outline" className="h-11 rounded-xl" aria-expanded={filters} onClick={() => setFilters(!filters)}>
+            <SlidersHorizontal aria-hidden /> Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
+          </Button>
+          <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-foreground/15 px-3 text-sm">
+            <Switch checked={showExt} onCheckedChange={(v) => { setShowExt(v); sync({ ext: v ? "1" : null }); }} aria-label="Hiện thực thể ngoài 48 mã" />
+            Ngoài 48 mã
+          </label>
+          {focus !== null ? (
+            <Button variant="outline" className="h-11 rounded-xl" onClick={clear}><X aria-hidden /> Bỏ chọn {nodes[focus].t48 ? nodes[focus].id : ""}</Button>
+          ) : null}
+          {notFound ? <span role="status" className="text-sm text-destructive">Không tìm thấy “{query}”.</span> : null}
+        </div>
+        {filters ? <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} /> : null}
+        <Legend graph={graph} />
+      </section>
+
+      {wide ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-3">
+          {canvas}
+          <aside aria-label="Chi tiết" className="surface h-[calc(100dvh-21rem)] min-h-[28rem] overflow-y-auto p-4">{details}</aside>
+        </div>
+      ) : (
+        canvas
+      )}
+
+      {phone ? (
+        <Drawer open={sheet} onOpenChange={setSheet} shouldScaleBackground={false}>
+          <DrawerContent className="max-h-[85dvh]">
+            <DrawerTitle className="sr-only">Chi tiết đồ thị</DrawerTitle>
+            <DrawerDescription className="sr-only">Các mã nối với lựa chọn và bằng chứng</DrawerDescription>
+            <div className="overflow-y-auto px-4 pb-6 pt-2">{details}</div>
+          </DrawerContent>
+        </Drawer>
+      ) : null}
+    </div>
+  );
+}
+
+function countTypes(edges: KgEdge[]) {
+  const c = new Map<RelType, number>();
+  for (const e of edges) c.set(e.type, (c.get(e.type) ?? 0) + 1);
+  return c;
+}
+
+function Dot({ color, dashed }: { color: string; dashed?: boolean }) {
+  return dashed ? (
+    <span aria-hidden className="inline-block w-5 shrink-0 border-t-2 border-dashed" style={{ borderColor: color }} />
+  ) : (
+    <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-full" style={{ background: color }} />
+  );
+}
+
+function TypeFilter({ types, onChange, counts }: { types: Set<RelType>; onChange: (s: Set<RelType>) => void; counts: Map<RelType, number> }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo loại quan hệ">
+      {TYPE_ORDER.map((ty) => (
+        <button
+          key={ty}
+          type="button"
+          aria-pressed={types.has(ty)}
+          onClick={() => {
+            const s = new Set(types);
+            if (s.has(ty)) s.delete(ty);
+            else s.add(ty);
+            onChange(s);
+          }}
+          className={cn("inline-flex h-11 items-center gap-2 rounded-full border px-3 text-sm transition-colors", types.has(ty) ? "border-foreground/40 bg-foreground/15" : "border-foreground/15 opacity-60 hover:bg-foreground/10")}
+        >
+          <Dot color={TYPES[ty].color} />
+          {TYPES[ty].label}
+          <span className="text-muted-foreground">{counts.get(ty) ?? 0}</span>
+        </button>
+      ))}
+      <Button variant="ghost" className="h-11 rounded-full" onClick={() => onChange(new Set(types.size === TYPE_ORDER.length ? [] : TYPE_ORDER))}>
+        {types.size === TYPE_ORDER.length ? "Bỏ chọn hết" : "Chọn hết"}
+      </Button>
+    </div>
+  );
+}
+
+function Legend({ graph }: { graph: KgGraph }) {
+  return (
+    <details className="text-xs text-muted-foreground">
+      <summary className="flex min-h-11 cursor-pointer items-center">Chú giải · đóng băng {viDate(graph.meta.frozen)} · cập nhật tới {viDate(graph.meta.updated)}</summary>
+      <div className="space-y-2 pb-1">
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          {Object.entries(graph.sectors).map(([k, name]) => (
+            <span key={k} className="inline-flex items-center gap-1.5"><Dot color={SECTOR_COLOR[k] ?? EXTERNAL_COLOR} />{name}</span>
+          ))}
+          <span className="inline-flex items-center gap-1.5"><Dot color={EXTERNAL_COLOR} />Ngoài 48 mã</span>
+        </p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block w-5 border-t-2 border-current" />Đã chấm (tin, BCTN)</span>
+          <span className="inline-flex items-center gap-1.5"><Dot color="currentColor" dashed />Chưa kiểm (BCTC, cập nhật tuần)</span>
+          <span>Màu cạnh = loại quan hệ (xem “Loại quan hệ”).</span>
+        </p>
+        <p>
+          Một cạnh hiệu lực ở ngày xem khi bằng chứng mới nhất tới ngày đó chưa “kết thúc” và không cũ hơn {graph.meta.months} tháng. {graph.meta.credit}.
+          {" "}Đồ thị đóng băng {viDate(graph.meta.frozen)} (sha256 {graph.meta.frozen_sha256.slice(0, 8)}…), {graph.meta.events.toLocaleString("vi-VN")} bằng chứng
+          {graph.meta.events_live ? `, trong đó ${graph.meta.events_live} cập nhật tuần chưa kiểm` : ""}.
+        </p>
+      </div>
+    </details>
+  );
+}
+
+function Row({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <li>
+      <button type="button" onClick={onClick} className="flex min-h-11 w-full flex-col gap-1 rounded-xl border border-foreground/10 bg-foreground/[0.04] px-3 py-2 text-left transition-colors hover:bg-foreground/[0.08]">
+        {children}
+      </button>
+    </li>
+  );
+}
+
+function TypeChips({ types }: { types: RelType[] }) {
+  return (
+    <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      {[...new Set(types)].map((ty) => <span key={ty} className="inline-flex items-center gap-1.5"><Dot color={TYPES[ty].color} />{TYPES[ty].label}</span>)}
+    </span>
+  );
+}
+
+function Unchecked({ conf }: { conf: KgEdge["conf"] }) {
+  return conf === "nam" ? null : <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning">{CONF_LABEL[conf]}</span>;
+}
+
+function Overview({ graph, t, active, onNode }: { graph: KgGraph; t: string; active: KgEdge[]; onNode: (i: number) => void }) {
+  const pairs = pairs48(graph.nodes, active);
+  const partners = new Map<number, number>();
+  for (const k of pairs) for (const i of splitKey(k)) partners.set(i, (partners.get(i) ?? 0) + 1);
+  const top = [...partners.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-base font-semibold">Ngày {viDate(t)}</h2>
+        <p className="text-sm text-muted-foreground">{pairs.size} cặp mã có quan hệ · {partners.size}/48 mã có liên kết · {active.length.toLocaleString("vi-VN")} cạnh đang hiệu lực</p>
+      </div>
+      <p className="text-sm">Chạm một mã để xem các mã nối với nó (trực tiếp hoặc qua công ty ngoài sàn). Chạm một cạnh để xem bằng chứng.</p>
+      <section aria-label="Mã nhiều liên kết nhất" className="space-y-2">
+        <h3 className="text-sm font-semibold">Mã nhiều liên kết nhất</h3>
+        <ul className="grid grid-cols-2 gap-2">
+          {top.map(([i, n]) => (
+            <Row key={i} onClick={() => onNode(i)}>
+              <span className="font-mono font-semibold">{graph.nodes[i].id}</span>
+              <span className="text-xs text-muted-foreground">{n} mã</span>
+            </Row>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function NodePanel({ graph, i, t, active, links, onPair }: {
+  graph: KgGraph;
+  i: number;
+  t: string;
+  active: KgEdge[];
+  links: ReturnType<typeof links48<KgEdge>>;
+  onPair: (k: string) => void;
+}) {
+  const n = graph.nodes[i];
+  const rows = new Map<number, { direct: KgEdge[]; via: Hop<KgEdge>[] }>();
+  const ext = new Map<number, KgEdge[]>();
+  for (const e of active) {
+    if (e.s !== i && e.t !== i) continue;
+    const j = e.s === i ? e.t : e.s;
+    if (n.t48 && graph.nodes[j].t48) continue;
+    ext.set(j, [...(ext.get(j) ?? []), e]);
+  }
+  if (n.t48) {
+    for (const [k, es] of links.direct) {
+      const [a, b] = splitKey(k);
+      if (a === i || b === i) rows.set(a === i ? b : a, { direct: es, via: [] });
+    }
+    for (const [k, hs] of links.via) {
+      const [a, b] = splitKey(k);
+      if (a !== i && b !== i) continue;
+      const j = a === i ? b : a;
+      rows.set(j, { direct: rows.get(j)?.direct ?? [], via: hs });
+    }
+  }
+  const sorted = [...rows.entries()].sort((p, q) => Number(!p[1].direct.length) - Number(!q[1].direct.length) || q[1].direct.length - p[1].direct.length || graph.nodes[p[0]].id.localeCompare(graph.nodes[q[0]].id));
+  const extRows = [...ext.entries()].sort((p, q) => q[1].length - p[1].length).slice(0, 60);
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">{n.t48 ? <span className="font-mono">{n.id}</span> : n.label}</h2>
+        <p className="text-sm text-muted-foreground">
+          {n.t48 ? graph.sectors[n.sector ?? ""] ?? "" : "Ngoài 48 mã"} · ngày {viDate(t)}
+          {n.t48 ? ` · nối ${rows.size} mã` : ""}
+        </p>
+      </div>
+      {n.t48 ? (
+        <section aria-label="Mã có quan hệ" className="space-y-2">
+          <h3 className="text-sm font-semibold">Mã có quan hệ ({rows.size})</h3>
+          {rows.size === 0 ? <p className="text-sm text-muted-foreground">Không có mã nào nối tới ở ngày này.</p> : null}
+          <ul className="space-y-2">
+            {sorted.map(([j, r]) => {
+              const since = r.direct.length
+                ? r.direct.map((e) => sinceAt(e, t) ?? "").sort()[0]
+                : r.via.map((h) => [sinceAt(h.a, t) ?? "", sinceAt(h.b, t) ?? ""].sort()[1]).sort()[0];
+              const srcs = r.direct.length ? r.direct.flatMap((e) => e.src) : r.via.flatMap((h) => [...h.a.src, ...h.b.src]);
+              const unchecked = (r.direct.length ? r.direct : r.via.flatMap((h) => [h.a, h.b])).every((e) => e.conf !== "nam");
+              return (
+                <Row key={j} onClick={() => onPair(pairKey(i, j))}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-semibold">{graph.nodes[j].id}</span>
+                    {unchecked ? <Unchecked conf="bctc" /> : null}
+                  </span>
+                  {r.direct.length ? <TypeChips types={r.direct.map((e) => e.type)} /> : null}
+                  <span className="text-xs text-muted-foreground">
+                    {r.direct.length ? "Trực tiếp" : "Gián tiếp"}
+                    {r.via.length ? ` · qua ${graph.nodes[r.via[0].x].label}${r.via.length > 1 ? ` và ${r.via.length - 1} đường khác` : ""}` : ""}
+                    {` · ${srcText(srcs)}`}
+                    {since ? ` · từ ${viDate(since)}` : ""}
+                  </span>
+                </Row>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+      <section aria-label={n.t48 ? "Công ty ngoài sàn" : "Liên kết"} className="space-y-2">
+        <h3 className="text-sm font-semibold">{n.t48 ? `Công ty ngoài sàn (${ext.size})` : `Liên kết (${ext.size})`}</h3>
+        <ul className="space-y-2">
+          {extRows.map(([j, es]) => (
+            <Row key={j} onClick={() => onPair(pairKey(i, j))}>
+              <span className="flex items-center justify-between gap-2">
+                <span className={cn("min-w-0 truncate", graph.nodes[j].t48 && "font-mono font-semibold")}>{graph.nodes[j].label}</span>
+                {es.every((e) => e.conf !== "nam") ? <Unchecked conf={es[0].conf} /> : null}
+              </span>
+              <TypeChips types={es.map((e) => e.type)} />
+            </Row>
+          ))}
+        </ul>
+        {ext.size > extRows.length ? <p className="text-xs text-muted-foreground">Hiện {extRows.length}/{ext.size}. Bật “Thực thể ngoài 48 mã” và phóng to để xem hết.</p> : null}
+      </section>
+    </div>
+  );
+}
+
+function PairPanel({ graph, a, b, t, via, onBack, onPair, onNode }: {
+  graph: KgGraph;
+  a: number;
+  b: number;
+  t: string;
+  via: Hop<KgEdge>[];
+  onBack: () => void;
+  onPair: (k: string) => void;
+  onNode: (i: number) => void;
+}) {
+  const [x, y] = a < b ? [a, b] : [b, a];
+  const known = graph.edges
+    .filter((e) => e.s === x && e.t === y && e.on.length && e.on[0][0] <= t)
+    .sort((p, q) => Number(isOn(q, t)) - Number(isOn(p, t)) || TYPE_ORDER.indexOf(p.type) - TYPE_ORDER.indexOf(q.type));
+  const name = (i: number) => (graph.nodes[i].t48 ? graph.nodes[i].id : graph.nodes[i].label);
+  return (
+    <div className="space-y-4">
+      <Button variant="ghost" className="-ml-2 h-11 gap-1 rounded-xl" onClick={onBack}><ArrowLeft aria-hidden /> Quay lại</Button>
+      <div>
+        <h2 className="text-lg font-semibold">
+          <button type="button" className="hover:underline" onClick={() => onNode(x)}>{name(x)}</button>
+          {" — "}
+          <button type="button" className="hover:underline" onClick={() => onNode(y)}>{name(y)}</button>
+        </h2>
+        <p className="text-sm text-muted-foreground">Bằng chứng tới ngày {viDate(t)}; bằng chứng sau ngày này bị ẩn.</p>
+      </div>
+      {known.length === 0 && via.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có quan hệ trực tiếp ở ngày này.</p> : null}
+      {known.map((e, k) => <EdgeSection key={e.id} edge={e} t={t} open={k === 0} />)}
+      {via.length ? (
+        <section aria-label="Đường qua công ty ngoài sàn" className="space-y-2">
+          <h3 className="text-sm font-semibold">Qua công ty ngoài sàn ({via.length})</h3>
+          <ul className="space-y-2">
+            {via.slice(0, 40).map((h, k) => {
+              const start = [sinceAt(h.a, t) ?? "", sinceAt(h.b, t) ?? ""].sort()[1];
+              return (
+                <Row key={k} onClick={() => onPair(pairKey(h.a.s === h.x ? h.a.t : h.a.s, h.x))}>
+                  <span className="min-w-0 truncate text-sm">{graph.nodes[h.x].label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {name(h.a.s === h.x ? h.a.t : h.a.s)}: {TYPES[h.a.type].label} · {name(h.b.s === h.x ? h.b.t : h.b.s)}: {TYPES[h.b.type].label}
+                    {start ? ` · từ ${viDate(start)}` : ""} · {srcText([...h.a.src, ...h.b.src])}
+                  </span>
+                </Row>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function EdgeSection({ edge, t, open: initial }: { edge: KgEdge; t: string; open: boolean }) {
+  const [open, setOpen] = useState(initial);
+  const on = isOn(edge, t);
+  return (
+    <section className="rounded-xl border border-foreground/10">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left">
+        <Dot color={TYPES[edge.type].color} />
+        <span className="flex-1">
+          <span className="font-medium">{TYPES[edge.type].label}</span>
+          <span className="block text-xs text-muted-foreground">
+            {on ? `Hiệu lực từ ${viDate(sinceAt(edge, t)!)}` : "Không hiệu lực ở ngày này"} · {srcText(edge.src)}
+          </span>
+        </span>
+        <Unchecked conf={edge.conf} />
+        <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+      {open ? <EvidenceList id={edge.id} t={t} /> : null}
+    </section>
+  );
+}
+
+function EvidenceList({ id, t }: { id: string; t: string }) {
+  const q = useQuery({ queryKey: ["data", "kg", "evidence", id], queryFn: () => dataApi.kgEvidence(id), staleTime: Infinity, retry: false });
+  if (q.error) return <p role="alert" className="px-3 pb-3 text-sm text-destructive">{errorText(q.error)}</p>;
+  if (!q.data) return <p className="px-3 pb-3 text-sm text-muted-foreground" role="status">Đang tải bằng chứng…</p>;
+  const seen = q.data.filter((e) => e.d <= t);
+  const later = q.data.length - seen.length;
+  return (
+    <div className="space-y-2 px-3 pb-3">
+      <ul className="space-y-2">
+        {seen.map((e, k) => <EvidenceItem key={k} e={e} t={t} />)}
+      </ul>
+      {later ? <p className="text-xs text-muted-foreground">{later} bằng chứng sau {viDate(t)} đang ẩn (chưa biết ở ngày này).</p> : null}
+    </div>
+  );
+}
+
+function EvidenceItem({ e, t }: { e: Evidence; t: string }) {
+  const r = e.ref;
+  const runDone = e.to !== undefined && e.to <= t;
+  return (
+    <li className="rounded-lg bg-foreground/[0.04] p-2 text-sm">
+      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        <span className="font-mono tabular-nums">{viDate(e.d)}{runDone && e.to !== e.d ? ` → ${viDate(e.to!)}` : ""}</span>
+        <span>{SOURCE_LABEL[e.src] ?? e.src}</span>
+        {e.st === "ended" ? <span className="text-destructive">kết thúc</span> : null}
+        {e.live ? <Unchecked conf="live" /> : e.src.startsWith("bctc") ? <Unchecked conf="bctc" /> : null}
+      </p>
+      <p>{e.mech}</p>
+      <p className="text-xs text-muted-foreground">
+        {r.kind === "news" ? (
+          r.url ? (
+            <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 underline-offset-2 hover:underline">
+              <ExternalLink aria-hidden className="mt-0.5 size-3 shrink-0" />
+              <span>{r.title ?? r.url}{r.site ? ` (${r.site})` : ""}</span>
+            </a>
+          ) : `Bài ${r.article}`
+        ) : r.kind === "bctn" ? (
+          `Báo cáo thường niên ${r.report}${r.page ? ` · trang ${r.page}` : ""}`
+        ) : (
+          `BCTC ${r.period}${runDone && r.period_to ? ` → ${r.period_to} (${e.n} kỳ)` : ""} · ${runDone && r.file_to ? r.file_to : r.file}${(runDone ? r.page_to ?? r.page : r.page) ? ` tr. ${runDone ? r.page_to ?? r.page : r.page}` : ""}`
+        )}
+      </p>
+    </li>
+  );
+}

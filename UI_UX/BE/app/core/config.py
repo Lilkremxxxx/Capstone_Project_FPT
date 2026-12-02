@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # Phase 3 read-only views over the data pipeline on this machine (FPT_Capstone checkout).
     capstone_root: str = str(__import__("pathlib").Path(__file__).resolve().parents[4])
 
+    # Relation graph JSON of the DB explorer (BE/scripts/export_kg.py). Unset = UI_UX/BE/data/kg next to this code.
+    kg_dir: str | None = None
+
     # vnstock calls per minute for the intraday worker: guest tier allows 20, a free registered key 60.
     intraday_rpm: int = 18
 

@@ -1,3 +1,4 @@
+import type { Evidence, KgGraph } from "@/modules/data/kg/model";
 import { apiRequest } from "@/shared/api/http";
 
 export type DatabaseInfo = { name: string; size: number; connectable: boolean };
@@ -19,5 +20,7 @@ export const dataApi = {
   tables: (database: string) => apiRequest<TableInfo[]>(`/data/databases/${encodeURIComponent(database)}/tables`),
   rows: (database: string, schema: string, table: string, limit: number, offset: number) =>
     apiRequest<TableRows>(`/data/databases/${[database, "tables", schema, table].map(encodeURIComponent).join("/")}?limit=${limit}&offset=${offset}`),
+  kgGraph: () => apiRequest<KgGraph>("/data/kg/graph"),
+  kgEvidence: (edgeId: string) => apiRequest<Evidence[]>(`/data/kg/edges/${encodeURIComponent(edgeId)}/evidence`),
   console: (database: string, sql: string) => apiRequest<ConsoleResult>("/data/console", { method: "POST", body: JSON.stringify({ database, sql }) }),
 };
