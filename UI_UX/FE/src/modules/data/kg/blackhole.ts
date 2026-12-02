@@ -13,7 +13,7 @@ void main() {
 
 const FRAG = /* glsl */ `
 precision highp float;
-uniform float uTime, uRs, uRB, uIn, uOut, uGain;
+uniform float uTime, uRs, uRB, uIn, uOut, uGain, uRing;
 uniform vec3 uN, uE1, uE2, uCam;
 varying vec3 vW;
 
@@ -75,7 +75,7 @@ void main() {
     p = pn; v = vn;
   }
   float ring = exp(-pow((minR - 1.52) * 9.0, 2.0)) * (captured ? 0.0 : 1.0);
-  col += (1.0 - a) * vec3(1.0, 0.86, 0.62) * ring * 1.3;
+  col += (1.0 - a) * vec3(1.0, 0.86, 0.62) * ring * 1.3 * uRing;
   float halo = exp(-max(impact - 2.6, 0.0) * 0.55) * (captured ? 0.0 : 1.0);
   col += (1.0 - a) * vec3(1.0, 0.55, 0.22) * halo * 0.16;
   if (captured) a = 1.0;
@@ -86,7 +86,9 @@ void main() {
 
 type Options = { rs?: number; rb?: number; rin?: number; rout?: number; gain?: number; lite?: boolean };
 
-/** Disk fixed in the world (normal +y), as Nam's galaxy page uses it. `lite` (phones) halves the ray-march steps. */
+/** Disk in the world frame (normal near +y), as Nam's galaxy page uses it. `lite` (phones) halves the ray-march steps.
+ *  update(camera, seconds, motion): `motion` = 0 keeps Nam's still disk plane; 1 lets the plane precess slowly (one
+ *  quaternion turns uN, uE1, uE2 together, so the basis stays orthonormal) and the photon ring breathe a little. */
 export function makeBlackHole({ rs = 9, rb = 15, rin = 2.6, rout = 11, gain = 0.95, lite = false }: Options = {}) {
   const uniforms = {
     uTime: { value: 0 },
@@ -95,6 +97,7 @@ export function makeBlackHole({ rs = 9, rb = 15, rin = 2.6, rout = 11, gain = 0.
     uIn: { value: rin },
     uOut: { value: rout },
     uGain: { value: gain },
+    uRing: { value: 1 },
     uN: { value: new THREE.Vector3(0, 1, 0) },
     uE1: { value: new THREE.Vector3(1, 0, 0) },
     uE2: { value: new THREE.Vector3(0, 0, 1) },
@@ -112,12 +115,20 @@ export function makeBlackHole({ rs = 9, rb = 15, rin = 2.6, rout = 11, gain = 0.
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * rb * rs, 2 * rb * rs), material);
   mesh.frustumCulled = false;
-  const wp = new THREE.Vector3();
-  function update(camera: THREE.Camera, seconds: number) {
+  const wp = new THREE.Vector3(), axis = new THREE.Vector3(), q = new THREE.Quaternion();
+  const TILT = 0.1; // radians the disk normal leans while it precesses
+  function update(camera: THREE.Camera, seconds: number, motion = 0) {
     mesh.getWorldPosition(wp);
     mesh.quaternion.copy(camera.quaternion);
     uniforms.uCam.value.copy(camera.position).sub(wp);
     uniforms.uTime.value = seconds;
+    const a = seconds * 0.035; // one precession turn in ~3 minutes
+    axis.set(Math.cos(a), 0, Math.sin(a));
+    q.setFromAxisAngle(axis, TILT * motion);
+    uniforms.uN.value.set(0, 1, 0).applyQuaternion(q);
+    uniforms.uE1.value.set(1, 0, 0).applyQuaternion(q);
+    uniforms.uE2.value.set(0, 0, 1).applyQuaternion(q);
+    uniforms.uRing.value = 1 + 0.06 * motion * Math.sin(seconds * 0.9);
   }
   return { mesh, update };
 }

@@ -3,6 +3,7 @@
 // intro glide, auto-rotate, fly-to, particles on new links). Data: kg_graph.json via galaxy.ts, not Nam's data.js.
 // The force layout runs once per data set (warm-up, then frozen): time, type filter and focus only restyle.
 import ForceGraph3D from "3d-force-graph";
+import { animate } from "framer-motion";
 import * as THREE from "three";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
@@ -44,6 +45,12 @@ export type Engine = {
   snap: () => Snap;
   dispose: () => void;
 };
+
+/** Default bloom strength (Nam used 0.7; the user asked for a softer glow). Slider default, reset and phones use it too. */
+export const GLOW = 0.4;
+/** Motion clock wraps here so float precision stays fine on mediump phone GPUs in long sessions. The swirl cycle (240 s)
+ *  divides it, so the inflow has no jump at the wrap. */
+const WRAP = 3600;
 
 type GNode = { id: number; i: number; t48: boolean; sector: string | null; x?: number; y?: number; z?: number; vx?: number; vy?: number; vz?: number; core?: THREE.Sprite; spark?: THREE.Sprite; r?: number; ph?: number };
 type GLink = { e: number; source: GNode | number; target: GNode | number };
@@ -226,10 +233,25 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   // ---------- evidence dust + constellation lines (one star per evidence item, around its listed ticker) ----------
   const dustGeo = new THREE.BufferGeometry(), lineGeo = new THREE.BufferGeometry();
-  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: starTex, size: 1.7, vertexColors: true, color: 0xfff0dc, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  // motion uniforms shared by every patched material: uT = motion clock (s), uAmp = 0..1 (eased to 0 while focused)
+  const motion = { uT: { value: 0 }, uAmp: { value: 1 } };
+  // evidence stars orbit their spot a little; the constellation lines get the SAME offset, so they stay on the dots
+  const orbit = (mat: THREE.Material, key: string) => {
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = motion.uT;
+      sh.uniforms.uAmp = motion.uAmp;
+      sh.vertexShader = "attribute vec4 aOrb;\nuniform float uT;\nuniform float uAmp;\n" + sh.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n  float oa = aOrb.x + uT * aOrb.y;\n  transformed += uAmp * aOrb.z * vec3(cos(oa), 0.5 * sin(1.3 * oa + aOrb.w), sin(oa));",
+      );
+    };
+    mat.customProgramCacheKey = () => key;
+    return mat;
+  };
+  const dustPts = new THREE.Points(dustGeo, orbit(new THREE.PointsMaterial({ map: starTex, size: 1.7, vertexColors: true, color: 0xfff0dc, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }), "kg-dust"));
   dustPts.frustumCulled = false;
   scene.add(dustPts);
-  const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: Math.min(1, edgeA * 1.3), depthWrite: false });
+  const lineMat = orbit(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: Math.min(1, edgeA * 1.3), depthWrite: false }), "kg-dust-lines");
   const lines = new THREE.LineSegments(lineGeo, lineMat);
   lines.frustumCulled = false;
   scene.add(lines);
@@ -268,18 +290,34 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   scene.add(bh.mesh);
   const streak = sprite(streakTex, 0xffffff, 0.6, 820, 9);
   scene.add(streak);
-  const swirl = [0.0016, 0.0009].map((speed, k) => {
-    const n = lite ? 700 : 1400, p = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283, r = 75 + Math.random() ** 1.6 * 85, h = (Math.random() - 0.5) * (12 + r * 0.25);
-      p.set([r * Math.cos(a), h, r * Math.sin(a)], i * 3);
-    }
+  // accretion swirl: each grain orbits Keplerian (angular speed ~ r^-1.5, inner faster) and drifts inward from r 160 to 75
+  // over a 240 s cycle, then respawns at the rim at a new angle. Positions come from attributes + uT in the vertex shader:
+  // no per-frame JavaScript over the grains. Angle = closed-form integral of w(r(l)) dl along the inflow, so it is smooth.
+  for (const [k, kepler] of [[0, 80], [1, 50]] as const) {
+    const n = lite ? 700 : 1400, seed = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) seed.set([Math.random() * 6.283, Math.random(), Math.random() - 0.5, 0], i * 4); // angle0, phase, height
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: starTex, size: k ? 1.4 : 1.1, color: k ? 0xd9c7ad : 0xbfb8ae, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); // overwritten in the shader
+    g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+    const mat = new THREE.PointsMaterial({ map: starTex, size: k ? 1.4 : 1.1, color: k ? 0xd9c7ad : 0xbfb8ae, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = motion.uT;
+      sh.vertexShader = `attribute vec4 aSeed;\nuniform float uT;\nvarying float vFade;\n` + sh.vertexShader
+        .replace("#include <begin_vertex>", `
+  const float RO = 160.0, RI = 75.0, D = RO - RI, CYCLE = 240.0, K = ${kepler.toFixed(1)};
+  float cyc = aSeed.y + uT / CYCLE, life = fract(cyc);
+  float r = RO - D * life;
+  float ang = aSeed.x + mod(floor(cyc), 15.0) * 2.39996 + (K * CYCLE) * (2.0 / D) * (inversesqrt(r) - inversesqrt(RO));
+  vec3 transformed = vec3(r * cos(ang), aSeed.z * (12.0 + r * 0.25), r * sin(ang));
+  vFade = smoothstep(0.0, 0.06, life) * (1.0 - smoothstep(0.9, 1.0, life));`)
+        .replace("gl_PointSize = size;", "gl_PointSize = size * vFade;");
+      sh.fragmentShader = "varying float vFade;\n" + sh.fragmentShader;
+    };
+    mat.customProgramCacheKey = () => `kg-swirl-${kepler}`;
+    const pts = new THREE.Points(g, mat);
+    pts.frustumCulled = false;
     scene.add(pts);
-    return { pts, speed };
-  });
+  }
   for (let i = 0; i < (lite ? 10 : 22); i++) {
     const s = sprite(smokeTex, 0x6a6c72, 0.1 + Math.random() * 0.12, 1100 + Math.random() * 1200, undefined, false);
     s.position.copy(new THREE.Vector3().randomDirection().multiplyScalar(1500 + Math.random() * 700));
@@ -323,7 +361,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     return c;
   });
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), 0.7, 0.45, 0.32);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), P().reducedMotion ? GLOW : 0, 0.45, 0.32); // ramps up to GLOW during the intro
   if (lite) {
     const setSize = bloom.setSize.bind(bloom);
     bloom.setSize = (w: number, h: number) => setSize(Math.round(w / 2), Math.round(h / 2)); // half-resolution glow on phones
@@ -396,7 +434,9 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   const showTip = (text: string) => {
     const r = wrap.getBoundingClientRect();
     tip.textContent = text;
+    const appearing = tip.style.display !== "block";
     Object.assign(tip.style, { display: "block", left: `${Math.min(mouse.x - r.left + 14, r.width - 60)}px`, top: `${mouse.y - r.top + 12}px` });
+    if (appearing && !P().reducedMotion) animate(tip, { opacity: [0, 1] }, { duration: 0.15 }); // one-shot fade in
   };
   const onMove = (ev: PointerEvent) => {
     if (ev.pointerType !== "mouse") return;
@@ -417,6 +457,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     ctl.autoRotateSpeed = 0.3;
     ui.onSpin(ctl.autoRotate);
   };
+  let motionOn = !P().reducedMotion; // the ⏸ button pauses it with the rotation; a drag only stops the rotation
   const stopSpin = () => setSpin(false);
   renderer.domElement.addEventListener("pointerdown", stopSpin);
   function flyTo(p: { x: number; y: number; z: number }, dist: number) {
@@ -444,24 +485,36 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   // ---------- per frame (only while visible and on screen) ----------
   let raf = 0, running = false, frames = 0, fpsT = performance.now();
-  const t0 = performance.now();
   const camUp = new THREE.Vector3();
+  let last = performance.now(), mt = 0, amp = 1;
   function frame() {
-    const t = performance.now(), still = P().reducedMotion;
+    const t = performance.now(), still = P().reducedMotion, dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    // relative motion (the camera already turns): runs only when not reduced and not paused with ⏸
+    const moving = motionOn && !still;
+    if (moving) mt = (mt + dt) % WRAP;
+    motion.uT.value = mt;
+    // stars float and dust orbits ease to 0 while a ticker, relation or sector is focused, or the camera is close
+    const close = G.camera().position.distanceTo(ctl.target) < 260;
+    amp = THREE.MathUtils.damp(amp, moving && !near && !close ? 1 : 0, 3, dt);
+    motion.uAmp.value = amp;
     for (const n of gnodes) {
       if (!n.core) continue;
       const on = inFocus(n.i), tw = still ? 1 : 1 + 0.12 * Math.sin(t / 700 + n.ph!);
       n.core.material.opacity = on ? (n.t48 ? 1 : 0.75) : 0.06;
+      // gentle float of the sprites inside the node group; n.x/y/z (links, labels, picking, fly-to) never move
+      const f = amp * (n.t48 ? 1.6 : 1.1);
+      n.core.position.set(f * Math.sin(mt * 0.4 + n.ph!), f * Math.cos(mt * 0.33 + n.ph! * 1.3), f * Math.sin(mt * 0.27 + n.ph! * 0.7));
       if (n.spark) {
+        n.spark.position.copy(n.core.position);
         n.spark.material.opacity = on ? 0.8 * tw : 0.03;
         n.spark.scale.setScalar(n.r! * 9 * tw);
       }
     }
-    bh.update(G.camera(), still ? 0 : (t - t0) / 1000);
+    bh.update(G.camera(), mt, moving ? 1 : 0);
     const cp = G.camera().position, elev = Math.abs(cp.y) / (cp.length() || 1);
     streak.material.opacity = Math.max(0, 0.6 - elev * 2.4);
     if (!still) {
-      for (const s of swirl) s.pts.rotation.y += s.speed;
       for (const c of comets) {
         c.a += c.speed;
         moveComet(c);
@@ -544,6 +597,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   // ---------- data ----------
   let started = false;
+  let glowTween: { stop: () => void } | null = null;
   G.onEngineStop(() => {
     placeDust();
     if (started) return;
@@ -552,6 +606,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     else {
       // intro: glide in from far away once the stars have positions, then spin slowly (Nam's)
       G.cameraPosition({ x: 0, y: 500, z: 2600 }, { x: 0, y: 0, z: 0 });
+      glowTween = animate(0, GLOW, { duration: 4, ease: "easeOut", onUpdate: (v) => (bloom.strength = v) }); // one-shot, not per frame
       window.setTimeout(() => {
         G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 3500);
         window.setTimeout(() => setSpin(true), 3600);
@@ -580,6 +635,11 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     dustGeo.setAttribute("color", col);
     lineGeo.setAttribute("position", pos);
     lineGeo.setAttribute("color", col);
+    const orb = new Float32Array(dust.length * 4); // phase, speed (rad/s), radius, wobble
+    for (let k = 0; k < dust.length; k++) orb.set([Math.random() * 6.283, (0.15 + Math.random() * 0.35) * (Math.random() < 0.5 ? -1 : 1), 1 + Math.random() * 2.5, Math.random() * 6.283], k * 4);
+    const orbAttr = new THREE.BufferAttribute(orb, 4);
+    dustGeo.setAttribute("aOrb", orbAttr);
+    lineGeo.setAttribute("aOrb", orbAttr);
     // start every star near its sector (an entity near its first ticker): the warm-up only has to settle it
     const first = new Map<number, number>();
     for (const i of set.edges) {
@@ -665,10 +725,14 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     },
     spin: (on) => {
       setSpin(on ?? !ctl.autoRotate);
+      motionOn = Boolean(ctl.autoRotate); // ⏸ also pauses the new motion; ↻ resumes both
       return Boolean(ctl.autoRotate);
     },
     focusSector,
-    setGlow: (v) => (bloom.strength = v),
+    setGlow: (v) => {
+      glowTween?.stop();
+      bloom.strength = v;
+    },
     setEdges: (v) => {
       edgeA = v;
       lineMat.opacity = Math.min(1, v * 1.3);
@@ -685,6 +749,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       renderer.domElement.removeEventListener("pointermove", onMove);
       renderer.domElement.removeEventListener("pointerdown", stopSpin);
       release();
+      glowTween?.stop();
       G.pauseAnimation();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

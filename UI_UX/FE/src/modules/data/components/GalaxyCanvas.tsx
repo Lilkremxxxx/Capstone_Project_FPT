@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { animate } from "framer-motion";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { firstDay, stepStats } from "@/modules/data/kg/galaxy";
-import { createGalaxy, type Engine, type GalaxyInput, pairKey, type Snap } from "@/modules/data/kg/galaxyEngine";
+import { createGalaxy, type Engine, type GalaxyInput, GLOW, pairKey, type Snap } from "@/modules/data/kg/galaxyEngine";
 import { type KgGraph, TYPES, viDate } from "@/modules/data/kg/model";
 
 // 3D "universe" tab (lazy chunk). Scene: galaxyEngine.ts. In-frame overlays ported from Nam's kg_galaxy.html: brand,
@@ -31,7 +32,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [briefOpen, setBriefOpen] = useState(true);
   const [cfg, setCfg] = useState(false);
-  const [glow, setGlow] = useState(0.7);
+  const [glow, setGlow] = useState(GLOW);
   const [edgeA, setEdgeA] = useState(0.07);
   const [playing, setPlaying] = useState(false);
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
@@ -145,6 +146,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
           snap={snap}
           t={t}
           steps={steps}
+          reducedMotion={reducedMotion}
           onClose={() => setPanel(null)}
           onNode={(i) => { setPanel(null); onNode(i); }}
           onPair={(k) => { setPanel(null); onPair(k); }}
@@ -198,6 +200,15 @@ export default function GalaxyCanvas(props: GalaxyProps) {
 
 // ------------------------------------------------------------------------------------------------ overlays
 
+/** One-shot entrance for an overlay: fade + slight scale, written straight to the element (no React state per frame). */
+function useEntrance(ref: RefObject<HTMLElement | null>, still: boolean) {
+  useEffect(() => {
+    if (!ref.current || still) return;
+    const a = animate(ref.current, { opacity: [0, 1], scale: [0.97, 1] }, { duration: 0.25, ease: "easeOut" });
+    return () => a.stop();
+  }, [ref, still]);
+}
+
 function sectorEvidence(graph: KgGraph, snap: Snap) {
   const m = new Map<string, number>();
   for (let k = 0; k < snap.shown; k++) {
@@ -227,6 +238,8 @@ function Brief({ graph, snap, t, ext, reducedMotion, onClose, onHome, onEntities
     + `${graph.sectors[topSec] ?? "—"} có nhiều bằng chứng nhất (${fmt(topN)}); ${top ? N[top[0]].id : "—"} là ngôi sao bận rộn nhất với ${top?.[1] ?? 0} quan hệ đang hiệu lực. `
     + (fresh ? `${monthName[0].toUpperCase()}${monthName.slice(1)} có thêm ${fresh} bằng chứng và ${newRel} quan hệ mới.` : `${monthName[0].toUpperCase()}${monthName.slice(1)} chưa có gì mới.`);
   const [typed, setTyped] = useState(reducedMotion ? text.length : 0);
+  const box = useRef<HTMLElement>(null);
+  useEntrance(box, reducedMotion);
   useEffect(() => {
     if (reducedMotion) return setTyped(text.length);
     setTyped(0);
@@ -234,7 +247,7 @@ function Brief({ graph, snap, t, ext, reducedMotion, onClose, onHome, onEntities
     return () => window.clearInterval(id);
   }, [text, reducedMotion]);
   return (
-    <section aria-label="Tóm tắt" className="absolute left-5 top-14 z-[5] w-[min(300px,calc(100%-2.5rem))]">
+    <section ref={box} aria-label="Tóm tắt" className="absolute left-5 top-14 z-[5] w-[min(300px,calc(100%-2.5rem))] origin-top-left">
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-xl font-semibold tracking-tight">Chúc một ngày {weekday} vui vẻ.</h2>
         <button type="button" onClick={onClose} aria-label="Thu gọn tóm tắt" className="grid size-8 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-white/10">×</button>
@@ -279,9 +292,11 @@ function Bar({ label, v, mx, color, onClick }: { label: string; v: number; mx: n
   );
 }
 
-function Home({ graph, snap, t, steps, onClose, onNode, onPair, onSector }: {
-  graph: KgGraph; snap: Snap; t: string; steps: string[]; onClose: () => void; onNode: (i: number) => void; onPair: (k: string) => void; onSector: (g: string) => void;
+function Home({ graph, snap, t, steps, reducedMotion, onClose, onNode, onPair, onSector }: {
+  graph: KgGraph; snap: Snap; t: string; steps: string[]; reducedMotion: boolean; onClose: () => void; onNode: (i: number) => void; onPair: (k: string) => void; onSector: (g: string) => void;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEntrance(box, reducedMotion);
   const N = graph.nodes, E = graph.edges;
   const stats = useMemo(() => stepStats(graph, snap.edges, snap.dust, steps), [graph, snap.edges, snap.dust, steps]);
   const [q, setQ] = useState("");
@@ -313,7 +328,7 @@ function Home({ graph, snap, t, steps, onClose, onNode, onPair, onSector }: {
   const pk = (e: number) => pairKey(E[e].s, E[e].t);
   return (
     <div className="absolute inset-0 z-[8] grid place-items-center bg-black/25 p-2" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-label="Tổng quan" className="max-h-[92%] w-[min(980px,100%)] overflow-auto rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-4 backdrop-blur-xl">
+      <div ref={box} role="dialog" aria-label="Tổng quan" className="max-h-[92%] w-[min(980px,100%)] overflow-auto rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-4 backdrop-blur-xl">
         <header className="mb-3 flex items-center gap-2.5">
           <h2 className="text-[17px] font-semibold">Tổng quan</h2>
           <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] text-zinc-400">{viDate(t)}</span>
