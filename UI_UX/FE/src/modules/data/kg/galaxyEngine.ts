@@ -550,7 +550,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   function setData(ext: boolean) {
     set = galaxySet(graph, ext);
-    dust = dustOf(graph, set.edges);
+    dust = dustOf(graph, set.edges, ext);
     evCount.clear();
     for (const d of dust) for (const i of [E[d.edge].s, E[d.edge].t]) evCount.set(i, (evCount.get(i) ?? 0) + 1);
     anchor = dust.map((p) => {

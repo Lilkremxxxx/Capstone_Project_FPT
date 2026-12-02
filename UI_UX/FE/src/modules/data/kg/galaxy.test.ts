@@ -24,10 +24,10 @@ describe("3D data adapter", () => {
   });
 
   it("one star per news/BCTN row, one per BCTC interval, sorted by date", () => {
-    const def = dustOf(graph, galaxySet(graph, false).edges);
-    expect(def.map((x) => x.d)).toEqual(["2021-01-01", "2022-01-01", "2022-05-05", "2024-01-01", "2024-03-03"]);
-    const all = dustOf(graph, galaxySet(graph, true).edges);
-    expect(all).toHaveLength(def.length + 2); // the BCTC-only edge: 2 intervals, not one star per quarter
+    const def = dustOf(graph, galaxySet(graph, false).edges, false); // Nam's evidence only: news / annual-report rows
+    expect(def.map((x) => x.d)).toEqual(["2021-01-01", "2022-01-01", "2022-05-05", "2024-03-03"]);
+    const all = dustOf(graph, galaxySet(graph, true).edges, true);
+    expect(all).toHaveLength(def.length + 3); // + one star per BCTC interval (2 + 1), not one per quarter
     expect(dustUntil(all, "2021-12-31")).toBe(2);
     expect(dustUntil(all, "2019-01-01")).toBe(0);
     expect(dustUntil(all, "2030-01-01")).toBe(all.length);
@@ -39,7 +39,7 @@ describe("3D data adapter", () => {
     expect(a.links).toEqual([0, 1]); // edge 3 starts in 2024
     expect(a.deg.get(0)).toBe(2);
     expect(firstDay(edges[2])).toBe("2020-05-01");
-    const s = stepStats(graph, set.edges, dustOf(graph, set.edges), ["2022-01-31", "2024-03-31"]);
+    const s = stepStats(graph, set.edges, dustOf(graph, set.edges, false), ["2022-01-31", "2024-03-31"]);
     expect(s).toEqual([{ t: "2022-01-31", rel: 2, ents: 3, ev: 1 }, { t: "2024-03-31", rel: 1, ents: 2, ev: 1 }]);
   });
 });

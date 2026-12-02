@@ -364,7 +364,9 @@ def main() -> None:
     assert len({e["id"] for e in edges}) == len(edges), "edge id collision"
 
     # T-059: no verbatim quote of a news / annual-report row may leave this script
-    blob = json.dumps(ev_out, ensure_ascii=False)
+    blob = json.dumps(
+        [ev_out, edges], ensure_ascii=False
+    )  # both output files: kg_graph.json carries mechanisms (nd) too
     nam_rows = ev[ev.src.isin(NAM_SRC) & (ev.ev.str.len() >= 20)]
     title = {i: (news_map.get(str(i)) or (None, ""))[1] or "" for i in nam_rows.id}
     leaked = [

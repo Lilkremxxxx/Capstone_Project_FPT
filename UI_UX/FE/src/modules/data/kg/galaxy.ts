@@ -22,14 +22,14 @@ export function galaxySet(graph: Pick<KgGraph, "nodes" | "edges">, ext: boolean)
 
 export type Dust = { edge: number; d: string; mech?: string };
 
-/** Evidence stars, oldest first: one per news / annual-report row (as Nam), but BCTC quarters collapse into one star per
- *  validity interval of the edge, so a subsidiary listed in 24 quarterly reports is one star, not 24. */
-export function dustOf(graph: Pick<KgGraph, "edges">, edges: number[]): Dust[] {
+/** Evidence stars, oldest first: one per news / annual-report row (as Nam). With `ext` (BCTC toggle) BCTC quarters add
+ *  one star per validity interval of the edge, so a subsidiary listed in 24 quarterly reports is one star, not 24. */
+export function dustOf(graph: Pick<KgGraph, "edges">, edges: number[], ext: boolean): Dust[] {
   const out: Dust[] = [];
   for (const i of edges) {
     const e = graph.edges[i];
     for (const [d, mech] of e.nd ?? []) out.push({ edge: i, d, mech });
-    if (hasBctc(e)) for (const [d] of e.on) out.push({ edge: i, d });
+    if (ext && hasBctc(e)) for (const [d] of e.on) out.push({ edge: i, d });
   }
   return out.sort((p, q) => (p.d < q.d ? -1 : p.d > q.d ? 1 : 0));
 }
