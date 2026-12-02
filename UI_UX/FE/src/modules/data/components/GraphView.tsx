@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, ExternalLink, Search, SlidersHorizontal, X } from "lucide-react";
-import { type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { type FormEvent, lazy, type ReactNode, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import { dataApi } from "@/modules/data/api";
 import { type DrawEdge, type DrawNode, GraphCanvas, type Scene } from "@/modules/data/components/GraphCanvas";
+import { graded } from "@/modules/data/kg/galaxy";
 import {
   CONF_LABEL,
   EXTERNAL_COLOR,
@@ -31,6 +32,24 @@ import {
   TYPES,
   viDate,
 } from "@/modules/data/kg/model";
+
+// The 3D "universe" (port of Nam's kg_galaxy.html) is its own chunk: only fetched when 3D mode mounts.
+const GalaxyCanvas = lazy(() => import("@/modules/data/components/GalaxyCanvas"));
+
+let webgl: boolean | null = null;
+/** Can this browser make a WebGL context? Checked once; the probe context is released right away. */
+function webglOk(): boolean {
+  if (webgl === null) {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+      webgl = Boolean(gl);
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    } catch {
+      webgl = false;
+    }
+  }
+  return webgl;
+}
 
 /** DB explorer tab "Đồ thị quan hệ" (lazy chunk). Data: GET /data/kg/graph, evidence per edge on demand. */
 export default function GraphView() {
@@ -64,6 +83,14 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const [filters, setFilters] = useState(false);
   const [query, setQuery] = useState("");
   const [notFound, setNotFound] = useState(false);
+  // 3D is the default on every device; 2D when asked (?mode=2d) or when WebGL is missing / the context is lost
+  const [mode, setMode] = useState<"3d" | "2d">(() => (params.get("mode") === "2d" || !webglOk() ? "2d" : "3d"));
+  const [fellBack, setFellBack] = useState(false);
+  const inGalaxy = useMemo(() => {
+    const s = new Set<number>();
+    for (const e of graph.edges) if (graded(e)) s.add(e.s).add(e.t);
+    return s;
+  }, [graph]);
 
   const sync = (patch: Record<string, string | null>) =>
     setParams((prev) => {
@@ -135,7 +162,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const selectNode = (i: number) => {
     setFocus(i);
     setPair(null);
-    if (!nodes[i].t48) setShowExt(true);
+    if (!nodes[i].t48 && !(mode === "3d" && inGalaxy.has(i))) setShowExt(true); // 3D already shows news/BCTN entities
     sync({ focus: nodes[i].id });
     openDetails();
   };
@@ -168,8 +195,35 @@ function Explorer({ graph }: { graph: KgGraph }) {
     <Overview graph={graph} t={t} active={active} onNode={selectNode} />
   );
 
+  const toMode = (m: "3d" | "2d") => {
+    setMode(m);
+    sync({ mode: m === "2d" ? "2d" : null });
+  };
   const canvas = (
-    <div className={cn("surface relative overflow-hidden p-0", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
+    <div className={cn("surface relative overflow-hidden p-0", mode === "3d" && "bg-black", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
+      {mode === "3d" ? (
+        <Suspense fallback={<div className="h-full w-full animate-pulse bg-black" role="status" aria-label="Đang tải không gian 3D" />}>
+          <GalaxyCanvas
+            graph={graph}
+            t={t}
+            types={types}
+            ext={showExt}
+            focus={focus}
+            pair={pair}
+            reducedMotion={reducedMotion}
+            steps={steps}
+            onTime={setT}
+            label={`Không gian 3D các quan hệ ngày ${viDate(t)}${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
+            onNode={selectNode}
+            onPair={selectPair}
+            onEmpty={clear}
+            onFail={() => {
+              setFellBack(true);
+              toMode("2d");
+            }}
+          />
+        </Suspense>
+      ) : (
       <GraphCanvas
         scene={scene}
         reducedMotion={reducedMotion}
@@ -178,6 +232,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
         onPair={selectPair}
         onEmpty={clear}
       />
+      )}
       {phone && (focus !== null || pair) && !sheet ? (
         <Button className="absolute right-3 top-3 z-10 h-11 rounded-xl" onClick={() => setSheet(true)}>Chi tiết</Button>
       ) : null}
@@ -219,14 +274,33 @@ function Explorer({ graph }: { graph: KgGraph }) {
           <Button variant="outline" className="h-11 rounded-xl" aria-expanded={filters} onClick={() => setFilters(!filters)}>
             <SlidersHorizontal aria-hidden /> Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
           </Button>
+          <div className="flex h-11 overflow-hidden rounded-xl border border-foreground/15" role="group" aria-label="Kiểu xem">
+            {(["3d", "2d"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                disabled={m === "3d" && !webglOk()}
+                onClick={() => toMode(m)}
+                className={cn("min-w-11 px-3 text-sm font-medium transition-colors disabled:opacity-40", mode === m ? "bg-foreground/15" : "hover:bg-foreground/10")}
+              >
+                {m.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-foreground/15 px-3 text-sm">
-            <Switch checked={showExt} onCheckedChange={(v) => { setShowExt(v); sync({ ext: v ? "1" : null }); }} aria-label="Hiện thực thể ngoài 48 mã" />
-            Ngoài 48 mã
+            <Switch
+              checked={showExt}
+              onCheckedChange={(v) => { setShowExt(v); sync({ ext: v ? "1" : null }); }}
+              aria-label={mode === "3d" ? "Thêm công ty chỉ có trong BCTC" : "Hiện thực thể ngoài 48 mã"}
+            />
+            {mode === "3d" ? "Thêm công ty từ BCTC" : "Ngoài 48 mã"}
           </label>
           {focus !== null ? (
             <Button variant="outline" className="h-11 rounded-xl" onClick={clear}><X aria-hidden /> Bỏ chọn {nodes[focus].t48 ? nodes[focus].id : ""}</Button>
           ) : null}
           {notFound ? <span role="status" className="text-sm text-destructive">Không tìm thấy “{query}”.</span> : null}
+          {fellBack ? <span role="status" className="text-sm text-muted-foreground">Thiết bị không chạy được 3D, đã chuyển sang 2D.</span> : null}
         </div>
         {filters ? <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} /> : null}
         <Legend graph={graph} />
@@ -411,6 +485,9 @@ function NodePanel({ graph, i, t, active, links, onPair }: {
   return (
     <div className="space-y-4">
       <div>
+        <span className="mb-1 inline-block rounded-md bg-foreground/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground">
+          {n.t48 ? `NIÊM YẾT · ${(graph.sectors[n.sector ?? ""] ?? "").toUpperCase()}` : "THỰC THỂ NGOÀI SÀN"}
+        </span>
         <h2 className="text-lg font-semibold">{n.t48 ? <span className="font-mono">{n.id}</span> : n.label}</h2>
         <p className="text-sm text-muted-foreground">
           {n.t48 ? graph.sectors[n.sector ?? ""] ?? "" : "Ngoài 48 mã"} · ngày {viDate(t)}

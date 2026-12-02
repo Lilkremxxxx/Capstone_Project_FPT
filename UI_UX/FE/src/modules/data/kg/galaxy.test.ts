@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+
+import { activeAt, dustOf, dustUntil, firstDay, galaxySet, stepStats } from "@/modules/data/kg/galaxy";
+import type { KgEdge, KgNode, RelType } from "@/modules/data/kg/model";
+
+const node = (id: string, t48 = false): KgNode => ({ id, label: id, sector: t48 ? "banking" : null, p: [0, 0], ...(t48 ? { t48: true } : {}) });
+const edge = (s: number, t: number, src: string[], on: [string, string][], nd: string[] = []): KgEdge =>
+  ({ id: `${s}${t}${src[0]}`, s, t, type: "own", conf: "nam", src, n: nd.length, on, nd: nd.map((d) => [d, "cơ chế"]) });
+
+// 0 VIC, 1 VHM (tickers) · 2 Vinpearl (news) · 3 a subsidiary only BCTC lists · 4 an entity on an edge with both sources
+const nodes = [node("VIC", true), node("VHM", true), node("vinpearl"), node("bctc only"), node("both")];
+const edges = [
+  edge(0, 1, ["news", "bctn"], [["2021-01-01", "2023-01-01"]], ["2021-01-01", "2022-05-05"]),
+  edge(0, 2, ["news"], [["2022-01-01", "2024-01-01"]], ["2022-01-01"]),
+  edge(0, 3, ["bctc_notes"], [["2020-05-01", "2022-05-01"], ["2023-01-01", "2026-01-01"]]),
+  edge(1, 4, ["bctc_notes", "news"], [["2024-01-01", "2026-01-01"]], ["2024-03-03"]),
+];
+const graph = { nodes, edges };
+
+describe("3D data adapter", () => {
+  it("default set = tickers + entities with a news/BCTN edge; ext adds BCTC-only ones", () => {
+    expect(galaxySet(graph, false)).toEqual({ nodes: [0, 1, 2, 4], edges: [0, 1, 3] });
+    expect(galaxySet(graph, true)).toEqual({ nodes: [0, 1, 2, 3, 4], edges: [0, 1, 2, 3] });
+  });
+
+  it("one star per news/BCTN row, one per BCTC interval, sorted by date", () => {
+    const def = dustOf(graph, galaxySet(graph, false).edges);
+    expect(def.map((x) => x.d)).toEqual(["2021-01-01", "2022-01-01", "2022-05-05", "2024-01-01", "2024-03-03"]);
+    const all = dustOf(graph, galaxySet(graph, true).edges);
+    expect(all).toHaveLength(def.length + 2); // the BCTC-only edge: 2 intervals, not one star per quarter
+    expect(dustUntil(all, "2021-12-31")).toBe(2);
+    expect(dustUntil(all, "2019-01-01")).toBe(0);
+    expect(dustUntil(all, "2030-01-01")).toBe(all.length);
+  });
+
+  it("active set, first day and monthly stats", () => {
+    const set = galaxySet(graph, false);
+    const a = activeAt(graph, set.edges, "2022-06-01", new Set<RelType>(["own"]));
+    expect(a.links).toEqual([0, 1]); // edge 3 starts in 2024
+    expect(a.deg.get(0)).toBe(2);
+    expect(firstDay(edges[2])).toBe("2020-05-01");
+    const s = stepStats(graph, set.edges, dustOf(graph, set.edges), ["2022-01-31", "2024-03-31"]);
+    expect(s).toEqual([{ t: "2022-01-31", rel: 2, ents: 3, ev: 1 }, { t: "2024-03-31", rel: 1, ents: 2, ev: 1 }]);
+  });
+});

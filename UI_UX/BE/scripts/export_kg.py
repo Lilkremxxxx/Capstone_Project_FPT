@@ -350,6 +350,14 @@ def main() -> None:
                 "src": sorted(srcs),
                 "n": len(g),
                 "on": ivs[(x, y, ty)],
+                # [date, mech] of the news / annual-report / live rows: one "evidence star" each in the 3D view, with the
+                # short mechanism for its tooltip (never the quote). BCTC quarters: one star per interval instead.
+                "nd": [
+                    [d, m]
+                    for d, m in sorted(
+                        zip(*[g[~g.src.isin(BCTC_SRC) | g.index.isin(live_ids)][c] for c in ("valid_from", "mech")])
+                    )
+                ],
             }
         )
         ev_out[i] = evidence(g, news_map, live_ids)

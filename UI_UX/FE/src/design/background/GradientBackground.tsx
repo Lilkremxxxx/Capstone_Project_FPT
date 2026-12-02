@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { BackgroundScene } from "@/design/background/scene";
+import { useBackgroundHeld } from "@/design/background/hold";
 
 type Props = {
   /** False when the user turned it off or asked for reduced motion: we render one still frame. */
@@ -59,6 +60,8 @@ export function GradientBackground({ animated, dark }: Props) {
   const [failed, setFailed] = useState(false);
   // three.js is only fetched once the animated background is wanted (and affordable); a later opt-out just pauses it.
   const [armed, setArmed] = useState(false);
+  const held = useBackgroundHeld(); // the 3D relation graph is on screen
+  const live = animated && !held;
 
   useEffect(() => {
     if (animated && !isLowEnd()) setArmed(true);
@@ -103,7 +106,7 @@ export function GradientBackground({ animated, dark }: Props) {
     const scene = sceneRef.current;
     if (!scene || !ready) return;
     const update = () => {
-      if (animated && !document.hidden) scene.start();
+      if (live && !document.hidden) scene.start();
       else {
         scene.stop();
         scene.renderOnce();
@@ -115,19 +118,19 @@ export function GradientBackground({ animated, dark }: Props) {
       document.removeEventListener("visibilitychange", update);
       scene.stop();
     };
-  }, [animated, ready]);
+  }, [live, ready]);
 
   useEffect(() => {
     if (!ready) return;
     const onResize = () => sceneRef.current?.resize();
     const onMove = (e: PointerEvent) => sceneRef.current?.setPointer(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight);
     window.addEventListener("resize", onResize);
-    if (animated) window.addEventListener("pointermove", onMove, { passive: true });
+    if (live) window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
     };
-  }, [ready, animated]);
+  }, [ready, live]);
 
   return (
     <div aria-hidden className="bg-mesh fixed inset-0 -z-10">

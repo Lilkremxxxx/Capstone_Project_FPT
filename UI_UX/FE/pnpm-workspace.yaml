@@ -2,3 +2,9 @@ allowBuilds:
   '@swc/core': true
   esbuild: true
   msw: true
+# 3d-force-graph@1.80.2 pulls these with open ranges; pin releases at least two weeks old (2026-12-02).
+overrides:
+  three-forcegraph: 1.43.6
+  three-render-objects: 1.45.0
+  d3-force-3d: 3.0.6
+  float-tooltip: 1.8.0

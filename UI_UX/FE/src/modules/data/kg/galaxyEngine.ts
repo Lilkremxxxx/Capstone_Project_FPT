@@ -1,0 +1,690 @@
+// Imperative 3D scene of the "universe" view: a port of Nam's FinSTAR_KG_viz/kg_galaxy.html (stars with 4-point sparks,
+// evidence dust + constellation lines, black hole, streak, swirl, smoke, far stars, comets, bloom, sector-cluster layout,
+// intro glide, auto-rotate, fly-to, particles on new links). Data: kg_graph.json via galaxy.ts, not Nam's data.js.
+// The force layout runs once per data set (warm-up, then frozen): time, type filter and focus only restyle.
+import ForceGraph3D from "3d-force-graph";
+import * as THREE from "three";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+
+import { holdBackground } from "@/design/background/hold";
+import { makeBlackHole } from "@/modules/data/kg/blackhole";
+import { activeAt, type Dust, dustOf, dustUntil, galaxySet } from "@/modules/data/kg/galaxy";
+import { type KgGraph, type RelType, TYPES, viDate } from "@/modules/data/kg/model";
+
+export type GalaxyInput = {
+  graph: KgGraph;
+  t: string;
+  types: Set<RelType>;
+  ext: boolean;
+  focus: number | null;
+  pair: [number, number] | null;
+  reducedMotion: boolean;
+  onNode: (i: number) => void;
+  onPair: (key: string) => void;
+  onEmpty: () => void;
+  onFail: () => void;
+};
+export type Snap = { edges: number[]; nodesSet: number[]; dust: Dust[]; anchor: number[]; shown: number; links: number[]; nodes: Set<number>; deg: Map<number, number> };
+export type UiHooks = {
+  hub: HTMLElement; // "VN48" button, placed above the hole every frame
+  fps: HTMLElement;
+  onChange: () => void; // new snapshot (time, filter, focus, data)
+  onSector: (g: string | null) => void;
+  onSpin: (on: boolean) => void;
+};
+export type Engine = {
+  setData: (ext: boolean) => void;
+  restyle: () => void;
+  zoom: (k: number) => void;
+  home: () => void;
+  spin: (on?: boolean) => boolean;
+  focusSector: (g: string | null) => void;
+  setGlow: (v: number) => void;
+  setEdges: (v: number) => void;
+  snap: () => Snap;
+  dispose: () => void;
+};
+
+type GNode = { id: number; i: number; t48: boolean; sector: string | null; x?: number; y?: number; z?: number; vx?: number; vy?: number; vz?: number; core?: THREE.Sprite; spark?: THREE.Sprite; r?: number; ph?: number };
+type GLink = { e: number; source: GNode | number; target: GNode | number };
+
+/** "Công ty TNHH Một Thành viên Vinpearl" -> "Vinpearl": labels near a focus stay short. */
+export const shortName = (s: string) => s.replace(/^(tổng )?công ty\s+(tnhh|cổ phần|cp)?\s*(một thành viên|mtv)?\s*/i, "").slice(0, 30);
+export const pairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const idOf = (x: GNode | number) => (typeof x === "object" ? x.id : x);
+
+function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D, w: number, h: number) => void) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!, w, h);
+  return new THREE.CanvasTexture(c);
+}
+
+export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBox: HTMLDivElement, tip: HTMLDivElement, live: { current: GalaxyInput }, ui: UiHooks): Engine {
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const lite = coarse || wrap.clientWidth < 700; // phones: fewer particles, half-size glow, cheaper black hole
+  const P = () => live.current;
+  const graph = P().graph;
+  const N = graph.nodes, E = graph.edges;
+  const disposables: { dispose: () => void }[] = [];
+  const keep = <T extends { dispose: () => void }>(x: T) => (disposables.push(x), x);
+
+  // ---------- textures (Nam's) ----------
+  const starTex = keep(canvasTex(64, 64, (x) => {
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "#fff"); g.addColorStop(0.15, "rgba(255,255,255,.85)"); g.addColorStop(0.4, "rgba(255,255,255,.12)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  }));
+  const sparkTex = keep(canvasTex(128, 128, (x) => {
+    x.translate(64, 64);
+    for (const [w, h] of [[64, 1.6], [1.6, 64]]) {
+      const g = w > h ? x.createLinearGradient(-64, 0, 64, 0) : x.createLinearGradient(0, -64, 0, 64);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g; x.fillRect(-w, -h, 2 * w, 2 * h);
+    }
+    const r = x.createRadialGradient(0, 0, 0, 0, 0, 14); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = r; x.fillRect(-14, -14, 28, 28);
+  }));
+  const smokeTex = keep(canvasTex(256, 256, (x) => {
+    for (let i = 0; i < 90; i++) {
+      const cx = 128 + (Math.random() - 0.5) * 170, cy = 128 + (Math.random() - 0.5) * 120, r = 14 + Math.random() * 55;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    }
+  }));
+  const streakTex = keep(canvasTex(1024, 32, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, "rgba(255,200,140,0)"); g.addColorStop(0.35, "rgba(255,210,160,.35)"); g.addColorStop(0.5, "rgba(255,246,230,1)");
+    g.addColorStop(0.65, "rgba(255,210,160,.35)"); g.addColorStop(1, "rgba(255,200,140,0)");
+    x.fillStyle = g; x.fillRect(0, h / 2 - 1.5, w, 3);
+    const v = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    v.addColorStop(0, "rgba(255,220,180,.25)"); v.addColorStop(1, "rgba(255,220,180,0)");
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+  }));
+  const sprite = (map: THREE.Texture, color: number, opacity: number, sx: number, sy = sx, additive = true) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, opacity, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    s.scale.set(sx, sy, 1);
+    return s;
+  };
+
+  // ---------- engine ----------
+  // shortcut: 3d-force-graph's generic instance typings are loose; the accessors below are checked by hand.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const G: any = new ForceGraph3D(host, { controlType: "orbit", rendererConfig: { antialias: !lite, powerPreference: "high-performance" } });
+  const renderer: THREE.WebGLRenderer = G.renderer();
+  const pr = coarse ? 1 : Math.min(1.5, window.devicePixelRatio || 1); // the viewer pays for every pixel
+  renderer.setPixelRatio(pr);
+  G.postProcessingComposer().setPixelRatio(pr);
+  const lost = (e: Event) => {
+    e.preventDefault();
+    P().onFail();
+  };
+  renderer.domElement.addEventListener("webglcontextlost", lost);
+
+  const evCount = new Map<number, number>();
+  let set = { nodes: [] as number[], edges: [] as number[] };
+  let gnodes: GNode[] = [], glinks: GLink[] = [], dust: Dust[] = [], anchor: number[] = [];
+  let gIndex = new Map<number, number>(), linkObj = new Map<number, GLink>();
+  let act = { links: [] as number[], nodes: new Set<number>(), deg: new Map<number, number>() };
+  let linkOn = new Set<number>(), near: Set<number> | null = null, sector: string | null = null;
+  let edgeA = 0.07; // edge opacity (Nam's "Edges" slider)
+  const sectors = Object.keys(graph.sectors);
+  const centers = Object.fromEntries(sectors.map((g, i) => {
+    const y = 1 - (2 * (i + 0.5)) / sectors.length, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+    return [g, { x: 270 * r * Math.cos(th), y: 200 * y, z: 270 * r * Math.sin(th) }];
+  }));
+  const byId = (i: number) => gnodes[gIndex.get(i)!];
+
+  const makeNode = (n: GNode) => {
+    const g = new THREE.Group(), e = evCount.get(n.i) ?? 1;
+    const r = n.t48 ? 1.3 + Math.sqrt(e) * 0.2 : 0.7 + Math.sqrt(e) * 0.1;
+    n.core = sprite(starTex, n.t48 ? 0xfff4e6 : 0xc9d1de, n.t48 ? 1 : 0.75, r * 3);
+    g.add(n.core);
+    if (n.t48) {
+      n.spark = sprite(sparkTex, 0xfff1de, 0.85, r * 9);
+      g.add(n.spark);
+    }
+    n.r = r;
+    n.ph = Math.random() * 6.3;
+    return g;
+  };
+  const inFocus = (i: number) => !near || near.has(i);
+  const lit = (l: GLink) => inFocus(idOf(l.source)) && inFocus(idOf(l.target));
+  const tint = (hex: string, k: number) => {
+    const c = new THREE.Color(hex).lerp(new THREE.Color(1, 1, 1), 1 - k);
+    return `${(c.r * 255) | 0},${(c.g * 255) | 0},${(c.b * 255) | 0}`;
+  };
+  const nameOf = (i: number) => (N[i].t48 ? N[i].id : N[i].label);
+
+  G.backgroundColor("#000000")
+    .showNavInfo(false)
+    .enableNodeDrag(false)
+    .cooldownTicks(0) // frozen right after the warm-up: no simulation while the page is open
+    .nodeId("id")
+    .nodeThreeObject(makeNode)
+    .nodeLabel(() => "")
+    .nodeVisibility((n: GNode) => act.nodes.has(n.i))
+    .linkOpacity(1)
+    .linkWidth(0)
+    .linkVisibility((l: GLink) => linkOn.has(l.e))
+    .linkColor((l: GLink) => {
+      if (!lit(l)) return `rgba(255,255,255,${edgeA * 0.12})`;
+      if (P().focus !== null || P().pair) return `rgba(${tint(TYPES[E[l.e].type].color, 0.35)},${Math.min(0.95, 0.35 + edgeA * 5)})`;
+      return `rgba(255,255,255,${sector ? Math.min(0.6, edgeA * 3) : edgeA})`;
+    })
+    .linkDirectionalParticles(0)
+    .linkDirectionalParticleWidth(1.2)
+    .linkDirectionalParticleColor(() => "#fff4e0")
+    .linkHoverPrecision(lite ? 2 : 1)
+    .onNodeClick((n: GNode) => P().onNode(n.i))
+    .onLinkClick((l: GLink) => P().onPair(pairKey(idOf(l.source), idOf(l.target))))
+    .onNodeHover((n: GNode | null) => {
+      hoverNode = n;
+      host.style.cursor = n ? "pointer" : "";
+      if (!n) tip.style.display = "none";
+    })
+    .onBackgroundClick((ev: MouseEvent) => {
+      const d = dustAt(ev.clientX, ev.clientY);
+      if (d) {
+        // phones have no hover: a tap shows the star's tooltip for a moment and opens its relation
+        mouse = { x: ev.clientX, y: ev.clientY };
+        showTip(dustText(d));
+        window.setTimeout(() => (tip.style.display = "none"), 2500);
+        P().onPair(pairKey(E[d.edge].s, E[d.edge].t));
+      } else if (sector) focusSector(null);
+      else P().onEmpty();
+    });
+
+  // layout: sector clusters on a sphere around the hole (Nam's shellForce, charge and link strengths)
+  const shell = () => {
+    let ns: GNode[] = [];
+    const f = (alpha: number) => {
+      for (const n of ns) {
+        const c = n.sector ? centers[n.sector] : null;
+        if (c) {
+          n.vx! += (c.x - n.x!) * 0.2 * alpha; n.vy! += (c.y - n.y!) * 0.2 * alpha; n.vz! += (c.z - n.z!) * 0.2 * alpha;
+        }
+        const d = Math.hypot(n.x!, n.y!, n.z!) || 1;
+        if (d < 165) {
+          const k = ((165 - d) * 0.12 * alpha) / d;
+          n.vx! += n.x! * k; n.vy! += n.y! * k; n.vz! += n.z! * k;
+        }
+      }
+    };
+    f.initialize = (x: GNode[]) => (ns = x);
+    return f;
+  };
+  G.d3Force("shell", shell());
+  G.d3Force("charge").strength((n: GNode) => (n.t48 ? -70 : -18));
+  const both48 = (l: GLink) => N[idOf(l.source)].t48 && N[idOf(l.target)].t48;
+  G.d3Force("link").distance((l: GLink) => (both48(l) ? 70 : 16)).strength((l: GLink) => (both48(l) ? 0.03 : 0.3));
+
+  const scene: THREE.Scene = G.scene();
+
+  // ---------- evidence dust + constellation lines (one star per evidence item, around its listed ticker) ----------
+  const dustGeo = new THREE.BufferGeometry(), lineGeo = new THREE.BufferGeometry();
+  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: starTex, size: 1.7, vertexColors: true, color: 0xfff0dc, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  dustPts.frustumCulled = false;
+  scene.add(dustPts);
+  const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: Math.min(1, edgeA * 1.3), depthWrite: false });
+  const lines = new THREE.LineSegments(lineGeo, lineMat);
+  lines.frustumCulled = false;
+  scene.add(lines);
+  let off = new Float32Array(0), shown = 0;
+
+  function placeDust() {
+    const pos = dustGeo.getAttribute("position") as THREE.BufferAttribute | undefined;
+    if (!pos) return;
+    for (let k = 0; k < dust.length; k++) {
+      const n = byId(anchor[k]);
+      if (n?.x !== undefined) pos.setXYZ(k, n.x + off[k * 3], n.y! + off[k * 3 + 1], n.z! + off[k * 3 + 2]);
+    }
+    pos.needsUpdate = true;
+  }
+  function rebuildDust() {
+    shown = dustUntil(dust, P().t);
+    dustGeo.setDrawRange(0, shown);
+    const last = new Map<number, number>(), idx: number[] = [];
+    for (let k = 0; k < shown; k++) {
+      const prev = last.get(anchor[k]);
+      if (prev !== undefined) idx.push(prev, k); // chain each ticker's evidence into a constellation
+      last.set(anchor[k], k);
+    }
+    lineGeo.setIndex(idx);
+    const col = dustGeo.getAttribute("color") as THREE.BufferAttribute;
+    const types = P().types;
+    dust.forEach((p, k) => {
+      const v = inFocus(anchor[k]) && types.has(E[p.edge].type) ? 1 : 0.06;
+      col.setXYZ(k, v, v, v);
+    });
+    col.needsUpdate = true;
+  }
+
+  // ---------- black hole ("VN48", decorative) + streak + swirl, smoke, far stars, comets ----------
+  const bh = makeBlackHole({ rs: 11, rb: 15, rout: 11, gain: 0.6, lite });
+  scene.add(bh.mesh);
+  const streak = sprite(streakTex, 0xffffff, 0.6, 820, 9);
+  scene.add(streak);
+  const swirl = [0.0016, 0.0009].map((speed, k) => {
+    const n = lite ? 700 : 1400, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, r = 75 + Math.random() ** 1.6 * 85, h = (Math.random() - 0.5) * (12 + r * 0.25);
+      p.set([r * Math.cos(a), h, r * Math.sin(a)], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: starTex, size: k ? 1.4 : 1.1, color: k ? 0xd9c7ad : 0xbfb8ae, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(pts);
+    return { pts, speed };
+  });
+  for (let i = 0; i < (lite ? 10 : 22); i++) {
+    const s = sprite(smokeTex, 0x6a6c72, 0.1 + Math.random() * 0.12, 1100 + Math.random() * 1200, undefined, false);
+    s.position.copy(new THREE.Vector3().randomDirection().multiplyScalar(1500 + Math.random() * 700));
+    s.material.rotation = Math.random() * 6.28;
+    scene.add(s);
+  }
+  {
+    const n = lite ? 2000 : 4000, p = new Float32Array(n * 3), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      v.randomDirection().multiplyScalar(1600 + Math.random() * 1800);
+      p.set([v.x, v.y, v.z], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8ccd6, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.5 })));
+  }
+  const TAIL = 110;
+  type Comet = { R: number; speed: number; a: number; pos: Float32Array; g: THREE.BufferGeometry; head: THREE.Sprite };
+  const moveComet = (c: Comet) => {
+    for (let k = 0; k < TAIL; k++) {
+      const a = c.a - Math.sign(c.speed) * k * 0.011;
+      c.pos.set([c.R * Math.cos(a), 0, c.R * Math.sin(a)], k * 3);
+    }
+    c.g.attributes.position.needsUpdate = true;
+    c.head.position.set(c.R * Math.cos(c.a), 0, c.R * Math.sin(c.a));
+  };
+  const comets: Comet[] = Array.from({ length: 7 }, (_, i) => {
+    const R = 420 + i * 18, pos = new Float32Array(TAIL * 3), col = new Float32Array(TAIL * 3);
+    for (let k = 0; k < TAIL; k++) col.fill((1 - k / TAIL) ** 1.6 * 0.9, k * 3, k * 3 + 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const tail = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const head = sprite(starTex, 0xffffff, 1, 7);
+    const grp = new THREE.Group();
+    grp.rotation.set((Math.random() - 0.5) * 2.2, Math.random() * 6.28, (Math.random() - 0.5) * 1.2);
+    grp.add(tail, head);
+    scene.add(grp);
+    const c = { R, speed: (0.0011 + Math.random() * 0.0012) * (i % 2 ? -1 : 1), a: Math.random() * 6.28, pos, g, head };
+    moveComet(c);
+    return c;
+  });
+
+  const bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), 0.7, 0.45, 0.32);
+  if (lite) {
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w: number, h: number) => setSize(Math.round(w / 2), Math.round(h / 2)); // half-resolution glow on phones
+  }
+  G.postProcessingComposer().addPass(bloom);
+
+  // ---------- HTML labels: sector names (click = focus the sector), tickers around a focus ----------
+  const v3 = new THREE.Vector3();
+  const toScreen = (x: number, y: number, z: number) => {
+    v3.set(x, y, z).project(G.camera());
+    return { x: ((v3.x + 1) / 2) * wrap.clientWidth, y: ((1 - v3.y) / 2) * wrap.clientHeight, ok: v3.z < 1 };
+  };
+  const secEls = new Map(sectors.map((g) => {
+    const d = document.createElement("button");
+    d.type = "button";
+    d.className = "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap px-2 py-1 text-center transition-opacity duration-300";
+    d.onclick = () => focusSector(g);
+    labelBox.appendChild(d);
+    return [g, d] as const;
+  }));
+  const tickEls = new Map<number, HTMLDivElement>();
+  const tickLabel = (i: number) => {
+    let d = tickEls.get(i);
+    if (!d) {
+      d = document.createElement("div");
+      d.className = N[i].t48 ? "absolute -translate-x-1/2 -translate-y-[160%] whitespace-nowrap text-[11px] font-semibold text-white [text-shadow:0_0_6px_#000]" : "absolute -translate-x-1/2 -translate-y-[160%] whitespace-nowrap text-[10px] text-white/60 [text-shadow:0_0_6px_#000]";
+      d.textContent = N[i].t48 ? N[i].id : shortName(N[i].label);
+      labelBox.appendChild(d);
+      tickEls.set(i, d);
+    }
+    return d;
+  };
+  function sectorText() {
+    const ev = new Map<string, number>(), tick = new Map<string, number>();
+    for (let k = 0; k < shown; k++) {
+      const s = N[anchor[k]].sector;
+      if (s) ev.set(s, (ev.get(s) ?? 0) + 1);
+    }
+    for (const n of N) if (n.t48 && n.sector) tick.set(n.sector, (tick.get(n.sector) ?? 0) + 1);
+    for (const [g, el] of secEls) {
+      el.innerHTML = `<b class="block text-[11px] font-semibold text-white [text-shadow:0_0_8px_#000]"></b><span class="text-[10px] text-white/55"></span>`;
+      (el.firstChild as HTMLElement).textContent = graph.sectors[g];
+      (el.lastChild as HTMLElement).textContent = `${tick.get(g) ?? 0} mã · ${(ev.get(g) ?? 0).toLocaleString("vi-VN")} bằng chứng`;
+      el.setAttribute("aria-label", `Xem ngành ${graph.sectors[g]}`);
+    }
+  }
+  const centroid = (g: string) => {
+    const ns = gnodes.filter((n) => n.sector === g && n.x !== undefined);
+    return ns.reduce((a, n) => ({ x: a.x + n.x! / ns.length, y: a.y + n.y! / ns.length, z: a.z + n.z! / ns.length }), { x: 0, y: 0, z: 0 });
+  };
+
+  // ---------- tooltip (mouse hover; a tap shows it for a moment) ----------
+  let hoverNode: GNode | null = null, mouse = { x: -1, y: -1 };
+  const ray = new THREE.Raycaster();
+  ray.params.Points = { threshold: lite ? 4 : 2.2 };
+  function dustAt(cx: number, cy: number): Dust | null {
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), G.camera());
+    const hit = ray.intersectObject(dustPts).find((h) => h.index! < shown && inFocus(anchor[h.index!]));
+    return hit ? dust[hit.index!] : null;
+  }
+  const dustText = (d: Dust) => {
+    const e = E[d.edge];
+    return `Bằng chứng: ${nameOf(e.s)}–${nameOf(e.t)} ${TYPES[e.type].label.toLowerCase()} · ${d.mech ?? "BCTC, chưa kiểm"} · ${viDate(d.d)}`;
+  };
+  const showTip = (text: string) => {
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = text;
+    Object.assign(tip.style, { display: "block", left: `${Math.min(mouse.x - r.left + 14, r.width - 60)}px`, top: `${mouse.y - r.top + 12}px` });
+  };
+  const onMove = (ev: PointerEvent) => {
+    if (ev.pointerType !== "mouse") return;
+    mouse = { x: ev.clientX, y: ev.clientY };
+    if (hoverNode) return;
+    const d = dustAt(ev.clientX, ev.clientY);
+    if (d) showTip(dustText(d));
+    else tip.style.display = "none";
+  };
+  renderer.domElement.addEventListener("pointermove", onMove);
+
+  // ---------- camera ----------
+  const ctl = G.controls();
+  const HOME = () => ({ x: 0, y: 38, z: 760 * Math.max(1, 0.9 / (wrap.clientWidth / Math.max(1, wrap.clientHeight))) });
+  const ms = () => (P().reducedMotion ? 0 : 1);
+  const setSpin = (on: boolean) => {
+    ctl.autoRotate = on && !P().reducedMotion;
+    ctl.autoRotateSpeed = 0.3;
+    ui.onSpin(ctl.autoRotate);
+  };
+  const stopSpin = () => setSpin(false);
+  renderer.domElement.addEventListener("pointerdown", stopSpin);
+  function flyTo(p: { x: number; y: number; z: number }, dist: number) {
+    // look from the side, so the black hole sits beside the target instead of right behind it (Nam's choice)
+    setSpin(false);
+    const d = new THREE.Vector3(p.x, p.y, p.z).normalize();
+    const side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0));
+    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+    side.normalize();
+    const c = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(side, dist * 0.85).addScaledVector(d, dist * 0.45);
+    c.y += dist * 0.12;
+    G.cameraPosition({ x: c.x, y: c.y, z: c.z }, p, 1600 * ms());
+  }
+  const goHome = () => {
+    G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 1500 * ms());
+    window.setTimeout(() => setSpin(true), 1600 * ms());
+  };
+  function focusSector(g: string | null) {
+    sector = g;
+    ui.onSector(g);
+    if (g && (P().focus !== null || P().pair)) P().onEmpty(); // a sector replaces a ticker focus, as in Nam's page (applied on the next restyle)
+    restyle();
+    if (g) flyTo(centroid(g), 260);
+  }
+
+  // ---------- per frame (only while visible and on screen) ----------
+  let raf = 0, running = false, frames = 0, fpsT = performance.now();
+  const t0 = performance.now();
+  const camUp = new THREE.Vector3();
+  function frame() {
+    const t = performance.now(), still = P().reducedMotion;
+    for (const n of gnodes) {
+      if (!n.core) continue;
+      const on = inFocus(n.i), tw = still ? 1 : 1 + 0.12 * Math.sin(t / 700 + n.ph!);
+      n.core.material.opacity = on ? (n.t48 ? 1 : 0.75) : 0.06;
+      if (n.spark) {
+        n.spark.material.opacity = on ? 0.8 * tw : 0.03;
+        n.spark.scale.setScalar(n.r! * 9 * tw);
+      }
+    }
+    bh.update(G.camera(), still ? 0 : (t - t0) / 1000);
+    const cp = G.camera().position, elev = Math.abs(cp.y) / (cp.length() || 1);
+    streak.material.opacity = Math.max(0, 0.6 - elev * 2.4);
+    if (!still) {
+      for (const s of swirl) s.pts.rotation.y += s.speed;
+      for (const c of comets) {
+        c.a += c.speed;
+        moveComet(c);
+      }
+    }
+    const tickerFocus = P().focus !== null || Boolean(P().pair);
+    for (const [g, el] of secEls) {
+      const c = centroid(g), p = toScreen(c.x, c.y + 26, c.z);
+      const show = p.ok && !tickerFocus && (!sector || sector === g);
+      el.style.opacity = show ? "1" : "0";
+      el.style.pointerEvents = show ? "auto" : "none";
+      el.style.left = `${p.x}px`;
+      el.style.top = `${p.y}px`;
+    }
+    const want = new Set<number>();
+    if (near) {
+      let ext = 0;
+      for (const i of near) if (act.nodes.has(i) && (N[i].t48 || (tickerFocus && ext++ < 40))) want.add(i);
+    }
+    for (const [i, el] of tickEls) if (!want.has(i)) el.style.display = "none";
+    for (const i of want) {
+      const n = byId(i);
+      if (n?.x === undefined) continue;
+      const el = tickLabel(i), p = toScreen(n.x, n.y!, n.z!);
+      el.style.display = p.ok ? "" : "none";
+      el.style.left = `${p.x}px`;
+      el.style.top = `${p.y}px`;
+    }
+    camUp.set(0, 1, 0).applyQuaternion(G.camera().quaternion).multiplyScalar(-58);
+    const hp = toScreen(camUp.x, camUp.y, camUp.z);
+    ui.hub.style.left = `${hp.x}px`;
+    ui.hub.style.top = `${hp.y}px`;
+    ui.hub.style.display = hp.ok && !near ? "" : "none";
+    if (hoverNode) {
+      const n = N[hoverNode.i];
+      showTip(`${n.t48 ? `${n.id} · ${graph.sectors[n.sector ?? ""] ?? ""}` : `${n.label} · thực thể ngoài sàn`} · ${act.deg.get(hoverNode.i) ?? 0} quan hệ`);
+    }
+    frames++;
+    if (t - fpsT > 1000) {
+      ui.fps.textContent = String(Math.round((frames * 1000) / (t - fpsT)));
+      frames = 0;
+      fpsT = t;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  let visible = !document.hidden, onScreen = true;
+  const sync = () => {
+    const go = visible && onScreen;
+    if (go === running) return;
+    running = go;
+    if (go) {
+      G.resumeAnimation();
+      raf = requestAnimationFrame(frame);
+    } else {
+      G.pauseAnimation(); // hidden tab or scrolled away: no GPU work at all
+      cancelAnimationFrame(raf);
+    }
+  };
+  const onVis = () => {
+    visible = !document.hidden;
+    sync();
+  };
+  document.addEventListener("visibilitychange", onVis);
+  const io = new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    sync();
+  });
+  io.observe(wrap);
+  const ro = new ResizeObserver(() => G.width(wrap.clientWidth).height(wrap.clientHeight));
+  ro.observe(wrap);
+  G.width(wrap.clientWidth).height(wrap.clientHeight);
+  const release = holdBackground();
+
+  // ---------- data ----------
+  let started = false;
+  G.onEngineStop(() => {
+    placeDust();
+    if (started) return;
+    started = true;
+    if (P().reducedMotion) G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 });
+    else {
+      // intro: glide in from far away once the stars have positions, then spin slowly (Nam's)
+      G.cameraPosition({ x: 0, y: 500, z: 2600 }, { x: 0, y: 0, z: 0 });
+      window.setTimeout(() => {
+        G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 3500);
+        window.setTimeout(() => setSpin(true), 3600);
+      }, 500);
+    }
+    if (P().focus !== null) restyle(true, true);
+  });
+
+  function setData(ext: boolean) {
+    set = galaxySet(graph, ext);
+    dust = dustOf(graph, set.edges);
+    evCount.clear();
+    for (const d of dust) for (const i of [E[d.edge].s, E[d.edge].t]) evCount.set(i, (evCount.get(i) ?? 0) + 1);
+    anchor = dust.map((p) => {
+      const a = E[p.edge].s, b = E[p.edge].t;
+      return N[a].t48 && (!N[b].t48 || Math.random() < 0.5) ? a : N[b].t48 ? b : a;
+    });
+    off = new Float32Array(dust.length * 3);
+    const v = new THREE.Vector3();
+    for (let k = 0; k < dust.length; k++) {
+      v.randomDirection().multiplyScalar(6 + Math.random() ** 0.7 * 30);
+      off.set([v.x, v.y, v.z], k * 3);
+    }
+    const pos = new THREE.BufferAttribute(new Float32Array(dust.length * 3), 3), col = new THREE.BufferAttribute(new Float32Array(dust.length * 3).fill(1), 3);
+    dustGeo.setAttribute("position", pos);
+    dustGeo.setAttribute("color", col);
+    lineGeo.setAttribute("position", pos);
+    lineGeo.setAttribute("color", col);
+    // start every star near its sector (an entity near its first ticker): the warm-up only has to settle it
+    const first = new Map<number, number>();
+    for (const i of set.edges) {
+      const { s, t } = E[i];
+      if (N[s].t48 && !first.has(t)) first.set(t, s);
+      if (N[t].t48 && !first.has(s)) first.set(s, t);
+    }
+    gnodes = set.nodes.map((i) => {
+      const n = N[i], home = n.sector ?? (first.has(i) ? N[first.get(i)!].sector : null);
+      const c = (home && centers[home]) || { x: 0, y: 0, z: 300 };
+      return { id: i, i, t48: Boolean(n.t48), sector: n.sector, x: c.x + (Math.random() - 0.5) * 60, y: c.y + (Math.random() - 0.5) * 60, z: c.z + (Math.random() - 0.5) * 60 };
+    });
+    gIndex = new Map(gnodes.map((n, k) => [n.i, k]));
+    glinks = set.edges.map((e) => ({ e, source: E[e].s, target: E[e].t }));
+    linkObj = new Map(glinks.map((l) => [l.e, l]));
+    const heavy = gnodes.length > 600;
+    G.warmupTicks(lite ? (heavy ? 60 : 160) : heavy ? 160 : 320); // Nam: 320 for ~250 nodes; less on phones / 1,896 nodes
+    linkOn = new Set();
+    restyle(false);
+    G.graphData({ nodes: gnodes, links: glinks });
+  }
+
+  let lastFocus: number | null = null, lastPair = "";
+  function restyle(refresh = true, fly = false) {
+    const { t, types, focus, pair } = P();
+    const pk = pair ? pairKey(...pair) : "";
+    if (sector && ((focus !== null && focus !== lastFocus) || (pk && pk !== lastPair))) {
+      sector = null; // a newly picked ticker or relation replaces the sector focus
+      ui.onSector(null);
+    }
+    lastPair = pk;
+    act = activeAt(graph, set.edges, t, types);
+    const before = linkOn;
+    linkOn = new Set(act.links);
+    if (focus !== null) {
+      near = new Set([focus]);
+      for (const e of act.links) {
+        if (E[e].s === focus) near.add(E[e].t);
+        if (E[e].t === focus) near.add(E[e].s);
+      }
+    } else if (pair) near = new Set(pair);
+    else if (sector) {
+      near = new Set(set.nodes.filter((i) => N[i].sector === sector));
+      for (const e of act.links) {
+        if (N[E[e].s].sector === sector) near.add(E[e].t);
+        if (N[E[e].t].sector === sector) near.add(E[e].s);
+      }
+    } else near = null;
+    rebuildDust();
+    sectorText();
+    ui.onChange();
+    if (!refresh) return;
+    G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()).linkColor(G.linkColor());
+    // a few sparks run along relations that just appeared (time slider / play), as in Nam's page
+    const fresh = before.size ? act.links.filter((e) => !before.has(e)) : [];
+    if (!P().reducedMotion && fresh.length && fresh.length < 80)
+      window.setTimeout(() => fresh.forEach((e) => {
+        for (let i = 0; i < 3; i++) window.setTimeout(() => linkObj.get(e) && G.emitParticle(linkObj.get(e)), i * 150);
+      }), 60);
+    const fn = focus !== null ? byId(focus) : null;
+    if (fn?.x !== undefined && (focus !== lastFocus || fly)) flyTo({ x: fn.x, y: fn.y!, z: fn.z! }, 150);
+    lastFocus = focus;
+  }
+
+  let lastExt = P().ext;
+  setData(lastExt);
+  sync();
+
+  return {
+    setData: (ext) => {
+      if (ext === lastExt) return; // a new set restarts the warm-up, so the layout changes; time/focus never do
+      lastExt = ext;
+      setData(ext);
+    },
+    restyle: () => restyle(),
+    zoom: (k) => {
+      const c = G.camera().position, o = ctl.target;
+      G.cameraPosition({ x: o.x + (c.x - o.x) * k, y: o.y + (c.y - o.y) * k, z: o.z + (c.z - o.z) * k }, o, 400 * ms());
+    },
+    home: () => {
+      if (sector) focusSector(null);
+      goHome();
+    },
+    spin: (on) => {
+      setSpin(on ?? !ctl.autoRotate);
+      return Boolean(ctl.autoRotate);
+    },
+    focusSector,
+    setGlow: (v) => (bloom.strength = v),
+    setEdges: (v) => {
+      edgeA = v;
+      lineMat.opacity = Math.min(1, v * 1.3);
+      G.linkColor(G.linkColor());
+    },
+    snap: () => ({ edges: set.edges, nodesSet: set.nodes, dust, anchor, shown, links: act.links, nodes: act.nodes, deg: act.deg }),
+    dispose: () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      renderer.domElement.removeEventListener("webglcontextlost", lost);
+      renderer.domElement.removeEventListener("pointermove", onMove);
+      renderer.domElement.removeEventListener("pointerdown", stopSpin);
+      release();
+      G.pauseAnimation();
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        for (const mat of ([] as THREE.Material[]).concat(m.material ?? [])) mat.dispose();
+      });
+      for (const d of disposables) d.dispose();
+      bloom.dispose();
+      G._destructor(); // empties the scene, disposes controls, renderer and composer
+      renderer.forceContextLoss(); // hand the WebGL context back now, not at garbage collection
+      renderer.domElement.remove();
+      labelBox.replaceChildren();
+    },
+  };
+}

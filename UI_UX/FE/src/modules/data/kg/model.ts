@@ -7,7 +7,17 @@ export type RelType = "own" | "co" | "credit" | "trade" | "coop" | "deal" | "com
 export type Confidence = "nam" | "bctc" | "live";
 
 export type KgNode = { id: string; label: string; sector: string | null; t48?: boolean; p: [number, number] };
-export type KgEdge = { id: string; s: number; t: number; type: RelType; conf: Confidence; src: string[]; n: number; on: [string, string][] };
+export type KgEdge = {
+  id: string;
+  s: number;
+  t: number;
+  type: RelType;
+  conf: Confidence;
+  src: string[];
+  n: number;
+  on: [string, string][];
+  nd?: [string, string][]; // [date, mechanism] of the news / annual-report rows: the 3D evidence stars
+};
 export type KgMeta = {
   frozen: string;
   updated: string;

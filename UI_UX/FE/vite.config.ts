@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "three/webgpu": path.resolve(__dirname, "./src/modules/data/kg/no-webgpu.ts"), // see that file
     },
   },
   server: {

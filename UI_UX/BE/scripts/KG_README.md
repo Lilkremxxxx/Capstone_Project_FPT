@@ -40,3 +40,7 @@ Cạnh có dòng live được gắn nhãn "Mới, chưa kiểm". Cạnh chỉ c
 
 Khi đổi bản đóng băng, chạy thêm `--nam <frozen của Nam> --fixture ../../FE/src/modules/data/kg/kg_parity.fixture.json`,
 rồi chạy `pnpm vitest run src/modules/data/kg`.
+
+Tab 3D (mặc định) đọc thêm trường `nd` của mỗi cạnh: danh sách [ngày, cơ chế] của các dòng tin tức / BCTN / live, mỗi dòng
+là một "ngôi sao bằng chứng". File `kg_graph.json` xuất trước ngày 02/12/2026 (bản 2D) không có `nd`, nên khi deploy bản 3D
+phải chép file JSON mới.
