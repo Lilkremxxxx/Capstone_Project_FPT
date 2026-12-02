@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { activeAt, dustOf, dustUntil, firstDay, galaxySet, stepStats } from "@/modules/data/kg/galaxy";
+import { fixSectors, type KgGraph } from "@/modules/data/kg/model";
 import type { KgEdge, KgNode, RelType } from "@/modules/data/kg/model";
 
 const node = (id: string, t48 = false): KgNode => ({ id, label: id, sector: t48 ? "banking" : null, p: [0, 0], ...(t48 ? { t48: true } : {}) });
@@ -41,5 +42,17 @@ describe("3D data adapter", () => {
     expect(firstDay(edges[2])).toBe("2020-05-01");
     const s = stepStats(graph, set.edges, dustOf(graph, set.edges, false), ["2022-01-31", "2024-03-31"]);
     expect(s).toEqual([{ t: "2022-01-31", rel: 2, ents: 3, ev: 1 }, { t: "2024-03-31", rel: 1, ents: 2, ev: 1 }]);
+  });
+
+  it("the survivorship sampling bucket is never shown as a sector", () => {
+    const raw = {
+      meta: {} as KgGraph["meta"],
+      sectors: { real_estate: "Bất động sản & Xây dựng", consumer_goods: "Hàng tiêu dùng & Thực phẩm", survivorship_distressed: "Nhóm xử lý Survivorship Bias" },
+      nodes: ["NVL", "CII", "ITA", "SBT", "HAG", "BVH", "VIC"].map((id) => ({ ...node(id, true), sector: id === "VIC" ? "real_estate" : "survivorship_distressed" })),
+      edges: [],
+    };
+    const g = fixSectors(raw);
+    expect(Object.keys(g.sectors).sort()).toEqual(["consumer_goods", "insurance", "real_estate"]);
+    expect(g.nodes.map((n) => n.sector)).toEqual(["real_estate", "real_estate", "real_estate", "consumer_goods", "consumer_goods", "insurance", "real_estate"]);
   });
 });

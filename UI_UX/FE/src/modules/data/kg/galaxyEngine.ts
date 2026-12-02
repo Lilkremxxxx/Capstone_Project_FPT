@@ -64,6 +64,7 @@ function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D, w: 
 export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBox: HTMLDivElement, tip: HTMLDivElement, live: { current: GalaxyInput }, ui: UiHooks): Engine {
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const lite = coarse || wrap.clientWidth < 700; // phones: fewer particles, half-size glow, cheaper black hole
+  const compact = wrap.clientWidth < 520; // phone-width frame: sector labels show the name only
   const P = () => live.current;
   const graph = P().graph;
   const N = graph.nodes, E = graph.edges;
@@ -355,6 +356,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     }
     return d;
   };
+  let secOrder = sectors, secSize = new Map<string, [number, number]>();
   function sectorText() {
     const ev = new Map<string, number>(), tick = new Map<string, number>();
     for (let k = 0; k < shown; k++) {
@@ -365,9 +367,12 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     for (const [g, el] of secEls) {
       el.innerHTML = `<b class="block text-[11px] font-semibold text-white [text-shadow:0_0_8px_#000]"></b><span class="text-[10px] text-white/55"></span>`;
       (el.firstChild as HTMLElement).textContent = graph.sectors[g];
-      (el.lastChild as HTMLElement).textContent = `${tick.get(g) ?? 0} mã · ${(ev.get(g) ?? 0).toLocaleString("vi-VN")} bằng chứng`;
+      (el.lastChild as HTMLElement).textContent = compact ? "" : `${tick.get(g) ?? 0} mã · ${(ev.get(g) ?? 0).toLocaleString("vi-VN")} bằng chứng`;
       el.setAttribute("aria-label", `Xem ngành ${graph.sectors[g]}`);
     }
+    // busiest sectors first: when two labels collide the smaller sector is skipped (as the 2D canvas does)
+    secOrder = [...sectors].sort((a, b) => (ev.get(b) ?? 0) - (ev.get(a) ?? 0));
+    secSize = new Map(sectors.map((g) => [g, [secEls.get(g)!.offsetWidth, secEls.get(g)!.offsetHeight]]));
   }
   const centroid = (g: string) => {
     const ns = gnodes.filter((n) => n.sector === g && n.x !== undefined);
@@ -463,9 +468,16 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       }
     }
     const tickerFocus = P().focus !== null || Boolean(P().pair);
-    for (const [g, el] of secEls) {
-      const c = centroid(g), p = toScreen(c.x, c.y + 26, c.z);
-      const show = p.ok && !tickerFocus && (!sector || sector === g);
+    const placed: [number, number, number, number][] = [];
+    for (const g of secOrder) {
+      const el = secEls.get(g)!, c = centroid(g), p = toScreen(c.x, c.y + 26, c.z);
+      let show = p.ok && !tickerFocus && (!sector || sector === g);
+      if (show && compact) {
+        // phone: skip a label that would overlap one already shown (desktop keeps them all, as Nam)
+        const [w, h] = secSize.get(g) ?? [0, 0], box: [number, number, number, number] = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
+        if (placed.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) show = false;
+        else placed.push(box);
+      }
       el.style.opacity = show ? "1" : "0";
       el.style.pointerEvents = show ? "auto" : "none";
       el.style.left = `${p.x}px`;

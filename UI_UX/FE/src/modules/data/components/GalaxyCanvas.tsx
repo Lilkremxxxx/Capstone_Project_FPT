@@ -35,6 +35,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   const [edgeA, setEdgeA] = useState(0.07);
   const [playing, setPlaying] = useState(false);
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [narrow, setNarrow] = useState(false); // phone-width frame: one-row toolbar without full screen / settings
   const { graph, t, focus, pair, reducedMotion, steps, onTime, onNode, onPair, onEmpty } = props;
   const N = graph.nodes;
 
@@ -54,6 +55,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
     }
     engine.current = eng;
     setBriefOpen(wrap.current!.clientWidth >= 720); // narrow frames: the summary starts folded so it never covers the graph
+    setNarrow(wrap.current!.clientWidth < 520);
     return () => {
       eng.dispose();
       engine.current = null;
@@ -93,8 +95,8 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   const snap = useMemo<Snap | null>(() => (version ? engine.current?.snap() ?? null : null), [version]);
   const focused = focus !== null || Boolean(pair) || Boolean(sector);
   const back = sector ? graph.sectors[sector] : focus !== null ? (N[focus].t48 ? graph.sectors[N[focus].sector ?? ""] ?? "quay lại" : "quay lại") : pair ? "quay lại" : null;
-  const fullscreenOk = typeof document !== "undefined" && document.fullscreenEnabled;
-  const btn = cn("grid place-items-center rounded-lg text-zinc-300 hover:bg-white/10", coarse ? "h-11 min-w-11" : "h-7 min-w-7");
+  const fullscreenOk = typeof document !== "undefined" && document.fullscreenEnabled && !narrow;
+  const btn = cn("grid place-items-center rounded-lg text-zinc-300 hover:bg-white/10", coarse ? (narrow ? "h-11 min-w-10" : "h-11 min-w-11") : "h-7 min-w-7");
 
   return (
     <div ref={wrap} className="relative h-full w-full touch-none select-none overflow-hidden bg-black text-zinc-100" role="region" aria-label={props.label}>
@@ -164,7 +166,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
           </label>
         </div>
       ) : null}
-      <div role="toolbar" aria-label="Điều khiển không gian 3D" className="absolute bottom-3 left-1/2 z-[6] flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-px rounded-xl border border-white/10 bg-zinc-900/60 px-1.5 py-0.5 text-sm opacity-80 backdrop-blur transition-opacity hover:opacity-100">
+      <div role="toolbar" aria-label="Điều khiển không gian 3D" className="absolute bottom-3 left-1/2 z-[6] flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-nowrap items-center justify-center gap-px rounded-xl border border-white/10 bg-zinc-900/60 px-1.5 py-0.5 text-sm opacity-80 backdrop-blur transition-opacity hover:opacity-100">
         <button type="button" className={btn} aria-label="Thu nhỏ" onClick={() => engine.current?.zoom(1.25)}>−</button>
         <button type="button" className={btn} aria-label="Phóng to" onClick={() => engine.current?.zoom(0.8)}>+</button>
         <button type="button" className={btn} aria-label="Về toàn cảnh" onClick={() => engine.current?.home()}>⟲</button>
@@ -187,8 +189,8 @@ export default function GalaxyCanvas(props: GalaxyProps) {
         >
           {playing ? "⏸" : "▶"}
         </button>
-        <span className="px-1.5 font-mono text-[10.5px] text-zinc-400">{viDate(t)}</span>
-        <button type="button" className={btn} aria-label="Phát sáng, độ đậm cạnh" aria-expanded={cfg} onClick={() => setCfg(!cfg)}>⚙</button>
+        <span className="whitespace-nowrap px-1 font-mono text-[10.5px] text-zinc-400">{viDate(t)}</span>
+        {narrow ? null : <button type="button" className={btn} aria-label="Phát sáng, độ đậm cạnh" aria-expanded={cfg} onClick={() => setCfg(!cfg)}>⚙</button>}
       </div>
     </div>
   );

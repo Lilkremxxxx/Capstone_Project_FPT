@@ -64,8 +64,21 @@ export const SECTOR_COLOR: Record<string, string> = {
   technology_retail: "#7b2ff7",
   consumer_goods: "#ff99c8",
   logistics_transport: "#06d6a0",
-  survivorship_distressed: "#fb8500",
+  insurance: "#64dfdf",
 };
+
+// Stock_universe.json's "survivorship_distressed" is a sampling bucket, not a sector: its 6 tickers go to their real sector.
+export const SECTOR_FIX: Record<string, string> = { NVL: "real_estate", CII: "real_estate", ITA: "real_estate", SBT: "consumer_goods", HAG: "consumer_goods", BVH: "insurance" };
+
+/** Applied once to GET /data/kg/graph (dataApi.kgGraph), so 2D, 3D, chips and overview bars all see real sectors. */
+export function fixSectors(g: KgGraph): KgGraph {
+  const sectors = Object.fromEntries(Object.entries(g.sectors).filter(([k]) => k !== "survivorship_distressed"));
+  return {
+    ...g,
+    sectors: { ...sectors, insurance: "Bảo hiểm" },
+    nodes: g.nodes.map((n) => (n.t48 && SECTOR_FIX[n.id] ? { ...n, sector: SECTOR_FIX[n.id] } : n)),
+  };
+}
 export const EXTERNAL_COLOR = "#8a93a3";
 
 export const SOURCE_LABEL: Record<string, string> = { news: "Tin tức", bctn: "BCTN", bctc_notes: "BCTC thuyết minh", bctc_rpt: "BCTC bên liên quan" };
