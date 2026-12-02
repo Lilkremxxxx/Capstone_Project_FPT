@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, ExternalLink, PanelRightClose, PanelRightOpen, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ExternalLink, Search, SlidersHorizontal, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -60,7 +60,6 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const [focus, setFocus] = useState<number | null>(() => byId.get(params.get("focus") ?? "") ?? byId.get((params.get("focus") ?? "").toUpperCase()) ?? null);
   const [showExt, setShowExt] = useState(() => params.get("ext") === "1" || (focus !== null && !nodes[focus].t48));
   const [pair, setPair] = useState<[number, number] | null>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [filters, setFilters] = useState(false);
   const [query, setQuery] = useState("");
@@ -130,7 +129,9 @@ function Explorer({ graph }: { graph: KgGraph }) {
     return { nodes: draw, edges, fit, fitKey: `${focus}:${showExt}`, selected: focus };
   }, [shown, nodes, near, focus, pair, links, showExt]);
 
-  const openDetails = () => (phone ? setSheet(true) : setPanelOpen(true));
+  const openDetails = () => {
+    if (phone) setSheet(true); // tablet/desktop show details beside or below the graph
+  };
   const selectNode = (i: number) => {
     setFocus(i);
     setPair(null);
@@ -168,24 +169,15 @@ function Explorer({ graph }: { graph: KgGraph }) {
   );
 
   const canvas = (
-    <div className={cn("surface relative overflow-hidden p-0", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[70dvh]")}>
+    <div className={cn("surface relative overflow-hidden p-0", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
       <GraphCanvas
         scene={scene}
-        padRight={!wide && !phone && panelOpen ? 21 * 16 + 64 : 0}
         reducedMotion={reducedMotion}
         label={`Đồ thị quan hệ ngày ${viDate(t)}: ${scene.nodes.size} nút, ${shown.length} cạnh${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
         onNode={selectNode}
         onPair={selectPair}
         onEmpty={clear}
       />
-      {!wide && !phone ? (
-        <>
-          <Button variant="outline" className="absolute right-3 top-3 z-10 size-11 rounded-xl bg-background/70 p-0 backdrop-blur" aria-label={panelOpen ? "Ẩn khung chi tiết" : "Hiện khung chi tiết"} aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>
-            {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
-          </Button>
-          {panelOpen ? <aside aria-label="Chi tiết" className="glass-sheet absolute inset-y-3 right-16 z-10 w-[min(20rem,calc(100%-6rem))] overflow-y-auto rounded-2xl p-4">{details}</aside> : null}
-        </>
-      ) : null}
       {phone && (focus !== null || pair) && !sheet ? (
         <Button className="absolute right-3 top-3 z-10 h-11 rounded-xl" onClick={() => setSheet(true)}>Chi tiết</Button>
       ) : null}
@@ -245,8 +237,14 @@ function Explorer({ graph }: { graph: KgGraph }) {
           {canvas}
           <aside aria-label="Chi tiết" className="surface h-[calc(100dvh-21rem)] min-h-[28rem] overflow-y-auto p-4">{details}</aside>
         </div>
-      ) : (
+      ) : phone ? (
         canvas
+      ) : (
+        <>
+          {canvas}
+          {/* tablet: details stacked under the graph, so the panel never covers it */}
+          <aside aria-label="Chi tiết" className="surface max-h-[60dvh] overflow-y-auto p-4">{details}</aside>
+        </>
       )}
 
       {phone ? (

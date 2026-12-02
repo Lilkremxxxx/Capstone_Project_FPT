@@ -12,7 +12,6 @@ export type Scene = { nodes: Map<number, DrawNode>; edges: DrawEdge[]; fit: numb
 
 type Props = {
   scene: Scene;
-  padRight?: number; // px hidden behind an overlay panel: fit the graph into the rest
   reducedMotion: boolean;
   label: string;
   onNode: (i: number) => void;
@@ -24,7 +23,7 @@ type Cam = { x: number; y: number; k: number };
 
 const TAP_MOVE = 8;
 
-export function GraphCanvas({ scene, padRight = 0, reducedMotion, label, onNode, onPair, onEmpty }: Props) {
+export function GraphCanvas({ scene, reducedMotion, label, onNode, onPair, onEmpty }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cam = useRef<Cam>({ x: 0, y: 0, k: 40 });
@@ -32,8 +31,8 @@ export function GraphCanvas({ scene, padRight = 0, reducedMotion, label, onNode,
   const frame = useRef(0);
   const anim = useRef(0);
   const touched = useRef(false); // the user moved the camera: a resize must not undo that
-  const live = useRef({ scene, padRight, onNode, onPair, onEmpty });
-  live.current = { scene, padRight, onNode, onPair, onEmpty };
+  const live = useRef({ scene, onNode, onPair, onEmpty });
+  live.current = { scene, onNode, onPair, onEmpty };
 
   const screen = (n: { x: number; y: number }) => {
     const c = cam.current, s = size.current;
@@ -108,20 +107,29 @@ export function GraphCanvas({ scene, padRight = 0, reducedMotion, label, onNode,
         }
       }
     }
-    // labels last so lines never cross them
+    // labels last so lines never cross them; a label that would overlap one already drawn is skipped (dense core on
+    // phones), so the selected node, then lit nodes, then tickers and big nodes win. Stable sort keeps the old order on ties.
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
+    const order = [...nodes]
+      .filter(([, n]) => n.ticker || n.label_on)
+      .sort(([i, a], [j, b]) => Number(j === selected) - Number(i === selected) || Number(a.dim) - Number(b.dim) || Number(b.ticker) - Number(a.ticker) || b.r - a.r);
+    const placed: number[][] = [];
     let shown = 0;
-    for (const [, n] of nodes) {
-      if (!n.label_on && !n.ticker) continue;
+    for (const [i, n] of order) {
       if (!n.ticker && shown > 250) continue; // a crowded full view keeps only the nearest-to-focus labels
       const [x, y] = screen(n);
       if (x < 0 || y < 0 || x > w || y > h) continue;
+      ctx.font = n.ticker ? "600 12px Inter Variable, Inter, sans-serif" : "11px Inter Variable, Inter, sans-serif";
+      const text = n.ticker ? n.label : n.label.slice(0, 32);
+      const half = ctx.measureText(text).width / 2 + 2, top = y + n.r + 3;
+      const box = [x - half, top, x + half, top + 14];
+      if (i !== selected && placed.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+      placed.push(box);
       if (!n.ticker) shown++;
       ctx.globalAlpha = n.dim ? 0.3 : 1;
-      ctx.font = n.ticker ? "600 12px Inter Variable, Inter, sans-serif" : "11px Inter Variable, Inter, sans-serif";
       ctx.fillStyle = ink;
-      ctx.fillText(n.ticker ? n.label : n.label.slice(0, 32), x, y + n.r + 3);
+      ctx.fillText(text, x, y + n.r + 3);
     }
     ctx.globalAlpha = 1;
     el.dataset.drawMs = (performance.now() - started).toFixed(1); // cheap probe for the perf check (shoot.mjs)
@@ -137,9 +145,9 @@ export function GraphCanvas({ scene, padRight = 0, reducedMotion, label, onNode,
     if (!pts.length) return;
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const { w, h } = size.current, pad = 48, right = Math.min(live.current.padRight, w * 0.6);
-    const k = Math.min(160, Math.max(4, (w - right - pad * 2) / Math.max(x1 - x0, 0.5)), (h - pad * 2) / Math.max(y1 - y0, 0.5));
-    const to = { x: (x0 + x1) / 2 + right / 2 / k, y: (y0 + y1) / 2, k };
+    const { w, h } = size.current, pad = Math.min(48, w * 0.05); // thin margin on phones: the layout is wider than tall
+    const k = Math.min(160, Math.max(4, (w - pad * 2) / Math.max(x1 - x0, 0.5)), (h - pad * 2) / Math.max(y1 - y0, 0.5));
+    const to = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k };
     touched.current = false;
     cancelAnimationFrame(anim.current);
     if (!animate) {
@@ -188,7 +196,7 @@ export function GraphCanvas({ scene, padRight = 0, reducedMotion, label, onNode,
 
   useEffect(redraw); // any new scene
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => fitTo(scene.fit, !reducedMotion), [scene.fitKey, padRight]);
+  useEffect(() => fitTo(scene.fit, !reducedMotion), [scene.fitKey]);
   useEffect(() => () => {
     cancelAnimationFrame(frame.current);
     cancelAnimationFrame(anim.current);
