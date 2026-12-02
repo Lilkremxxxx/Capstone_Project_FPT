@@ -10,7 +10,8 @@ import { type KgGraph, TYPES, viDate } from "@/modules/data/kg/model";
 // back pill, "VN48" hub, typed summary column, "Tổng quan" overlay, "Thực thể" list, bottom toolbar (zoom, reset, spin,
 // full screen, play through time, glow / edge sliders). Node and relation details open the page's own panels.
 
-export type GalaxyProps = GalaxyInput & { label: string; steps: string[]; onTime: (t: string) => void };
+// full view belongs to the page (GraphView): its full screen stage also holds the details panel
+export type GalaxyProps = GalaxyInput & { label: string; steps: string[]; onTime: (t: string) => void; full?: boolean; onFull?: () => void };
 type Panel = null | "home" | "entities";
 
 const fmt = (n: number) => n.toLocaleString("vi-VN");
@@ -96,7 +97,6 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   const snap = useMemo<Snap | null>(() => (version ? engine.current?.snap() ?? null : null), [version]);
   const focused = focus !== null || Boolean(pair) || Boolean(sector);
   const back = sector ? graph.sectors[sector] : focus !== null ? (N[focus].t48 ? graph.sectors[N[focus].sector ?? ""] ?? "quay lại" : "quay lại") : pair ? "quay lại" : null;
-  const fullscreenOk = typeof document !== "undefined" && document.fullscreenEnabled && !narrow;
   const btn = cn("grid place-items-center rounded-lg text-zinc-300 hover:bg-white/10", coarse ? (narrow ? "h-11 min-w-10" : "h-11 min-w-11") : "h-7 min-w-7");
 
   return (
@@ -175,8 +175,8 @@ export default function GalaxyCanvas(props: GalaxyProps) {
         {reducedMotion ? null : (
           <button type="button" className={btn} aria-label={spinning ? "Dừng xoay" : "Xoay"} aria-pressed={spinning} onClick={() => engine.current?.spin()}>{spinning ? "⏸" : "↻"}</button>
         )}
-        {fullscreenOk ? (
-          <button type="button" className={btn} aria-label="Toàn màn hình" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())}>⛶</button>
+        {props.onFull && !narrow ? (
+          <button type="button" className={btn} aria-label={props.full ? "Thoát toàn màn hình" : "Toàn màn hình"} aria-pressed={props.full} onClick={props.onFull}>⛶</button>
         ) : null}
         <span aria-hidden className="mx-1 h-3.5 w-px bg-white/15" />
         <button

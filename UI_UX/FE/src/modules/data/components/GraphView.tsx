@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, ExternalLink, Search, SlidersHorizontal, X } from "lucide-react";
-import { type FormEvent, lazy, type ReactNode, Suspense, useMemo, useState } from "react";
+import { ArrowLeft, ChevronDown, ExternalLink, Maximize2, Minimize2, Search, SlidersHorizontal, X } from "lucide-react";
+import { type FormEvent, lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,11 @@ export default function GraphView() {
   return <Explorer graph={graph.data} />;
 }
 
+function toggleFullscreen(el: HTMLElement | null) {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void el?.requestFullscreen().catch(() => undefined);
+}
+
 const pairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 const splitKey = (k: string) => k.split("-").map(Number) as [number, number];
 const srcText = (srcs: Iterable<string>) => [...new Set([...srcs].map((s) => (s.startsWith("bctc") ? "BCTC" : SOURCE_LABEL[s] ?? s)))].join(", ");
@@ -86,6 +91,28 @@ function Explorer({ graph }: { graph: KgGraph }) {
   // 3D is the default on every device; 2D when asked (?mode=2d) or when WebGL is missing / the context is lost
   const [mode, setMode] = useState<"3d" | "2d">(() => (params.get("mode") === "2d" || !webglOk() ? "2d" : "3d"));
   const [fellBack, setFellBack] = useState(false);
+  // full view: the stage (graph + details) goes browser full screen. The top layer also escapes the page's
+  // transformed / blurred ancestors, which would trap a position: fixed overlay.
+  const stage = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const canFull = typeof document !== "undefined" && document.fullscreenEnabled;
+  const toggleFull = () => toggleFullscreen(stage.current);
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === stage.current);
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if ((e.key === "f" || e.key === "F") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && document.fullscreenEnabled) {
+        e.preventDefault();
+        toggleFullscreen(stage.current);
+      }
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
   const inGalaxy = useMemo(() => {
     const s = new Set<number>();
     for (const e of graph.edges) if (graded(e)) s.add(e.s).add(e.t);
@@ -157,7 +184,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
   }, [shown, nodes, near, focus, pair, links, showExt]);
 
   const openDetails = () => {
-    if (phone) setSheet(true); // tablet/desktop show details beside or below the graph
+    if (phone && !full) setSheet(true); // tablet/desktop (and full view) show details beside or over the graph
   };
   const selectNode = (i: number) => {
     setFocus(i);
@@ -200,7 +227,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
     sync({ mode: m === "2d" ? "2d" : null });
   };
   const canvas = (
-    <div className={cn("surface relative overflow-hidden p-0", mode === "3d" && "bg-black", phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
+    <div className={cn("surface relative overflow-hidden p-0", mode === "3d" && "bg-black", full ? "h-full rounded-none border-0" : phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
       {mode === "3d" ? (
         <Suspense fallback={<div className="h-full w-full animate-pulse bg-black" role="status" aria-label="Đang tải không gian 3D" />}>
           <GalaxyCanvas
@@ -213,6 +240,8 @@ function Explorer({ graph }: { graph: KgGraph }) {
             reducedMotion={reducedMotion}
             steps={steps}
             onTime={setT}
+            full={full}
+            onFull={canFull ? toggleFull : undefined}
             label={`Không gian 3D các quan hệ ngày ${viDate(t)}${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
             onNode={selectNode}
             onPair={selectPair}
@@ -233,7 +262,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
         onEmpty={clear}
       />
       )}
-      {phone && (focus !== null || pair) && !sheet ? (
+      {phone && !full && (focus !== null || pair) && !sheet ? (
         <Button className="absolute right-3 top-3 z-10 h-11 rounded-xl" onClick={() => setSheet(true)}>Chi tiết</Button>
       ) : null}
     </div>
@@ -296,6 +325,11 @@ function Explorer({ graph }: { graph: KgGraph }) {
             />
             {mode === "3d" ? "Thêm công ty từ BCTC" : "Ngoài 48 mã"}
           </label>
+          {canFull ? (
+            <Button variant="outline" className="h-11 rounded-xl" onClick={toggleFull} title="Phím F">
+              <Maximize2 aria-hidden /> Toàn màn hình
+            </Button>
+          ) : null}
           {focus !== null ? (
             <Button variant="outline" className="h-11 rounded-xl" onClick={clear}><X aria-hidden /> Bỏ chọn {nodes[focus].t48 ? nodes[focus].id : ""}</Button>
           ) : null}
@@ -306,20 +340,28 @@ function Explorer({ graph }: { graph: KgGraph }) {
         <Legend graph={graph} />
       </section>
 
-      {wide ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-3">
-          {canvas}
-          <aside aria-label="Chi tiết" className="surface h-[calc(100dvh-21rem)] min-h-[28rem] overflow-y-auto p-4">{details}</aside>
-        </div>
-      ) : phone ? (
-        canvas
-      ) : (
-        <>
-          {canvas}
-          {/* tablet: details stacked under the graph, so the panel never covers it */}
-          <aside aria-label="Chi tiết" className="surface max-h-[60dvh] overflow-y-auto p-4">{details}</aside>
-        </>
-      )}
+      {/* One tree for every layout, canvas always first: entering / leaving full view never remounts the 3D scene.
+          Desktop: details beside the graph; tablet: under it; phone: drawer; full view: floating over the graph. */}
+      <div ref={stage} className={cn(full ? "dark relative h-full bg-black text-foreground" : wide ? "grid grid-cols-[minmax(0,1fr)_24rem] gap-3" : "space-y-3")}>
+        {canvas}
+        {full ? (
+          focus !== null || pair || mode === "2d" ? (
+            <aside aria-label="Chi tiết" className="surface absolute bottom-16 left-3 top-14 z-20 w-[min(24rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl p-4">
+              {focus !== null || pair ? (
+                <Button variant="ghost" className="float-right -mr-2 -mt-2 size-9 rounded-full p-0" aria-label="Đóng chi tiết" onClick={clear}><X aria-hidden /></Button>
+              ) : null}
+              {details}
+            </aside>
+          ) : null
+        ) : phone ? null : (
+          <aside aria-label="Chi tiết" className={cn("surface overflow-y-auto p-4", wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "max-h-[60dvh]")}>{details}</aside>
+        )}
+        {full ? (
+          <Button variant="outline" className="absolute bottom-3 right-3 z-20 h-9 rounded-xl" onClick={toggleFull}>
+            <Minimize2 aria-hidden /> Thoát (Esc)
+          </Button>
+        ) : null}
+      </div>
 
       {phone ? (
         <Drawer open={sheet} onOpenChange={setSheet} shouldScaleBackground={false}>
