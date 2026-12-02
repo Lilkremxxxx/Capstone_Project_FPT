@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { firstDay, stepStats } from "@/modules/data/kg/galaxy";
 import { createGalaxy, type Engine, type GalaxyInput, GLOW, pairKey, type Snap } from "@/modules/data/kg/galaxyEngine";
 import { type KgGraph, TYPES, viDate } from "@/modules/data/kg/model";
+import { resolveTour, type TourPlan } from "@/modules/data/kg/tour";
 
 // 3D "universe" tab (lazy chunk). Scene: galaxyEngine.ts. In-frame overlays ported from Nam's kg_galaxy.html: brand,
 // back pill, "VN48" hub, typed summary column, "Tổng quan" overlay, "Thực thể" list, bottom toolbar (zoom, reset, spin,
@@ -38,8 +39,13 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   const [playing, setPlaying] = useState(false);
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [narrow, setNarrow] = useState(false); // phone-width frame: one-row toolbar without full screen / settings
+  const [tour, setTour] = useState<number | null>(null); // index of the tour stop shown
+  const [tourAuto, setTourAuto] = useState(true);
+  const [title, setTitle] = useState(false); // title card while the full view intro plays
+  const pendingTour = useRef(false);
   const { graph, t, focus, pair, reducedMotion, steps, onTime, onNode, onPair, onEmpty } = props;
   const N = graph.nodes;
+  const plan = useMemo(() => resolveTour(graph), [graph]);
 
   useEffect(() => {
     let eng: Engine;
@@ -77,6 +83,68 @@ export default function GalaxyCanvas(props: GalaxyProps) {
     return () => window.clearInterval(id);
   }, [playing, steps, onTime]);
 
+  // full view entry: intro glide + title card; a tour asked from the page frame starts once the intro is done
+  useEffect(() => {
+    if (!props.full) return;
+    engine.current?.intro();
+    setPanel(null);
+    if (reducedMotion) {
+      if (pendingTour.current) setTour(0);
+      pendingTour.current = false;
+      return;
+    }
+    setTitle(true);
+    const a = window.setTimeout(() => setTitle(false), 3200);
+    const b = window.setTimeout(() => {
+      if (pendingTour.current) setTour(0);
+      pendingTour.current = false;
+    }, 3600);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [props.full, reducedMotion]);
+
+  // tour: each stop picks its relation (the page opens its evidence) at its date; `from` -> `t` shows the change
+  useEffect(() => {
+    if (tour === null) return;
+    const s = plan[tour], p = live.current;
+    if (!s) {
+      setTour(null);
+      p.onEmpty();
+      p.onTime(p.graph.meta.updated);
+      engine.current?.home();
+      return;
+    }
+    setPlaying(false);
+    setPanel(null);
+    p.onEmpty();
+    p.onPair(pairKey(s.i, s.j));
+    const end = s.t ?? p.graph.meta.updated;
+    p.onTime(s.from ?? end);
+    if (!s.from) return;
+    const id = window.setTimeout(() => live.current.onTime(end), 2200);
+    return () => window.clearTimeout(id);
+  }, [tour, plan]);
+  useEffect(() => {
+    if (tour === null || !tourAuto) return;
+    const id = window.setTimeout(() => setTour((k) => (k === null ? null : k + 1)), 11000);
+    return () => window.clearTimeout(id);
+  }, [tour, tourAuto]);
+  const startTour = () => {
+    setTourAuto(true);
+    if (props.onFull && !props.full) {
+      pendingTour.current = true;
+      props.onFull();
+    } else setTour(0);
+  };
+  const endTour = () => {
+    setTour(null);
+    onEmpty();
+    onTime(graph.meta.updated);
+    engine.current?.home();
+  };
+
   // "/" = entity list, Esc = close / leave the sector (as in Nam's page)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -102,7 +170,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
   return (
     <div ref={wrap} className="relative h-full w-full touch-none select-none overflow-hidden bg-black text-zinc-100" role="region" aria-label={props.label}>
       <div ref={host} className="absolute inset-0" />
-      <div ref={labels} className="pointer-events-none absolute inset-0 z-[4] overflow-hidden [&>button]:pointer-events-auto" />
+      <div ref={labels} className={cn("pointer-events-none absolute inset-0 z-[4] overflow-hidden transition-opacity duration-700 [&>button]:pointer-events-auto", title && "opacity-0")} />
       <div ref={tip} aria-hidden className={cn(pill, "pointer-events-none absolute z-[9] hidden max-w-[min(28rem,80%)] truncate py-1")} />
 
       {/* brand / back */}
@@ -130,7 +198,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
         VN48
       </button>
 
-      {snap && !focused && panel === null ? (
+      {snap && !focused && panel === null && tour === null && !title ? (
         briefOpen ? (
           <Brief graph={graph} snap={snap} t={t} ext={props.ext} reducedMotion={reducedMotion} onClose={() => setBriefOpen(false)} onHome={() => setPanel("home")} onEntities={() => setPanel("entities")} />
         ) : (
@@ -154,6 +222,29 @@ export default function GalaxyCanvas(props: GalaxyProps) {
         />
       ) : null}
       {snap && panel === "entities" ? <Entities graph={graph} snap={snap} t={t} onClose={() => setPanel(null)} onNode={onNode} /> : null}
+
+      {title && snap ? <TitleCard graph={graph} snap={snap} t={t} /> : null}
+      {playing && snap ? (
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-14 z-[6] -translate-x-1/2 text-center [text-shadow:0_0_12px_#000]">
+          <div className="font-mono text-4xl font-semibold tabular-nums text-white/90 sm:text-5xl">{t.slice(5, 7)}/{t.slice(0, 4)}</div>
+          <div className="mt-1 text-xs text-zinc-300">{fmt(snap.shown)} bằng chứng · {fmt(snap.links.length)} quan hệ đang hiệu lực</div>
+        </div>
+      ) : null}
+      {tour !== null && plan[tour] ? (
+        <TourCard
+          key={tour}
+          stop={plan[tour]}
+          k={tour}
+          total={plan.length}
+          n={graph.edges[plan[tour].edge].n}
+          auto={tourAuto}
+          reducedMotion={reducedMotion}
+          onPrev={() => setTour(Math.max(0, tour - 1))}
+          onNext={() => setTour(tour + 1)}
+          onAuto={() => setTourAuto(!tourAuto)}
+          onClose={endTour}
+        />
+      ) : null}
 
       {/* toolbar (Nam's): zoom, reset, spin, full screen | play, date, settings */}
       {cfg ? (
@@ -192,6 +283,11 @@ export default function GalaxyCanvas(props: GalaxyProps) {
           {playing ? "⏸" : "▶"}
         </button>
         <span className="whitespace-nowrap px-1 font-mono text-[10.5px] text-zinc-400">{viDate(t)}</span>
+        {plan.length && !narrow ? (
+          <button type="button" className={cn(btn, "px-1.5 text-[11px] font-semibold text-amber-200")} aria-label={tour === null ? "Bắt đầu tour các câu chuyện" : "Dừng tour"} aria-pressed={tour !== null} onClick={() => (tour === null ? startTour() : endTour())}>
+            ✦ Tour
+          </button>
+        ) : null}
         {narrow ? null : <button type="button" className={btn} aria-label="Phát sáng, độ đậm cạnh" aria-expanded={cfg} onClick={() => setCfg(!cfg)}>⚙</button>}
       </div>
     </div>
@@ -207,6 +303,56 @@ function useEntrance(ref: RefObject<HTMLElement | null>, still: boolean) {
     const a = animate(ref.current, { opacity: [0, 1], scale: [0.97, 1] }, { duration: 0.25, ease: "easeOut" });
     return () => a.stop();
   }, [ref, still]);
+}
+
+function TitleCard({ graph, snap, t }: { graph: KgGraph; snap: Snap; t: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!box.current) return;
+    const a = animate(box.current, { opacity: [0, 1, 1, 0], scale: [0.96, 1, 1, 1.02] }, { duration: 3.2, times: [0, 0.2, 0.75, 1], ease: "easeInOut" });
+    return () => a.stop();
+  }, []);
+  const outside = [...snap.nodes].filter((i) => !graph.nodes[i].t48).length;
+  return (
+    <div ref={box} aria-hidden className="pointer-events-none absolute inset-0 z-[8] grid place-items-center opacity-0">
+      <div className="text-center [text-shadow:0_0_18px_#000]">
+        <div className="text-[11px] uppercase tracking-[0.35em] text-zinc-400">Đồ thị tri thức</div>
+        <div className="mt-1 text-4xl font-semibold tracking-[0.12em] text-white sm:text-6xl">FinSTAR-KG</div>
+        <div className="mt-3 text-sm text-zinc-300">48 mã · {fmt(outside)} thực thể ngoài sàn · {fmt(snap.shown)} bằng chứng · {graph.meta.range[0].slice(0, 4)}–{t.slice(0, 4)}</div>
+      </div>
+    </div>
+  );
+}
+
+function TourCard({ stop, k, total, n, auto, reducedMotion, onPrev, onNext, onAuto, onClose }: {
+  stop: TourPlan; k: number; total: number; n: number; auto: boolean; reducedMotion: boolean;
+  onPrev: () => void; onNext: () => void; onAuto: () => void; onClose: () => void;
+}) {
+  const box = useRef<HTMLElement>(null), bar = useRef<HTMLDivElement>(null);
+  useEntrance(box, reducedMotion); // writes transform: the card is centred with margins, not a translate
+  useEffect(() => {
+    if (!bar.current || !auto) return;
+    const a = animate(bar.current, { scaleX: [0, 1] }, { duration: 11, ease: "linear" }); // same 11 s as the auto step
+    return () => a.stop();
+  }, [auto]);
+  const b = "grid size-8 place-items-center rounded-full text-zinc-300 hover:bg-white/10 disabled:opacity-30";
+  return (
+    <section ref={box} aria-live="polite" aria-label="Tour" className="absolute inset-x-0 bottom-14 z-[7] mx-auto w-[min(34rem,calc(100%-1.5rem))] overflow-hidden rounded-2xl border border-white/15 bg-zinc-900/80 px-4 pb-2 pt-3 text-zinc-100 backdrop-blur-xl">
+      <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: TYPES[stop.type].color }}>
+        Câu chuyện {k + 1}/{total} · {TYPES[stop.type].label} · {fmt(n)} bằng chứng
+      </div>
+      <h3 className="mt-0.5 text-base font-semibold">{stop.title}</h3>
+      <p className="mt-1 text-[13px] leading-snug text-zinc-300">{stop.text}</p>
+      <div className="mt-2 flex items-center gap-1">
+        <button type="button" className={b} aria-label="Câu chuyện trước" disabled={k === 0} onClick={onPrev}>‹</button>
+        <button type="button" className={b} aria-label={auto ? "Dừng tự chuyển" : "Tự chuyển"} aria-pressed={auto} onClick={onAuto}>{auto ? "⏸" : "▶"}</button>
+        <button type="button" className={b} aria-label={k + 1 < total ? "Câu chuyện sau" : "Kết thúc tour"} onClick={onNext}>›</button>
+        <span className="ml-1 text-[11px] text-zinc-500">Bằng chứng ở khung chi tiết</span>
+        <button type="button" className={cn(b, "ml-auto")} aria-label="Thoát tour" onClick={onClose}>×</button>
+      </div>
+      {auto ? <div ref={bar} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white/40" /> : null}
+    </section>
+  );
 }
 
 function sectorEvidence(graph: KgGraph, snap: Snap) {

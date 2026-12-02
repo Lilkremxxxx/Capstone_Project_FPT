@@ -213,6 +213,22 @@ function Explorer({ graph }: { graph: KgGraph }) {
     if (i >= 0) selectNode(i);
   };
   const stepIndex = Math.max(0, steps.findIndex((s) => s >= t));
+  const dateSlider = (
+    <>
+      <span className="shrink-0 text-xs text-muted-foreground">Ngày xem</span>
+      <Slider
+        aria-label="Ngày xem"
+        min={0}
+        max={steps.length - 1}
+        step={1}
+        value={[stepIndex]}
+        onValueChange={([v]) => setT(steps[v])}
+        onValueCommit={([v]) => sync({ t: steps[v] === meta.updated ? null : steps[v] })}
+        className="min-w-0 flex-1"
+      />
+      <output aria-label="Ngày xem" className="w-[5.5rem] shrink-0 text-right font-mono text-sm tabular-nums">{viDate(t)}</output>
+    </>
+  );
 
   const details = pair ? (
     <PairPanel graph={graph} a={pair[0]} b={pair[1]} t={t} via={links.via.get(pairKey(...pair)) ?? []} onBack={() => setPair(null)} onPair={selectPair} onNode={selectNode} />
@@ -286,20 +302,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
             </datalist>
             <Button type="submit" className="size-11 shrink-0 rounded-xl p-0" aria-label="Tìm"><Search /></Button>
           </form>
-          <div className="flex min-w-[16rem] flex-1 items-center gap-3 px-1">
-            <span className="shrink-0 text-xs text-muted-foreground" id="kg-date-label">Ngày xem</span>
-            <Slider
-              aria-label="Ngày xem"
-              min={0}
-              max={steps.length - 1}
-              step={1}
-              value={[stepIndex]}
-              onValueChange={([v]) => setT(steps[v])}
-              onValueCommit={([v]) => sync({ t: steps[v] === meta.updated ? null : steps[v] })}
-              className="min-w-0 flex-1"
-            />
-            <output aria-labelledby="kg-date-label" className="w-[5.5rem] shrink-0 text-right font-mono text-sm tabular-nums">{viDate(t)}</output>
-          </div>
+          <div className="flex min-w-[16rem] flex-1 items-center gap-3 px-1">{dateSlider}</div>
           <Button variant="outline" className="h-11 rounded-xl" aria-expanded={filters} onClick={() => setFilters(!filters)}>
             <SlidersHorizontal aria-hidden /> Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
           </Button>
@@ -346,7 +349,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
         {canvas}
         {full ? (
           focus !== null || pair || mode === "2d" ? (
-            <aside aria-label="Chi tiết" className="surface absolute bottom-16 left-3 top-14 z-20 w-[min(24rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl p-4">
+            <aside aria-label="Chi tiết" className="surface absolute bottom-20 left-3 top-14 z-20 w-[min(24rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl p-4">
               {focus !== null || pair ? (
                 <Button variant="ghost" className="float-right -mr-2 -mt-2 size-9 rounded-full p-0" aria-label="Đóng chi tiết" onClick={clear}><X aria-hidden /></Button>
               ) : null}
@@ -356,6 +359,18 @@ function Explorer({ graph }: { graph: KgGraph }) {
         ) : phone ? null : (
           <aside aria-label="Chi tiết" className={cn("surface overflow-y-auto p-4", wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "max-h-[60dvh]")}>{details}</aside>
         )}
+        {full ? (
+          // full view keeps the page's date and relation-type filter (wide screens; the galaxy toolbar has ▶ + date)
+          <div className="surface absolute bottom-3 left-3 z-30 hidden w-[min(26rem,calc(50%-14rem))] space-y-2 rounded-2xl p-2 lg:block">
+            {filters ? <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} /> : null}
+            <div className="flex items-center gap-3 px-1">
+              <Button variant="ghost" className="h-8 shrink-0 rounded-lg px-2 text-xs" aria-expanded={filters} onClick={() => setFilters(!filters)}>
+                Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
+              </Button>
+              {dateSlider}
+            </div>
+          </div>
+        ) : null}
         {full ? (
           <Button variant="outline" className="absolute bottom-3 right-3 z-20 h-9 rounded-xl" onClick={toggleFull}>
             <Minimize2 aria-hidden /> Thoát (Esc)

@@ -42,12 +42,16 @@ export type Engine = {
   focusSector: (g: string | null) => void;
   setGlow: (v: number) => void;
   setEdges: (v: number) => void;
+  intro: () => void; // full view entry: glide in from far away while the glow fades up
   snap: () => Snap;
   dispose: () => void;
 };
 
-/** Default bloom strength (Nam used 0.7; the user asked for a softer glow). Slider default, reset and phones use it too. */
-export const GLOW = 0.4;
+/** Default bloom strength (Nam used 0.7, a later pass 0.4; 0.6 keeps the stars bright without the old glare).
+ *  Slider default, reset and phones use it too. */
+export const GLOW = 0.6;
+/** How long a relation that just appeared stays highlighted (time slider / play / tour), ms. */
+const FLASH = 1800;
 /** Motion clock wraps here so float precision stays fine on mediump phone GPUs in long sessions. The swirl cycle (240 s)
  *  divides it, so the inflow has no jump at the wrap. */
 const WRAP = 3600;
@@ -70,7 +74,9 @@ function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D, w: 
 
 export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBox: HTMLDivElement, tip: HTMLDivElement, live: { current: GalaxyInput }, ui: UiHooks): Engine {
   const coarse = window.matchMedia("(pointer: coarse)").matches;
-  const lite = coarse || wrap.clientWidth < 700; // phones: fewer particles, half-size glow, cheaper black hole
+  // phones: fewer particles, half-size glow, cheaper black hole. Decided by the device, not the frame: a laptop's
+  // in-page frame can be < 700 px wide, and the scene is built once, so full view could never get the full scene back.
+  const lite = coarse || Math.min(window.screen.width, window.screen.height) < 500;
   const compact = wrap.clientWidth < 520; // phone-width frame: sector labels show the name only
   const P = () => live.current;
   const graph = P().graph;
@@ -138,6 +144,16 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   let act = { links: [] as number[], nodes: new Set<number>(), deg: new Map<number, number>() };
   let linkOn = new Set<number>(), near: Set<number> | null = null, sector: string | null = null;
   let edgeA = 0.07; // edge opacity (Nam's "Edges" slider)
+  let glowNow = GLOW;
+  const flashUntil = new Map<number, number>(), nodeFlash = new Map<number, number>(); // link / node -> end time (ms)
+  const timers = new Set<number>();
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, ms);
+    timers.add(id);
+  };
   const sectors = Object.keys(graph.sectors);
   const centers = Object.fromEntries(sectors.map((g, i) => {
     const y = 1 - (2 * (i + 0.5)) / sectors.length, r = Math.sqrt(1 - y * y), th = i * 2.39996;
@@ -178,12 +194,13 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     .linkWidth(0)
     .linkVisibility((l: GLink) => linkOn.has(l.e))
     .linkColor((l: GLink) => {
+      if ((flashUntil.get(l.e) ?? 0) > performance.now()) return `rgba(${tint(TYPES[E[l.e].type].color, 0.85)},0.95)`; // just appeared
       if (!lit(l)) return `rgba(255,255,255,${edgeA * 0.12})`;
       if (P().focus !== null || P().pair) return `rgba(${tint(TYPES[E[l.e].type].color, 0.35)},${Math.min(0.95, 0.35 + edgeA * 5)})`;
       return `rgba(255,255,255,${sector ? Math.min(0.6, edgeA * 3) : edgeA})`;
     })
     .linkDirectionalParticles(0)
-    .linkDirectionalParticleWidth(1.2)
+    .linkDirectionalParticleWidth(2)
     .linkDirectionalParticleColor(() => "#fff4e0")
     .linkHoverPrecision(lite ? 2 : 1)
     .onNodeClick((n: GNode) => P().onNode(n.i))
@@ -473,7 +490,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   }
   const goHome = () => {
     G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 1500 * ms());
-    window.setTimeout(() => setSpin(true), 1600 * ms());
+    later(() => setSpin(true), 1600 * ms());
   };
   function focusSector(g: string | null) {
     sector = g;
@@ -505,10 +522,13 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       // gentle float of the sprites inside the node group; n.x/y/z (links, labels, picking, fly-to) never move
       const f = amp * (n.t48 ? 1.6 : 1.1);
       n.core.position.set(f * Math.sin(mt * 0.4 + n.ph!), f * Math.cos(mt * 0.33 + n.ph! * 1.3), f * Math.sin(mt * 0.27 + n.ph! * 0.7));
+      const fl = Math.max(0, ((nodeFlash.get(n.i) ?? 0) - t) / FLASH); // 1 -> 0 after a new relation of this star
+      if (fl) n.core.scale.setScalar(n.r! * 3 * (1 + 1.5 * fl));
+      else if (nodeFlash.delete(n.i)) n.core.scale.setScalar(n.r! * 3);
       if (n.spark) {
         n.spark.position.copy(n.core.position);
-        n.spark.material.opacity = on ? 0.8 * tw : 0.03;
-        n.spark.scale.setScalar(n.r! * 9 * tw);
+        n.spark.material.opacity = on ? Math.min(1, 0.8 * tw + fl) : 0.03;
+        n.spark.scale.setScalar(n.r! * 9 * tw * (1 + 2 * fl));
       }
     }
     bh.update(G.camera(), mt, moving ? 1 : 0);
@@ -607,9 +627,9 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       // intro: glide in from far away once the stars have positions, then spin slowly (Nam's)
       G.cameraPosition({ x: 0, y: 500, z: 2600 }, { x: 0, y: 0, z: 0 });
       glowTween = animate(0, GLOW, { duration: 4, ease: "easeOut", onUpdate: (v) => (bloom.strength = v) }); // one-shot, not per frame
-      window.setTimeout(() => {
+      later(() => {
         G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 3500);
-        window.setTimeout(() => setSpin(true), 3600);
+        later(() => setSpin(true), 3600);
       }, 500);
     }
     if (P().focus !== null) restyle(true, true);
@@ -666,6 +686,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   function restyle(refresh = true, fly = false) {
     const { t, types, focus, pair } = P();
     const pk = pair ? pairKey(...pair) : "";
+    const newPair = Boolean(pk) && pk !== lastPair;
     if (sector && ((focus !== null && focus !== lastFocus) || (pk && pk !== lastPair))) {
       sector = null; // a newly picked ticker or relation replaces the sector focus
       ui.onSector(null);
@@ -695,12 +716,33 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()).linkColor(G.linkColor());
     // a few sparks run along relations that just appeared (time slider / play), as in Nam's page
     const fresh = before.size ? act.links.filter((e) => !before.has(e)) : [];
-    if (!P().reducedMotion && fresh.length && fresh.length < 80)
-      window.setTimeout(() => fresh.forEach((e) => {
-        for (let i = 0; i < 3; i++) window.setTimeout(() => linkObj.get(e) && G.emitParticle(linkObj.get(e)), i * 150);
+    if (!P().reducedMotion && fresh.length && fresh.length < 80) {
+      // a new relation lights up in its type colour, its two stars swell, and sparks run along it
+      const until = performance.now() + FLASH;
+      for (const e of fresh) {
+        flashUntil.set(e, until);
+        nodeFlash.set(E[e].s, until);
+        nodeFlash.set(E[e].t, until);
+      }
+      G.linkColor(G.linkColor());
+      later(() => {
+        for (const e of fresh) if ((flashUntil.get(e) ?? 0) <= performance.now()) flashUntil.delete(e);
+        G.linkColor(G.linkColor());
+      }, FLASH + 50);
+      later(() => fresh.forEach((e) => {
+        for (let i = 0; i < 4; i++) later(() => linkObj.get(e) && G.emitParticle(linkObj.get(e)), i * 150);
       }), 60);
+    }
     const fn = focus !== null ? byId(focus) : null;
     if (fn?.x !== undefined && (focus !== lastFocus || fly)) flyTo({ x: fn.x, y: fn.y!, z: fn.z! }, 150);
+    else if (focus === null && pair && newPair) {
+      // a relation picked on its own (edge, evidence star, tour): frame both stars
+      const a = byId(pair[0]), b = byId(pair[1]);
+      if (a?.x !== undefined && b?.x !== undefined) {
+        const d = Math.hypot(a.x - b.x, a.y! - b.y!, a.z! - b.z!);
+        flyTo({ x: (a.x + b.x) / 2, y: (a.y! + b.y!) / 2, z: (a.z! + b.z!) / 2 }, Math.max(130, d * 1.1));
+      }
+    }
     lastFocus = focus;
   }
 
@@ -731,6 +773,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     focusSector,
     setGlow: (v) => {
       glowTween?.stop();
+      glowNow = v;
       bloom.strength = v;
     },
     setEdges: (v) => {
@@ -738,10 +781,23 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       lineMat.opacity = Math.min(1, v * 1.3);
       G.linkColor(G.linkColor());
     },
+    intro: () => {
+      if (!started || P().reducedMotion) return; // before the first warm-up the start-up intro already plays
+      if (sector) focusSector(null);
+      setSpin(false);
+      glowTween?.stop();
+      G.cameraPosition({ x: 0, y: 500, z: 2600 }, { x: 0, y: 0, z: 0 });
+      glowTween = animate(0, glowNow, { duration: 3, ease: "easeOut", onUpdate: (v) => (bloom.strength = v) });
+      later(() => {
+        G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 3000);
+        later(() => setSpin(true), 3100);
+      }, 300);
+    },
     snap: () => ({ edges: set.edges, nodesSet: set.nodes, dust, anchor, shown, links: act.links, nodes: act.nodes, deg: act.deg }),
     dispose: () => {
       running = false;
       cancelAnimationFrame(raf);
+      for (const id of timers) window.clearTimeout(id);
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
