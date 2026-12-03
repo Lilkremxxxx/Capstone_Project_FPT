@@ -307,30 +307,35 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   scene.add(bh.mesh);
   const streak = sprite(streakTex, 0xffffff, 0.6, 820, 9);
   scene.add(streak);
-  // accretion swirl: each grain orbits Keplerian (angular speed ~ r^-1.5, inner faster) and drifts inward from r 160 to 75
-  // over a 240 s cycle, then respawns at the rim at a new angle. Positions come from attributes + uT in the vertex shader:
-  // no per-frame JavaScript over the grains. Angle = closed-form integral of w(r(l)) dl along the inflow, so it is smooth.
-  for (const [k, kepler] of [[0, 80], [1, 50]] as const) {
-    const n = lite ? 700 : 1400, seed = new Float32Array(n * 4);
+  // accretion swirl: each grain orbits Keplerian (angular speed ~ r^-1.5, inner faster) and spirals inward, then respawns at
+  // the rim at a new angle. Positions come from attributes + uT in the vertex shader: no per-frame JavaScript over grains.
+  // Angle = closed-form integral of w(r(l)) dl along the inflow, so it is smooth. Like the reference "second brain" clip:
+  // a dense halo hugging the hole (just outside the photon ring ~17 to ~4x the shadow) and a sparse outer part.
+  const SWIRL = [
+    { ri: 20, ro: 75, cycle: 120, k: 54, n: lite ? 1600 : 3600, size: 0.9, color: 0xffdcb0, opacity: 0.6, h: [1.5, 0.08] },
+    { ri: 75, ro: 170, cycle: 240, k: 54, n: lite ? 400 : 900, size: 1.3, color: 0xd9c7ad, opacity: 0.5, h: [8, 0.2] },
+  ];
+  for (const sw of SWIRL) {
+    const n = sw.n, seed = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) seed.set([Math.random() * 6.283, Math.random(), Math.random() - 0.5, 0], i * 4); // angle0, phase, height
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); // overwritten in the shader
     g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
-    const mat = new THREE.PointsMaterial({ map: starTex, size: k ? 1.4 : 1.1, color: k ? 0xd9c7ad : 0xbfb8ae, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.PointsMaterial({ map: starTex, size: sw.size, color: sw.color, transparent: true, opacity: sw.opacity, depthWrite: false, blending: THREE.AdditiveBlending });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uT = motion.uT;
       sh.vertexShader = `attribute vec4 aSeed;\nuniform float uT;\nvarying float vFade;\n` + sh.vertexShader
         .replace("#include <begin_vertex>", `
-  const float RO = 160.0, RI = 75.0, D = RO - RI, CYCLE = 240.0, K = ${kepler.toFixed(1)};
+  const float RO = ${sw.ro.toFixed(1)}, RI = ${sw.ri.toFixed(1)}, D = RO - RI, CYCLE = ${sw.cycle.toFixed(1)}, K = ${sw.k.toFixed(1)};
   float cyc = aSeed.y + uT / CYCLE, life = fract(cyc);
   float r = RO - D * life;
-  float ang = aSeed.x + mod(floor(cyc), 15.0) * 2.39996 + (K * CYCLE) * (2.0 / D) * (inversesqrt(r) - inversesqrt(RO));
-  vec3 transformed = vec3(r * cos(ang), aSeed.z * (12.0 + r * 0.25), r * sin(ang));
+  float ang = aSeed.x + mod(floor(cyc), ${(WRAP / sw.cycle).toFixed(1)}) * 2.39996 + (K * CYCLE) * (2.0 / D) * (inversesqrt(r) - inversesqrt(RO));
+  vec3 transformed = vec3(r * cos(ang), aSeed.z * (${sw.h[0].toFixed(1)} + r * ${sw.h[1].toFixed(2)}), r * sin(ang));
   vFade = smoothstep(0.0, 0.06, life) * (1.0 - smoothstep(0.9, 1.0, life));`)
         .replace("gl_PointSize = size;", "gl_PointSize = size * vFade;");
       sh.fragmentShader = "varying float vFade;\n" + sh.fragmentShader;
     };
-    mat.customProgramCacheKey = () => `kg-swirl-${kepler}`;
+    mat.customProgramCacheKey = () => `kg-swirl-${sw.ri}-${sw.ro}`;
     const pts = new THREE.Points(g, mat);
     pts.frustumCulled = false;
     scene.add(pts);
@@ -351,31 +356,42 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     g.setAttribute("position", new THREE.BufferAttribute(p, 3));
     scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8ccd6, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.5 })));
   }
-  const TAIL = 110;
-  type Comet = { R: number; speed: number; a: number; pos: Float32Array; g: THREE.BufferGeometry; head: THREE.Sprite };
-  const moveComet = (c: Comet) => {
-    for (let k = 0; k < TAIL; k++) {
-      const a = c.a - Math.sign(c.speed) * k * 0.011;
-      c.pos.set([c.R * Math.cos(a), 0, c.R * Math.sin(a)], k * 3);
-    }
-    c.g.attributes.position.needsUpdate = true;
-    c.head.position.set(c.R * Math.cos(c.a), 0, c.R * Math.sin(c.a));
-  };
-  const comets: Comet[] = Array.from({ length: 7 }, (_, i) => {
-    const R = 420 + i * 18, pos = new Float32Array(TAIL * 3), col = new Float32Array(TAIL * 3);
-    for (let k = 0; k < TAIL; k++) col.fill((1 - k / TAIL) ** 1.6 * 0.9, k * 3, k * 3 + 3);
+  // comets: long thin arcs on big great circles (R 300-1000, the camera sits at ~760, so some sweep past it), like the
+  // reference clip. The tail is laid out in the vertex shader from aK (0 head .. 1 tail end) and the head angle; only the
+  // head sprite is placed in JS (one per comet). Speed = 2*pi*m / WRAP, so the clock wrap never makes a comet jump.
+  const TAIL = 200;
+  type Comet = { a0: number; speed: number; R: number; head: THREE.Sprite };
+  const tailK = new Float32Array(TAIL), tailCol = new Float32Array(TAIL * 3);
+  for (let k = 0; k < TAIL; k++) {
+    tailK[k] = k / (TAIL - 1);
+    tailCol.fill((1 - k / TAIL) ** 1.8 * 0.95, k * 3, k * 3 + 3);
+  }
+  const comets: Comet[] = Array.from({ length: lite ? 6 : 12 }, (_, i) => {
+    const R = 300 + Math.random() * 700, span = 1.4 + Math.random() * 1.2;
+    const speed = ((2 * Math.PI * (40 + Math.floor(Math.random() * 40))) / WRAP) * (i % 2 ? -1 : 1);
+    const a0 = Math.random() * 6.28;
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const tail = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-    const head = sprite(starTex, 0xffffff, 1, 7);
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TAIL * 3), 3)); // overwritten in the shader
+    g.setAttribute("aK", new THREE.BufferAttribute(tailK, 1));
+    g.setAttribute("color", new THREE.BufferAttribute(tailCol, 3));
+    const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = motion.uT;
+      sh.uniforms.uC = { value: new THREE.Vector4(a0, speed, R, span) };
+      sh.vertexShader = "attribute float aK;\nuniform float uT;\nuniform vec4 uC;\n" + sh.vertexShader.replace(
+        "#include <begin_vertex>",
+        "  float ca = uC.x + uC.y * uT - sign(uC.y) * aK * uC.w;\n  vec3 transformed = vec3(uC.z * cos(ca), 0.0, uC.z * sin(ca));",
+      );
+    };
+    mat.customProgramCacheKey = () => "kg-comet";
+    const tail = new THREE.Line(g, mat);
+    tail.frustumCulled = false;
+    const head = sprite(starTex, 0xffffff, 1, 7 + R / 150);
     const grp = new THREE.Group();
     grp.rotation.set((Math.random() - 0.5) * 2.2, Math.random() * 6.28, (Math.random() - 0.5) * 1.2);
     grp.add(tail, head);
     scene.add(grp);
-    const c = { R, speed: (0.0011 + Math.random() * 0.0012) * (i % 2 ? -1 : 1), a: Math.random() * 6.28, pos, g, head };
-    moveComet(c);
-    return c;
+    return { a0, speed, R, head };
   });
 
   const bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), P().reducedMotion ? GLOW : 0, 0.45, 0.32); // ramps up to GLOW during the intro
@@ -534,11 +550,9 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     bh.update(G.camera(), mt, moving ? 1 : 0);
     const cp = G.camera().position, elev = Math.abs(cp.y) / (cp.length() || 1);
     streak.material.opacity = Math.max(0, 0.6 - elev * 2.4);
-    if (!still) {
-      for (const c of comets) {
-        c.a += c.speed;
-        moveComet(c);
-      }
+    for (const c of comets) {
+      const a = c.a0 + c.speed * mt; // same formula as the tail shader
+      c.head.position.set(c.R * Math.cos(a), 0, c.R * Math.sin(a));
     }
     const tickerFocus = P().focus !== null || Boolean(P().pair);
     const placed: [number, number, number, number][] = [];

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
@@ -147,7 +148,9 @@ function Explorer({ graph }: { graph: KgGraph }) {
     return s;
   }, [focus, pair, shown, links, nodes]);
 
-  const reducedMotion = typeof document !== "undefined" && document.documentElement.dataset.reduceMotion === "true";
+  // Graph motion follows only the in-app "Giảm chuyển động" setting, not the OS query: this user's Windows has animations off
+  // but wants the galaxy to move; the in-app toggle and the ⏸ button still stop it. Same rule for the 2D canvas.
+  const reducedMotion = usePreferences().prefs.reduce_motion;
   const scene = useMemo<Scene>(() => {
     const deg = new Map<number, number>();
     for (const e of shown) for (const i of [e.s, e.t]) deg.set(i, (deg.get(i) ?? 0) + 1);
