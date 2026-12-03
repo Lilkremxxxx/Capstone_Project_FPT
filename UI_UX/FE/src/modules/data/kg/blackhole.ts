@@ -74,8 +74,24 @@ void main() {
     }
     p = pn; v = vn;
   }
-  float ring = exp(-pow((minR - 1.52) * 9.0, 2.0)) * (captured ? 0.0 : 1.0);
+  // screen polar angle around the hole, turning the way the disk turns as seen from this camera, rigidly at the disk's
+  // inner-edge speed (W = 219 turns per 3600 s, so the uTime wrap has no jump). Ring and shadow share it: one body.
+  vec3 cdir = normalize(-ro), e1 = cross(cdir, uN);
+  e1 = dot(e1, e1) < 1e-4 ? uE1 : normalize(e1);
+  vec3 pc = ro - rd * dot(ro, rd);
+  float W = 6.2831853 * 219.0 / 3600.0, turn = dot(uN, ro) >= 0.0 ? 1.0 : -1.0;
+  float ang = atan(dot(pc, cross(cdir, e1)), dot(pc, e1)) + turn * uTime * W;
+  vec2 cs = vec2(cos(ang), sin(ang));
+  float ring = exp(-pow((minR - 1.52) * 9.0, 2.0)) * (captured ? 0.0 : 1.0) * (0.7 + 0.6 * fbm(cs * 3.0));
   col += (1.0 - a) * vec3(1.0, 0.86, 0.62) * ring * 1.3 * uRing;
+  if (captured) {
+    // the shadow is not flat black (reference clip): faint amber gas spirals in, an inner dashed ring at ~0.78 of the rim
+    float rr = length(pc) / 2.6;
+    float sa = ang + 2.4 * log(max(rr, 0.05));
+    float gas = fbm(vec2(cos(sa), sin(sa)) * 2.2 + vec2(rr * 4.0, 0.0));
+    float inner = exp(-pow((rr - 0.78) * 22.0, 2.0)) * smoothstep(0.35, 0.7, fbm(cs * 5.0 + 3.0));
+    col += (1.0 - a) * vec3(1.0, 0.62, 0.3) * (smoothstep(0.1, 1.0, rr) * gas * gas * 0.16 + inner * 0.3);
+  }
   float halo = exp(-max(impact - 2.6, 0.0) * 0.55) * (captured ? 0.0 : 1.0) * (1.0 - smoothstep(uRB * 0.5, uRB * 0.95, impact)); // fades out before the quad edge
   col += (1.0 - a) * vec3(1.0, 0.55, 0.22) * halo * 0.16;
   if (captured) a = 1.0;
