@@ -334,7 +334,7 @@ function Explorer({ graph }: { graph: KgGraph }) {
     <div className={PAGE_H}>
       {/* One black frame filling the content area; ⛶ / F turns the same stage into browser full screen. */}
       <div ref={stage} className="dark relative flex h-full flex-col overflow-hidden bg-black text-foreground">
-        <section aria-label="Điều khiển đồ thị" className="relative z-30 shrink-0 border-b border-white/10 bg-black/85 px-3 py-2 pr-16">
+        <section aria-label="Điều khiển đồ thị" className="relative z-30 shrink-0 border-b border-white/10 bg-black/85 px-3 py-2 pr-20">
           <div className="flex items-center gap-1.5">
             <form onSubmit={search} role="search" className="flex min-w-0 flex-1 gap-1.5 md:max-w-64">
               <input

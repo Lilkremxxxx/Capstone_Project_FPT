@@ -343,8 +343,8 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   // K = 1.6 rs^1.5: the same angular speed as the disk shader at that radius, so halo and disk turn as one object
   const kepler = 1.6 * RS ** 1.5;
   const SWIRL = [
-    { ri: RS * 2.8, ro: RS * 7, cycle: 120, k: kepler, n: lite ? 1600 : 3600, size: 0.9, color: 0xffdcb0, opacity: 0.6, h: [1.5, 0.06] },
-    { ri: RS * 7, ro: RS * 10.5, cycle: 240, k: kepler, n: lite ? 400 : 900, size: 1.2, color: 0xd9c7ad, opacity: 0.45, h: [6, 0.12] },
+    { ri: RS * 3.4, ro: RS * 7.8, cycle: 120, k: kepler, n: lite ? 3000 : 9000, size: 1.1, color: 0xffdcb0, opacity: 0.7, h: [2, 0.07] },
+    { ri: RS * 7.8, ro: RS * 11, cycle: 240, k: kepler, n: lite ? 400 : 1000, size: 1.2, color: 0xd9c7ad, opacity: 0.45, h: [6, 0.12] },
   ];
   for (const sw of SWIRL) {
     const n = sw.n, seed = new Float32Array(n * 4);
@@ -531,9 +531,25 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     const side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0));
     if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
     side.normalize();
-    const c = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(side, dist * 0.85).addScaledVector(d, dist * 0.45);
-    c.y += dist * 0.12;
+    // mostly sideways (a little outward and up): the hole sits off to one side, not behind the links
+    const c = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(side, dist * 0.92).addScaledVector(d, dist * 0.3);
+    c.y += dist * 0.22;
     G.cameraPosition({ x: c.x, y: c.y, z: c.z }, p, 1600 * ms());
+  }
+  /** Fly so these stars all fit in view: distance from their bounding sphere, at least 320 (the hole stays small). */
+  function frameStars(ids: number[]) {
+    const ns = ids.map((i) => byId(i)).filter((n): n is GNode => n?.x !== undefined);
+    if (!ns.length) return;
+    const c = { x: 0, y: 0, z: 0 };
+    for (const n of ns) {
+      c.x += n.x! / ns.length;
+      c.y += n.y! / ns.length;
+      c.z += n.z! / ns.length;
+    }
+    const r = Math.max(...ns.map((n) => Math.hypot(n.x! - c.x, n.y! - c.y, n.z! - c.z)));
+    const cam = G.camera() as THREE.PerspectiveCamera, aspect = Math.min(1, wrap.clientWidth / Math.max(1, wrap.clientHeight));
+    const fit = (r * 1.25) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / aspect;
+    flyTo(c, Math.max(320, fit));
   }
   const goHome = () => {
     G.cameraPosition(HOME(), { x: 0, y: 0, z: 0 }, 1500 * ms());
@@ -544,7 +560,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     ui.onSector(g);
     if (g && (P().focus !== null || P().pair)) P().onEmpty(); // a sector replaces a ticker focus, as in Nam's page (applied on the next restyle)
     restyle();
-    if (g) flyTo(centroid(g), 260);
+    if (g) frameStars(set.nodes.filter((i) => N[i].t48 && N[i].sector === g));
   }
 
   // ---------- per frame (only while visible and on screen) ----------
@@ -609,14 +625,21 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       c.head.position.set(c.R * Math.cos(a), 0, c.R * Math.sin(a));
     }
     const tickerFocus = P().focus !== null || Boolean(P().pair);
+    camUp.set(0, 1, 0).applyQuaternion(G.camera().quaternion).multiplyScalar(-58);
+    const hp = toScreen(camUp.x, camUp.y, camUp.z), hubOn = hp.ok && !near;
     const placed: [number, number, number, number][] = [];
+    if (compact && hubOn) {
+      const w = ui.hub.offsetWidth || 60, h = ui.hub.offsetHeight || 44; // the button is centred on x, top at y
+      placed.push([hp.x - w / 2 - 4, hp.y - 4, hp.x + w / 2 + 4, hp.y + h + 4]);
+    }
     for (const g of secOrder) {
       const el = secEls.get(g)!, c = centroid(g), p = toScreen(c.x, c.y + 26, c.z);
       let show = p.ok && !tickerFocus && (!sector || sector === g);
       if (show && compact) {
         // phone: skip a label that would overlap one already shown (desktop keeps them all, as Nam)
         const [w, h] = secSize.get(g) ?? [0, 0], box: [number, number, number, number] = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
-        if (placed.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) show = false;
+        const clipped = box[0] < 0 || box[2] > wrap.clientWidth || box[1] < 0 || box[3] > wrap.clientHeight;
+        if (clipped || placed.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) show = false;
         else placed.push(box);
       }
       el.style.opacity = show ? "1" : "0";
@@ -638,11 +661,9 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       el.style.left = `${p.x}px`;
       el.style.top = `${p.y}px`;
     }
-    camUp.set(0, 1, 0).applyQuaternion(G.camera().quaternion).multiplyScalar(-58);
-    const hp = toScreen(camUp.x, camUp.y, camUp.z);
     ui.hub.style.left = `${hp.x}px`;
     ui.hub.style.top = `${hp.y}px`;
-    ui.hub.style.display = hp.ok && !near ? "" : "none";
+    ui.hub.style.display = hubOn ? "" : "none";
     if (hoverNode) {
       const n = N[hoverNode.i];
       showTip(`${n.t48 ? `${n.id} · ${graph.sectors[n.sector ?? ""] ?? ""}` : `${n.label} · thực thể ngoài sàn`} · ${act.deg.get(hoverNode.i) ?? 0} quan hệ`);
@@ -827,15 +848,9 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       }), 60);
     }
     const fn = focus !== null ? byId(focus) : null;
-    if (fn?.x !== undefined && (focus !== lastFocus || fly)) flyTo({ x: fn.x, y: fn.y!, z: fn.z! }, 150);
-    else if (focus === null && pair && newPair) {
-      // a relation picked on its own (edge, evidence star, tour): frame both stars
-      const a = byId(pair[0]), b = byId(pair[1]);
-      if (a?.x !== undefined && b?.x !== undefined) {
-        const d = Math.hypot(a.x - b.x, a.y! - b.y!, a.z! - b.z!);
-        flyTo({ x: (a.x + b.x) / 2, y: (a.y! + b.y!) / 2, z: (a.z! + b.z!) / 2 }, Math.max(130, d * 1.1));
-      }
-    }
+    // a picked star: frame it with every star its drawn relations reach; a relation (edge, evidence star, tour): its two ends
+    if (fn?.x !== undefined && (focus !== lastFocus || fly)) frameStars([...visNodes].filter((i) => i === focus || [...selSet].some((e) => E[e].s === i || E[e].t === i)));
+    else if (focus === null && pair && newPair) frameStars([...pair]);
     lastFocus = focus;
   }
 
