@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { activeAt, dustOf, dustUntil, firstDay, galaxySet, stepStats } from "@/modules/data/kg/galaxy";
+import { activeAt, dustOf, dustUntil, firstDay, galaxySet, selectedEdges, stepStats } from "@/modules/data/kg/galaxy";
 import { fixSectors, type KgGraph } from "@/modules/data/kg/model";
 import type { KgEdge, KgNode, RelType } from "@/modules/data/kg/model";
 
@@ -54,5 +54,15 @@ describe("3D data adapter", () => {
     const g = fixSectors(raw);
     expect(Object.keys(g.sectors).sort()).toEqual(["consumer_goods", "insurance", "real_estate"]);
     expect(g.nodes.map((n) => n.sector)).toEqual(["real_estate", "real_estate", "real_estate", "consumer_goods", "consumer_goods", "insurance", "real_estate"]);
+  });
+
+  it("draws no relation by default, only the selection's", () => {
+    const all = [0, 1, 2, 3];
+    expect(selectedEdges(graph, all, { focus: null, pair: null, sector: null })).toEqual([]);
+    expect(selectedEdges(graph, all, { focus: 0, pair: null, sector: null })).toEqual([0, 1, 2]); // VIC's three
+    expect(selectedEdges(graph, all, { focus: null, pair: [1, 0], sector: null })).toEqual([0]); // VIC-VHM only
+    // banking holds VIC and VHM in this fixture: inside pairs and reaches to unlisted entities
+    expect(selectedEdges(graph, all, { focus: null, pair: null, sector: "banking" })).toEqual([0, 1, 2, 3]);
+    expect(selectedEdges(graph, [1], { focus: 1, pair: null, sector: null })).toEqual([]); // VHM has no active one here
   });
 });

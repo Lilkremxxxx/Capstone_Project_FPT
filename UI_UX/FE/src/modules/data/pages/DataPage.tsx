@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Copy, Database, Eye, Network, Play, Table2 } from "lucide-react";
-import { lazy, Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Copy, Database, Eye, Play, Table2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
@@ -13,9 +13,6 @@ import { cn, formatBytes } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
 import { dataApi } from "@/modules/data/api";
 import { ResultTable, TableSheet } from "@/modules/data/components/TableSheet";
-
-// The relation graph is its own chunk: the table view never downloads it.
-const GraphView = lazy(() => import("@/modules/data/components/GraphView"));
 
 const number = new Intl.NumberFormat("vi-VN");
 const KIND = { table: "bảng", view: "view", matview: "materialized view" } as const;
@@ -53,7 +50,7 @@ export function DataPage() {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<{ database: string; schema: string; table: string } | null>(null);
 
-  const graph = params.get("view") === "graph";
+  const graph = params.get("view") === "graph"; // old link of the graph tab: it is its own page now
   const databases = useQuery({ queryKey: ["data", "databases"], queryFn: dataApi.databases, refetchInterval: 60_000, enabled: !graph });
   const selected = params.get("db") ?? databases.data?.[0]?.name ?? null;
   const tables = useQuery({ queryKey: ["data", "tables", selected], queryFn: () => dataApi.tables(selected!), enabled: Boolean(selected) && !graph, retry: false });
@@ -63,35 +60,15 @@ export function DataPage() {
     return [...groups.entries()];
   }, [tables.data]);
 
+  if (graph) {
+    const keep = new URLSearchParams([...params].filter(([k]) => ["t", "focus", "ext", "mode"].includes(k)));
+    return <Navigate replace to={`/app/graph${keep.size ? `?${keep}` : ""}`} />;
+  }
+
   return (
     <div className="space-y-5 p-4 md:p-6">
-      <PageHeader
-        eyebrow="Dữ liệu"
-        title="DB explorer"
-        description={graph ? "Đồ thị quan hệ giữa 48 mã: sở hữu, tín dụng, hợp tác… theo từng ngày (tin tức, BCTN, BCTC)" : "Chỉ đọc · fin_cap (dữ liệu thị trường) và finstar_app (ứng dụng)"}
-      />
+      <PageHeader eyebrow="Dữ liệu" title="DB explorer" description="Chỉ đọc · fin_cap (dữ liệu thị trường) và finstar_app (ứng dụng)" />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Chế độ xem">
-        {([["tables", "Bảng dữ liệu", Table2], ["graph", "Đồ thị quan hệ", Network]] as const).map(([v, label, Icon]) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={graph === (v === "graph")}
-            onClick={() => setParams(v === "graph" ? { view: "graph" } : params.get("db") ? { db: params.get("db")! } : {}, { replace: true })}
-            className={cn("inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors", graph === (v === "graph") ? "border-foreground/40 bg-foreground/15" : "border-foreground/15 hover:bg-foreground/10")}
-          >
-            <Icon className="size-4" aria-hidden />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {graph ? (
-        <Suspense fallback={<div className="surface h-[60dvh] animate-pulse" role="status" aria-label="Đang tải đồ thị" />}>
-          <GraphView />
-        </Suspense>
-      ) : (
-      <>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Database">
         {databases.data?.map((d) => (
@@ -143,8 +120,6 @@ export function DataPage() {
       </motion.div>
 
       <TableSheet target={open} onClose={() => setOpen(null)} />
-      </>
-      )}
     </div>
   );
 }

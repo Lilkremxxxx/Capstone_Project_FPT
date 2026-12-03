@@ -76,7 +76,7 @@ void main() {
   }
   float ring = exp(-pow((minR - 1.52) * 9.0, 2.0)) * (captured ? 0.0 : 1.0);
   col += (1.0 - a) * vec3(1.0, 0.86, 0.62) * ring * 1.3 * uRing;
-  float halo = exp(-max(impact - 2.6, 0.0) * 0.55) * (captured ? 0.0 : 1.0);
+  float halo = exp(-max(impact - 2.6, 0.0) * 0.55) * (captured ? 0.0 : 1.0) * (1.0 - smoothstep(uRB * 0.5, uRB * 0.95, impact)); // fades out before the quad edge
   col += (1.0 - a) * vec3(1.0, 0.55, 0.22) * halo * 0.16;
   if (captured) a = 1.0;
   col = vec3(1.0) - exp(-col * uGain);

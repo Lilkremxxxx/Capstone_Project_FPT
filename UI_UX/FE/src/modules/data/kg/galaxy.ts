@@ -77,3 +77,26 @@ export function stepStats(graph: Pick<KgGraph, "nodes" | "edges">, edges: number
     return { t, rel, ents: ents.size, ev: perMonth.get(t.slice(0, 7)) ?? 0 };
   });
 }
+
+export type Selection = { focus: number | null; pair: [number, number] | null; sector: string | null };
+
+/** Relations the 3D view draws (all others stay hidden, so the default sky is just the 48 stars):
+ *  nothing selected -> none; a star -> its active relations; a relation (edge, evidence star, tour stop) -> the active
+ *  relations between its two ends; a sector -> active relations of its tickers that stay inside the sector or reach an
+ *  outside (unlisted) entity. `active` = edges on at the viewed day after the type filter. */
+export function selectedEdges(graph: Pick<KgGraph, "nodes" | "edges">, active: number[], sel: Selection): number[] {
+  const E = graph.edges, N = graph.nodes;
+  if (sel.focus !== null) return active.filter((i) => E[i].s === sel.focus || E[i].t === sel.focus);
+  if (sel.pair) {
+    const [a, b] = sel.pair;
+    return active.filter((i) => (E[i].s === a && E[i].t === b) || (E[i].s === b && E[i].t === a));
+  }
+  if (sel.sector) {
+    const inside = (k: number) => N[k].t48 && N[k].sector === sel.sector;
+    return active.filter((i) => {
+      const { s, t } = E[i];
+      return (inside(s) && (inside(t) || !N[t].t48)) || (inside(t) && !N[s].t48);
+    });
+  }
+  return [];
+}

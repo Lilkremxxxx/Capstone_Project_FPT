@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, ExternalLink, Maximize2, Minimize2, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ExternalLink, Info, Maximize2, Search, SlidersHorizontal, X } from "lucide-react";
 import { type FormEvent, lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -52,13 +52,17 @@ function webglOk(): boolean {
   return webgl;
 }
 
-/** DB explorer tab "Đồ thị quan hệ" (lazy chunk). Data: GET /data/kg/graph, evidence per edge on demand. */
+/** Page "Đồ thị quan hệ" (/app/graph, lazy chunk). Data: GET /data/kg/graph, evidence per edge on demand. */
 export default function GraphView() {
   const graph = useQuery({ queryKey: ["data", "kg", "graph"], queryFn: dataApi.kgGraph, staleTime: 10 * 60_000, retry: false });
-  if (graph.error) return <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(graph.error)}</p>;
-  if (!graph.data) return <div className="surface h-[60dvh] animate-pulse" role="status" aria-label="Đang tải đồ thị" />;
+  if (graph.error) return <p role="alert" className="m-4 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{errorText(graph.error)}</p>;
+  if (!graph.data) return <div className={cn(PAGE_H, "animate-pulse bg-black")} role="status" aria-label="Đang tải đồ thị" />;
   return <Explorer graph={graph.data} />;
 }
+
+// The page fills the app's content area (sidebar / tab bar stay, no page scroll): 100dvh minus the shell padding, and on
+// phones minus the room the shell keeps for the floating tab bar (pb-28).
+const PAGE_H = "h-[calc(100dvh-8.5rem)] md:h-[calc(100dvh-1.5rem)] lg:h-[calc(100dvh-2rem)]";
 
 function toggleFullscreen(el: HTMLElement | null) {
   if (document.fullscreenElement) void document.exitFullscreen();
@@ -75,7 +79,6 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const steps = useMemo(() => monthSteps(meta.range[0], meta.updated), [meta]);
   const byId = useMemo(() => new Map(nodes.map((n, i) => [n.id, i])), [nodes]);
   const phone = !useMediaQuery("(min-width: 768px)");
-  const wide = useMediaQuery("(min-width: 1280px)");
 
   const [t, setT] = useState(() => {
     const p = params.get("t");
@@ -85,7 +88,11 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const [focus, setFocus] = useState<number | null>(() => byId.get(params.get("focus") ?? "") ?? byId.get((params.get("focus") ?? "").toUpperCase()) ?? null);
   const [showExt, setShowExt] = useState(() => params.get("ext") === "1" || (focus !== null && !nodes[focus].t48));
   const [pair, setPair] = useState<[number, number] | null>(null);
-  const [sheet, setSheet] = useState(false);
+  // "Giải thích" (summary column + details panel) lives inside the frame and starts hidden; picking a star does not open
+  // it, a dot on the button says there is something new to read. Phones open it as the bottom sheet.
+  const [explain, setExplain] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const [more, setMore] = useState(false); // phone: date / type / mode / BCTC controls
   const [filters, setFilters] = useState(false);
   const [query, setQuery] = useState("");
   const [notFound, setNotFound] = useState(false);
@@ -186,8 +193,10 @@ function Explorer({ graph }: { graph: KgGraph }) {
     return { nodes: draw, edges, fit, fitKey: `${focus}:${showExt}`, selected: focus };
   }, [shown, nodes, near, focus, pair, links, showExt]);
 
-  const openDetails = () => {
-    if (phone && !full) setSheet(true); // tablet/desktop (and full view) show details beside or over the graph
+  const openDetails = () => setFresh(true);
+  const toggleExplain = (v = !explain) => {
+    setExplain(v);
+    if (v) setFresh(false);
   };
   const selectNode = (i: number) => {
     setFocus(i);
@@ -203,7 +212,6 @@ function Explorer({ graph }: { graph: KgGraph }) {
   const clear = () => {
     setFocus(null);
     setPair(null);
-    setSheet(false);
     sync({ focus: null });
   };
   const search = (ev: FormEvent) => {
@@ -245,148 +253,172 @@ function Explorer({ graph }: { graph: KgGraph }) {
     setMode(m);
     sync({ mode: m === "2d" ? "2d" : null });
   };
-  const canvas = (
-    <div className={cn("surface relative overflow-hidden p-0", mode === "3d" && "bg-black", full ? "h-full rounded-none border-0" : phone ? "h-[62dvh]" : wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "h-[55dvh]")}>
-      {mode === "3d" ? (
-        <Suspense fallback={<div className="h-full w-full animate-pulse bg-black" role="status" aria-label="Đang tải không gian 3D" />}>
-          <GalaxyCanvas
-            graph={graph}
-            t={t}
-            types={types}
-            ext={showExt}
-            focus={focus}
-            pair={pair}
-            reducedMotion={reducedMotion}
-            steps={steps}
-            onTime={setT}
-            full={full}
-            onFull={canFull ? toggleFull : undefined}
-            label={`Không gian 3D các quan hệ ngày ${viDate(t)}${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
-            onNode={selectNode}
-            onPair={selectPair}
-            onEmpty={clear}
-            onFail={() => {
-              setFellBack(true);
-              toMode("2d");
-            }}
-          />
-        </Suspense>
-      ) : (
+  const canvas =
+    mode === "3d" ? (
+      <Suspense fallback={<div className="h-full w-full animate-pulse bg-black" role="status" aria-label="Đang tải không gian 3D" />}>
+        <GalaxyCanvas
+          graph={graph}
+          t={t}
+          types={types}
+          ext={showExt}
+          focus={focus}
+          pair={pair}
+          reducedMotion={reducedMotion}
+          steps={steps}
+          onTime={setT}
+          full={full}
+          onFull={canFull ? toggleFull : undefined}
+          explain={explain && !phone}
+          label={`Không gian 3D các quan hệ ngày ${viDate(t)}${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Bấm "Giải thích" để xem chi tiết.`}
+          onNode={selectNode}
+          onPair={selectPair}
+          onEmpty={clear}
+          onFail={() => {
+            setFellBack(true);
+            toMode("2d");
+          }}
+        />
+      </Suspense>
+    ) : (
       <GraphCanvas
         scene={scene}
         reducedMotion={reducedMotion}
-        label={`Đồ thị quan hệ ngày ${viDate(t)}: ${scene.nodes.size} nút, ${shown.length} cạnh${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Danh sách chi tiết ở khung bên.`}
+        label={`Đồ thị quan hệ ngày ${viDate(t)}: ${scene.nodes.size} nút, ${shown.length} cạnh${focus !== null ? `, đang xem ${nodes[focus].label}` : ""}. Bấm "Giải thích" để xem chi tiết.`}
         onNode={selectNode}
         onPair={selectPair}
         onEmpty={clear}
       />
-      )}
-      {phone && !full && (focus !== null || pair) && !sheet ? (
-        <Button className="absolute right-3 top-3 z-10 h-11 rounded-xl" onClick={() => setSheet(true)}>Chi tiết</Button>
-      ) : null}
+    );
+
+  const chip = "h-9 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-xs text-zinc-200 hover:bg-white/10";
+  const modeSwitch = (
+    <div className="flex h-9 overflow-hidden rounded-xl border border-white/15" role="group" aria-label="Kiểu xem">
+      {(["3d", "2d"] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={mode === m}
+          disabled={m === "3d" && !webglOk()}
+          onClick={() => toMode(m)}
+          className={cn("min-w-10 px-2.5 text-xs font-medium transition-colors disabled:opacity-40", mode === m ? "bg-white/15 text-white" : "text-zinc-300 hover:bg-white/10")}
+        >
+          {m.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+  const bctc = (
+    <label className={cn(chip, "flex cursor-pointer items-center gap-2")}>
+      <Switch
+        checked={showExt}
+        onCheckedChange={(v) => { setShowExt(v); sync({ ext: v ? "1" : null }); }}
+        aria-label={mode === "3d" ? "Thêm công ty chỉ có trong BCTC" : "Hiện thực thể ngoài 48 mã"}
+      />
+      {mode === "3d" ? "BCTC" : "Ngoài 48 mã"}
+    </label>
+  );
+  const typeButton = (
+    <button type="button" className={cn(chip, "inline-flex items-center gap-1.5")} aria-expanded={filters} onClick={() => setFilters(!filters)}>
+      <SlidersHorizontal className="size-3.5" aria-hidden /> Loại · {types.size}/{TYPE_ORDER.length}
+      <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", filters && "rotate-180")} />
+    </button>
+  );
+  const explanation = (
+    <div className="space-y-3">
+      <Legend graph={graph} />
+      {details}
     </div>
   );
 
   return (
-    <div className="space-y-3">
-      <section aria-label="Điều khiển đồ thị" className="surface space-y-2 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <form onSubmit={search} role="search" className="flex w-full min-w-0 gap-2 sm:w-72">
-            <input
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
-              list="kg-entities"
-              aria-label="Tìm mã hoặc công ty"
-              placeholder="Tìm mã (VIC) hoặc công ty…"
-              className="h-11 min-w-0 flex-1 rounded-xl border border-foreground/15 bg-foreground/5 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-            <datalist id="kg-entities">
-              {nodes.map((n) => <option key={n.id} value={n.t48 ? n.id : n.label} />)}
-            </datalist>
-            <Button type="submit" className="size-11 shrink-0 rounded-xl p-0" aria-label="Tìm"><Search /></Button>
-          </form>
-          <div className="flex min-w-[16rem] flex-1 items-center gap-3 px-1">{dateSlider}</div>
-          <Button variant="outline" className="h-11 rounded-xl" aria-expanded={filters} onClick={() => setFilters(!filters)}>
-            <SlidersHorizontal aria-hidden /> Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
-          </Button>
-          <div className="flex h-11 overflow-hidden rounded-xl border border-foreground/15" role="group" aria-label="Kiểu xem">
-            {(["3d", "2d"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                disabled={m === "3d" && !webglOk()}
-                onClick={() => toMode(m)}
-                className={cn("min-w-11 px-3 text-sm font-medium transition-colors disabled:opacity-40", mode === m ? "bg-foreground/15" : "hover:bg-foreground/10")}
-              >
-                {m.toUpperCase()}
+    <div className={PAGE_H}>
+      {/* One black frame filling the content area; ⛶ / F turns the same stage into browser full screen. */}
+      <div ref={stage} className="dark relative flex h-full flex-col overflow-hidden bg-black text-foreground">
+        <section aria-label="Điều khiển đồ thị" className="relative z-30 shrink-0 border-b border-white/10 bg-black/85 px-3 py-2 pr-16">
+          <div className="flex items-center gap-1.5">
+            <form onSubmit={search} role="search" className="flex min-w-0 flex-1 gap-1.5 md:max-w-64">
+              <input
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
+                list="kg-entities"
+                aria-label="Tìm mã hoặc công ty"
+                placeholder="Tìm mã (VIC) hoặc công ty…"
+                className="h-9 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-xs text-white outline-none placeholder:text-zinc-500 focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <datalist id="kg-entities">
+                {nodes.map((n) => <option key={n.id} value={n.t48 ? n.id : n.label} />)}
+              </datalist>
+              <button type="submit" className={cn(chip, "grid w-9 place-items-center px-0")} aria-label="Tìm"><Search className="size-4" /></button>
+            </form>
+            {phone ? (
+              <button type="button" className={cn(chip, "inline-flex items-center gap-1.5")} aria-expanded={more} onClick={() => setMore(!more)}>
+                <SlidersHorizontal className="size-3.5" aria-hidden /> Bộ lọc
               </button>
-            ))}
+            ) : (
+              <>
+                <div className="flex min-w-40 max-w-80 flex-1 items-center gap-2 px-1 text-zinc-200">{dateSlider}</div>
+                {typeButton}
+                {modeSwitch}
+                {bctc}
+              </>
+            )}
+            <button
+              type="button"
+              className={cn(chip, "relative inline-flex items-center gap-1.5", explain && "border-white/40 bg-white/15 text-white")}
+              aria-pressed={explain}
+              aria-label={fresh && !explain ? "Giải thích (có thông tin mới)" : "Giải thích"}
+              onClick={() => toggleExplain()}
+            >
+              <Info className="size-3.5" aria-hidden />
+              <span className="max-sm:sr-only">Giải thích</span>
+              {fresh && !explain ? <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full bg-amber-400 ring-2 ring-black" /> : null}
+            </button>
+            {canFull && !phone ? (
+              <button type="button" className={cn(chip, "grid w-9 place-items-center px-0")} aria-label={full ? "Thoát toàn màn hình" : "Toàn màn hình (phím F)"} aria-pressed={full} onClick={toggleFull}>
+                <Maximize2 className="size-3.5" />
+              </button>
+            ) : null}
+            {focus !== null && !phone ? (
+              <button type="button" className={cn(chip, "inline-flex items-center gap-1")} onClick={clear}><X className="size-3.5" aria-hidden /> {nodes[focus].t48 ? nodes[focus].id : "Bỏ chọn"}</button>
+            ) : null}
           </div>
-          <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-foreground/15 px-3 text-sm">
-            <Switch
-              checked={showExt}
-              onCheckedChange={(v) => { setShowExt(v); sync({ ext: v ? "1" : null }); }}
-              aria-label={mode === "3d" ? "Thêm công ty chỉ có trong BCTC" : "Hiện thực thể ngoài 48 mã"}
-            />
-            {mode === "3d" ? "Thêm công ty từ BCTC" : "Ngoài 48 mã"}
-          </label>
-          {canFull ? (
-            <Button variant="outline" className="h-11 rounded-xl" onClick={toggleFull} title="Phím F">
-              <Maximize2 aria-hidden /> Toàn màn hình
-            </Button>
+          {notFound || fellBack ? (
+            <p role="status" className="mt-1 text-xs text-amber-300">
+              {notFound ? `Không tìm thấy “${query}”. ` : ""}
+              {fellBack ? "Thiết bị không chạy được 3D, đã chuyển sang 2D." : ""}
+            </p>
           ) : null}
-          {focus !== null ? (
-            <Button variant="outline" className="h-11 rounded-xl" onClick={clear}><X aria-hidden /> Bỏ chọn {nodes[focus].t48 ? nodes[focus].id : ""}</Button>
-          ) : null}
-          {notFound ? <span role="status" className="text-sm text-destructive">Không tìm thấy “{query}”.</span> : null}
-          {fellBack ? <span role="status" className="text-sm text-muted-foreground">Thiết bị không chạy được 3D, đã chuyển sang 2D.</span> : null}
-        </div>
-        {filters ? <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} /> : null}
-        <Legend graph={graph} />
-      </section>
-
-      {/* One tree for every layout, canvas always first: entering / leaving full view never remounts the 3D scene.
-          Desktop: details beside the graph; tablet: under it; phone: drawer; full view: floating over the graph. */}
-      <div ref={stage} className={cn(full ? "dark relative h-full bg-black text-foreground" : wide ? "grid grid-cols-[minmax(0,1fr)_24rem] gap-3" : "space-y-3")}>
-        {canvas}
-        {full ? (
-          focus !== null || pair || mode === "2d" ? (
-            <aside aria-label="Chi tiết" className="surface absolute bottom-20 left-3 top-14 z-20 w-[min(24rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl p-4">
-              {focus !== null || pair ? (
-                <Button variant="ghost" className="float-right -mr-2 -mt-2 size-9 rounded-full p-0" aria-label="Đóng chi tiết" onClick={clear}><X aria-hidden /></Button>
-              ) : null}
-              {details}
-            </aside>
-          ) : null
-        ) : phone ? null : (
-          <aside aria-label="Chi tiết" className={cn("surface overflow-y-auto p-4", wide ? "h-[calc(100dvh-21rem)] min-h-[28rem]" : "max-h-[60dvh]")}>{details}</aside>
-        )}
-        {full ? (
-          // full view keeps the page's date and relation-type filter (wide screens; the galaxy toolbar has ▶ + date)
-          <div className="surface absolute bottom-3 left-3 z-30 hidden w-[min(26rem,calc(50%-14rem))] space-y-2 rounded-2xl p-2 lg:block">
-            {filters ? <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} /> : null}
-            <div className="flex items-center gap-3 px-1">
-              <Button variant="ghost" className="h-8 shrink-0 rounded-lg px-2 text-xs" aria-expanded={filters} onClick={() => setFilters(!filters)}>
-                Loại · {types.size}/{TYPE_ORDER.length} <ChevronDown aria-hidden className={cn("transition-transform", filters && "rotate-180")} />
-              </Button>
-              {dateSlider}
+          {/* drop-downs float over the graph, so opening them never resizes the 3D scene */}
+          {phone && more ? (
+            <div className="absolute inset-x-3 top-full z-40 mt-1 space-y-2 rounded-2xl border border-white/10 bg-black/90 p-3 text-zinc-200">
+              <div className="flex items-center gap-2">{dateSlider}</div>
+              <div className="flex flex-wrap items-center gap-1.5">{typeButton}{modeSwitch}{bctc}</div>
+              {focus !== null ? <button type="button" className={cn(chip, "inline-flex items-center gap-1")} onClick={clear}><X className="size-3.5" aria-hidden /> Bỏ chọn {nodes[focus].t48 ? nodes[focus].id : ""}</button> : null}
             </div>
-          </div>
-        ) : null}
-        {full ? (
-          <Button variant="outline" className="absolute bottom-3 right-3 z-20 h-9 rounded-xl" onClick={toggleFull}>
-            <Minimize2 aria-hidden /> Thoát (Esc)
-          </Button>
-        ) : null}
+          ) : null}
+          {filters ? (
+            <div className={cn("absolute inset-x-3 z-40 mt-1 rounded-2xl border border-white/10 bg-black/90 p-2", phone && more ? "top-[calc(100%+9.5rem)]" : "top-full")}>
+              <TypeFilter types={types} onChange={setTypes} counts={countTypes(active)} />
+            </div>
+          ) : null}
+        </section>
+        <div className="relative min-h-0 flex-1">
+          {canvas}
+          {explain && !phone ? (
+            <aside aria-label="Giải thích" className="surface absolute bottom-16 right-3 top-3 z-20 w-[min(24rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl p-4">
+              <Button variant="ghost" className="float-right -mr-2 -mt-2 size-9 rounded-full p-0" aria-label="Ẩn giải thích" onClick={() => toggleExplain(false)}><X aria-hidden /></Button>
+              {explanation}
+            </aside>
+          ) : null}
+        </div>
       </div>
 
       {phone ? (
-        <Drawer open={sheet} onOpenChange={setSheet} shouldScaleBackground={false}>
+        <Drawer open={explain} onOpenChange={(v) => toggleExplain(v)} shouldScaleBackground={false}>
           <DrawerContent className="max-h-[85dvh]">
-            <DrawerTitle className="sr-only">Chi tiết đồ thị</DrawerTitle>
-            <DrawerDescription className="sr-only">Các mã nối với lựa chọn và bằng chứng</DrawerDescription>
-            <div className="overflow-y-auto px-4 pb-6 pt-2">{details}</div>
+            <DrawerTitle className="sr-only">Giải thích đồ thị</DrawerTitle>
+            <DrawerDescription className="sr-only">Chú giải, các mã nối với lựa chọn và bằng chứng</DrawerDescription>
+            <div className="overflow-y-auto px-4 pb-6 pt-2">{explanation}</div>
           </DrawerContent>
         </Drawer>
       ) : null}

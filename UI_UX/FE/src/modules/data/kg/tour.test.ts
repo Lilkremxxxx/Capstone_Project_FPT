@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { selectedEdges } from "@/modules/data/kg/galaxy";
 import { isOn, type KgGraph } from "@/modules/data/kg/model";
 import { resolveTour, TOUR } from "@/modules/data/kg/tour";
 
@@ -24,6 +25,11 @@ describe("3D tour", () => {
       expect(e.conf).toBe("nam");
       if (s.from) expect(isOn(e, s.from)).not.toBe(isOn(e, s.t!));
       else expect(isOn(e, g.meta.updated)).toBe(true);
+      // links are hidden unless selected: the stop selects its pair, so the relation it talks about is drawn on the day
+      // it is on (the end date for an appearing one, the start date for one that ends)
+      const day = s.from ? (isOn(e, s.t!) ? s.t! : s.from) : g.meta.updated;
+      const active = g.edges.flatMap((x, k) => (isOn(x, day) ? [k] : []));
+      expect(selectedEdges(g, active, { focus: null, pair: [s.i, s.j], sector: null })).toContain(s.edge);
     }
   });
 });

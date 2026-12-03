@@ -1,5 +1,5 @@
 // Imperative 3D scene of the "universe" view: a port of Nam's FinSTAR_KG_viz/kg_galaxy.html (stars with 4-point sparks,
-// evidence dust + constellation lines, black hole, streak, swirl, smoke, far stars, comets, bloom, sector-cluster layout,
+// evidence dust + constellation lines, black hole, swirl, smoke, far stars, comets, bloom, sector-cluster layout,
 // intro glide, auto-rotate, fly-to, particles on new links). Data: kg_graph.json via galaxy.ts, not Nam's data.js.
 // The force layout runs once per data set (warm-up, then frozen): time, type filter and focus only restyle.
 import ForceGraph3D from "3d-force-graph";
@@ -9,7 +9,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 
 import { holdBackground } from "@/design/background/hold";
 import { makeBlackHole } from "@/modules/data/kg/blackhole";
-import { activeAt, type Dust, dustOf, dustUntil, galaxySet } from "@/modules/data/kg/galaxy";
+import { activeAt, type Dust, dustOf, dustUntil, galaxySet, selectedEdges } from "@/modules/data/kg/galaxy";
 import { type KgGraph, type RelType, TYPES, viDate } from "@/modules/data/kg/model";
 
 export type GalaxyInput = {
@@ -56,7 +56,12 @@ const FLASH = 1800;
  *  divides it, so the inflow has no jump at the wrap. */
 const WRAP = 3600;
 
-type GNode = { id: number; i: number; t48: boolean; sector: string | null; x?: number; y?: number; z?: number; vx?: number; vy?: number; vz?: number; core?: THREE.Sprite; spark?: THREE.Sprite; r?: number; ph?: number };
+type GNode = { id: number; i: number; t48: boolean; sector: string | null; x?: number; y?: number; z?: number; vx?: number; vy?: number; vz?: number; core?: THREE.Sprite; spark?: THREE.Sprite; obj?: THREE.Group; vis?: number; r?: number; ph?: number };
+/** Black hole size (world units of rs). HOME view: shadow + golden ring about 1/8 of the frame width, as in the reference
+ *  clip; the disk stops at 6 rs so the hole reads "medium" and nothing of it fills the frame up close. */
+const RS = 22;
+/** Link fade-in / fade-out (ms) when a selection draws or hides its relations; the stagger runs outward on top. */
+const LINK_IN = 450, LINK_OUT = 250, STAGGER = 400;
 type GLink = { e: number; source: GNode | number; target: GNode | number };
 
 /** "Công ty TNHH Một Thành viên Vinpearl" -> "Vinpearl": labels near a focus stay short. */
@@ -108,15 +113,6 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
       x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     }
   }));
-  const streakTex = keep(canvasTex(1024, 32, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, "rgba(255,200,140,0)"); g.addColorStop(0.35, "rgba(255,210,160,.35)"); g.addColorStop(0.5, "rgba(255,246,230,1)");
-    g.addColorStop(0.65, "rgba(255,210,160,.35)"); g.addColorStop(1, "rgba(255,200,140,0)");
-    x.fillStyle = g; x.fillRect(0, h / 2 - 1.5, w, 3);
-    const v = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    v.addColorStop(0, "rgba(255,220,180,.25)"); v.addColorStop(1, "rgba(255,220,180,0)");
-    x.fillStyle = v; x.fillRect(0, 0, w, h);
-  }));
   const sprite = (map: THREE.Texture, color: number, opacity: number, sx: number, sy = sx, additive = true) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, opacity, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
     s.scale.set(sx, sy, 1);
@@ -163,24 +159,45 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   const makeNode = (n: GNode) => {
     const g = new THREE.Group(), e = evCount.get(n.i) ?? 1;
-    const r = n.t48 ? 1.3 + Math.sqrt(e) * 0.2 : 0.7 + Math.sqrt(e) * 0.1;
-    n.core = sprite(starTex, n.t48 ? 0xfff4e6 : 0xc9d1de, n.t48 ? 1 : 0.75, r * 3);
+    const r = n.t48 ? 1.1 + Math.sqrt(e) * 0.12 : 0.6 + Math.sqrt(e) * 0.06;
+    n.core = sprite(starTex, n.t48 ? 0xfff4e6 : 0xc9d1de, n.t48 ? 1 : 0.75, r * 2.4);
     g.add(n.core);
     if (n.t48) {
-      n.spark = sprite(sparkTex, 0xfff1de, 0.85, r * 9);
+      n.spark = sprite(sparkTex, 0xfff1de, 0.85, r * 7);
       g.add(n.spark);
     }
     n.r = r;
     n.ph = Math.random() * 6.3;
+    n.vis = n.t48 ? 1 : 0; // the default sky is the 48 tickers only
+    g.visible = n.t48;
+    n.obj = g;
     return g;
   };
   const inFocus = (i: number) => !near || near.has(i);
-  const lit = (l: GLink) => inFocus(idOf(l.source)) && inFocus(idOf(l.target));
-  const tint = (hex: string, k: number) => {
-    const c = new THREE.Color(hex).lerp(new THREE.Color(1, 1, 1), 1 - k);
-    return `${(c.r * 255) | 0},${(c.g * 255) | 0},${(c.b * 255) | 0}`;
+  const WHITE = new THREE.Color(1, 1, 1);
+  const tint = (hex: string, k: number) => new THREE.Color(hex).lerp(WHITE, 1 - k);
+  // one material per relation, hidden until a selection draws it
+  const linkMats = new Map<number, THREE.LineBasicMaterial>();
+  const linkMat = (e: number) => {
+    let m = linkMats.get(e);
+    if (!m) {
+      m = new THREE.LineBasicMaterial({ color: tint(TYPES[E[e].type].color, 0.35), transparent: true, opacity: 0, depthWrite: false, visible: false });
+      linkMats.set(e, m);
+    }
+    return m;
   };
+  const baseAlpha = () => Math.min(0.95, 0.35 + edgeA * 5);
+  const fading = new Map<number, { t0: number; dir: 1 | -1 }>(); // relation -> fade start (ms) and direction
+  let selSet = new Set<number>(), visNodes = new Set<number>();
   const nameOf = (i: number) => (N[i].t48 ? N[i].id : N[i].label);
+  /** Where a reveal starts: the focused star, else the middle of the selected pair / sector stars. */
+  function focusPoint(): { x: number; y: number; z: number } | null {
+    const { focus, pair } = P();
+    const ids = focus !== null ? [focus] : pair ? [...pair] : sector ? set.nodes.filter((i) => N[i].t48 && N[i].sector === sector) : [];
+    const ns = ids.map((i) => byId(i)).filter((n): n is GNode => n?.x !== undefined);
+    if (!ns.length) return null;
+    return { x: ns.reduce((a, n) => a + n.x!, 0) / ns.length, y: ns.reduce((a, n) => a + n.y!, 0) / ns.length, z: ns.reduce((a, n) => a + n.z!, 0) / ns.length };
+  }
 
   G.backgroundColor("#000000")
     .showNavInfo(false)
@@ -189,23 +206,22 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     .nodeId("id")
     .nodeThreeObject(makeNode)
     .nodeLabel(() => "")
-    .nodeVisibility((n: GNode) => act.nodes.has(n.i))
+    // every object exists once per data set; visibility, colour and opacity are set by hand afterwards, so a selection
+    // never re-digests all links (a digest would also show them all at once)
+    .nodeVisibility(() => true)
     .linkOpacity(1)
     .linkWidth(0)
-    .linkVisibility((l: GLink) => linkOn.has(l.e))
-    .linkColor((l: GLink) => {
-      if ((flashUntil.get(l.e) ?? 0) > performance.now()) return `rgba(${tint(TYPES[E[l.e].type].color, 0.85)},0.95)`; // just appeared
-      if (!lit(l)) return `rgba(255,255,255,${edgeA * 0.12})`;
-      if (P().focus !== null || P().pair) return `rgba(${tint(TYPES[E[l.e].type].color, 0.35)},${Math.min(0.95, 0.35 + edgeA * 5)})`;
-      return `rgba(255,255,255,${sector ? Math.min(0.6, edgeA * 3) : edgeA})`;
-    })
+    .linkVisibility(() => true)
+    .linkMaterial((l: GLink) => linkMat(l.e))
     .linkDirectionalParticles(0)
     .linkDirectionalParticleWidth(2)
     .linkDirectionalParticleColor(() => "#fff4e0")
     .linkHoverPrecision(lite ? 2 : 1)
-    .onNodeClick((n: GNode) => P().onNode(n.i))
-    .onLinkClick((l: GLink) => P().onPair(pairKey(idOf(l.source), idOf(l.target))))
-    .onNodeHover((n: GNode | null) => {
+    // the raycaster ignores `visible`: hidden stars and links must not be clickable
+    .onNodeClick((n: GNode) => ((n.vis ?? 0) > 0.5 ? P().onNode(n.i) : undefined))
+    .onLinkClick((l: GLink) => (linkMats.get(l.e)?.visible ? P().onPair(pairKey(idOf(l.source), idOf(l.target))) : undefined))
+    .onNodeHover((m: GNode | null) => {
+      const n = m && (m.vis ?? 0) > 0.5 ? m : null;
       hoverNode = n;
       host.style.cursor = n ? "pointer" : "";
       if (!n) tip.style.display = "none";
@@ -251,16 +267,23 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   // ---------- evidence dust + constellation lines (one star per evidence item, around its listed ticker) ----------
   const dustGeo = new THREE.BufferGeometry(), lineGeo = new THREE.BufferGeometry();
   // motion uniforms shared by every patched material: uT = motion clock (s), uAmp = 0..1 (eased to 0 while focused)
-  const motion = { uT: { value: 0 }, uAmp: { value: 1 } };
+  const motion = { uT: { value: 0 }, uAmp: { value: 1 }, uNow: { value: 0 } }; // uNow = real seconds, drives reveal fades
   // evidence stars orbit their spot a little; the constellation lines get the SAME offset, so they stay on the dots
   const orbit = (mat: THREE.Material, key: string) => {
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uT = motion.uT;
       sh.uniforms.uAmp = motion.uAmp;
-      sh.vertexShader = "attribute vec4 aOrb;\nuniform float uT;\nuniform float uAmp;\n" + sh.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\n  float oa = aOrb.x + uT * aOrb.y;\n  transformed += uAmp * aOrb.z * vec3(cos(oa), 0.5 * sin(1.3 * oa + aOrb.w), sin(oa));",
-      );
+      sh.uniforms.uNow = motion.uNow;
+      // aFade = (start s, 1 shown / 0 hidden): evidence of a selected relation fades in (staggered), the rest fades out
+      sh.vertexShader = "attribute vec4 aOrb;\nattribute vec2 aFade;\nuniform float uT;\nuniform float uAmp;\nuniform float uNow;\n" + sh.vertexShader
+        .replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n  float oa = aOrb.x + uT * aOrb.y;\n  transformed += uAmp * aOrb.z * vec3(cos(oa), 0.5 * sin(1.3 * oa + aOrb.w), sin(oa));",
+        )
+        .replace(
+          "#include <color_vertex>",
+          "#include <color_vertex>\n  float fp = clamp((uNow - aFade.x) / 0.45, 0.0, 1.0);\n  vColor.rgb *= aFade.y > 0.5 ? fp : 1.0 - fp;",
+        );
     };
     mat.customProgramCacheKey = () => key;
     return mat;
@@ -286,34 +309,42 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   function rebuildDust() {
     shown = dustUntil(dust, P().t);
     dustGeo.setDrawRange(0, shown);
-    const last = new Map<number, number>(), idx: number[] = [];
-    for (let k = 0; k < shown; k++) {
-      const prev = last.get(anchor[k]);
-      if (prev !== undefined) idx.push(prev, k); // chain each ticker's evidence into a constellation
-      last.set(anchor[k], k);
+    const fade = dustGeo.getAttribute("aFade") as THREE.BufferAttribute | undefined;
+    if (!fade) return;
+    // reveal: only evidence of drawn relations; write the attribute only where the state changes
+    const now = motion.uNow.value, origin = focusPoint();
+    let changed = false;
+    for (let k = 0; k < dust.length; k++) {
+      const want = selSet.has(dust[k].edge) ? 1 : 0;
+      if (fade.getY(k) === want) continue;
+      const n = byId(anchor[k]);
+      const delay = want && origin && n?.x !== undefined ? Math.min(STAGGER, Math.hypot(n.x - origin.x, n.y! - origin.y, n.z! - origin.z) * 2) / 1000 : 0;
+      fade.setXY(k, P().reducedMotion ? -10 : now + delay, want);
+      changed = true;
     }
-    lineGeo.setIndex(idx);
-    const col = dustGeo.getAttribute("color") as THREE.BufferAttribute;
-    const types = P().types;
-    dust.forEach((p, k) => {
-      const v = inFocus(anchor[k]) && types.has(E[p.edge].type) ? 1 : 0.06;
-      col.setXYZ(k, v, v, v);
-    });
-    col.needsUpdate = true;
+    if (changed) fade.needsUpdate = true;
+    // constellation lines stay off: with relations drawn per selection they only cluttered the view (reference clip_3)
+    lineGeo.setIndex([]);
   }
 
-  // ---------- black hole ("VN48", decorative) + streak + swirl, smoke, far stars, comets ----------
-  const bh = makeBlackHole({ rs: 11, rb: 15, rout: 11, gain: 0.6, lite });
+  // ---------- black hole ("VN48", decorative) + occluder + swirl, smoke, far stars, comets ----------
+  const bh = makeBlackHole({ rs: RS, rb: 7, rout: 6, gain: 0.6, lite });
+  (bh.mesh.material as THREE.ShaderMaterial).depthTest = false; // the occluder below must not cut the hole's own quad
   scene.add(bh.mesh);
-  const streak = sprite(streakTex, 0xffffff, 0.6, 820, 9);
-  scene.add(streak);
+  // depth-only sphere just inside the shadow: rendered first (opaque pass), so dust, halo grains and stars behind the hole
+  // are hidden instead of showing through the black shadow
+  const occluder = new THREE.Mesh(new THREE.SphereGeometry(RS * 2.45, 32, 16), new THREE.MeshBasicMaterial({ colorWrite: false }));
+  occluder.renderOrder = -1;
+  scene.add(occluder);
   // accretion swirl: each grain orbits Keplerian (angular speed ~ r^-1.5, inner faster) and spirals inward, then respawns at
   // the rim at a new angle. Positions come from attributes + uT in the vertex shader: no per-frame JavaScript over grains.
   // Angle = closed-form integral of w(r(l)) dl along the inflow, so it is smooth. Like the reference "second brain" clip:
   // a dense halo hugging the hole (just outside the photon ring ~17 to ~4x the shadow) and a sparse outer part.
+  // K = 1.6 rs^1.5: the same angular speed as the disk shader at that radius, so halo and disk turn as one object
+  const kepler = 1.6 * RS ** 1.5;
   const SWIRL = [
-    { ri: 20, ro: 75, cycle: 120, k: 54, n: lite ? 1600 : 3600, size: 0.9, color: 0xffdcb0, opacity: 0.6, h: [1.5, 0.08] },
-    { ri: 75, ro: 170, cycle: 240, k: 54, n: lite ? 400 : 900, size: 1.3, color: 0xd9c7ad, opacity: 0.5, h: [8, 0.2] },
+    { ri: RS * 2.8, ro: RS * 7, cycle: 120, k: kepler, n: lite ? 1600 : 3600, size: 0.9, color: 0xffdcb0, opacity: 0.6, h: [1.5, 0.06] },
+    { ri: RS * 7, ro: RS * 10.5, cycle: 240, k: kepler, n: lite ? 400 : 900, size: 1.2, color: 0xd9c7ad, opacity: 0.45, h: [6, 0.12] },
   ];
   for (const sw of SWIRL) {
     const n = sw.n, seed = new Float32Array(n * 4);
@@ -329,7 +360,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   const float RO = ${sw.ro.toFixed(1)}, RI = ${sw.ri.toFixed(1)}, D = RO - RI, CYCLE = ${sw.cycle.toFixed(1)}, K = ${sw.k.toFixed(1)};
   float cyc = aSeed.y + uT / CYCLE, life = fract(cyc);
   float r = RO - D * life;
-  float ang = aSeed.x + mod(floor(cyc), ${(WRAP / sw.cycle).toFixed(1)}) * 2.39996 + (K * CYCLE) * (2.0 / D) * (inversesqrt(r) - inversesqrt(RO));
+  float ang = aSeed.x + mod(floor(cyc), ${(WRAP / sw.cycle).toFixed(1)}) * 2.39996 - (K * CYCLE) * (2.0 / D) * (inversesqrt(r) - inversesqrt(RO));
   vec3 transformed = vec3(r * cos(ang), aSeed.z * (${sw.h[0].toFixed(1)} + r * ${sw.h[1].toFixed(2)}), r * sin(ang));
   vFade = smoothstep(0.0, 0.06, life) * (1.0 - smoothstep(0.9, 1.0, life));`)
         .replace("gl_PointSize = size;", "gl_PointSize = size * vFade;");
@@ -457,7 +488,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   function dustAt(cx: number, cy: number): Dust | null {
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), G.camera());
-    const hit = ray.intersectObject(dustPts).find((h) => h.index! < shown && inFocus(anchor[h.index!]));
+    const hit = ray.intersectObject(dustPts).find((h) => h.index! < shown && selSet.has(dust[h.index!].edge));
     return hit ? dust[hit.index!] : null;
   }
   const dustText = (d: Dust) => {
@@ -520,6 +551,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
   let raf = 0, running = false, frames = 0, fpsT = performance.now();
   const camUp = new THREE.Vector3();
   let last = performance.now(), mt = 0, amp = 1;
+  const tStart = performance.now();
   function frame() {
     const t = performance.now(), still = P().reducedMotion, dt = Math.min(0.1, (t - last) / 1000);
     last = t;
@@ -531,25 +563,47 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     const close = G.camera().position.distanceTo(ctl.target) < 260;
     amp = THREE.MathUtils.damp(amp, moving && !near && !close ? 1 : 0, 3, dt);
     motion.uAmp.value = amp;
+    motion.uNow.value = (t - tStart) / 1000;
+    const cam = G.camera() as THREE.PerspectiveCamera, cp0 = cam.position;
+    const fovK = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); // frame height per unit of distance
     for (const n of gnodes) {
-      if (!n.core) continue;
-      const on = inFocus(n.i), tw = still ? 1 : 1 + 0.12 * Math.sin(t / 700 + n.ph!);
-      n.core.material.opacity = on ? (n.t48 ? 1 : 0.75) : 0.06;
+      if (!n.core || !n.obj) continue;
+      // fade in / out with the selection (unlisted entities and stars of hidden relations)
+      const want = visNodes.has(n.i) ? 1 : 0;
+      n.vis = still ? want : THREE.MathUtils.damp(n.vis ?? want, want, 9, dt);
+      n.obj.visible = n.vis > 0.01;
+      if (!n.obj.visible) continue;
+      // star-like twinkle, each star at its own pace
+      const on = inFocus(n.i), tw = still ? 1 : 1 + 0.22 * Math.sin(t / (420 + n.ph! * 90) + n.ph!);
+      n.core.material.opacity = (on ? (n.t48 ? 1 : 0.75) : 0.06) * n.vis;
+      // never let a star fill the frame up close: on-screen size capped at ~7% of the frame height
+      const cap = 0.07 * fovK * Math.hypot(cp0.x - n.x!, cp0.y - n.y!, cp0.z - n.z!);
       // gentle float of the sprites inside the node group; n.x/y/z (links, labels, picking, fly-to) never move
       const f = amp * (n.t48 ? 1.6 : 1.1);
       n.core.position.set(f * Math.sin(mt * 0.4 + n.ph!), f * Math.cos(mt * 0.33 + n.ph! * 1.3), f * Math.sin(mt * 0.27 + n.ph! * 0.7));
       const fl = Math.max(0, ((nodeFlash.get(n.i) ?? 0) - t) / FLASH); // 1 -> 0 after a new relation of this star
-      if (fl) n.core.scale.setScalar(n.r! * 3 * (1 + 1.5 * fl));
-      else if (nodeFlash.delete(n.i)) n.core.scale.setScalar(n.r! * 3);
+      if (!fl) nodeFlash.delete(n.i);
+      n.core.scale.setScalar(Math.min(n.r! * 2.4 * (1 + 1.5 * fl), cap * 0.35));
       if (n.spark) {
         n.spark.position.copy(n.core.position);
-        n.spark.material.opacity = on ? Math.min(1, 0.8 * tw + fl) : 0.03;
-        n.spark.scale.setScalar(n.r! * 9 * tw * (1 + 2 * fl));
+        n.spark.material.opacity = (on ? Math.min(1, 0.8 * tw + fl) : 0.03) * n.vis;
+        n.spark.scale.setScalar(Math.min(n.r! * 7 * tw * (1 + 2 * fl), cap));
       }
     }
-    bh.update(G.camera(), mt, moving ? 1 : 0);
-    const cp = G.camera().position, elev = Math.abs(cp.y) / (cp.length() || 1);
-    streak.material.opacity = Math.max(0, 0.6 - elev * 2.4);
+    // relations being drawn or hidden: only those, never every link
+    for (const [e, f] of fading) {
+      const m = linkMats.get(e);
+      if (!m) {
+        fading.delete(e);
+        continue;
+      }
+      const p = still ? 1 : Math.min(1, Math.max(0, (t - f.t0) / (f.dir > 0 ? LINK_IN : LINK_OUT)));
+      const a = f.dir > 0 ? p : 1 - p;
+      m.opacity = baseAlpha() * a;
+      m.visible = a > 0.001;
+      if (p >= 1) fading.delete(e);
+    }
+    bh.update(G.camera(), mt, 0); // no precession: shadow, golden ring and halo stay one object
     for (const c of comets) {
       const a = c.a0 + c.speed * mt; // same formula as the tail shader
       c.head.position.set(c.R * Math.cos(a), 0, c.R * Math.sin(a));
@@ -674,6 +728,14 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     const orbAttr = new THREE.BufferAttribute(orb, 4);
     dustGeo.setAttribute("aOrb", orbAttr);
     lineGeo.setAttribute("aOrb", orbAttr);
+    const fadeAttr = new THREE.BufferAttribute(new Float32Array(dust.length * 2).fill(-10), 2); // all hidden: (long ago, 0)
+    for (let k = 0; k < dust.length; k++) fadeAttr.setY(k, 0);
+    dustGeo.setAttribute("aFade", fadeAttr);
+    lineGeo.setAttribute("aFade", fadeAttr);
+    for (const m of linkMats.values()) m.dispose();
+    linkMats.clear();
+    fading.clear();
+    selSet = new Set();
     // start every star near its sector (an entity near its first ticker): the warm-up only has to settle it
     const first = new Map<number, number>();
     for (const i of set.edges) {
@@ -723,13 +785,27 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
         if (N[E[e].t].sector === sector) near.add(E[e].s);
       }
     } else near = null;
+    // links are hidden by default; a selection draws its own (galaxy.selectedEdges), staggered outward from the focus
+    const next = new Set(selectedEdges(graph, act.links, { focus, pair, sector }));
+    const nowMs = performance.now(), origin = focusPoint();
+    const ends = (e: number) => [byId(E[e].s), byId(E[e].t)];
+    for (const e of next)
+      if (!selSet.has(e)) {
+        const m = linkMat(e);
+        m.color.copy(tint(TYPES[E[e].type].color, 0.35));
+        const far = origin ? Math.max(...ends(e).map((n) => (n?.x === undefined ? 0 : Math.hypot(n.x - origin.x, n.y! - origin.y, n.z! - origin.z)))) : 0;
+        fading.set(e, { t0: nowMs + Math.min(STAGGER, far * 2), dir: 1 });
+      }
+    for (const e of selSet) if (!next.has(e)) fading.set(e, { t0: nowMs, dir: -1 });
+    selSet = next;
+    visNodes = new Set(set.nodes.filter((i) => N[i].t48));
+    for (const e of selSet) visNodes.add(E[e].s).add(E[e].t);
     rebuildDust();
     sectorText();
     ui.onChange();
     if (!refresh) return;
-    G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()).linkColor(G.linkColor());
-    // a few sparks run along relations that just appeared (time slider / play), as in Nam's page
-    const fresh = before.size ? act.links.filter((e) => !before.has(e)) : [];
+    // a few sparks run along relations that just appeared (time slider / play) and are drawn, as in Nam's page
+    const fresh = before.size ? act.links.filter((e) => !before.has(e) && selSet.has(e)) : [];
     if (!P().reducedMotion && fresh.length && fresh.length < 80) {
       // a new relation lights up in its type colour, its two stars swell, and sparks run along it
       const until = performance.now() + FLASH;
@@ -737,11 +813,14 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
         flashUntil.set(e, until);
         nodeFlash.set(E[e].s, until);
         nodeFlash.set(E[e].t, until);
+        linkMat(e).color.copy(tint(TYPES[E[e].type].color, 0.85));
       }
-      G.linkColor(G.linkColor());
       later(() => {
-        for (const e of fresh) if ((flashUntil.get(e) ?? 0) <= performance.now()) flashUntil.delete(e);
-        G.linkColor(G.linkColor());
+        for (const e of fresh)
+          if ((flashUntil.get(e) ?? 0) <= performance.now()) {
+            flashUntil.delete(e);
+            linkMat(e).color.copy(tint(TYPES[E[e].type].color, 0.35));
+          }
       }, FLASH + 50);
       later(() => fresh.forEach((e) => {
         for (let i = 0; i < 4; i++) later(() => linkObj.get(e) && G.emitParticle(linkObj.get(e)), i * 150);
@@ -793,7 +872,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     setEdges: (v) => {
       edgeA = v;
       lineMat.opacity = Math.min(1, v * 1.3);
-      G.linkColor(G.linkColor());
+      for (const e of selSet) if (!fading.has(e)) linkMat(e).opacity = baseAlpha(); // only the drawn ones
     },
     intro: () => {
       if (!started || P().reducedMotion) return; // before the first warm-up the start-up intro already plays
@@ -827,6 +906,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
         for (const mat of ([] as THREE.Material[]).concat(m.material ?? [])) mat.dispose();
       });
       for (const d of disposables) d.dispose();
+      for (const m of linkMats.values()) m.dispose();
       bloom.dispose();
       G._destructor(); // empties the scene, disposes controls, renderer and composer
       renderer.forceContextLoss(); // hand the WebGL context back now, not at garbage collection

@@ -12,7 +12,7 @@ import { resolveTour, type TourPlan } from "@/modules/data/kg/tour";
 // full screen, play through time, glow / edge sliders). Node and relation details open the page's own panels.
 
 // full view belongs to the page (GraphView): its full screen stage also holds the details panel
-export type GalaxyProps = GalaxyInput & { label: string; steps: string[]; onTime: (t: string) => void; full?: boolean; onFull?: () => void };
+export type GalaxyProps = GalaxyInput & { label: string; steps: string[]; onTime: (t: string) => void; full?: boolean; onFull?: () => void; explain?: boolean };
 type Panel = null | "home" | "entities";
 
 const fmt = (n: number) => n.toLocaleString("vi-VN");
@@ -62,7 +62,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
       return;
     }
     engine.current = eng;
-    setBriefOpen(wrap.current!.clientWidth >= 720); // narrow frames: the summary starts folded so it never covers the graph
+    setBriefOpen(true); // shown with "Giải thích"; its × folds it until the next time the explanation opens
     setNarrow(wrap.current!.clientWidth < 520);
     return () => {
       eng.dispose();
@@ -70,6 +70,9 @@ export default function GalaxyCanvas(props: GalaxyProps) {
     };
   }, []);
   useEffect(() => engine.current?.setData(props.ext), [props.ext]);
+  useEffect(() => {
+    if (props.explain) setBriefOpen(true); // each time "Giải thích" opens, the summary is back
+  }, [props.explain]);
   useEffect(() => engine.current?.restyle(), [props.t, props.types, props.focus, props.pair, props.reducedMotion]);
 
   // play through time: drives the page's own date (slider + URL state), one month every 350 ms
@@ -131,12 +134,10 @@ export default function GalaxyCanvas(props: GalaxyProps) {
     const id = window.setTimeout(() => setTour((k) => (k === null ? null : k + 1)), 11000);
     return () => window.clearTimeout(id);
   }, [tour, tourAuto]);
+  // the page already fills the content area, so the tour starts in place (⛶ still gives browser full screen)
   const startTour = () => {
     setTourAuto(true);
-    if (props.onFull && !props.full) {
-      pendingTour.current = true;
-      props.onFull();
-    } else setTour(0);
+    setTour(0);
   };
   const endTour = () => {
     setTour(null);
@@ -175,7 +176,7 @@ export default function GalaxyCanvas(props: GalaxyProps) {
 
       {/* brand / back */}
       {back ? (
-        <button type="button" className={cn(pill, "absolute left-3 top-3 z-[7]", coarse ? "h-11" : "h-8")} onClick={() => {
+        <button type="button" className={cn(pill, "absolute left-3 top-3 z-[7] truncate", narrow && "max-w-[42%]", coarse ? "h-11" : "h-8")} onClick={() => {
           if (sector) engine.current?.focusSector(null);
           else onEmpty();
           engine.current?.home();
@@ -198,14 +199,9 @@ export default function GalaxyCanvas(props: GalaxyProps) {
         VN48
       </button>
 
-      {snap && !focused && panel === null && tour === null && !title ? (
-        briefOpen ? (
-          <Brief graph={graph} snap={snap} t={t} ext={props.ext} reducedMotion={reducedMotion} onClose={() => setBriefOpen(false)} onHome={() => setPanel("home")} onEntities={() => setPanel("entities")} />
-        ) : (
-          <button type="button" className={cn(pill, "absolute left-3 top-14 z-[5]", coarse ? "h-11" : "h-8")} onClick={() => setBriefOpen(true)}>
-            Tóm tắt
-          </button>
-        )
+      {/* the summary column is part of "Giải thích" (page button): hidden by default */}
+      {snap && props.explain && !narrow && !focused && panel === null && tour === null && !title && briefOpen ? (
+        <Brief graph={graph} snap={snap} t={t} ext={props.ext} reducedMotion={reducedMotion} onClose={() => setBriefOpen(false)} onHome={() => setPanel("home")} onEntities={() => setPanel("entities")} />
       ) : null}
 
       {snap && panel === "home" ? (

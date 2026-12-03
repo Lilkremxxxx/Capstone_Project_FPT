@@ -16,6 +16,7 @@ const PredictionsPage = lazy(() => import("@/modules/predictions/pages/Predictio
 const BenchmarkPage = lazy(() => import("@/modules/benchmark/pages/BenchmarkPage").then((m) => ({ default: m.BenchmarkPage })));
 const MlopsPage = lazy(() => import("@/modules/mlops/pages/MlopsPage").then((m) => ({ default: m.MlopsPage })));
 const DataPage = lazy(() => import("@/modules/data/pages/DataPage").then((m) => ({ default: m.DataPage })));
+const GraphPage = lazy(() => import("@/modules/data/components/GraphView"));
 const PipelinePage = lazy(() => import("@/modules/pipeline/pages/PipelinePage").then((m) => ({ default: m.PipelinePage })));
 const SecurityPage = lazy(() => import("@/modules/security/pages/SecurityPage").then((m) => ({ default: m.SecurityPage })));
 const AdminPage = lazy(() => import("@/modules/admin/pages/AdminPage").then((m) => ({ default: m.AdminPage })));
@@ -33,6 +34,7 @@ const INTERNAL_PAGES = [
   { path: "predictions", Page: PredictionsPage },
   { path: "mlops", Page: MlopsPage },
   { path: "data", Page: DataPage },
+  { path: "graph", Page: GraphPage },
   { path: "pipeline", Page: PipelinePage },
 ];
 
