@@ -514,6 +514,15 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
 
   // ---------- camera ----------
   const ctl = G.controls();
+  // the camera never goes below the disk plane (user's pick, sample 8): crossing it flips the lensed arc top <-> bottom
+  // within a few degrees. Floor = 2.5° above the plane as seen from the hole; HOME sits at ~2.9°. The allowed region is
+  // a cone, so a straight camera tween between two allowed points stays allowed.
+  const FLOOR = Math.tan(THREE.MathUtils.degToRad(2.5));
+  const aboveDisk = <V extends { x: number; y: number; z: number }>(v: V) => {
+    v.y = Math.max(v.y, FLOOR * Math.hypot(v.x, v.z));
+    return v;
+  };
+  ctl.addEventListener("change", () => aboveDisk(G.camera().position));
   const HOME = () => ({ x: 0, y: 38, z: 760 * Math.max(1, 0.9 / (wrap.clientWidth / Math.max(1, wrap.clientHeight))) });
   const ms = () => (P().reducedMotion ? 0 : 1);
   const setSpin = (on: boolean) => {
@@ -534,6 +543,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     // mostly sideways (a little outward and up): the hole sits off to one side, not behind the links
     const c = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(side, dist * 0.92).addScaledVector(d, dist * 0.3);
     c.y += dist * 0.22;
+    aboveDisk(c); // stars below the plane are looked at from above
     G.cameraPosition({ x: c.x, y: c.y, z: c.z }, p, 1600 * ms());
   }
   /** Fly so these stars all fit in view: distance from their bounding sphere, at least 320 (the hole stays small). */
@@ -867,7 +877,7 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     restyle: () => restyle(),
     zoom: (k) => {
       const c = G.camera().position, o = ctl.target;
-      G.cameraPosition({ x: o.x + (c.x - o.x) * k, y: o.y + (c.y - o.y) * k, z: o.z + (c.z - o.z) * k }, o, 400 * ms());
+      G.cameraPosition(aboveDisk({ x: o.x + (c.x - o.x) * k, y: o.y + (c.y - o.y) * k, z: o.z + (c.z - o.z) * k }), o, 400 * ms());
     },
     home: () => {
       if (sector) focusSector(null);
