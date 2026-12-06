@@ -1,4 +1,0 @@
-# Phương án thay systemd: crontab -e (cần cronie để có CRON_TZ). Lần 20:00 tự bỏ qua nếu 18:00 đã thành công.
-CRON_TZ=Asia/Ho_Chi_Minh
-FINSTAR_EXPORT_DIR=/home/nhatbang/FPT_Capstone/Data_Folder/Data_OHLC
-0 18,20 * * 1-5 /home/nhatbang/FPT_Capstone/finstar/deploy/run_daily.sh >> /home/nhatbang/FPT_Capstone/finstar/logs/cron.log 2>&1

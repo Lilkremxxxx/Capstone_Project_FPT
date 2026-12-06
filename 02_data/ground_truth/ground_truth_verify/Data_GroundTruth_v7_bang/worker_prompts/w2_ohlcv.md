@@ -1,6 +1,0 @@
-Your files: scripts/v7_feat_ohlcv.py, tests/test_v7_ohlcv.py, data/work/feat_ohlcv.parquet, reports/_log_v7_ohlcv.md.
-Phrase fix: "Đỉnh 52 tuần 48.500 ngày 10/04/2024" must relate to the current price ("Giá cách đỉnh 52 tuần (48.500, 10/04/2024) 0,8%").
-HISTORY (new facts, prefix hist_):
-1. "Highest/lowest since": for close (raw for the level, adj_close_pit for the comparison), volume and 20-session return, when today's value is the highest (lowest) since a date at least 60 sessions ago, say "Khối lượng cao nhất kể từ 03/2023" / "Giá thấp nhất kể từ 11/2022". Use an O(n) monotonic-stack pass per ticker (no rescans).
-2. Technical precedents: for each notable setup present at t (RSI >= 70 or <= 30, new 52-week high or low, volume >= 3x the previous 20-session mean, >= 2 ceiling or floor hits in 5 sessions, Bollinger width at a 1-year low), the ticker's past occurrences with known outcomes: count, how many times the next 5 sessions beat / lagged the market (excess_return_5d >= 1 / <= -1 from work("skeleton")), median excess in "điểm %", and the date and outcome of the most recent occurrence. Phrase: "7 lần trước RSI vượt 70, cổ phiếu kém thị trường trong 5 phiên sau ở 5 lần (gần nhất 08/2024)". Cumulative counts + merge_asof on known_from; no rescans.
-3. Long horizon: 1-year and 3-year return vs VN-Index (macro_daily.vni_level).

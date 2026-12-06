@@ -1,0 +1,25 @@
+{
+ "relabel_rules": {
+  "catalyst_group_update": {
+   "mapping": {
+    "administrative": "administrative",
+    "business_partnership": "business_partnership",
+    "csr_charity": "other_event",
+    "debt_issuance": "debt_issuance",
+    "debt_redemption": "debt_redemption",
+    "dividend_issuance": "dividend_issuance",
+    "earnings_release": "earnings_release",
+    "equity_issuance": "equity_issuance",
+    "legal_penalty": "legal_penalty",
+    "m_and_a": "m_and_a",
+    "macro_industry": "macro_industry",
+    "management_change": "management_change",
+    "market_wrap": "market_wrap",
+    "operational_expansion": "operational_expansion",
+    "other": "other",
+    "ownership_change": "ownership_change",
+    "pr_marketing": "other_event"
+   }
+  }
+ }
+}

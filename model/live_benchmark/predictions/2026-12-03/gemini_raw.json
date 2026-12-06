@@ -1,0 +1,142 @@
+{
+ "calls": [
+  {
+   "tickers": [
+    "LPB",
+    "MBB",
+    "MSN",
+    "MWG",
+    "NKG"
+   ],
+   "account": "_acc2",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "NVL",
+    "PDR",
+    "PLX",
+    "PNJ",
+    "POW"
+   ],
+   "account": "_acc3",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "ACB",
+    "BID",
+    "BVH",
+    "CII",
+    "CTG"
+   ],
+   "account": "_acc2",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "VND",
+    "VNM",
+    "VPB",
+    "VRE"
+   ],
+   "account": "_acc3",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "DCM",
+    "DGC",
+    "DPM",
+    "DXG",
+    "FPT"
+   ],
+   "account": "_acc3",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "VHM",
+    "VIB",
+    "VIC",
+    "VJC"
+   ],
+   "account": "_acc2",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "STB",
+    "TCB",
+    "VCB",
+    "VCI"
+   ],
+   "account": "_acc5",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "PVD",
+    "SAB",
+    "SBT",
+    "SHB",
+    "SSI"
+   ],
+   "account": "_acc4",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "FRT",
+    "GAS",
+    "GMD",
+    "HAG",
+    "HAH"
+   ],
+   "account": "_acc4",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  },
+  {
+   "tickers": [
+    "HDB",
+    "HPG",
+    "HSG",
+    "KBC",
+    "KDH"
+   ],
+   "account": "_acc5",
+   "timed_out": false,
+   "tools": [],
+   "text": "{\"conversation_id\": \"\", \"status\": \"ERROR\", \"response\": \"\", \"error\": \"invalid model selection (--model \\\"gemini-3.8-flash-high\\\" --effort \\\"\\\"): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings\\nAvailable models:\\n  Gemini 4 Hydrogen (High)\\n  Gemini 4 Hydrogen (XHigh)\\n  Gemini 4 Hydrogen (Medium)\\n  Gemini 4 Hydrogen (Low)\", \"duration_seconds\": 0, \"num_turns\": 0, \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"thinking_tokens\": 0, \"cache_read_tokens\": 0, \"total_tokens\": 0}}"
+  }
+ ],
+ "model": "gemini-3.8-flash-high",
+ "wall_s": 9,
+ "deadline": "2026-12-03 23:00",
+ "accounts": [
+  "_acc2",
+  "_acc3",
+  "_acc4",
+  "_acc5"
+ ],
+ "per_account": 3,
+ "price_source_session_t": "team_db"
+}

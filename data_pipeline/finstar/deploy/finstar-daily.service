@@ -1,0 +1,17 @@
+# systemd: chạy pipeline FinSTAR một lần. Thay <user> bằng user chạy pipeline (mã nguồn ở ~/FPT_Capstone/finstar).
+# Cài (cần sudo): sudo cp finstar-daily.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload
+[Unit]
+Description=FinSTAR daily pipeline (OHLCV + macro + xuất + Postgres)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=<user>
+WorkingDirectory=/home/<user>/FPT_Capstone/finstar
+Environment=FINSTAR_EXPORT_DIR=/home/<user>/FPT_Capstone/Data_Folder/Data_OHLC
+ExecStart=/home/<user>/FPT_Capstone/finstar/deploy/run_daily.sh
+# exit 2 = đang có lần chạy khác (khóa flock): không coi là lỗi
+SuccessExitStatus=2
+TimeoutStartSec=4h
+Nice=10

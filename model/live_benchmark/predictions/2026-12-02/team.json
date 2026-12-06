@@ -1,0 +1,440 @@
+{
+ "system": "team (MHQc_live, head 1)",
+ "session": "2026-12-02",
+ "n_expected": 47,
+ "model_manifest_sha256": "8b4aa7134379d1a3f0bd8b16030ad99064c793610847662cd2ce665108031410",
+ "calib_sha256": "11d645089ba60c8506f02e145f860f34caf3c10b905bf96b8c0016b618ad031d",
+ "news_cutoff": "14:15 (bản phụ, media intraday_atc)",
+ "started_at": "2026-12-02T21:00:16+07:00",
+ "predictions": [
+  {
+   "ticker": "ACB",
+   "label": "DOWN",
+   "p_flat": 0.2664,
+   "p_down": 0.4057,
+   "p_up": 0.3278,
+   "score": 0.1702,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Khối ngoại bán ròng 20 phiên -16,5% giá trị khớp lệnh cho thấy dòng vốn ngoại rút ròng kéo dài, tạo áp lực cung trực tiếp lên cổ phiếu.\nBằng chứng: Tiền lệ quá khứ ghi nhận chỉ 42/125 lần trước có tin Kết quả kinh doanh cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 16/11/2026: -0,8 điểm %). Ngoài ra, doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý chung của nhóm ngân hàng.\nBối cảnh: Ngành ngân hàng đang có nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên.\nYếu tố ngược chiều: Tin ngày 30/11/2026 công bố KQKD 9 tháng 2026 với LNTT đạt hơn 16.600 tỷ đồng (+9% YoY trong Q3 đạt gần 5.900 tỷ đồng) và được Fitch nâng xếp hạng tín nhiệm lên BB, cùng tổng thu nhập hoạt động quý đạt 9.898 tỷ cao nhất trong 23 quý có dữ liệu kể từ 03/2020.\nKết luận: Áp lực bán ròng liên tục từ khối ngoại kết hợp với tiền lệ lịch sử kém khả quan ủng hộ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "BID",
+   "label": "DOWN",
+   "p_flat": 0.2737,
+   "p_down": 0.3726,
+   "p_up": 0.3537,
+   "score": 0.417,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu sụt giảm 42,8% từ đỉnh 3 năm (02/2026) về đáy 26/11/2026, phản ánh giai đoạn suy giảm dài hạn vẫn đang tiếp diễn. Thêm vào đó, tiền lệ chỉ có 9/33 lần trước có tin Cổ tức cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 26/08/2026: -0,2 điểm %).\nBằng chứng: Rủi ro tâm lý xuất hiện khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý chung của nhóm ngân hàng.\nBối cảnh: Ngành ngân hàng đang có nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đi kèm quy mô HĐQT giảm 4 thành viên so với báo cáo năm trước.\nYếu tố ngược chiều: Tin ngày 30/11/2026 về việc NHNN chấp thuận phát hành gần 1.4 tỷ cổ phiếu trả cổ tức tỷ lệ 17.9636% để tăng vốn điều lệ lên gần 91,800 tỷ đồng trong Q4/2026 có thể hỗ trợ định giá.\nKết luận: Dù có thông tin tăng vốn, áp lực từ xu hướng giảm dài hạn và tiền lệ lịch sử kém khả quan khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "BVH",
+   "label": "DOWN",
+   "p_flat": 0.2779,
+   "p_down": 0.361,
+   "p_up": 0.361,
+   "score": 0.4979,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 4/4 trong nhóm tài chính về lợi suất 20 phiên, thuộc nhóm yếu nhất trong ngành. Tiền lệ tại kỳ BCTC gần nhất (Q3/2026 công bố 11/2026), cổ phiếu kém thị trường 5,9 điểm % trong 5 phiên sau.\nBằng chứng: Trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm nhiều hơn thị trường, cho thấy độ nhạy cảm cao với các đợt suy giảm chung.\nBối cảnh: Tăng trưởng LNST đứng thứ 1/4 trong nhóm tài chính, thể hiện kết quả kinh doanh nổi trội so với doanh nghiệp cùng ngành.\nYếu tố ngược chiều: Khối ngoại mua ròng 20 phiên +16,8% giá trị khớp lệnh, tỷ lệ thành viên HĐQT độc lập tăng 27,5 điểm % so với báo cáo năm trước, và tăng trưởng LNST dẫn đầu ngành.\nKết luận: Dù có lực mua ròng từ khối ngoại, vị thế yếu nhất ngành và tiền lệ tiêu cực sau BCTC khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "CII",
+   "label": "UP",
+   "p_flat": 0.2797,
+   "p_down": 0.3008,
+   "p_up": 0.4195,
+   "score": 0.8511,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 27/11/2026 ghi nhận LNST 49 tỷ đồng, mang lại thông tin hỗ trợ về kết quả kinh doanh ngắn hạn.\nBằng chứng: Sau tin ngày 30/11/2026 về việc trình ĐHĐCĐ bất thường 2026 triển khai 6 dự án hạ tầng và TOD giai đoạn 2027-2032 với tổng vốn hơn 655.800 tỷ đồng, công bố hoàn tất huy động hơn 5.217,7 tỷ đồng từ phát hành trái phiếu chuyển đổi CII426001, tâm lý thị trường thận trọng trước rủi ro pha loãng và áp lực lãi vay/thanh khoản ngắn-trung hạn.\nBối cảnh: Chủ đề phát hành nợ xuất hiện ở 11 phiên trong 3 tháng; hiệu suất 1 năm kể từ 11/2025 kém VN-Index 52,9 điểm %; doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực.\nYếu tố ngược chiều: Tăng trưởng LNST đứng thứ 10/10 trong nhóm bất động sản, phản ánh kết quả kinh doanh kém hơn phần lớn doanh nghiệp cùng ngành.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; LNST 49 tỷ đồng là yếu tố duy nhất hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "CTG",
+   "label": "DOWN",
+   "p_flat": 0.2761,
+   "p_down": 0.3659,
+   "p_up": 0.358,
+   "score": 0.4638,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tiền lệ lịch sử của chính cổ phiếu nghiêng về kịch bản kém thị trường khi chỉ có 4/15 lần trước có tin Phát hành nợ cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 09/11/2026: -1,2 điểm %).\nBằng chứng: Rủi ro pháp lý trong ngành có thể lan sang tâm lý với các doanh nghiệp cùng nhóm sau tin pháp lý tiêu cực từ doanh nghiệp cùng ngành VIB.\nBối cảnh: Cổ phiếu đứng thứ 2/12 trong nhóm ngân hàng về lợi suất 20 phiên, đồng thời tổng thu nhập hoạt động quý đạt 28.654 tỷ, cao nhất trong 25 quý có dữ liệu kể từ 03/2020.\nYếu tố ngược chiều: Tin ngày 27/11/2026 về việc triển khai chào bán 40 triệu trái phiếu mã CTG2632T2/02 đợt 2, huy động 4,000 tỷ đồng với kỳ hạn 6 năm giúp tăng cường bộ đệm vốn dài hạn, giảm áp lực thanh khoản kỳ hạn và hỗ trợ tăng trưởng tín dụng bền vững.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; tiền lệ 4/15 lần trước có tin Phát hành nợ cổ phiếu vượt thị trường trong 5 phiên sau là yếu tố phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "DCM",
+   "label": "UP",
+   "p_flat": 0.2829,
+   "p_down": 0.3428,
+   "p_up": 0.3743,
+   "score": 0.617,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 26/11/2026 về việc nâng kế hoạch doanh thu năm 2026 lên 18.926 tỷ đồng và LNST lên 2.168 tỷ đồng, lũy kế 9 tháng đạt 17.734 tỷ đồng doanh thu (+43% YoY) và 2.282 tỷ đồng LNST (+50% YoY), đã vượt kế hoạch năm mới, củng cố triển vọng định giá và dòng tiền cổ tức.\nBằng chứng: Kết quả kinh doanh vượt mục tiêu tạo hiệu ứng tích cực lên tâm lý nhà đầu tư đối với cổ phiếu DCM.\nBối cảnh: Ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, chủ đề kết quả kinh doanh xuất hiện ở 8 phiên trong 3 tháng, trong khi DCM từng giảm nhiều hơn trung vị ngành 1,2 điểm % trong đợt giảm sâu 04/2025.\nYếu tố ngược chiều: LNST quý đạt 430 tỷ, thấp nhất kể từ Q3/2025 (09/2025), cùng tiền lệ cổ phiếu thường giảm nhiều hơn thị trường trong các đợt giảm sâu trước đây.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; kết quả kinh doanh vượt kế hoạch năm mới là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "DGC",
+   "label": "UP",
+   "p_flat": 0.2677,
+   "p_down": 0.2701,
+   "p_up": 0.4622,
+   "score": 1.0,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu mở khoảng trống giá tăng 6,9% đầu phiên, phản ánh sự sẵn sàng mua giá cao ngay từ đầu phiên. Đồng thời, cổ phiếu đứng thứ 1/9 trong nhóm phi tài chính về lợi suất 20 phiên, khẳng định vị thế dẫn đầu trong ngành.\nBằng chứng: Biến động mạnh diễn ra dù không có tin doanh nghiệp, cho thấy ảnh hưởng chủ yếu từ dòng tiền hoặc yếu tố kỹ thuật. Trong khi đó, tin ngày 26/11/2026 về việc Khai trường 25 tạm dừng khiến chi phí tăng và LNST Q3/2026 giảm 37% YoY tạo áp lực định giá lại.\nBối cảnh: Toàn ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đặt cổ phiếu vào giai đoạn toàn ngành đón nhận nhiều luồng thông tin.\nYếu tố ngược chiều: Rủi ro đến từ hiệu suất 3 năm kể từ 11/2023 kém VN-Index 102,1 điểm %, cho thấy cổ phiếu vẫn tụt hậu so với thị trường trong dài hạn.\nKết luận: Dù chịu áp lực từ kết quả kinh doanh quý trước, sức mạnh giá ngắn hạn và vị thế dẫn đầu nhóm ngành hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "DPM",
+   "label": "UP",
+   "p_flat": 0.2727,
+   "p_down": 0.2809,
+   "p_up": 0.4463,
+   "score": 0.9489,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 26/11/2026 về việc HĐQT DPM thông qua nghị quyết điều chỉnh chỉ tiêu lợi nhuận sau thuế năm 2026 từ 680 tỷ đồng lên 1.445 tỷ đồng và lũy kế 9 tháng ghi nhận 1.371 tỷ đồng LNST (đạt 95% kế hoạch mới) tạo tâm lý tích cực lên định giá cổ phiếu phân bón trong ngắn hạn.\nBằng chứng: Khả năng chống chịu trong quá khứ được ghi nhận khi trong đợt nhóm phi tài chính giảm sâu 04/2025, cổ phiếu giảm ít hơn trung vị ngành 3,0 điểm %.\nBối cảnh: Toàn ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đặt cổ phiếu vào bối cảnh toàn ngành xuất hiện nhiều thông tin.\nYếu tố ngược chiều: Rủi ro lớn đến từ việc LNST lần đầu tăng trưởng âm (-82,9%) sau 5 quý tăng trưởng liên tiếp kể từ 06/2025, LNST quý đạt 40 tỷ thấp nhất kể từ Q4/2024 (12/2024), và sụt giảm 45,3% từ đỉnh 3 năm (03/2026) về đáy 26/11/2026.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; kết quả lũy kế 9 tháng đạt 1.371 tỷ đồng LNST (đạt 95% kế hoạch mới) là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "DXG",
+   "label": "UP",
+   "p_flat": 0.2808,
+   "p_down": 0.3049,
+   "p_up": 0.4143,
+   "score": 0.8298,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tiền lệ tại kỳ BCTC gần nhất (Q3/2026 công bố 11/2026) ghi nhận cổ phiếu vượt thị trường 9,4 điểm % trong 5 phiên sau, tạo cơ sở cho khả năng bứt phá ngắn hạn.\nBằng chứng: Cổ phiếu từng có tiền lệ tích cực sau kỳ báo cáo tài chính, dù hiệu suất 3 năm kể từ 11/2023 kém VN-Index 75,8 điểm %.\nBối cảnh: Ngành bất động sản đang có nhiều biến động khi 5 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực.\nYếu tố ngược chiều: LCTT kinh doanh quý đạt -448 tỷ phân kỳ so với lợi nhuận, cùng tỷ lệ tin tiêu cực trong 60 phiên đạt 85,7%, tăng 55,8 điểm % so với trung bình từ 01/2020.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; tại kỳ BCTC gần nhất (Q3/2026 công bố 11/2026), cổ phiếu vượt thị trường 9,4 điểm % trong 5 phiên sau là yếu tố duy nhất hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "FPT",
+   "label": "UP",
+   "p_flat": 0.2802,
+   "p_down": 0.3548,
+   "p_up": 0.3651,
+   "score": 0.5404,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Khả năng chống chịu vượt trội của cổ phiếu so với các doanh nghiệp cùng ngành là cơ sở then chốt cho kịch bản tăng giá. Trong đợt nhóm công nghệ - bán lẻ giảm sâu 07/2026, cổ phiếu giảm ít hơn trung vị ngành 4,1 điểm %, thể hiện sức chống chịu tốt hơn doanh nghiệp cùng ngành.\nBằng chứng: Báo cáo thường niên năm nay lần đầu ghi nhận gắn với mục tiêu SDGs và có kiểm kê khí nhà kính, giúp nâng mức minh bạch về phát triển bền vững. Bên cạnh đó, số tin doanh nghiệp 5 phiên gấp 5,1 lần mức bình thường cho thấy sự chú ý bất thường của truyền thông.\nBối cảnh: Chủ đề kết quả kinh doanh xuất hiện ở 27 phiên trong 3 tháng, phản ánh câu chuyện này đã được thị trường theo dõi trong nhiều tháng.\nYếu tố ngược chiều: Rủi ro đến từ việc doanh thu thuần tăng trưởng -20,1% YoY, cho thấy quy mô kinh doanh đang thu hẹp.\nKết luận: Dù tăng trưởng doanh thu âm, khả năng chống chịu tốt hơn ngành và cải thiện minh bạch hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "FRT",
+   "label": "DOWN",
+   "p_flat": 0.2741,
+   "p_down": 0.3714,
+   "p_up": 0.3545,
+   "score": 0.4255,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Nhóm công nghệ - bán lẻ giảm 6,7% trong 20 phiên, yếu nhất trong 7 nhóm ngành, cho thấy toàn ngành đang bị dòng tiền rời bỏ và tạo áp lực lên cổ phiếu.\nBằng chứng: Dù cổ phiếu đứng thứ 1/4 trong nhóm công nghệ - bán lẻ về lợi suất 20 phiên và đã phục hồi 43,8% từ đáy 3 năm (22/07/2026) sau khi giảm 37,2% từ đỉnh 02/2026, sức ép suy yếu chung của toàn ngành vẫn là rủi ro hiện hữu.\nBối cảnh: Báo cáo thường niên năm nay lần đầu ghi nhận có sử dụng năng lượng tái tạo, đồng thời trong đợt nhóm công nghệ - bán lẻ giảm sâu 07/2026, cổ phiếu từng giảm ít hơn trung vị ngành 6,3 điểm %.\nYếu tố ngược chiều: Tin ngày 30/11/2026 về chiến lược Long Châu (>2.700 nhà thuốc, >240 trung tâm tiêm chủng) và việc nâng mức minh bạch phát triển bền vững là các yếu tố hỗ trợ tích cực.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; diễn biến nhóm công nghệ - bán lẻ giảm 6,7% trong 20 phiên là yếu tố phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "GAS",
+   "label": "DOWN",
+   "p_flat": 0.266,
+   "p_down": 0.41,
+   "p_up": 0.3239,
+   "score": 0.1362,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 3/4 trong nhóm dầu khí về lợi suất 20 phiên, thuộc nhóm yếu nhất trong ngành. Tiền lệ tại kỳ BCTC gần nhất (Q3/2026 công bố 11/2026) cho thấy cổ phiếu kém thị trường 6,9 điểm % trong 5 phiên sau.\nBằng chứng: Rủi ro sự kiện từng tác động mạnh khi GAS từng kém thị trường 31,8 điểm % trong 20 phiên sau tin mở rộng hoạt động (03/2026) và đến nay chưa lấy lại mức giá trước sự kiện.\nBối cảnh: Bộ máy lãnh đạo có thay đổi trong quá khứ gần khi lần gần nhất có tin nhân sự là 09/2026.\nYếu tố ngược chiều: Tin ngày 26/11/2026 về việc bổ nhiệm bà Phan Thị Phương Anh làm Phó Tổng Giám đốc và ghi nhận LNST Q3/2026 đạt 4.576 tỷ đồng (+80% YoY), 9T đạt 13.381 tỷ đồng (+33% YoY) cùng hơn 50,8 nghìn tỷ đồng tiền mặt mang lại tác động tích cực trực tiếp lên định giá cổ phiếu.\nKết luận: Dù có thông tin tăng trưởng lợi nhuận, vị thế yếu trong ngành và tiền lệ phản ứng tiêu cực sau báo cáo tài chính khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "GMD",
+   "label": "DOWN",
+   "p_flat": 0.277,
+   "p_down": 0.3635,
+   "p_up": 0.3595,
+   "score": 0.4809,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: LNST quý đạt 444 tỷ, thấp nhất kể từ Q3/2025 (09/2025), cho thấy lợi nhuận rơi về đáy trong giai đoạn quan sát. Đồng thời, tỷ lệ thành viên HĐQT độc lập giảm 25,0 điểm % so với báo cáo năm trước làm suy giảm tính độc lập của HĐQT.\nBằng chứng: Trong đợt nhóm phi tài chính giảm sâu 04/2025, cổ phiếu từng giảm nhiều hơn trung vị ngành 3,9 điểm %, phản ánh rủi ro chịu thiệt hại nặng hơn khi ngành gặp khó khăn.\nBối cảnh: Toàn ngành đang có nhiều thông tin khi 7 doanh nghiệp cùng ngành có tin trong 5 phiên, đòi hỏi phải đặt cổ phiếu trong bối cảnh chung.\nYếu tố ngược chiều: Doanh thu thuần quý đạt 2.210 tỷ, cao nhất trong 27 quý có dữ liệu kể từ 03/2020, cùng việc báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI giúp nâng mức minh bạch về phát triển bền vững.\nKết luận: Dù quy mô doanh thu đạt đỉnh, sự sụt giảm mạnh của lợi nhuận và tính độc lập của HĐQT khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "HAG",
+   "label": "UP",
+   "p_flat": 0.2777,
+   "p_down": 0.294,
+   "p_up": 0.4283,
+   "score": 0.8851,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Nhóm hàng tiêu dùng tăng 0,8% trong 20 phiên, mạnh nhất trong 7 nhóm ngành, cho thấy dòng tiền đang ưu tiên nhóm ngành này. Bên cạnh đó, chuỗi 6 quý liên tiếp LNST tăng trưởng dương YoY phản ánh tăng trưởng lợi nhuận mang tính bền vững.\nBằng chứng: Cổ phiếu có tính phòng thủ khi thị trường biến động, thể hiện qua việc thường giảm ít hơn thị trường trong các đợt giảm sâu trước đây. Ngoài ra, tin ngày 27/11/2026 về việc HĐQT thông qua chào bán trái phiếu riêng lẻ mã HAGL12602 với giá trị tối đa 400 tỷ đồng được FiinRatings xếp hạng A (triển vọng ổn định) hỗ trợ triển khai tài sản dở dang.\nBối cảnh: Ngành hàng tiêu dùng duy trì vị thế dẫn đầu trong 20 phiên gần nhất.\nYếu tố ngược chiều: Cổ phiếu đứng thứ 4/5 trong nhóm hàng tiêu dùng về lợi suất 20 phiên, cùng doanh thu thuần quý đạt 1.255 tỷ, thấp nhất kể từ Q1/2024 (03/2024).\nKết luận: Dù hiệu suất ngắn hạn còn yếu so với ngành, sự hậu thuẫn từ sóng ngành và nền tảng tăng trưởng lợi nhuận nhiều khả năng hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "HAH",
+   "label": "UP",
+   "p_flat": 0.2746,
+   "p_down": 0.2854,
+   "p_up": 0.4401,
+   "score": 0.9277,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 30/11/2026 về việc HAH thông qua phương án vay hợp vốn nước ngoài tối đa 121,24 triệu USD (thu xếp bởi Bank SinoPac) kỳ hạn 120 tháng để tái cơ cấu nợ và thanh toán đóng 2 tàu container 7.100 TEU, cùng LNST 9T2026 đạt 1.183,6 tỷ đồng (+13,7% YoY), tạo tác động tích cực tới kỳ vọng tăng trưởng công suất trung - dài hạn.\nBằng chứng: Cổ phiếu thể hiện sức chống chịu vượt trội khi trong đợt nhóm phi tài chính giảm sâu 04/2025, cổ phiếu giảm ít hơn trung vị ngành 16,1 điểm %. Ngoài ra, hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 56,4 điểm %.\nBối cảnh: Toàn ngành đang có nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời lần gần nhất có tin nợ/trái phiếu là 05/2026.\nYếu tố ngược chiều: Rủi ro đến từ việc gia tăng nghĩa vụ trả nợ và rủi ro tỷ giá đối với khoản nợ vay bằng ngoại tệ, bên cạnh tiền lệ cổ phiếu thường giảm nhiều hơn thị trường trong các đợt giảm sâu trước đây.\nKết luận: Nền tảng lợi nhuận tăng trưởng và khả năng chống chịu lịch sử hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "HDB",
+   "label": "DOWN",
+   "p_flat": 0.2763,
+   "p_down": 0.3653,
+   "p_up": 0.3584,
+   "score": 0.4681,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Áp lực bán ròng từ khối ngoại là rủi ro chính nghiêng về kịch bản giảm giá. Khối ngoại bán ròng 5 phiên -86,6% giá trị khớp lệnh, tạo áp lực cung lớn lên cổ phiếu.\nBằng chứng: Rủi ro lan tỏa xuất hiện khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể ảnh hưởng đến tâm lý chung của nhóm ngân hàng.\nBối cảnh: Ngành ngân hàng đang đón nhận nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên. Ngoài ra, tin ngày 26/11/2026 về Hội nghị Dòng vốn Toàn cầu 2026 và IPO công ty chứng khoán HD Securities (định giá gần 1.8 tỷ USD) mang tính định giá lại hệ sinh thái.\nYếu tố ngược chiều: Hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 87,0 điểm % và báo cáo thường niên lần đầu ghi nhận có kiểm kê khí nhà kính là các yếu tố hỗ trợ tích cực.\nKết luận: Cân nhắc giữa áp lực bán ròng từ khối ngoại và vị thế dài hạn, diễn biến nhiều khả năng nghiêng về kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "HPG",
+   "label": "DOWN",
+   "p_flat": 0.2664,
+   "p_down": 0.4063,
+   "p_up": 0.3274,
+   "score": 0.166,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu sụt giảm 27,6% từ đỉnh 3 năm (09/2025) về đáy 26/11/2026, phản ánh giai đoạn suy giảm dài hạn vẫn đang tiếp diễn.\nBằng chứng: Tin ngày 27/11/2026 ghi nhận cổ phiếu giảm 2,2% xuống 19.600 đồng/cp (thấp nhất 18 tháng), dù KQKD 9T2026 đạt 171.539 tỷ đồng doanh thu (+54% YoY) và 23.746 tỷ đồng LNST (+104% YoY).\nBối cảnh: Ngành thép có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, trong khi chủ đề mở rộng hoạt động xuất hiện ở 11 phiên trong 3 tháng.\nYếu tố ngược chiều: Doanh thu thuần quý đạt 62.214 tỷ, cao nhất trong 26 quý có dữ liệu kể từ 03/2020, cùng tiền lệ giảm ít hơn trung vị ngành 3,4 điểm % trong đợt giảm sâu 04/2025.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; mức sụt giảm 27,6% từ đỉnh 3 năm (09/2025) về đáy 26/11/2026 là yếu tố phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "HSG",
+   "label": "UP",
+   "p_flat": 0.2815,
+   "p_down": 0.3502,
+   "p_up": 0.3684,
+   "score": 0.5702,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 30/11/2026 về kết quả kinh doanh niên độ 2025-2026 với doanh thu thuần 37.736 tỷ đồng và LNST 623 tỷ đồng cung cấp cơ sở định giá thực tế cho cổ phiếu sau chu kỳ kinh doanh.\nBằng chứng: Cổ phiếu thể hiện sức chống chịu tốt khi từng giảm ít hơn trung vị ngành 0,0 điểm % trong đợt nhóm phi tài chính giảm sâu 04/2025.\nBối cảnh: Ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đặt cổ phiếu vào giai đoạn toàn ngành xuất hiện nhiều thông tin.\nYếu tố ngược chiều: LNST quý đạt 55 tỷ, thấp nhất kể từ Q3/2024 (09/2024); tiền lệ chỉ 52/140 lần trước có tin Kết quả kinh doanh cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 11/11/2026: -3,5 điểm %); hiệu suất 3 năm kể từ 11/2023 kém VN-Index 84,7 điểm %.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; số liệu doanh thu thuần 37.736 tỷ đồng và LNST 623 tỷ đồng niên độ 2025-2026 là điểm tựa hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "KBC",
+   "label": "UP",
+   "p_flat": 0.2837,
+   "p_down": 0.335,
+   "p_up": 0.3813,
+   "score": 0.6638,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Doanh thu thuần quý đạt 3.187 tỷ, cao nhất trong 21 quý có dữ liệu kể từ 03/2020, cho thấy quy mô kinh doanh đạt đỉnh trong giai đoạn quan sát và là điểm tựa cơ bản.\nBằng chứng: Quy mô kinh doanh đạt đỉnh trong giai đoạn quan sát tạo nền tảng hỗ trợ định giá cho cổ phiếu.\nBối cảnh: Toàn ngành có 5 doanh nghiệp cùng ngành có tin trong 5 phiên, cần đặt cổ phiếu trong bối cảnh chung của ngành.\nYếu tố ngược chiều: LCTT kinh doanh quý đạt -30 tỷ, phân kỳ so với lợi nhuận; hiệu suất 3 năm kể từ 11/2023 kém VN-Index 64,4 điểm %; trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm nhiều hơn thị trường; doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; doanh thu thuần quý đạt 3.187 tỷ, cao nhất trong 21 quý có dữ liệu kể từ 03/2020 là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "KDH",
+   "label": "UP",
+   "p_flat": 0.2802,
+   "p_down": 0.3024,
+   "p_up": 0.4174,
+   "score": 0.8426,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 1/10 trong nhóm bất động sản về lợi suất 20 phiên, khẳng định vị thế dẫn đầu trong ngành và tạo xung lực ngắn hạn.\nBằng chứng: Vị thế dẫn đầu được duy trì dù hiệu suất 1 năm kể từ 11/2025 kém VN-Index 56,6 điểm % và hiệu suất 3 năm kể từ 11/2023 kém VN-Index 90,9 điểm %.\nBối cảnh: Báo cáo thường niên năm 2025 ghi nhận HĐQT 3 thành viên, tỷ lệ thành viên HĐQT độc lập 33,3%, 14 cuộc họp HĐQT và áp dụng chuẩn GRI.\nYếu tố ngược chiều: Doanh thu thuần quý đạt 41 tỷ, thấp nhất trong 21 quý có dữ liệu kể từ 03/2020, cùng rủi ro tâm lý khi doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; vị thế đứng thứ 1/10 trong nhóm bất động sản về lợi suất 20 phiên là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "LPB",
+   "label": "UP",
+   "p_flat": 0.2806,
+   "p_down": 0.3041,
+   "p_up": 0.4153,
+   "score": 0.834,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Nền tảng kinh doanh vững chắc với LNST quý đạt 3.562 tỷ và tổng thu nhập hoạt động quý đạt 7.966 tỷ, đều cao nhất trong 22 quý có dữ liệu kể từ 09/2020, là điểm tựa hỗ trợ kịch bản tăng giá.\nBằng chứng: Cổ phiếu duy trì sức mạnh dài hạn với hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 142,3 điểm %, khẳng định khả năng tạo giá trị vượt trội so với thị trường.\nBối cảnh: Ngành ngân hàng đang có nhiều thông tin khi 7 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời Báo cáo thường niên năm 2025 (hiệu lực từ phiên 21/04/2026) chưa có thông tin công bố chi tiết.\nYếu tố ngược chiều: Rủi ro ngắn hạn xuất hiện khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý đối với các doanh nghiệp cùng nhóm.\nKết luận: Dù chịu tác động tâm lý từ ngành, kết quả kinh doanh đạt đỉnh giai đoạn quan sát nhiều khả năng tiếp tục hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "MBB",
+   "label": "DOWN",
+   "p_flat": 0.266,
+   "p_down": 0.4111,
+   "p_up": 0.323,
+   "score": 0.1277,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Rủi ro pháp lý trong ngành xuất hiện khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý đối với các doanh nghiệp cùng nhóm.\nBằng chứng: Ngành ngân hàng đang có nhiều thông tin khi 7 doanh nghiệp cùng ngành có tin trong 5 phiên, đòi hỏi sự thận trọng cao hơn.\nBối cảnh: Doanh nghiệp nâng mức minh bạch về phát triển bền vững khi báo cáo thường niên năm nay lần đầu ghi nhận gắn với mục tiêu SDGs, đồng thời quy mô HĐQT tăng 4 thành viên so với báo cáo năm trước.\nYếu tố ngược chiều: Tăng trưởng tín dụng đạt +38,3% YoY và tổng thu nhập hoạt động quý đạt 21.091 tỷ, cao nhất trong 24 quý có dữ liệu kể từ 03/2020, phản ánh tốc độ mở rộng hoạt động cho vay rất mạnh mẽ.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; rủi ro pháp lý từ doanh nghiệp cùng ngành VIB là yếu tố bất lợi duy nhất hỗ trợ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "MSN",
+   "label": "DOWN",
+   "p_flat": 0.2669,
+   "p_down": 0.4019,
+   "p_up": 0.3312,
+   "score": 0.2,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 5/5 trong nhóm hàng tiêu dùng về lợi suất 20 phiên, thể hiện sức mạnh giá thuộc nhóm yếu nhất trong ngành.\nBằng chứng: Chủ đề kết quả kinh doanh xuất hiện ở 15 phiên trong 3 tháng cho thấy thông tin đã được thị trường theo dõi trong nhiều tháng, làm giảm tính bất ngờ đối với giá cổ phiếu.\nBối cảnh: Doanh thu thuần quý đạt 36.981 tỷ, cao nhất trong 26 quý có dữ liệu kể từ 03/2020, cùng tăng trưởng LNST đứng thứ 1/5 trong nhóm hàng tiêu dùng.\nYếu tố ngược chiều: Tin ngày 26/11/2026 công bố kết quả 10 tháng đầu năm 2026 với doanh thu thuần 100.810 tỷ đồng (+53% YoY) và lợi nhuận sau thuế của cổ đông công ty mẹ đạt 9.000 tỷ đồng (+177,1% YoY), củng cố triển vọng định giá và dòng tiền.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; vị thế đứng thứ 5/5 trong nhóm hàng tiêu dùng về lợi suất 20 phiên là yếu tố phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "MWG",
+   "label": "UP",
+   "p_flat": 0.2838,
+   "p_down": 0.3254,
+   "p_up": 0.3908,
+   "score": 0.7191,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 30/11/2026 về việc HĐQT MWG thông qua bảo lãnh hạn mức vay cho Bách Hóa Xanh (tối đa 65 triệu USD và 400 tỷ đồng) đến hết năm 2027 cùng LNST Q3/2026 đạt hơn 3.521 tỷ đồng (+97% YoY) tạo tín hiệu tích cực về năng lực sinh lời hợp nhất và đòn bẩy tăng trưởng từ mảng bán lẻ bách hóa, củng cố kỳ vọng định giá lại cổ phiếu MWG.\nBằng chứng: Doanh thu thuần quý đạt 52.614 tỷ, cao nhất trong 22 quý có dữ liệu kể từ 03/2020, phản ánh quy mô kinh doanh đạt đỉnh trong giai đoạn quan sát. Ngoài ra, báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI và gắn với mục tiêu SDGs, giúp doanh nghiệp nâng mức minh bạch về phát triển bền vững.\nBối cảnh: Room khối ngoại còn lại ở mức 0,0%, room ngoại gần cạn, hạn chế khả năng mua thêm của khối ngoại.\nYếu tố ngược chiều: Trong đợt nhóm công nghệ - bán lẻ giảm sâu 07/2026, cổ phiếu giảm nhiều hơn trung vị ngành 4,1 điểm %, cho thấy rủi ro chịu thiệt hại nặng hơn khi ngành gặp khó khăn.\nKết luận: Cân nhắc giữa nền tảng kinh doanh tăng trưởng và rủi ro biến động ngành, các yếu tố tích cực hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "NKG",
+   "label": "UP",
+   "p_flat": 0.2839,
+   "p_down": 0.3299,
+   "p_up": 0.3863,
+   "score": 0.6936,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đang trong quá trình phục hồi sau giai đoạn sụt giảm sâu, ghi nhận mức phục hồi 25,1% từ đáy 3 năm (08/10/2026) sau khi giảm 51,8% từ đỉnh 06/2024.\nBằng chứng: Quá khứ cho thấy NKG từng vượt thị trường 36,0 điểm % trong 20 phiên (10/2026) mà không có tin doanh nghiệp, phản ánh tiền lệ có những nhịp tăng vượt trội thị trường.\nBối cảnh: Ngành thép đang có nhiều thông tin khi 7 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời Báo cáo thường niên năm 2025 (hiệu lực từ phiên 14/04/2026) ghi nhận HĐQT 5 thành viên, tỷ lệ thành viên HĐQT độc lập 20,0%, tỷ lệ nữ trong HĐQT 0,0%, tỷ lệ tham dự họp HĐQT 75,0%, 32 cuộc họp HĐQT và gắn với mục tiêu SDGs.\nYếu tố ngược chiều: Rủi ro đến từ việc hiệu suất 3 năm kể từ 11/2023 kém VN-Index 73,4 điểm % và trong đợt nhóm phi tài chính giảm sâu 04/2025, cổ phiếu giảm nhiều hơn trung vị ngành 1,4 điểm %.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; phục hồi 25,1% từ đáy 3 năm (08/10/2026) sau khi giảm 51,8% từ đỉnh 06/2024 là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "NVL",
+   "label": "DOWN",
+   "p_flat": 0.2661,
+   "p_down": 0.4095,
+   "p_up": 0.3244,
+   "score": 0.1404,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Biên lợi nhuận gộp 4 quý giảm 8,8 điểm % so với quý trước cho thấy hiệu quả hoạt động đang chịu áp lực lớn. Đồng thời, doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực, tạo rủi ro lan truyền tâm lý tiêu cực sang nhóm bất động sản.\nBằng chứng: Hiệu suất 3 năm kể từ 11/2023 kém VN-Index 83,3 điểm %, phản ánh sự tụt hậu kéo dài của cổ phiếu so với thị trường chung.\nBối cảnh: Chủ đề thay đổi sở hữu xuất hiện ở 16 phiên trong 3 tháng, cho thấy câu chuyện này đã được thị trường theo dõi liên tục trong nhiều tháng.\nYếu tố ngược chiều: Tin ngày 01/12/2026 về việc HĐQT phê duyệt dùng 51% vốn góp tại Địa ốc Gia Huy (trị giá hơn 290 tỷ đồng) thế chấp cho TPBank để bảo đảm hạn mức tín dụng 2.177 tỷ đồng cho 2 công ty con The Grand Manhattan mang lại tác động tích cực tới thanh khoản và tiến độ dự án cốt lõi.\nKết luận: Áp lực từ biên lợi nhuận thu hẹp kết hợp rủi ro tâm lý từ ngành khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "PDR",
+   "label": "UP",
+   "p_flat": 0.2813,
+   "p_down": 0.3074,
+   "p_up": 0.4113,
+   "score": 0.817,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Biên lợi nhuận gộp 4 quý tăng 10,3 điểm % so với quý trước cho thấy hiệu quả hoạt động đang cải thiện, hỗ trợ kịch bản phục hồi.\nBằng chứng: Tin ngày 01/12/2026 về việc chủ đầu tư Lotte Properties HCMC đã nộp đủ 17.569 tỷ đồng tiền sử dụng đất giúp giải tỏa nghi ngại pháp lý cho dự án trọng điểm, mang lại tác động trung tính đến tích cực lên tâm lý giao dịch cổ phiếu PDR.\nBối cảnh: Giá thấp nhất kể từ 04/2023 và hiệu suất 3 năm kể từ 11/2023 kém VN-Index 101,0 điểm %, phản ánh cổ phiếu đang chịu áp lực lớn.\nYếu tố ngược chiều: Rủi ro pháp lý xuất hiện khi Kiểm toán Nhà nước phát hiện bất cập trong định giá đất tại Lotte Eco Smart City, kiến nghị tăng thu 3.647 tỷ đồng, cùng tin tiêu cực từ doanh nghiệp cùng ngành CII.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; biên lợi nhuận gộp 4 quý tăng 10,3 điểm % so với quý trước là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "PLX",
+   "label": "UP",
+   "p_flat": 0.2836,
+   "p_down": 0.3371,
+   "p_up": 0.3793,
+   "score": 0.6511,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: LNST quý đạt 2.800 tỷ, cao nhất trong 22 quý có dữ liệu kể từ 03/2020, cho thấy lợi nhuận đạt đỉnh trong giai đoạn quan sát và là điểm tựa cơ bản.\nBằng chứng: Cổ phiếu từng có tiền lệ bứt phá mạnh khi từng vượt thị trường 72,3 điểm % trong 20 phiên (01/2026) mà không có tin doanh nghiệp.\nBối cảnh: Cổ phiếu sụt giảm 56,5% từ đỉnh 3 năm (03/2026) về đáy 26/11/2026 và đứng thứ 4/4 trong nhóm dầu khí về lợi suất 20 phiên.\nYếu tố ngược chiều: LCTT kinh doanh quý đạt -8.431 tỷ phân kỳ so với lợi nhuận, đồng thời trong các đợt thị trường giảm sâu trước đây cổ phiếu thường giảm nhiều hơn thị trường.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; LNST quý đạt 2.800 tỷ, cao nhất trong 22 quý có dữ liệu kể từ 03/2020 là điểm tựa hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "PNJ",
+   "label": "UP",
+   "p_flat": 0.2739,
+   "p_down": 0.2836,
+   "p_up": 0.4425,
+   "score": 0.9362,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Báo cáo thường niên năm nay lần đầu ghi nhận có sử dụng năng lượng tái tạo, giúp doanh nghiệp nâng mức minh bạch về phát triển bền vững.\nBằng chứng: Việc nâng cao tính minh bạch về phát triển bền vững là điểm sáng hiếm hoi trong giai đoạn hiện tại.\nBối cảnh: Cổ phiếu đứng thứ 4/4 trong nhóm công nghệ - bán lẻ về lợi suất 20 phiên, thuộc nhóm yếu nhất trong ngành. Trong đợt nhóm công nghệ - bán lẻ giảm sâu 07/2026, cổ phiếu giảm nhiều hơn trung vị ngành 32,2 điểm %, đồng thời hiệu suất 3 năm kể từ 11/2023 kém VN-Index 123,2 điểm %.\nYếu tố ngược chiều: Sau tin ngày 26/11/2026, PNJ đối mặt dự báo lỗ ròng 6.272 tỷ đồng năm 2026 do trích lập 8.517 tỷ đồng dự phòng mua lại sản phẩm và kế hoạch phát hành riêng lẻ 550 triệu cổ phiếu, tâm lý thị trường chịu áp lực bán tháo mạnh phản ánh qua việc thị giá giảm sâu và công ty chứng khoán hạ khuyến nghị định giá. Thêm vào đó, trung vị lợi suất vượt trội 5 phiên sau xúc tác Phát hành nợ đạt -8,4 điểm %.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; báo cáo thường niên năm nay lần đầu ghi nhận: có sử dụng năng lượng tái tạo, doanh nghiệp nâng mức minh bạch về phát triển bền vững."
+  },
+  {
+   "ticker": "POW",
+   "label": "DOWN",
+   "p_flat": 0.2665,
+   "p_down": 0.4047,
+   "p_up": 0.3288,
+   "score": 0.1787,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: LCTT kinh doanh quý đạt -4.017 tỷ, phân kỳ so với lợi nhuận và cảnh báo chất lượng lợi nhuận khi dòng tiền không đi cùng lợi nhuận.\nBằng chứng: Sự suy yếu của dòng tiền kinh doanh tạo áp lực điều chỉnh ngắn hạn lên diễn biến giá cổ phiếu.\nBối cảnh: Cổ phiếu đứng thứ 1/4 trong nhóm dầu khí về lợi suất 20 phiên, đồng thời trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm ít hơn thị trường.\nYếu tố ngược chiều: Doanh thu thuần tăng trưởng +116,1% YoY, LNST quý đạt 3.375 tỷ cao nhất trong 25 quý kể từ 03/2020, cùng việc khối ngoại mua ròng 20 phiên +26,8% giá trị khớp lệnh.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; LCTT kinh doanh quý đạt -4.017 tỷ là yếu tố rủi ro hỗ trợ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "PVD",
+   "label": "UP",
+   "p_flat": 0.2813,
+   "p_down": 0.3074,
+   "p_up": 0.4113,
+   "score": 0.817,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 2/4 trong nhóm dầu khí về lợi suất 20 phiên, thể hiện sức mạnh giá tương đối tốt so với các doanh nghiệp cùng ngành.\nBằng chứng: Vị thế dẫn đầu trong nhóm dầu khí về lợi suất 20 phiên là điểm tựa duy nhất ghi nhận được trong ngắn hạn.\nBối cảnh: Báo cáo thường niên năm 2025 hiệu lực từ phiên 21/04/2026 chưa có thông tin công bố chi tiết, trong khi tăng trưởng LNST đứng thứ 4/4 trong nhóm dầu khí và LNST quý đạt 71 tỷ, thấp nhất kể từ Q1/2023 (03/2023).\nYếu tố ngược chiều: Tại kỳ BCTC gần nhất (Q3/2026 công bố 11/2026), cổ phiếu kém thị trường 4,5 điểm % trong 5 phiên sau; đồng thời trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm nhiều hơn thị trường.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; vị thế đứng thứ 2/4 trong nhóm dầu khí về lợi suất 20 phiên là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "SAB",
+   "label": "DOWN",
+   "p_flat": 0.2689,
+   "p_down": 0.3902,
+   "p_up": 0.3409,
+   "score": 0.2894,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tin ngày 30/11/2026 về việc Vietcap hạ giá mục tiêu của SAB xuống 46.500 đồng/cp do KQKD 9T2026 dưới kỳ vọng và biên lợi nhuận chịu sức ép từ chi phí quảng cáo, giá nhôm và lộ trình tăng thuế TTĐB từ 2027, tạo áp lực điều chỉnh định giá P/E.\nBằng chứng: Tiền lệ lịch sử cho thấy chỉ 11/52 lần trước có tin Cổ tức cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 17/11/2026: +7,4 điểm %), nghiêng về khả năng kém thị trường.\nBối cảnh: Nhóm hàng tiêu dùng tăng 0,8% trong 20 phiên, mạnh nhất trong 7 nhóm ngành, và cổ phiếu đứng thứ 1/5 trong nhóm về lợi suất 20 phiên.\nYếu tố ngược chiều: Cổ phiếu đã phục hồi 22,5% từ đáy 3 năm (08/04/2025) sau khi giảm 32,8% từ đỉnh 06/2024, cùng báo cáo thường niên lần đầu ghi nhận có sử dụng năng lượng tái tạo.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; áp lực từ việc Vietcap hạ mục tiêu 46.500 đồng/cp là yếu tố duy nhất phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "SBT",
+   "label": "DOWN",
+   "p_flat": 0.2658,
+   "p_down": 0.4142,
+   "p_up": 0.32,
+   "score": 0.1021,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: LCTT kinh doanh quý đạt -385 tỷ và phân kỳ so với lợi nhuận, cho thấy chất lượng lợi nhuận suy giảm khi dòng tiền không đi cùng lợi nhuận. Đồng thời, LNST quý đạt 156 tỷ, thấp nhất kể từ Q4/2023 (12/2023), phản ánh lợi nhuận rơi về đáy trong giai đoạn quan sát.\nBằng chứng: Tăng trưởng LNST đứng thứ 5/5 trong nhóm hàng tiêu dùng, thể hiện kết quả kinh doanh kém hơn phần lớn doanh nghiệp cùng ngành.\nBối cảnh: Nhóm hàng tiêu dùng tăng 0,8% trong 20 phiên, mạnh nhất trong 7 nhóm ngành; chủ đề thay đổi sở hữu xuất hiện ở 10 phiên trong 3 tháng.\nYếu tố ngược chiều: Báo cáo thường niên năm nay lần đầu ghi nhận có kiểm kê khí nhà kính, giúp nâng mức minh bạch về phát triển bền vững.\nKết luận: Dòng tiền kinh doanh âm nặng cùng sự suy yếu của lợi nhuận so với ngành khiến rủi ro nghiêng về kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "SHB",
+   "label": "UP",
+   "p_flat": 0.2831,
+   "p_down": 0.3414,
+   "p_up": 0.3755,
+   "score": 0.6255,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tăng trưởng LNST đứng thứ 1/12 trong nhóm ngân hàng và LNST quý đạt 4.119 tỷ, cao nhất trong 21 quý có dữ liệu kể từ 03/2020, khẳng định kết quả kinh doanh nổi trội so với doanh nghiệp cùng ngành.\nBằng chứng: Cổ phiếu có tính phòng thủ khi thường giảm ít hơn thị trường trong các đợt thị trường giảm sâu trước đây, tạo tiền đề hỗ trợ khả năng bứt phá.\nBối cảnh: Báo cáo thường niên năm 2025 ghi nhận HĐQT 7 thành viên, tỷ lệ thành viên HĐQT độc lập 28,6%, tỷ lệ nữ trong HĐQT 14,3%, tỷ lệ tham dự họp HĐQT 93,3%, 6.949 lao động và tỷ lệ lao động nữ 56,2%.\nYếu tố ngược chiều: Doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực có thể lan sang tâm lý chung, đồng thời hiệu suất 1 năm kể từ 11/2025 kém VN-Index 36,9 điểm %.\nKết luận: Nền tảng lợi nhuận dẫn đầu ngành và đặc tính phòng thủ hỗ trợ kịch bản mạnh hơn thị trường trong ngắn hạn."
+  },
+  {
+   "ticker": "SSI",
+   "label": "DOWN",
+   "p_flat": 0.2763,
+   "p_down": 0.3653,
+   "p_up": 0.3584,
+   "score": 0.4681,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Chu kỳ lợi nhuận đang đảo chiều đi xuống khi LNST lần đầu tăng trưởng âm (-23,7%) sau 4 quý tăng trưởng liên tiếp kể từ 03/2025. Đồng thời, hiệu suất 3 năm kể từ 11/2023 kém VN-Index 42,8 điểm % phản ánh sự tụt hậu kéo dài.\nBằng chứng: Cổ phiếu thường giảm nhiều hơn thị trường trong các đợt thị trường giảm sâu trước đây, cho thấy độ nhạy cảm cao với các nhịp điều chỉnh chung.\nBối cảnh: Cổ phiếu đứng thứ 2/4 trong nhóm tài chính về lợi suất 20 phiên và từng vượt thị trường 3,9 điểm % trong 5 phiên sau kỳ BCTC Q3/2026 công bố 11/2026.\nYếu tố ngược chiều: Đường MA20 cắt lên trên MA50 trong 5 phiên gần nhất (Golden Cross) mang lại tín hiệu kỹ thuật tích cực cho xu hướng trung hạn.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; LNST lần đầu tăng trưởng âm (-23,7%) sau 4 quý tăng trưởng liên tiếp kể từ 03/2025 là yếu tố cơ bản hỗ trợ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "STB",
+   "label": "DOWN",
+   "p_flat": 0.2665,
+   "p_down": 0.4047,
+   "p_up": 0.3288,
+   "score": 0.1787,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Rủi ro pháp lý xuất hiện khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý chung của các doanh nghiệp cùng nhóm.\nBằng chứng: Dù khối lượng khớp lệnh gấp 3,3 lần trung bình 20 phiên khi giá tăng và đứng thứ 1/12 trong nhóm ngân hàng về lợi suất 20 phiên, áp lực tâm lý từ ngành vẫn là yếu tố cần theo dõi.\nBối cảnh: Báo cáo thường niên năm nay lần đầu ghi nhận có kiểm kê khí nhà kính, nâng mức minh bạch về phát triển bền vững. Tổng thu nhập hoạt động quý đạt 10.306 tỷ, cao nhất trong 23 quý có dữ liệu kể từ 03/2020, và hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 88,4 điểm %.\nYếu tố ngược chiều: Dòng tiền vào mạnh xác nhận đà tăng cùng vị thế dẫn đầu ngành về lợi suất 20 phiên là các yếu tố hỗ trợ mạnh mẽ cho giá cổ phiếu.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; rủi ro pháp lý từ doanh nghiệp cùng ngành VIB là yếu tố duy nhất phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "TCB",
+   "label": "DOWN",
+   "p_flat": 0.2673,
+   "p_down": 0.3992,
+   "p_up": 0.3336,
+   "score": 0.2213,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Rủi ro pháp lý trong ngành có thể lan sang tâm lý với các doanh nghiệp cùng nhóm sau khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực.\nBằng chứng: Tin ngày 27/11/2026 về việc ông Alexandre Macaire thôi giữ chức vụ Phó Tổng Giám đốc để nhận nhiệm vụ công tác mới cho thấy sự kiện thay đổi nhân sự điều hành chủ chốt cần theo dõi thêm về vị trí kế nhiệm phụ trách tài chính tập đoàn, không làm biến động ngay các chỉ số cơ bản.\nBối cảnh: Toàn ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời chủ đề kết quả kinh doanh xuất hiện ở 11 phiên trong 3 tháng và báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI.\nYếu tố ngược chiều: LNST quý đạt 7.943 tỷ, cao nhất trong 26 quý có dữ liệu kể từ 03/2020, phản ánh lợi nhuận đạt đỉnh trong giai đoạn quan sát.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; rủi ro pháp lý từ VIB là yếu tố bất lợi duy nhất hỗ trợ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "VCB",
+   "label": "DOWN",
+   "p_flat": 0.2678,
+   "p_down": 0.3958,
+   "p_up": 0.3363,
+   "score": 0.2468,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tiền lệ lịch sử của chính cổ phiếu nghiêng về kịch bản kém thị trường khi chỉ có 3/12 lần trước có tin Hợp tác kinh doanh là cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 11/11/2026: -3,0 điểm %).\nBằng chứng: Rủi ro pháp lý trong ngành có thể lan sang tâm lý với các doanh nghiệp cùng nhóm sau khi doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực. Ngoài ra, tỷ lệ thành viên HĐQT độc lập giảm 30,0 điểm % so với báo cáo năm trước làm suy giảm tính độc lập của HĐQT.\nBối cảnh: Toàn ngành đang có nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đòi hỏi phải đặt cổ phiếu trong bối cảnh chung của ngành.\nYếu tố ngược chiều: Tin ngày 27/11/2026 về việc Phó Tổng Giám đốc đăng ký mua 103,000 cổ phiếu VCB từ 03/12 đến 31/12/2026 và tiến độ phát hành riêng lẻ 6.5% vốn cho Mizuho mang lại tín hiệu tích cực về định giá, cùng việc báo cáo thường niên lần đầu ghi nhận có kiểm kê khí nhà kính.\nKết luận: Dù có thông tin hỗ trợ từ lãnh đạo nội bộ, tiền lệ phản ứng tiêu cực sau tin hợp tác kinh doanh và rủi ro tâm lý ngành khiến kịch bản yếu hơn thị trường chiếm ưu thế."
+  },
+  {
+   "ticker": "VCI",
+   "label": "UP",
+   "p_flat": 0.2838,
+   "p_down": 0.3269,
+   "p_up": 0.3893,
+   "score": 0.7106,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Doanh nghiệp nâng mức minh bạch về phát triển bền vững khi báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI.\nBằng chứng: Việc công bố chuẩn GRI là thông tin tích cực hiếm hoi xuất hiện trong báo cáo thường niên năm nay.\nBối cảnh: Cổ phiếu sụt giảm 48,0% từ đỉnh 3 năm (08/2025) về đáy 27/11/2026 và hiệu suất 3 năm kể từ 11/2023 kém VN-Index 67,4 điểm %.\nYếu tố ngược chiều: LNST lần đầu tăng trưởng âm (-12,6%) sau 2 quý tăng trưởng liên tiếp kể từ 09/2025, LCTT kinh doanh quý đạt -1.645 tỷ phân kỳ so với lợi nhuận, và cổ phiếu đứng thứ 3/4 trong nhóm tài chính về lợi suất 20 phiên.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI là điểm tựa duy nhất hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "VHM",
+   "label": "DOWN",
+   "p_flat": 0.2668,
+   "p_down": 0.4025,
+   "p_up": 0.3307,
+   "score": 0.1957,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Rủi ro pháp lý trong ngành xuất hiện khi doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý chung của các doanh nghiệp cùng nhóm.\nBằng chứng: Chủ đề mở rộng hoạt động xuất hiện ở 17 phiên trong 3 tháng cho thấy câu chuyện này đã được thị trường theo dõi trong nhiều tháng.\nBối cảnh: Cổ phiếu ghi nhận hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 149,4 điểm %, đồng thời tăng trưởng LNST đứng thứ 1/10 trong nhóm bất động sản.\nYếu tố ngược chiều: Sau tin ngày 30/11/2026 về việc Vinhomes (VHM) thông qua chủ trương góp 3.656 tỷ đồng (99% vốn) thành lập công ty con MV3 Việt Nam, nâng tổng vốn đầu tư dự án Vinhomes Global Centre lên 1,2 triệu tỷ đồng và công bố LNST 9T2026 đạt 75.059 tỷ đồng (+390% YoY), biên lợi nhuận gộp 4 quý tăng 6,1 điểm % so với quý trước, hỗ trợ tích cực cho định giá.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; rủi ro pháp lý từ doanh nghiệp cùng ngành PDR là yếu tố duy nhất phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "VIB",
+   "label": "UP",
+   "p_flat": 0.2796,
+   "p_down": 0.3567,
+   "p_up": 0.3638,
+   "score": 0.5277,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tổng thu nhập hoạt động quý đạt 6.101 tỷ, cao nhất trong 21 quý có dữ liệu kể từ 09/2020, cho thấy quy mô kinh doanh đạt đỉnh trong giai đoạn quan sát.\nBằng chứng: Cổ phiếu có tính phòng thủ khi thị trường biến động, thể hiện qua việc trong các đợt thị trường giảm sâu trước đây, cổ phiếu thường giảm ít hơn thị trường.\nBối cảnh: Ngành ngân hàng đang có nhiều thông tin khi 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời số tin doanh nghiệp 5 phiên của VIB gấp 5,8 lần mức bình thường.\nYếu tố ngược chiều: Rủi ro pháp lý xuất hiện sau tin ngày 30/11/2026 về việc Thanh tra NHNN Khu vực 2 ban hành kết luận thanh tra đối với VIB Sài Gòn, ghi nhận kết quả phân loại nợ, xử lý nợ xấu nhưng chỉ ra hạn chế trong thẩm định, cấp tín dụng và giám sát vốn vay. Ngoài ra, tỷ lệ nợ xấu ở mức 3,2% là điểm cần theo dõi.\nKết luận: Dù chịu áp lực từ rủi ro pháp lý, nền tảng kinh doanh đạt đỉnh hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "VIC",
+   "label": "DOWN",
+   "p_flat": 0.2672,
+   "p_down": 0.3997,
+   "p_up": 0.3331,
+   "score": 0.217,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Rủi ro pháp lý trong ngành xuất hiện khi doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực, có thể lan sang tâm lý chung của các doanh nghiệp cùng nhóm.\nBằng chứng: Chủ đề mở rộng hoạt động xuất hiện ở 33 phiên trong 3 tháng cho thấy câu chuyện này đã được thị trường theo dõi trong nhiều tháng, tiềm ẩn áp lực thận trọng.\nBối cảnh: Cổ phiếu ghi nhận hiệu suất 3 năm kể từ 11/2023 vượt VN-Index 905,8 điểm % và biên lợi nhuận gộp 4 quý tăng 6,4 điểm % so với quý trước.\nYếu tố ngược chiều: LNST quý đạt 22.354 tỷ, cao nhất trong 26 quý có dữ liệu kể từ 03/2020, cùng tin ngày 30/11/2026 về việc khởi công nhà máy điện mặt trời Sagay Solar công suất 126 MWp tại Philippines là các yếu tố hỗ trợ mạnh mẽ.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; rủi ro pháp lý từ doanh nghiệp cùng ngành PDR là yếu tố duy nhất phù hợp với kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "VJC",
+   "label": "DOWN",
+   "p_flat": 0.2756,
+   "p_down": 0.3672,
+   "p_up": 0.3572,
+   "score": 0.4553,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: LCTT kinh doanh quý đạt -3.609 tỷ, phân kỳ so với lợi nhuận, cho thấy chất lượng lợi nhuận cần được lưu ý vì dòng tiền không đi cùng lợi nhuận.\nBằng chứng: Dù doanh thu thuần quý đạt 30.514 tỷ, cao nhất trong 21 quý có dữ liệu kể từ 06/2020, áp lực từ dòng tiền âm vẫn là rủi ro trọng yếu.\nBối cảnh: Ngành có 6 doanh nghiệp cùng ngành có tin trong 5 phiên, đồng thời chủ đề hợp tác kinh doanh xuất hiện ở 9 phiên trong 3 tháng.\nYếu tố ngược chiều: Tin ngày 27/11/2026 về việc ký kết thỏa thuận hợp tác chiến lược với Tập đoàn Công nghệ cao Haite để phát triển hệ sinh thái MRO, bảo dưỡng linh kiện và đào tạo nhân lực giúp nâng cao năng lực tự chủ kỹ thuật, cải thiện biên lợi nhuận hoạt động dài hạn và gia tăng giá trị chuỗi cung ứng hàng không; ngoài ra trong đợt nhóm phi tài chính giảm sâu 04/2025, cổ phiếu từng giảm ít hơn trung vị ngành 9,0 điểm %.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; LCTT kinh doanh quý đạt -3.609 tỷ, phân kỳ so với lợi nhuận là yếu tố hỗ trợ kịch bản yếu hơn thị trường."
+  },
+  {
+   "ticker": "VND",
+   "label": "UP",
+   "p_flat": 0.283,
+   "p_down": 0.3421,
+   "p_up": 0.3749,
+   "score": 0.6213,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Cổ phiếu đứng thứ 1/4 trong nhóm tài chính về lợi suất 20 phiên, thể hiện sức mạnh giá vượt trội so với các mã cùng ngành.\nBằng chứng: Báo cáo thường niên năm nay lần đầu ghi nhận có sử dụng năng lượng tái tạo, giúp nâng mức minh bạch về phát triển bền vững của doanh nghiệp.\nBối cảnh: Hiệu suất 3 năm kể từ 11/2023 kém VN-Index 68,0 điểm %, cho thấy cổ phiếu đang tụt hậu so với thị trường chung trong dài hạn.\nYếu tố ngược chiều: LNST quý đạt 329 tỷ, thấp nhất kể từ Q4/2024 (12/2024); biên lợi nhuận gộp 4 quý giảm 5,1 điểm % so với quý trước; tỷ lệ tin tiêu cực trong 60 phiên đạt 66,7%, tăng 42,0 điểm % so với trung bình từ 01/2020.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; vị thế đứng thứ 1/4 trong nhóm tài chính về lợi suất 20 phiên là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "VNM",
+   "label": "DOWN",
+   "p_flat": 0.2658,
+   "p_down": 0.4224,
+   "p_up": 0.3118,
+   "score": 0.034,
+   "explanation": "[DỰ BÁO 5 PHIÊN: YẾU HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tiền lệ lịch sử của chính cổ phiếu nghiêng về kịch bản kém thị trường khi chỉ có 18/56 lần trước có tin Cổ tức cổ phiếu vượt thị trường trong 5 phiên sau (gần nhất 09/11/2026: -1,3 điểm %). Bên cạnh đó, hiệu suất 3 năm kể từ 11/2023 kém VN-Index 52,4 điểm % phản ánh sự tụt hậu kéo dài.\nBằng chứng: Tính độc lập của HĐQT giảm khi tỷ lệ thành viên HĐQT độc lập giảm 40,0 điểm % so với báo cáo năm trước. Dù tin ngày 30/11/2026 chốt ngày 17/12/2026 tạm ứng cổ tức tiền mặt tỷ lệ 15% (1.500 đồng/cp) tạo lực đỡ ngắn hạn, áp lực từ tiền lệ quá khứ vẫn hiện hữu.\nBối cảnh: Nhóm hàng tiêu dùng tăng 0,8% trong 20 phiên, mạnh nhất trong 7 nhóm ngành, cho thấy dòng tiền đang ưu tiên nhóm ngành này.\nYếu tố ngược chiều: Báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI giúp nâng mức minh bạch về phát triển bền vững, cùng lực đỡ từ cổ tức tiền mặt là yếu tố hỗ trợ.\nKết luận: Dù có lực đỡ từ cổ tức tiền mặt, tiền lệ kém khả quan và vị thế tụt hậu dài hạn khiến kịch bản yếu hơn thị trường nhiều khả năng xảy ra."
+  },
+  {
+   "ticker": "VPB",
+   "label": "UP",
+   "p_flat": 0.2816,
+   "p_down": 0.3495,
+   "p_up": 0.3689,
+   "score": 0.5745,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Tăng trưởng tín dụng đạt +35,2% YoY phản ánh tốc độ mở rộng hoạt động cho vay tích cực. Bên cạnh đó, tỷ lệ thành viên HĐQT độc lập tăng 21,9 điểm % so với báo cáo năm trước giúp tăng cường giám sát quản trị.\nBằng chứng: Báo cáo thường niên năm nay lần đầu ghi nhận có kiểm kê khí nhà kính, nâng mức minh bạch về phát triển bền vững. Chủ đề kết quả kinh doanh xuất hiện ở 11 phiên trong 3 tháng cho thấy câu chuyện này đã được thị trường theo dõi trong nhiều tháng.\nBối cảnh: Ngành ngân hàng đang có nhiều thông tin khi 7 doanh nghiệp cùng ngành có tin trong 5 phiên.\nYếu tố ngược chiều: Doanh nghiệp cùng ngành VIB vừa có tin pháp lý tiêu cực, mang lại rủi ro pháp lý trong ngành có thể lan sang tâm lý với các doanh nghiệp cùng nhóm.\nKết luận: Dù chịu tác động tâm lý từ ngành, nền tảng tăng trưởng tín dụng và cải thiện quản trị hỗ trợ kịch bản mạnh hơn thị trường."
+  },
+  {
+   "ticker": "VRE",
+   "label": "UP",
+   "p_flat": 0.2789,
+   "p_down": 0.3586,
+   "p_up": 0.3625,
+   "score": 0.5149,
+   "explanation": "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nLuận điểm chính: Báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI và gắn với mục tiêu SDGs, giúp doanh nghiệp nâng mức minh bạch về phát triển bền vững.\nBằng chứng: Việc công bố chuẩn mực quản trị mới tạo điểm tựa cơ bản cho doanh nghiệp trong giai đoạn hiện tại.\nBối cảnh: Ngành bất động sản đang có nhiều thông tin khi 5 doanh nghiệp cùng ngành có tin trong 5 phiên, đòi hỏi phải đặt cổ phiếu trong bối cảnh chung.\nYếu tố ngược chiều: LCTT kinh doanh quý đạt -572 tỷ phân kỳ so với lợi nhuận, cổ phiếu thường giảm nhiều hơn thị trường trong các đợt giảm sâu trước đây, cùng rủi ro tâm lý từ việc doanh nghiệp cùng ngành PDR vừa có tin pháp lý tiêu cực.\nKết luận: Tín hiệu tại thời điểm dự báo phần lớn ngược với kịch bản này; báo cáo thường niên năm nay lần đầu ghi nhận áp dụng chuẩn GRI và gắn với mục tiêu SDGs là yếu tố hỗ trợ kịch bản mạnh hơn thị trường."
+  }
+ ],
+ "explanation_model": "q15b_ck1872 (Qwen2.5-1.5B LoRA)",
+ "lora_sha256": "0b257e72116c2688d8f652f0faf791bf7d6f07618ff1bdea5e79f5a0a9a86c9c",
+ "fact_sheets_sha256": "1589ae1f65ec7aba71d7cfb9ad778621f086ec1f9ec3bec110798f9ff42b1f8a",
+ "gen": "greedy, gen_bs 8 trong từng phiên",
+ "env": "unsloth 2026.10.6, transformers 5.17.0, torch 2.11.0+cu128",
+ "wording": "tiêu đề + dòng Kết luận đổi sang so với thị trường (PROTOCOL §8, 28/10); chữ gốc ở explanations/<ngày>.parquet"
+}

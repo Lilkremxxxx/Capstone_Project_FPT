@@ -1,0 +1,4 @@
+commit e4fa625954b7a0062958b6bc5758b23f91cab7ac
+author_date 2026-11-17 07:30:45 +0700
+subject live benchmark: nightly report 2026-11-17
+repo: ~/lb_runner (runner repository on the data server) on minipc, path live_benchmark/

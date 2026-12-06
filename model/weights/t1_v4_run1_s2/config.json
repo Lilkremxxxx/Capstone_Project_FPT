@@ -1,0 +1,39 @@
+{
+ "run": "v4_run1_s2",
+ "epochs": 1.0,
+ "bs": 16,
+ "accum": 1,
+ "lr_lora": 0.0002,
+ "lr_head": 0.001,
+ "lam": 0.5,
+ "mu": 1.0,
+ "nguoc_w": 1.0,
+ "r": 16,
+ "evals_per_epoch": 8,
+ "limit": null,
+ "eval_limit": null,
+ "max_steps": null,
+ "seed": 2,
+ "feat_token": false,
+ "fold": null,
+ "ablate": null,
+ "init": null,
+ "model": "unsloth/Qwen2.5-1.5B",
+ "parquet_sha256": "c809100c7eef287b71039ee4c61e07a597a846a146f8d610936498f586f6b719",
+ "label_map": {
+  "-1": 0,
+  "0": 1,
+  "1": 2
+ },
+ "class_weights": [
+  1.265006422996521,
+  0.9190545678138733,
+  0.8917300701141357
+ ],
+ "n_fit": 52728,
+ "n_inner": 5926,
+ "data": "v2",
+ "total_steps": 3296,
+ "torch": "2.11.0+cu128",
+ "unsloth": "2026.10.6"
+}

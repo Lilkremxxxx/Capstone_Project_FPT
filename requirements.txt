@@ -1,4 +1,4 @@
-# Enough for python main.py (head 2 --generate needs requirements-head2.txt). Versions used on PC1.
+# Data pipeline, LightGBM models and tests (the LLM parts need requirements-head2.txt). Versions used on PC1.
 lightgbm==4.7.0
 numpy==2.4.6
 pandas==3.0.6

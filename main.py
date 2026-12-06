@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MODEL = ROOT / "03_model"
+MODEL = ROOT / "model"
 LIVE = MODEL / "live"
 DEMO = MODEL / "demo"
 SEALED = MODEL / "live_benchmark/predictions"
@@ -27,13 +27,13 @@ LORA_SHA = "0b257e72116c2688d8f652f0faf791bf7d6f07618ff1bdea5e79f5a0a9a86c9c"  #
 LABEL_VI = {"UP": "MẠNH HƠN thị trường", "DOWN": "YẾU HƠN thị trường", "FLAT": "NGANG thị trường"}
 FIRST_FIXED_SESSION = "2026-10-27"  # 22, 23, 26/10 niêm phong với tên lớp sai (PROTOCOL §8): FLAT ở đó là DOWN của model
 
-# (tên, thư mục, lệnh, cần gì). Các bước này đọc nguồn thật nên cần .env và PostgreSQL, xem 02_data/README.md.
+# (tên, thư mục, lệnh, cần gì). Các bước này đọc nguồn thật nên cần .env và PostgreSQL, xem docs/ và README.md.
 DATA_STEPS = [
-    ("ohlcv", "02_data/finstar", [sys.executable, "daily.py"], "PostgreSQL, finstar/.env"),
-    ("news", "02_data/Script_auto_crawl", ["bash", "run.sh", "news"], "Linux, PostgreSQL"),
-    ("bctc", "02_data/Script_auto_crawl", ["bash", "run.sh", "bctc"], "Linux, PostgreSQL"),
-    ("bctn", "02_data/Script_auto_crawl", ["bash", "run.sh", "bctn"], "Linux, PostgreSQL"),
-    ("facts", "02_data/ground_truth/h2_facts", ["bash", "build_day.sh"], "Linux, PostgreSQL; thêm ngày YYYY-MM-DD"),
+    ("ohlcv", "data_pipeline/finstar", [sys.executable, "daily.py"], "PostgreSQL, finstar/.env"),
+    ("news", "data_pipeline/Script_auto_crawl", ["bash", "run.sh", "news"], "Linux, PostgreSQL"),
+    ("bctc", "data_pipeline/Script_auto_crawl", ["bash", "run.sh", "bctc"], "Linux, PostgreSQL"),
+    ("bctn", "data_pipeline/Script_auto_crawl", ["bash", "run.sh", "bctn"], "Linux, PostgreSQL"),
+    ("facts", "data_pipeline/ground_truth/h2_facts", ["bash", "build_day.sh"], "Linux, PostgreSQL; thêm ngày YYYY-MM-DD"),
 ]
 
 
@@ -57,6 +57,8 @@ def check(_):
 
 
 def predict(a):
+    print("[MODE] actual model inference: LightGBM MHQc_live (CPU) on the derived-feature fixture model/demo/live_feats.parquet, "
+          "ranked within the 47-stock live universe, then compared with the sealed forecast")
     OUT.mkdir(exist_ok=True)
     run([sys.executable, LIVE / "predict_live.py", "--feats", DEMO / "live_feats.parquet", "--universe", LIVE / "lb_universe.json",
          "--out", OUT, "--sessions", a.session], cwd=LIVE)
@@ -75,6 +77,8 @@ def predict(a):
 
 
 def explain(a):
+    print("[MODE] " + ("new generation with the released explainer LoRA (GPU)" if a.generate else
+          "cached historical replay: the sealed explanation is printed, nothing is generated"))
     if a.generate:
         import torch
         assert torch.cuda.is_available(), "--generate cần GPU CUDA, khoảng 8 GB trở lên"
@@ -92,6 +96,8 @@ def explain(a):
 
 
 def score(a):
+    print("[MODE] frozen score snapshot model/live_benchmark/scores (as of 2026-11-26, 19 scored sessions); "
+          "the thesis Table 5.7 uses the 13-session snapshot in results/table_5_7_live_benchmark")
     import pandas as pd
     pd.set_option("display.width", 140, "display.max_columns", 20)
     print("\nĐiểm cộng dồn (mốc so sánh cần đủ 40 phiên, hiện mới là số sớm):")
@@ -113,7 +119,7 @@ def test(_):
 
 def data(a):
     if not a.run:
-        print("Thứ tự đầy đủ: 02_data/README.md. Các bước chạy được từ đây:")
+        print("Thứ tự đầy đủ: README.md (mục Dữ liệu) và docs/. Các bước chạy được từ đây:")
         for name, cwd, cmd, need in DATA_STEPS:
             print(f"  {name:6} {cwd}: {' '.join(Path(c).name for c in cmd)}  (cần {need})")
         return
