@@ -4,6 +4,7 @@
 Sections: status, one row per sealed session (time, coverage, label mix per system, outcome if known), the
 scored summary (scores/SUMMARY.md from score.py), and three explanations of the latest session (random, seed = date).
 """
+import glob
 import json
 import os
 from datetime import datetime

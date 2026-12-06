@@ -1,0 +1,9 @@
+{
+ "system": "gemini (gemini-3.8-flash-high, agy, web, nguồn trước 14:15 ngày t)",
+ "session": "2026-12-02",
+ "predictions": [],
+ "n_expected": 47,
+ "wall_s": 9,
+ "started_at": "2026-12-02T22:31:45+07:00",
+ "news_cutoff": "2026-12-02 14:15"
+}

@@ -17,15 +17,16 @@ function say($m) { "$(Get-Date -Format s) $T $m" | Out-File $log -Append -Encodi
 # Chạy lần lượt (16/11): bật máy muộn thì 3 task cùng chạy; tin tức (đẩy DB cho fact sheet) phải xong trước. Chờ tối đa 60 phút.
 $t0 = Get-Date
 while ((Get-ScheduledTask -TaskName FinSTAR_NewsDaily -ErrorAction SilentlyContinue).State -eq "Running" -and ((Get-Date) - $t0).TotalMinutes -lt 60) { Start-Sleep 20 }
-$R ="~/FPT_Capstone/New_method_training/Seperate_task/b2"
-$LB = "~/lb_runner/live_benchmark"
+# Production paths on the data server (ssh alias minipc); override for another deployment.
+$R = $env:FINSTAR_REMOTE_B2 ?? "~/FPT_Capstone/New_method_training/Seperate_task/b2"
+$LB = $env:LB_REMOTE_RUNNER ?? "~/lb_runner/live_benchmark"
 # Chạy lại sau khi head 2 xong sẽ ghi đè bản có lời giải thích trên minipc bằng bản chỉ có head 1.
 if (Test-Path "team_predictions/$T/team_with_expl.json") { say "bỏ qua: phiên đã có lời giải thích"; exit 0 }
 $sealed = ssh minipc "cd $LB && ~/miniconda3/envs/lb/bin/python -c `"import lib; print('$T' in {e['session'] for e in lib.ledger()})`""
 if ($sealed -ne "False") { say "bỏ qua: phiên đã niêm phong hoặc không kiểm được ($sealed)"; exit 0 }
 # Chờ minipc hết bài `llm_done` (task tin 20:00 đẩy DB xong) rồi mới dựng đặc trưng: 11/11 và 13/11 head 1 chạy trước tin
 # (GUI_PC1_cho_tin_truoc_khi_du_bao.md, 16/11). Tối đa 2 giờ; không đọc được minipc thì chạy tiếp.
-$N = "~/FPT_Capstone/news_daily_pc1/News/daily"
+$N = $env:FINSTAR_REMOTE_NEWS_DAILY ?? "~/FPT_Capstone/news_daily_pc1/News/daily"
 # Chỉ đếm bài bước B sẽ đẩy tối nay; bài chờ Gemini kiểm số liệu (adj_status pending/failed < 3 lần) để lượt 19:00 sau (19/11).
 $chk = "import pandas as pd, stage_a; d = pd.read_parquet('state/stage.parquet'); print(len(stage_a.ready_for_stage_b(d)))"
 $deadline = (Get-Date).AddHours(2)
@@ -43,13 +44,13 @@ while ($true) {
 ssh minipc "cd $R && ~/FPT_Capstone/.venv/bin/python build_live_features.py --start $T --end $T --out daily/live_feats_$T.parquet" 2>&1 | Out-File $log -Append -Encoding utf8
 if ($LASTEXITCODE -ne 0) { say "lỗi dựng đặc trưng"; exit 1 }
 New-Item -ItemType Directory -Force daily | Out-Null
-scp -q "minipc:FPT_Capstone/New_method_training/Seperate_task/b2/daily/live_feats_$T.parquet" "daily/"
+scp -q "minipc:$($R -replace '^~/','')/daily/live_feats_$T.parquet" "daily/"
 $n = & $py -c "import pandas as pd; print(len(pd.read_parquet('daily/live_feats_$T.parquet')))"
 if ($n -eq "0") { say "không có phiên (nghỉ lễ / DB chưa có giá)"; exit 0 }
 & $py predict_live.py --feats "daily/live_feats_$T.parquet" --universe lb_universe.json --out team_predictions --sessions $T *>> $log
 if ($LASTEXITCODE -ne 0) { say "lỗi dự báo"; exit 1 }
 ssh minipc "mkdir -p $LB/predictions/$T"
-scp -q "team_predictions/$T/team.json" "minipc:lb_runner/live_benchmark/predictions/$T/team.json"
+scp -q "team_predictions/$T/team.json" "minipc:$($LB -replace '^~/','')/predictions/$T/team.json"
 say "xong: $(ssh minipc "sha256sum $LB/predictions/$T/team.json")"
 # Head 2 chạy liền sau head 1 vì PC1 hay tắt qua đêm (T-039, PROTOCOL §8, 30/10). Lỗi thì task 06:30 chạy lại.
 $env:FINSTAR_CHAIN = "1"  # run_h2_cron không chờ TeamDaily (chính task này)

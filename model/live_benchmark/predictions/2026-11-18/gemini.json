@@ -1,0 +1,8 @@
+{
+ "system": "gemini (không chạy được tối ngày t)",
+ "session": "2026-11-18",
+ "predictions": [],
+ "n_expected": 47,
+ "wall_s": 0,
+ "error": "run_evening.sh không ra file trước 22:30 ngày t"
+}

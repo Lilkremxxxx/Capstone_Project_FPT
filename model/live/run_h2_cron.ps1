@@ -19,10 +19,10 @@ if (-not $env:FINSTAR_CHAIN) {
 $T = Get-ChildItem team_predictions -Directory | Where-Object { (Test-Path "$($_.FullName)\team.json") -and -not (Test-Path "$($_.FullName)\team_with_expl.json") } |
     Sort-Object Name | Select-Object -Last 1 -ExpandProperty Name
 if (-not $T) { say "không có phiên chờ head 2"; exit 0 }
-$LB = "~/lb_runner/live_benchmark"
+$LB = $env:LB_REMOTE_RUNNER ?? "~/lb_runner/live_benchmark"  # production path on the data server
 $sealed = ssh -n minipc "cd $LB && ~/miniconda3/envs/lb/bin/python -c `"import lib; print('$T' in {e['session'] for e in lib.ledger()})`""
 if ($sealed -ne "False") { say "$T bỏ qua: đã niêm phong hoặc không kiểm được ($sealed)"; exit 0 }
 & pwsh -NoProfile -File "$PSScriptRoot\run_h2_day.ps1" -T $T
 if ($LASTEXITCODE -ne 0) { say "$T lỗi head 2: team.json trên minipc giữ explanation = null"; exit 1 }
-scp -q "team_predictions/$T/team_with_expl.json" "minipc:lb_runner/live_benchmark/predictions/$T/team.json"
+scp -q "team_predictions/$T/team_with_expl.json" "minipc:$($LB -replace '^~/','')/predictions/$T/team.json"
 say "$T xong: $(ssh -n minipc "sha256sum $LB/predictions/$T/team.json")"

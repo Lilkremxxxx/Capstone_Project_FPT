@@ -36,7 +36,7 @@ from encoders import AttentionPool, build  # noqa: E402
 torch.set_num_threads(2)
 GROUPS = ["tech", "trade", "media", "macro", "cal"]
 TOKENS_ORIG = data.TOKENS
-TOKENS_LAG1 = os.path.join(os.path.dirname(ROOT), "New_method_training", "Seperate_task", "data",
+TOKENS_LAG1 = os.environ.get("FINSTAR_TOKENS_LAG1") or os.path.join(os.path.dirname(ROOT), "New_method_training", "Seperate_task", "data",
                            "token_features_v3_oblag1", "token_features.parquet")
 OUT = os.path.join(data.RUNS, "head1")
 FVAL_N = (52728, 5926, 5358)  # fit / inner / val của fold val (task.md)
@@ -55,6 +55,8 @@ class Model(nn.Module):
 
 
 def inputs(df, variant):
+    if variant == "ob_lag1" and not os.path.exists(TOKENS_LAG1):
+        raise SystemExit(f"ob_lag1 needs the lagged token table: set FINSTAR_TOKENS_LAG1 (now {TOKENS_LAG1})")
     data.TOKENS = TOKENS_LAG1 if variant == "ob_lag1" else TOKENS_ORIG  # data.tokens đọc biến này lúc gọi
     t = data.tokens(df, GROUPS)
     if variant == "no_ob":

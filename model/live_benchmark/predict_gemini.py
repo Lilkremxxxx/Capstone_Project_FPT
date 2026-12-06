@@ -2,8 +2,13 @@
 (about 5 tickers per call, 2 calls in flight per account).
 
     python predict_gemini.py 2026-10-22 [--model gemini-3.8-flash-high] [--accounts acc1,acc2,acc4,acc5,acc6]
-Default accounts: every ~/.agy_profiles/accN with an agy token file (logged in on this machine);
-one with no weekly quota left is skipped by the /usage check.
+Default accounts (16/11/2026, user's choice): the user's own profiles _acc2.._acc5 (~/.agy_profiles/_accN; _acc6 = the user's main Google account, left out from
+17/11/2026 so a possible Antigravity ban cannot hit it). acc1/acc7
+are shared with the minipc owner's agy hub since 9/11, which loosened their settings (shell, files); the _accN profiles
+keep the web-only settings and the hub does not use them. An account whose settings.json does not deny command /
+read_file / write_file is skipped (web_only). The /usage check keeps those logged in on this machine (agy >= 1.5 keeps
+the login in the profile keyring, not in a token file: the old file test found no account from 10/11/2026) and skips one
+with no weekly quota left. No usable account: nothing is called, gemini.json is written empty with the error.
 Speed and deadline: all chunks run in one wave (calls per account raised up to 4 when there are few accounts), a failed
 chunk is retried at once on another account, and no call runs past --deadline (default 08:30, before the 09:00 open): whatever is
 answered by then is written and sealed, missing tickers are scored as in PROTOCOL.md.
@@ -22,6 +27,8 @@ import os
 import re
 import threading
 import time
+import urllib.parse
+import urllib.request
 
 import numpy as np
 import pandas as pd
@@ -57,30 +64,108 @@ def history(p, tickers, t, n=20):
     return "\n".join(out)
 
 
-def prompt_for(tickers, s, t, price_date, p=None, base=None):
+def prompt_for(tickers, s, t, price_date, p=None, base=None, cutoff=None):
+    """cutoff "HH:MM": end-of-session mode (from session 17/11/2026): prompts/agent_close.md, web sources only before
+    HH:MM of day t, like the team model (news to 14:15). Without it: the old prompt (web up to the run, next morning)."""
     rows = ["| mã | giá đóng cửa | nguong_% |", "|---|---|---|"]
     rows += [f"| {tk} | {s.at[tk, 'close']:,.0f} | {s.at[tk, 'band']:.2f} |" for tk in tickers]
-    tmpl = open(os.path.join(lib.HERE, "prompts", "agent_daily.md"), encoding="utf-8").read()
+    tmpl = open(os.path.join(lib.HERE, "prompts", "agent_close.md" if cutoff else "agent_daily.md"), encoding="utf-8").read()
     return tmpl.format(session=f"{t:%d/%m/%Y}", price_date=f"{price_date:%d/%m/%Y}", table="\n".join(rows), n=len(tickers),
-                       history=history(p, tickers, price_date), base=", ".join(f"{k} {v}%" for k, v in base.items()))
+                       history=history(p, tickers, price_date), base=", ".join(f"{k} {v}%" for k, v in base.items()),
+                       cutoff=cutoff or "")
+
+
+SSI_URL = "https://iboard-api.ssi.com.vn/statistics/company/ssmi/stock-info"  # same source the team crawler uses
+SSI_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36",
+               "Origin": "https://iboard.ssi.com.vn", "Referer": "https://iboard.ssi.com.vn/", "Accept": "application/json"}
+SSI_FIELDS = {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "totalMatchVol",
+              "fbuy": "foreignBuyValTotal", "fsell": "foreignSellValTotal"}
+
+
+def ssi_day(sym, day):
+    """Daily row of one ticker on `day` from SSI iBoard, or None if SSI has no row for that day yet."""
+    q = urllib.parse.urlencode({"symbol": sym, "page": 1, "pageSize": 10, "fromDate": f"{day:%d/%m/%Y}", "toDate": f"{day:%d/%m/%Y}"})
+    req = urllib.request.Request(f"{SSI_URL}?{q}", headers=SSI_HEADERS)
+    data = json.load(urllib.request.urlopen(req, timeout=20)).get("data") or []
+    r = next((x for x in data if x.get("tradingDate") == f"{day:%d/%m/%Y}"), None)
+    return None if r is None else {k: float(r[f] or 0) for k, f in SSI_FIELDS.items()}
+
+
+def live_session_rows(p, day, tickers, wait_s=180):
+    """Session `day` read directly from SSI right after the close (from 17/11/2026: Gemini runs at the end of the
+    session, before the team crawler loads the DB at ~18:20). Two reads `wait_s` apart must be identical for every
+    ticker (numbers final after the 14:45 ATC); otherwise None (caller retries later). Returns DB-shaped rows."""
+    def read():
+        with cf.ThreadPoolExecutor(8) as ex:
+            return dict(zip(tickers, ex.map(lambda t: ssi_day(t, day), tickers)))
+    first = read()
+    if any(v is None for v in first.values()):
+        print("SSI: no row yet for", sorted(t for t, v in first.items() if v is None)[:10])
+        return None
+    time.sleep(wait_s)
+    second = read()
+    moved = [t for t in tickers if first[t] != second[t]]
+    if moved:
+        print("SSI: numbers still changing for", moved[:10])
+        return None
+    prev = p[p.date < pd.Timestamp(day)].sort_values("date").groupby("ticker").tail(1).set_index("ticker")
+    rows = []
+    for t, v in second.items():
+        pc = prev.loc[t]
+        ret = v["close"] / pc.close - 1 if pc.close else 0.0
+        rows.append({"ticker": t, "date": pd.Timestamp(day), "open": v["open"], "high": v["high"], "low": v["low"],
+                     "close": v["close"], "return": ret, "adj_close_pit": pc.adj_close_pit * (1 + ret),
+                     "flag_no_trade": int(v["volume"] == 0), "volume": v["volume"], "foreign_net": v["fbuy"] - v["fsell"]})
+    return pd.DataFrame(rows)
+
+
+def tool_log(raw):
+    """What the agent searched and read (agy stream-json tool steps), kept in gemini_raw.json as evidence."""
+    out = []
+    for ln in raw.splitlines():
+        if '"step_type":"tool"' not in ln or '"state":"DONE"' not in ln:
+            continue
+        try:
+            st = json.loads(ln)["step_update"]
+        except (ValueError, KeyError):
+            continue
+        par = (st.get("tool_info") or {}).get("parameters") or {}
+        arg = next((str(v) for k, v in par.items() if k.lower() in ("query", "url", "urls", "q")), json.dumps(par)[:200])
+        out.append(f"{st.get('tool_name', '?')}: {arg[:200]}")
+    return out[:60]
 
 
 def call(acc, prompt, model, timeout):
     raw, timed_out = agy.run_call(["agy-as", acc, "-p", prompt, "--model", model, "--output-format", "stream-json"], timeout)
     agy.drop_conversation(acc, raw)
+    tools = tool_log(raw)
     text = agy.response_of(raw)
     m = re.search(r"\[.*\]", text, re.S)
     try:
         preds = json.loads(m.group(0)) if m else []
     except ValueError:
         preds = []
-    return {"account": acc, "timed_out": timed_out, "text": text[-60000:], "preds": preds}
+    return {"account": acc, "timed_out": timed_out, "tools": tools, "text": text[-60000:], "preds": preds}
 
 
-def logged_in(acc):
-    g = os.path.expanduser(f"~/.agy_profiles/{acc}")
-    # a keyring is no proof: gnome-keyring creates an empty one on first use (laptop keyring logins do not work here)
-    return os.path.exists(f"{g}/.gemini/antigravity-cli/antigravity-oauth-token")
+BENCH_PROFILES = ["_acc2", "_acc3", "_acc4", "_acc5"]  # the user's accounts, web-only (see the docstring); _acc6 off from 17/11
+WEB_ONLY_DENY = ("command(*)", "read_file(*)", "write_file(*)")
+
+
+def profiles():
+    """The benchmark profiles that exist. Logged in or not is only known from agy /usage: since agy 1.5 (10/11/2026)
+    the login lives in the profile keyring and the old token file is gone."""
+    return [d for d in BENCH_PROFILES if os.path.isdir(os.path.expanduser(f"~/.agy_profiles/{d}"))]
+
+
+def web_only(acc):
+    """True if the profile's agy settings still deny shell and file tools (Gemini once ran python on this machine)."""
+    try:
+        deny = json.load(open(os.path.expanduser(f"~/.agy_profiles/{acc}/.gemini/antigravity-cli/settings.json")))[
+            "permissions"]["deny"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return all(x in deny for x in WEB_ONLY_DENY)
 
 
 def next_deadline(hhmm):
@@ -94,33 +179,63 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("session")
     ap.add_argument("--model", default="gemini-3.8-flash-high")
-    profiles = sorted((d for d in os.listdir(os.path.expanduser("~/.agy_profiles")) if re.fullmatch(r"acc\d+", d) and logged_in(d)),
-                      key=lambda d: int(d[3:]))
-    ap.add_argument("--accounts", default=",".join(profiles))
+    ap.add_argument("--accounts", default=",".join(profiles()))
     ap.add_argument("--timeout", type=int, default=1500)
     ap.add_argument("--test", type=int, default=0, help="only the first N tickers, one account, to predictions_test/")
     ap.add_argument("--chunk", type=int, default=5, help="tickers per call (smaller = deeper research per ticker)")
     ap.add_argument("--per-account", type=int, default=2, help="calls in flight per account (raised up to 4 so all chunks run in one wave)")
     ap.add_argument("--deadline", default="08:30", help="HH:MM local: no call runs past it (09:00 open)")
+    ap.add_argument("--live-close", action="store_true",
+                    help="session t row read directly from SSI (two identical reads 3 min apart), not from the DB; "
+                         "exit code 3 if SSI is not final yet (run_evening.sh retries)")
+    ap.add_argument("--cutoff", default=None, help="HH:MM: end-of-session mode, web sources only before HH:MM of day t; "
+                                                 "allowed only on day t itself (PROTOCOL §8, 16/11/2026)")
     a = ap.parse_args()
     t = pd.Timestamp(a.session)
+    if a.cutoff and not a.test and pd.Timestamp.now().normalize() != t.normalize():
+        raise SystemExit(f"--cutoff run must happen on the day of session {t:%d/%m} (end of session), not later")
     p = lib.prices(400)  # 400 calendar days: sigma warm-up + 60 sessions of base rates
+    live_rows = None
+    if a.live_close:
+        p = p[p.date < t]
+        live_rows = live_session_rows(p, t.date(), [tk for tk in lib.UNIVERSE if tk in set(p.ticker)])
+        if live_rows is None:
+            raise SystemExit(3)
+        p = pd.concat([p, live_rows], ignore_index=True).sort_values(["ticker", "date"]).reset_index(drop=True)
+        print(f"session {t:%d/%m} from SSI: {len(live_rows)} tickers")
+    assert p.date.max() == t, f"price data ends {p.date.max():%d/%m}, not at session {t:%d/%m}"
     s = lib.state_at(p, p.date.max())
     base = base_rates(p)
     print("base rates:", base)
     uni = [tk for tk in lib.UNIVERSE if tk in s.index][:a.test or None]
-    accs = a.accounts.split(",")[:1] if a.test else a.accounts.split(",")
+    accs = [x for x in a.accounts.split(",") if x]
+    loose = [x for x in accs if not web_only(x)]
+    if loose:
+        print("SKIPPED, settings allow shell/file tools (not web-only):", loose)
+    accs = [x for x in accs if x not in loose]
+    accs = accs[:1] if a.test else accs
     us = {}
-    if not a.test:  # skip accounts whose weekly quota is used up (e.g. acc3 until its reset)
+    if not a.test and accs:  # drop accounts not logged in (no /usage), skip those whose weekly quota is used up
         with cf.ThreadPoolExecutor(len(accs)) as ex:
             us = dict(zip(accs, ex.map(agy.usage, accs)))
-        accs = [x for x in accs if us[x] and us[x][0] > 0] or accs
+        ok = [x for x in accs if us[x]]
+        accs = [x for x in ok if us[x][0] > 0] or ok
         print("accounts:", {x: us[x][0] if us[x] else None for x in us}, "->", accs)
+    out = os.path.join(lib.HERE, "predictions_test" if a.test else "predictions", f"{t:%Y-%m-%d}")
+    os.makedirs(out, exist_ok=True)
+    started_at = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh").isoformat(timespec="seconds")
+    if not accs:  # 10-13/11/2026: agy-as was called with an empty account name 47 times; say it plainly instead
+        err = f"NO USABLE AGY ACCOUNT among {a.accounts!r} (not web-only: {loose}; /usage unreadable on the rest)"
+        json.dump({"calls": [], "error": err, "usage": {x: v for x, v in us.items()}, "model": a.model, "accounts": []},
+                  open(os.path.join(out, "gemini_raw.json"), "w"), ensure_ascii=False, indent=1)
+        json.dump({"system": f"gemini ({a.model}, agy, web)", "session": f"{t:%Y-%m-%d}", "predictions": [], "error": err,
+                   "n_expected": len(uni), "wall_s": 0, "started_at": started_at},
+                  open(os.path.join(out, "gemini.json"), "w"), ensure_ascii=False, indent=1)
+        print("gemini: 0 -", err)
+        return
     n_chunks = max(len(accs), -(-len(uni) // a.chunk))
     chunks = [list(c) for c in np.array_split(uni, n_chunks) if len(c)]
     slots = [accs[i % len(accs)] for i in range(len(chunks))]  # round-robin, per-account concurrency below
-    out = os.path.join(lib.HERE, "predictions_test" if a.test else "predictions", f"{t:%Y-%m-%d}")
-    os.makedirs(out, exist_ok=True)
     deadline = next_deadline(a.deadline)
     per_acc = max(a.per_account, min(4, -(-len(chunks) // len(accs))))
     print(f"{len(chunks)} chunks on {len(accs)} accounts x {per_acc} in flight; deadline {deadline:%Y-%m-%d %H:%M}")
@@ -138,7 +253,7 @@ def main():
         b = budget()
         if b < 120:
             return {"account": acc, "timed_out": True, "text": "skipped: deadline", "preds": []}
-        return call(acc, prompt_for(list(ch), s, t, p.date.max(), p, base), a.model, b)
+        return call(acc, prompt_for(list(ch), s, t, p.date.max(), p, base, a.cutoff), a.model, b)
 
     t0, res = time.time(), {}
     started_at = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh").isoformat(timespec="seconds")  # news cutoff for the team back-fill
@@ -185,9 +300,13 @@ def main():
     wall = round(time.time() - t0)
     json.dump({"calls": [{"tickers": list(k), **{kk: v for kk, v in r.items() if kk != "preds"}} for k, r in res.items()],
                "model": a.model, "wall_s": wall, "deadline": f"{deadline:%Y-%m-%d %H:%M}",
-               "accounts": accs, "per_account": per_acc}, open(os.path.join(out, "gemini_raw.json"), "w"), ensure_ascii=False, indent=1)
-    json.dump({"system": f"gemini ({a.model}, agy, web)", "session": f"{t:%Y-%m-%d}", "predictions": good,
-               "n_expected": len(uni), "wall_s": wall, "started_at": started_at}, open(os.path.join(out, "gemini.json"), "w"), ensure_ascii=False, indent=1)
+               "accounts": accs, "per_account": per_acc,
+               "price_source_session_t": "ssi_live" if live_rows is not None else "team_db",
+               **({"live_rows": live_rows.assign(date=live_rows.date.dt.strftime("%Y-%m-%d")).to_dict("records")}
+                  if live_rows is not None else {})}, open(os.path.join(out, "gemini_raw.json"), "w"), ensure_ascii=False, indent=1)
+    json.dump({"system": f"gemini ({a.model}, agy, web" + (f", nguồn trước {a.cutoff} ngày t)" if a.cutoff else ")"),
+               "session": f"{t:%Y-%m-%d}", "predictions": good, "n_expected": len(uni), "wall_s": wall,
+               "started_at": started_at, **({"news_cutoff": f"{t:%Y-%m-%d} {a.cutoff}"} if a.cutoff else {})}, open(os.path.join(out, "gemini.json"), "w"), ensure_ascii=False, indent=1)
     print(f"gemini: {len(good)}/{len(uni)} valid predictions in {wall} s;",
           pd.Series([g["label"] for g in good]).value_counts().to_dict() if good else "NONE (see gemini_raw.json)")
 

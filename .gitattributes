@@ -1,2 +1,9 @@
 # Model files are checked by sha256 (model/weights/MHQc_live/manifest.json) and must stay byte for byte.
 model/weights/** -text
+model/demo/** -text
+model/live_benchmark/predictions/** -text
+model/live_benchmark/predictions_void/** -text
+model/live_benchmark/ledger.jsonl -text
+results/** -text
+*.safetensors binary
+*.pt binary

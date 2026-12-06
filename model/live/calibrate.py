@@ -11,9 +11,12 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 HERE = Path(__file__).resolve().parent
-EVAL = HERE.parents[1] / "26_10_2026_Data_method/eval_mhqc"
-TABLE = Path(os.environ.get("FINSTAR_PARQUET", EVAL.parent / "base/ready_to_train_v4_4.parquet"))
-OUT = HERE.parent / "models/MHQc_live/calib.json"
+# Inputs: eval_mhqc/preds/MHQc_live_{F2023,F2024,Fval}.parquet (out-of-sample scores written by run_mhqc_ext.py, not in the
+# repository) and the training table. The frozen calibration is model/weights/MHQc_live/calib.json; refitting writes elsewhere
+# (FINSTAR_CALIB_OUT, default runs/MHQc_live_calib.json) so it can never overwrite the released file.
+EVAL = HERE.parent / "experiments" / "26_10_2026_Data_method" / "eval_mhqc"
+TABLE = Path(os.environ.get("FINSTAR_PARQUET", "ready_to_train_v4_4.parquet"))
+OUT = Path(os.environ.get("FINSTAR_CALIB_OUT", HERE.parent / "runs" / "MHQc_live_calib.json"))
 CLASSES = ["p_flat", "p_down", "p_up"]  # lớp 0/1/2 = label_direction + 1 = FLAT / DOWN / UP (data.LABEL_MAP). Trước 27/10 ghi nhầm p_down/p_flat
 
 
@@ -28,7 +31,11 @@ def Z(s):
 
 
 def load(fold, model="MHQc_live"):
-    p = pd.read_parquet(EVAL / f"preds/{model}_{fold}.parquet")
+    src = EVAL / f"preds/{model}_{fold}.parquet"
+    if not src.exists() or not TABLE.exists():
+        raise SystemExit(f"need {src} (run experiments/26_10_2026_Data_method/eval_mhqc/run_mhqc_ext.py) and the training "
+                         f"table via FINSTAR_PARQUET (now {TABLE})")
+    p = pd.read_parquet(src)
     y = pd.read_parquet(TABLE, columns=["sample_id", "label_direction", "date"]).set_index("sample_id").loc[p.sample_id]
     return p.score.to_numpy(), y.label_direction.to_numpy() + 1, pd.to_datetime(y.date).to_numpy()
 

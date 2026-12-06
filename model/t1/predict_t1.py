@@ -5,6 +5,11 @@
 - Sinh lời giải thích theo **nhãn dự báo** cho N mẫu val (head2_mask) -> runs/t1/<run>/gen_val.parquet.
 
 python t1/predict_t1.py --run run1 --gen-val 200
+
+Released checkpoints (model/weights/<name>, see finstar_train/checkpoints.py):
+python t1/predict_t1.py --ckpt-dir t1_v4_run1 --gen-val 0            # val only; files are checked against weights/SHA256SUMS
+FINSTAR_D3=1 python t1/predict_t1.py --ckpt-dir t1_v4_run1 --include-test   # test rows only with both switches (frozen protocol)
+Outputs of --ckpt-dir go to --out-dir (default runs/t1/released_<name>); the checkpoint directory is never written.
 """
 import unsloth  # noqa: F401
 
@@ -22,7 +27,7 @@ from peft import PeftModel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "t1")]
-from finstar_train import data, report, text  # noqa: E402
+from finstar_train import checkpoints, data, report, text  # noqa: E402
 from model_t1 import T1  # noqa: E402
 from train_t1 import load_lm, load_split, predict_head1  # noqa: E402
 
@@ -56,17 +61,35 @@ def generate(model, tok, enc_row, arr_row, max_new=480):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True)
+    ap.add_argument("--run", help="training run in runs/t1/<run> (historical behaviour: val + test rows)")
+    ap.add_argument("--ckpt-dir", help="checkpoint directory or released name in model/weights, e.g. t1_v4_run1")
+    ap.add_argument("--out-dir", help="output directory for --ckpt-dir (default runs/t1/released_<name>)")
+    ap.add_argument("--include-test", action="store_true", help="with --ckpt-dir: also predict test rows (needs FINSTAR_D3=1)")
     ap.add_argument("--gen-val", type=int, default=200)
     ap.add_argument("--limit", type=int, help="chạy thử: chỉ N mẫu mỗi split")
     a = ap.parse_args()
-    run_dir = os.path.join(data.RUNS, "t1", a.run)
+    try:
+        run_dir = checkpoints.resolve(a.run, a.ckpt_dir)
+        info = checkpoints.validate(run_dir, "t1")
+    except checkpoints.CheckpointError as e:
+        raise SystemExit(f"checkpoint: {e}")
+    if a.include_test and not a.ckpt_dir:
+        raise SystemExit("--include-test only applies to --ckpt-dir (--run keeps its historical val + test behaviour)")
+    if a.include_test and os.environ.get("FINSTAR_D3") != "1":
+        raise SystemExit("test rows are scored once under the frozen protocol: set FINSTAR_D3=1 together with --include-test")
+    out_dir, label = run_dir, a.run
+    if a.ckpt_dir:
+        label = os.path.basename(os.path.normpath(run_dir))
+        out_dir = a.out_dir or os.path.join(data.RUNS, "t1", "released_" + label)
+        os.makedirs(out_dir, exist_ok=True)
+    print(f"checkpoint {run_dir}: base {info['base_model']}, LoRA r={info['lora_r']}, sha256 checked {info['sha256_checked']} files", flush=True)
     model, tok = load_model(run_dir)
     pad = tok.pad_token_id
 
     frames, P_all, R_all = [], [], []
     fold = getattr(model, "fold", None)
-    for split in (("val",) if fold else ("val", "test")):  # run theo fold: chỉ chấm năm của fold (split gốc là train)
+    splits = ("val",) if fold or (a.ckpt_dir and not a.include_test) else ("val", "test")
+    for split in splits:  # run theo fold: chỉ chấm năm của fold (split gốc là train)
         df, arr, enc = load_split(tok, split, a.limit, with_targets=False, feat=model.num.feat is not None, fold=fold,
                                   ablate=getattr(model, "ablate", None))
         P, R = predict_head1(model, enc, arr, pad)
@@ -74,18 +97,18 @@ def main():
         if split == "val":
             va = (df, arr, P)
     df = pd.concat(frames, ignore_index=True)
-    name = "t1_" + a.run.replace("/", "_")  # --run run2b/last -> t1_run2b_last
+    name = "t1_" + label.replace("/", "_")  # --run run2b/last -> t1_run2b_last
     print(data.save_preds(df, np.concatenate(P_all), np.concatenate(R_all), name), flush=True)
     try:  # chạy không người trông: lỗi ở báo cáo không được làm mất phần sinh lời giải thích
         if a.limit is None and not fold:
             md, _ = report.table(["t0_lgbm_v4", "bvol_v4", name], "val", base="t0_lgbm_v4")  # mốc: LightGBM nhãn v4 (data_v4/gate_v4.py, 5 seed)
-            open(os.path.join(run_dir, "report_val.md"), "w", encoding="utf-8").write(f"# T1 `{a.run}` trên val\n\n{md}\n")
+            open(os.path.join(out_dir, "report_val.md"), "w", encoding="utf-8").write(f"# T1 `{label}` trên val\n\n{md}\n")
             print(md, flush=True)
     except Exception:
         traceback.print_exc()
     if a.gen_val and not fold and not getattr(model, "ablate", None):
         try:
-            gen_val(a, model, tok, va, run_dir)
+            gen_val(a, model, tok, va, out_dir)
         except Exception:
             traceback.print_exc()
 

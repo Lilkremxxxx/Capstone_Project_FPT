@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-H = Path.home() / "FPT_Capstone"
+H = Path.home() / "FPT_Capstone"  # production layout on the data server; override with the variables below
 REPO = Path(__file__).resolve().parents[2]
 TOKDIR = Path(os.environ.get("FINSTAR_TOKENS_DIR", H / "New_method_training/Seperate_task/data/token_features_v3_oblag1"))
 TABLE = Path(os.environ.get("FINSTAR_PARQUET", H / "New_method_training/ready_to_train_v4_4.parquet"))
@@ -145,6 +145,9 @@ def cal(dates):
 
 def train_tokens(lo, hi):
     """Token train (đã ob_lag1) cho [lo, hi], dạng giống features(): NaN khi mask 0."""
+    for need in (TOKDIR / "token_features.parquet", TABLE):
+        if not need.exists():
+            raise SystemExit(f"missing {need}: set FINSTAR_TOKENS_DIR (token_features_v3_oblag1) and FINSTAR_PARQUET")
     tok = pd.read_parquet(TOKDIR / "token_features.parquet")
     t = pd.read_parquet(TABLE, columns=["sample_id", "ticker", "date"])
     tok = tok.merge(t, on="sample_id")

@@ -1,0 +1,382 @@
+{
+ "system": "naive_flat",
+ "session": "2026-11-05",
+ "predictions": [
+  {
+   "ticker": "ACB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "BID",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "BVH",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "CII",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "CTG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "DCM",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "DGC",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "DPM",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "DXG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "FPT",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "FRT",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "GAS",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "GMD",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "HAG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "HAH",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "HDB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "HPG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "HSG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "KBC",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "KDH",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "LPB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "MBB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "MSN",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "MWG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "NKG",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "NVL",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "PDR",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "PLX",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "PNJ",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "POW",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "PVD",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "SAB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "SBT",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "SHB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "SSI",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "STB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "TCB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VCB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VCI",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VHM",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VIB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VIC",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VJC",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VND",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VNM",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VPB",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  },
+  {
+   "ticker": "VRE",
+   "label": "FLAT",
+   "p_flat": 0.6,
+   "p_down": 0.2,
+   "p_up": 0.2,
+   "explanation": null
+  }
+ ]
+}

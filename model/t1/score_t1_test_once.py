@@ -9,12 +9,17 @@ from sklearn.metrics import matthews_corrcoef
 
 ROOT = Path(__file__).resolve().parents[1]
 XS = ROOT / "experiments" / "laptop_head1_xs"
-os.environ.setdefault("FINSTAR_PARQUET", str(ROOT.parent / "New_method_training" / "ready_to_train_v4_4.parquet"))
+if os.environ.get("FINSTAR_D3") != "1":  # frozen protocol: the test split is scored once (runs/FROZEN.md)
+    raise SystemExit("this scores the TEST split once: set FINSTAR_D3=1 only for that run")
+for v in ("FINSTAR_PARQUET", "FINSTAR_LABEL_TABLE", "FINSTAR_MHQC_FTEST"):
+    if not os.environ.get(v):
+        raise SystemExit(f"set {v}: FINSTAR_PARQUET = ready_to_train_v4_4.parquet, FINSTAR_LABEL_TABLE = "
+                         "finstar_train_table_v4.parquet, FINSTAR_MHQC_FTEST = MHQc_Ftest.parquet (see REPRODUCIBILITY.md)")
 sys.path[:0] = [str(XS), str(XS.parent / "laptop_head1")]
 import run_xs as R  # noqa: E402
 
-MHQC = ROOT.parent / "New_method_training" / "Seperate_task" / "test_h2" / "MHQc_Ftest.parquet"
-LAB = pd.read_parquet(ROOT / "FinSTAR_data_v4" / "data" / "finstar_train_table_v4.parquet",
+MHQC = Path(os.environ["FINSTAR_MHQC_FTEST"])  # historical walk-forward MHQc test predictions
+LAB = pd.read_parquet(os.environ["FINSTAR_LABEL_TABLE"],
                       columns=["sample_id", "split", "date", "label_direction"]).drop_duplicates("sample_id").set_index("sample_id")
 
 
