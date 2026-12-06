@@ -2,6 +2,10 @@ import os
 import sys
 
 import numpy as np
+import pytest
+
+pytest.importorskip("torch")  # LLM requirements (requirements-head2.txt); skipped on a CPU-only install
+pytest.importorskip("transformers")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "h2"))
 import train_h2  # noqa: E402

@@ -4,7 +4,8 @@ import sys
 
 import numpy as np
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")  # LLM requirements (requirements-head2.txt); skipped on a CPU-only install
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "t1"))
 from model_t1 import GROUPS, N_SOFT, T1, make_batch  # noqa: E402
