@@ -71,7 +71,7 @@ The fact sheets used for explanations draw on all sources.
 | Loss / selection | L = CE_w + 0.5 · Huber + μ · LM, μ ∈ {0, 0.5, 1}; checkpoint by inner MCC | Trees chosen with early stopping on inner; explainer checkpoint by lowest inner loss |
 | Released weights | `model/weights/t1_v4_run1` (seeds 0, 1, 2 as `_s1`, `_s2`) | `model/weights/MHQc_live` (65 columns) and `model/weights/q15b_ck1872` (explainer, step 1872) |
 
-The explanations are **grounded, scenario-conditioned rationalizations**: every number must come from the fact sheet, and the text argues for the forecast scenario it is given. They are not proven to be faithful accounts of how the forecaster decided. The website shows TreeSHAP feature attributions of the LightGBM forecaster separately (computed after sealing, not part of the seal). Those are not the generated Vietnamese text.
+The explanations are **grounded, scenario-conditioned rationalizations**: every number must come from the fact sheet, and the text argues for the forecast scenario it is given. They are not proven to be faithful accounts of how the forecaster decided. The project website (FastAPI + React; not part of this repository, see [Repository structure](#repository-structure)) shows TreeSHAP feature attributions of the LightGBM forecaster separately (computed after sealing, not part of the seal). Those are not the generated Vietnamese text.
 
 **C1–C7** (Table 3.2):
 
@@ -89,7 +89,7 @@ If C2, C3 or C4 fails, the **E3** refusal step replaces the text with "[KHÔNG �
 
 ## Dataset
 
-The final training table `ready_to_train_v4_4` has 79,676 stock-days × 127 columns covering 1,671 sessions (02/01/2020–16/09/2026). Its sha256 and manifest are in [`data_pipeline/package_v4/ready_to_train_v4_4.manifest.json`](data_pipeline/package_v4/ready_to_train_v4_4.manifest.json).
+The final training table `ready_to_train_v4_4` has 79,676 stock-days × 127 columns covering 1,671 sessions (02/01/2020–16/09/2026). Of these rows, 79,187 carry a reference explanation (Table 3.4); within training and validation, the 421 that fail C1–C7 are excluded, leaving 64,826 for training. Its sha256 and manifest are in [`data_pipeline/package_v4/ready_to_train_v4_4.manifest.json`](data_pipeline/package_v4/ready_to_train_v4_4.manifest.json).
 
 | Split | Rows |
 |---|---|
@@ -128,7 +128,7 @@ All numbers below are from the thesis, Chapter 5. The backing files are in [`res
 | Explainer step 800 (test-scored checkpoint), C1–C7 | 97.4% on 1,000 test samples; E3 refusals 0.0% | Table 5.4 |
 | Explainer step 1872 (deployed), C1–C7 | 99.0% on 200 validation samples, 99.3% on all 5,296; **no test score** | §5.3 |
 | Random vs chronological split, one LightGBM, development AUC | 0.877 vs 0.546 | §5.4.4 |
-| Live benchmark, 13 scored sessions (22/10–09/11/2026) | FinSTAR acc 0.362, AUC 0.510, log-loss 1.099 (uniform = 1.0986); Gemini agent 0.358 / 0.466 / 1.145; Δ accuracy +0.007 [−0.064, +0.080] | Table 5.7 |
+| Live benchmark, 13 scored sessions (22/10–09/11/2026; the first two FinSTAR sessions were back-filled) | FinSTAR acc 0.362, AUC 0.510, log-loss 1.099 (uniform = 1.0986); Gemini agent 0.358 / 0.466 / 1.145; Δ accuracy +0.007 [−0.064, +0.080] | Table 5.7 |
 
 How to read these results:
 
@@ -184,6 +184,8 @@ results/         frozen result files for thesis Chapter 5 (+ MANIFEST.tsv)
 tools/           verify_weights.py, verify_ledger.py (read-only checks)
 main.py          offline demo entry point
 ```
+
+The website (FastAPI backend, React + Vite + TypeScript frontend) is not in this branch. Its source is in the companion repository [Finstar_Capstone_Detailed](https://github.com/Lilkremxxxx/Finstar_Capstone_Detailed) under `web/BE` and `web/FE`, and in this repository's history at tag `backup/main-before-submission` under `05_web/`.
 
 ## Installation
 
