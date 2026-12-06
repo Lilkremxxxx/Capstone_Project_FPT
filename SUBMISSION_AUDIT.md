@@ -28,7 +28,7 @@ Severity: **P0** blocks submission; **P1** is an important reproducibility or do
 | F15 | P2 | Confirmed | Historical ground-truth scripts `17_*`–`21_*` and some docstrings still assume the original workspace (`Training_model/`, `New_method_training/` as siblings). Data-server deployment files keep production paths | Documented in DATA_ACCESS/REPRODUCIBILITY; production paths made overridable rather than replaced |
 | F16 | P2 | Confirmed | `model/weights/q15b_ck1872/config.json` records a local Windows path in `"preds"` | Left unchanged (frozen training record; not a secret) |
 | F17 | P2 | Confirmed | Released T1 seeds had never been re-run from `model/weights` | Done: full validation inference of seeds 0–2 reproduces the frozen validation AUC/MCC exactly (§3) |
-| F18 | P2 | Confirmed | Secret scan of all 285 commits on 14 branches. Patterns completed at release time: Google OAuth secret, Telegram bot token, `PG_PASSWORD=`, `PGPASSWORD=`, `sk-`, `ghp_`, `hf_`. The only hits are fixtures in the web backend's redaction tests (`GOCSPX-abcd…`, a dummy Telegram token). AWS keys, private keys, Google API keys, database URLs and `SECRET_KEY=` were still being scanned | No real credential found so far; no rotation or history rewrite needed |
+| F18 | P1 | Confirmed | Secret scan of all 285 commits on 14 branches with 12 credential patterns. All hits are templates or test fixtures except one: an older commit in the history of `main`/`source` contains a database connection string with an embedded password for the team database (private network address) | The file is not in the released tree. The authors were told privately; they should check that credential and rotate it if it is still in use. History is not rewritten |
 
 ## 2. Files changed (code)
 
