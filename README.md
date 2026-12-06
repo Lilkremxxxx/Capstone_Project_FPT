@@ -16,7 +16,7 @@ For each trading session and each stock of a 48-stock HOSE research universe, Fi
 1. **Forecast** whether the stock will **beat** or **lag** the same-day **cross-sectional median return** of the universe over the next **five trading sessions**. The benchmark is that median, not the VN-Index.
 2. **Write** a short Vietnamese rationale grounded in a fact sheet of at most six facts about that stock.
 
-**Point-in-time rule.** Only information published before **14:45** of the forecast session may be used. News is cut at **14:15**. Order-book and foreign-flow values enter **lagged by one session**.
+**Point-in-time rule.** Only information published before **14:45** of the forecast session may be used. News is cut at **14:15**. Order-book and foreign-flow values enter **lagged by one session**. Known exceptions to this rule are listed under [Evaluation protocol and leakage safeguards](#evaluation-protocol-and-leakage-safeguards) (Known deviations 1–3).
 
 **Labels.** Labels are relative to the universe median, not absolute price moves. With *e* the 5-session return minus the universe median return, and σ a stock's 60-session idiosyncratic volatility:
 
@@ -35,7 +35,7 @@ The published product is two-class (beat or lag).
 1. A point-in-time, multi-source dataset: prices, macro, news, financial statements and annual reports/ESG. Every value is joined by its recorded publication date. The result is one hash-checked training table of 79,676 stock-days with relative labels and grounded reference explanations.
 2. Two forecasting-and-explanation approaches evaluated under one protocol: chronological splits, purge and embargo, inner-split selection, five-session block bootstrap, and a test split scored once.
 3. An automatic explanation checker (C1–C7) with a refusal step (E3).
-4. A live benchmark from 22/10/2026 in which every forecast is sealed by SHA-256 before its outcome exists, compared with a Gemini web-search agent and simple baselines.
+4. A live benchmark from 22/10/2026 in which forecasts are sealed by SHA-256 before their outcome exists (except documented back-fills: the first two FinSTAR sessions and five late files, listed by `tools/verify_ledger.py`), compared with a Gemini web-search agent and simple baselines.
 5. Negative and null findings reported as such: no test-set forecasting skill, and no extra data source passing the keep rule.
 
 ## System architecture
@@ -48,7 +48,7 @@ flowchart LR
     L --> T[Training table v4_4<br/>79,676 x 127]
     F --> T
     T --> A1[Approach 1, research:<br/>multi-task Transformer]
-    T --> A2[Approach 2, deployed:<br/>LightGBM MHQc + text-only explainer]
+    T --> A2[Approach 2, deployed:<br/>LightGBM MHQc_live + text-only explainer]
     A2 --> LIVE[Nightly forecast 47 stocks<br/>SHA-256 seal before the open]
     LIVE --> SC[Scoring after 5 sessions<br/>vs Gemini agent and baselines]
 ```
@@ -89,7 +89,7 @@ If C2, C3 or C4 fails, the **E3** refusal step replaces the text with "[KHÔNG �
 
 ## Dataset
 
-The final training table `ready_to_train_v4_4` has 79,676 stock-days × 127 columns covering 1,671 sessions (02/01/2020–16/09/2026). Of these rows, 79,187 carry a reference explanation (Table 3.4); within training and validation, the 421 that fail C1–C7 are excluded, leaving 64,826 for training. Its sha256 and manifest are in [`data_pipeline/package_v4/ready_to_train_v4_4.manifest.json`](data_pipeline/package_v4/ready_to_train_v4_4.manifest.json).
+The final training table `ready_to_train_v4_4` has 79,676 stock-days × 127 columns covering 1,671 sessions (02/01/2020–16/09/2026). Of these rows, 79,187 carry a reference explanation (Table 3.4); within training and validation, 421 rows that fail a check, carry a template or exceed the 960-token input budget are excluded, leaving 64,826 for training. Its sha256 and manifest are in [`data_pipeline/package_v4/ready_to_train_v4_4.manifest.json`](data_pipeline/package_v4/ready_to_train_v4_4.manifest.json).
 
 | Split | Rows |
 |---|---|
@@ -185,7 +185,7 @@ tools/           verify_weights.py, verify_ledger.py (read-only checks)
 main.py          offline demo entry point
 ```
 
-The website (FastAPI backend, React + Vite + TypeScript frontend) is not in this branch. Its source is in the companion repository [Finstar_Capstone_Detailed](https://github.com/Lilkremxxxx/Finstar_Capstone_Detailed) under `web/BE` and `web/FE`, and in this repository's history at tag `backup/main-before-submission` under `05_web/`.
+The website (FastAPI backend, React + Vite + TypeScript frontend) is not in this branch. Its public source is the [`Web` branch of this repository, folder `UI_UX`](https://github.com/Lilkremxxxx/Capstone_Project_FPT/tree/Web/UI_UX) (`BE` = FastAPI, `FE` = React). A copy is also in this repository's history at tag `backup/main-before-submission` under `05_web/`, and in the companion repository Finstar_Capstone_Detailed (private, available on request).
 
 ## Installation
 
@@ -208,7 +208,7 @@ python main.py test       # unit tests (tests needing the restricted table are s
 | Step | What it does | Mode printed |
 |---|---|---|
 | `check` | Verifies the installed libraries, the explainer LoRA hash and the fixture | — |
-| `predict --session 2026-10-30` | Runs the released MHQc_live boosters on the derived-feature fixture of 22/10–30/10/2026. Ranks within the 47-stock live universe (ITA dropped) and checks all 47 forecasts against the sealed file | **actual model inference** |
+| `predict --session 2026-10-30` | Runs the released MHQc_live boosters on the derived-feature fixture of 22/10–30/10/2026. Ranks within the 47-stock live universe (ITA dropped) and checks that the forecast covers exactly the 47 stocks and matches the sealed file in label and all three probabilities (the 22–26/10 files are read with the FLAT/DOWN names swapped, PROTOCOL §8) | **actual model inference** |
 | `explain --ticker FPT` | Prints the sealed explanation | **cached historical replay**, nothing generated |
 | `explain --generate` | Generates with the released explainer (GPU) | **new generation** |
 | `score` | Prints the 26/11/2026 score snapshot | **frozen snapshot** |

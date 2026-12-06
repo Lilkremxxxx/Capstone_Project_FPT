@@ -64,13 +64,16 @@ def predict(a):
          "--out", OUT, "--sessions", a.session], cwd=LIVE)
     new = json.loads((OUT / a.session / "team.json").read_text(encoding="utf-8"))["predictions"]
     old = {p["ticker"]: p for p in json.loads((SEALED / a.session / "team.json").read_text(encoding="utf-8"))["predictions"]}
-    off = [p["ticker"] for p in new if abs(p["p_up"] - old[p["ticker"]]["p_up"]) > 1e-3]
+    universe = set(json.loads((LIVE / "lb_universe.json").read_text(encoding="utf-8"))["tickers"]) - {"ITA"}
+    assert {p["ticker"] for p in new} == set(old) == universe and len(new) == len(universe), "danh sách mã khác universe hoặc file niêm phong"
+    fixed = a.session >= FIRST_FIXED_SESSION
+    sealed_name = {"UP": "UP", "DOWN": "DOWN", "FLAT": "FLAT"} if fixed else {"UP": "UP", "DOWN": "FLAT", "FLAT": "DOWN"}  # PROTOCOL §8
+    off = [p["ticker"] for p in new
+           if sealed_name[p["label"]] != old[p["ticker"]]["label"]
+           or any(abs(p["p_" + c.lower()] - old[p["ticker"]]["p_" + sealed_name[c].lower()]) > 1e-3 for c in sealed_name)]
     assert not off, f"khác file niêm phong: {off}"
-    if a.session >= FIRST_FIXED_SESSION:
-        assert all(p["label"] == old[p["ticker"]]["label"] for p in new), "nhãn khác file niêm phong"
-        print(f"predict: {len(new)} mã khớp file niêm phong {a.session}, cả nhãn lẫn xác suất")
-    else:
-        print(f"predict: {len(new)} mã khớp xác suất UP; phiên này niêm phong với tên lớp sai nên nhãn FLAT/DOWN được đọc theo PROTOCOL §8")
+    print(f"predict: {len(new)}/{len(universe)} mã khớp file niêm phong {a.session}, cả nhãn lẫn 3 xác suất"
+          + ("" if fixed else " (phiên niêm phong với tên lớp FLAT/DOWN đảo, đọc theo PROTOCOL §8)"))
     new.sort(key=lambda p: p["score"], reverse=True)
     for title, rows in (("Mạnh nhất", new[:5]), ("Yếu nhất", new[-5:])):
         print(title + ":", ", ".join(f"{p['ticker']} ({LABEL_VI[p['label']]}, {p['p_up']:.0%})" for p in rows))
