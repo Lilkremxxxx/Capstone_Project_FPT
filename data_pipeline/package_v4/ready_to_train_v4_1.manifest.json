@@ -1,0 +1,66 @@
+{
+ "version": "finstar_train_table_v4_1",
+ "rows": 79676,
+ "cols": 127,
+ "sha256": "b6528a1f00781f485a81dd1174101a41e4bb6fa8a5168ff2231c7a8cb473259c",
+ "built_from": {
+  "table_v3": "d09dd785c6b2513dd4e589d037884e3f29696f50e07c17fa101fcce7f1683a94",
+  "labels_v4": "d216bccc6da018618aa229e41c5adf21abfb19b7b9a811561fb00afac563d495",
+  "table_v4": "c809100c7eef287b71039ee4c61e07a597a846a146f8d610936498f586f6b719",
+  "ground_truth_final_v9": "792d9450d865f28c7c304c42791fd148b726eb812f19f7b444a283aea318162c"
+ },
+ "labels": {
+  "k": 0.270749,
+  "horizon_sessions": 5,
+  "sigma_window": 60,
+  "clip_pct": 15.0,
+  "excess_scale_train": 4.336721,
+  "head1_mask_0": 995,
+  "label_changed_share_masked1": 0.0719,
+  "encoding": {
+   "-1": "FLAT",
+   "0": "DOWN",
+   "1": "UP"
+  },
+  "units": "điểm %"
+ },
+ "splits": {
+  "train": 59889,
+  "test": 13959,
+  "val": 5358,
+  "embargo_1": 235,
+  "embargo_2": 235
+ },
+ "head2_mask": {
+  "v3": 79331,
+  "v4": 73691,
+  "v4_1": 79322,
+  "rule": "label unchanged: v3 head2_mask; label changed (rewritten in GT v9): audit_ok & not template & fact_sheet + explanation tokens <= 960"
+ },
+ "new_cols": [
+  "label_v3_old",
+  "excess_return_5d_clip",
+  "sigma_idio60",
+  "head1_mask",
+  "limit_lock_t",
+  "label_abs_5d",
+  "label_end_date"
+ ],
+ "rewritten": {
+  "n": 5656,
+  "by_split": {
+   "train": 4144,
+   "test": 944,
+   "val": 513,
+   "embargo_1": 36,
+   "embargo_2": 19
+  },
+  "source": {
+   "l2": 5550,
+   "l2_retry": 82,
+   "template": 24
+  },
+  "audit_ok": 0.997,
+  "head2_mask": 5631
+ }
+}

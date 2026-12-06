@@ -1,0 +1,8 @@
+# Data pipeline, LightGBM models and tests (the LLM parts need requirements-head2.txt). Versions used on PC1.
+lightgbm==4.7.0
+numpy==2.4.6
+pandas==3.0.6
+pyarrow==26.0.0
+pytest==9.1.1
+scikit-learn==1.9.1
+scipy

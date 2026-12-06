@@ -1,0 +1,134 @@
+# Vietnamese Corporate & Financial Domain Lexicon for Annual Reports
+# Used for document verification, quality evaluation, and token validation
+
+# Document Types & Governance
+Báo cáo thường niên
+Annual Report
+BCTN
+Báo cáo tài chính
+Financial Statements
+Hội đồng quản trị
+Ban kiểm soát
+Ban điều hành
+Ban tổng giám đốc
+Chủ tịch Hội đồng quản trị
+Tổng Giám đốc
+Đại hội đồng cổ đông
+Nghị quyết
+Điều lệ công ty
+Quản trị công ty
+Thông điệp Chủ tịch
+Báo cáo của Ban Giám đốc
+Thông điệp Tổng Giám đốc
+Phát triển bền vững
+Trách nhiệm xã hội doanh nghiệp
+Chuyển đổi số
+
+# Financial Metrics & KPIs
+Doanh thu thuần
+Doanh thu bán hàng và cung cấp dịch vụ
+Lợi nhuận gộp
+Lợi nhuận thuần
+Lợi nhuận trước thuế
+Lợi nhuận sau thuế
+Lợi nhuận sau thuế của cổ đông công ty mẹ
+Lãi cơ bản trên cổ phiếu
+Thu nhập trên mỗi cổ phần
+EPS
+Giá trị sổ sách
+BVPS
+Tỷ suất sinh lời trên tổng tài sản
+ROA
+Tỷ suất sinh lời trên vốn chủ sở hữu
+ROE
+Tỷ suất lợi nhuận ròng
+ROS
+Tỷ lệ thu nhập lãi thuần
+NIM
+Tỷ lệ chi phí trên thu nhập
+CIR
+Tỷ lệ nợ xấu
+NPL
+Tỷ lệ bao phủ nợ xấu
+LLR
+Tỷ lệ an toàn vốn
+CAR
+Tỷ lệ tiền gửi không kỳ hạn
+CASA
+Tỷ lệ cấp tín dụng trên huy động
+LDR
+EBITDA
+EBIT
+
+# Balance Sheet & Cash Flow
+Tổng tài sản
+Tài sản ngắn hạn
+Tài sản dài hạn
+Tiền và các khoản tương đương tiền
+Đầu tư tài chính ngắn hạn
+Các khoản phải thu ngắn hạn
+Hàng tồn kho
+Tài sản cố định
+Tài sản dở dang dài hạn
+Nợ phải trả
+Nợ ngắn hạn
+Nợ dài hạn
+Vay và nợ thuê tài chính
+Vốn chủ sở hữu
+Vốn đầu tư của chủ sở hữu
+Vốn điều lệ
+Thặng dư vốn cổ phần
+Quỹ đầu tư phát triển
+Lợi nhuận sau thuế chưa phân phối
+Lưu chuyển tiền thuần từ hoạt động kinh doanh
+Lưu chuyển tiền thuần từ hoạt động đầu tư
+Lưu chuyển tiền thuần từ hoạt động tài chính
+Lưu chuyển tiền thuần trong năm
+Tiền và tương đương tiền cuối năm
+
+# Banking & Securities Specific
+Thu nhập lãi thuần
+Lãi thuần từ hoạt động dịch vụ
+Lãi thuần từ kinh doanh ngoại hối
+Lãi thuần từ mua bán chứng khoán kinh doanh
+Thu nhập từ góp vốn mua cổ phần
+Chi phí hoạt động
+Chi phí dự phòng rủi ro tín dụng
+Cho vay khách hàng
+Tiền gửi của khách hàng
+Phát hành giấy tờ có giá
+Chứng khoán đầu tư
+Doanh thu nghiệp vụ môi giới chứng khoán
+Lãi từ các tài sản tài chính ghi nhận thông qua lãi lỗ
+FVTPL
+HTM
+AFS
+
+# Units, Currencies & Auditing
+VND
+VNĐ
+USD
+nghìn đồng
+triệu đồng
+tỷ đồng
+ngàn đồng
+cổ phiếu
+cổ phần
+cổ đông
+cổ tức
+kiểm toán viên
+Ý kiến kiểm toán
+Công ty TNHH Kiểm toán
+PwC
+Deloitte
+EY
+KPMG
+BDO
+A&C
+Grant Thornton
+Ernst & Young
+PricewaterhouseCoopers
+thuyết minh báo cáo tài chính
+bảng cân đối kế toán
+báo cáo kết quả hoạt động kinh doanh
+báo cáo lưu chuyển tiền tệ
