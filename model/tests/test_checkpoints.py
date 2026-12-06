@@ -81,3 +81,13 @@ def test_mhqc_live_manifest_hashes_match():
     man = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
     assert len(man["features"]) == 65 and len(man["sha256"]) == 25
     assert all(ck.sha256(os.path.join(d, f)) == h for f, h in man["sha256"].items())
+
+
+def test_outputs_never_go_into_frozen_dirs(tmp_path):
+    frozen = os.path.join(ck.WEIGHTS, "t1_v4_run1")
+    for bad in (frozen, os.path.join(frozen, "sub"), ck.WEIGHTS, os.path.join(ck.WEIGHTS, "x")):
+        with pytest.raises(ck.CheckpointError):
+            ck.check_out_dir(bad, frozen)
+    ok = str(tmp_path / "out")
+    assert ck.check_out_dir(ok, frozen) == ok
+    assert ck.check_out_dir(os.path.join(ck.WEIGHTS + "_copy", "o"), frozen)  # prefix of the name is not inside

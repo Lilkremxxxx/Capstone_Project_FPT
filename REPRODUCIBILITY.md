@@ -41,7 +41,7 @@ Verified results from a fresh clone of the `code` branch in a new venv with `req
 | `pip install -r requirements.txt` | exit 0 |
 | `tools/verify_weights.py` | `ALL OK`: SHA256SUMS 46/46; MHQc_live 25/25 boosters with the manifest feature order (65 columns); explainer LoRA = recorded hash; T1 layouts OK (heads.pt skipped: no torch) |
 | `tools/verify_ledger.py` | 30 sessions in force (22/10–03/12/2026), 150 sealed files, 0 failures. Listed: 5 late back-filled files (FinSTAR team.json for 22–23/10 and explanation files for 22, 23 and 26/10, sealed 26–27/10); 10 sessions where the Gemini file is empty; 26/11 without a FinSTAR file |
-| `main.py` | `check` OK; `predict`: 47 stocks match the sealed file of 30/10/2026 in label and probability; `explain` replays the sealed text; `score` prints the 26/11 snapshot |
+| `main.py` | `check` OK; `predict`: the 47 universe stocks match the sealed file of 30/10/2026 in label and all three probabilities; `explain` replays the sealed text; `score` prints the 26/11 snapshot |
 | `pytest tests` (in `model/`) | 37 passed, 12 skipped. 3 skips: torch/transformers not installed. 9 skips: restricted training table not available |
 
 With the LLM requirements and the restricted v4_1 table (`FINSTAR_PARQUET=.../finstar_train_table_v4_1.parquet`) on the training PC: **56 passed, 0 skipped**. Without the table: 47 passed, 9 skipped.

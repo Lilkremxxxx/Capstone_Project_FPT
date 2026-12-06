@@ -81,7 +81,13 @@ def main():
     if a.ckpt_dir:
         label = os.path.basename(os.path.normpath(run_dir))
         out_dir = a.out_dir or os.path.join(data.RUNS, "t1", "released_" + label)
-        os.makedirs(out_dir, exist_ok=True)
+    try:
+        checkpoints.check_out_dir(out_dir, checkpoints.WEIGHTS)  # --run dirs are training runs; still never write under weights
+        if a.ckpt_dir:
+            checkpoints.check_out_dir(out_dir, run_dir)
+    except checkpoints.CheckpointError as e:
+        raise SystemExit(f"output: {e}")
+    os.makedirs(out_dir, exist_ok=True)
     print(f"checkpoint {run_dir}: base {info['base_model']}, LoRA r={info['lora_r']}, sha256 checked {info['sha256_checked']} files", flush=True)
     model, tok = load_model(run_dir)
     pad = tok.pad_token_id

@@ -38,6 +38,16 @@ def resolve(run=None, ckpt_dir=None):
     raise CheckpointError("give --run <training run> or --ckpt-dir <checkpoint directory>")
 
 
+def check_out_dir(out_dir, ckpt):
+    """Outputs must never land inside model/weights or the checkpoint being read (both are frozen)."""
+    out = os.path.realpath(out_dir)
+    for frozen in (WEIGHTS, ckpt):
+        f = os.path.realpath(frozen)
+        if out == f or out.startswith(f + os.sep):
+            raise CheckpointError(f"refusing to write into frozen directory {frozen}: choose another --out-dir")
+    return out_dir
+
+
 def released():
     return sorted(n for n in os.listdir(WEIGHTS) if os.path.isdir(os.path.join(WEIGHTS, n))) if os.path.isdir(WEIGHTS) else []
 

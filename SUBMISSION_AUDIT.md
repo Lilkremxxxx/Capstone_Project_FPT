@@ -185,9 +185,19 @@ Fresh clone of `https://github.com/Lilkremxxxx/Capstone_Project_FPT.git`, branch
 
 Content present: `data_pipeline/`, `model/` (46 weight files + `SHA256SUMS`), `results/` (57 artifacts + README + manifest), `model/live_benchmark/` (30 sealed sessions, 37-line ledger), `model/demo/` (4 fixture files), `tools/`, `main.py`, README, REPRODUCIBILITY, DATA_ACCESS, `.env.example`, LICENSE. All relative links in the five documents resolve.
 
-**Website source (FastAPI + React):** not in `main`. It is in the companion repository `Finstar_Capstone_Detailed` (`web/BE`, `web/FE`) and in this repository's history at tag `backup/main-before-submission` (`05_web/`).
+**Website source (FastAPI + React):** not in `main`. Public: branch `Web`, folder `UI_UX` (https://github.com/Lilkremxxxx/Capstone_Project_FPT/tree/Web/UI_UX). Also at tag `backup/main-before-submission` (`05_web/`) and in the private companion repository `Finstar_Capstone_Detailed`.
 
 **Exposed database credential (F18), status on 6 December 2026:** it is absent from the tip of every remote branch (`main`, `code`, `Bang`, `Tuan`, `Web`, `crawl_bctc`, `dataset`, `news`) and from `v1.0-submission`. It remains in older commits and at the tip of `backup/main-before-submission`. Whether the live database still accepts it could not be checked without reading the server credentials; rotating it is the remaining action for the authors.
+
+## 10. Final patch (on top of `e81738f`)
+
+| Change | Check |
+|---|---|
+| README: public `Web/UI_UX` link; architecture diagram says MHQc_live; point-in-time rule links to the known deviations; sealing claim names the back-fills; the 421 excluded rows are checker failures, templates and token-budget overflows (thesis §3) | links resolve |
+| `predict_t1.py`: refuses an output directory inside `model/weights` or inside the checkpoint it reads (`checkpoints.check_out_dir`) | new test `test_outputs_never_go_into_frozen_dirs`; `--out-dir weights/t1_v4_run1` and `--out-dir weights/new` exit before loading the model; `model/weights` unchanged |
+| `main.py predict`: checks the ticker set equals the 47-stock universe and the sealed file, and compares the label and all three probabilities; sessions 22, 23, 26/10 map the swapped FLAT/DOWN names (PROTOCOL §8) | `main.py predict` 47/47 on all five fixture sessions 22, 23, 26, 27, 30/10; `test_checkpoints.py` + `test_live_fixture.py` 16 passed; full suite with torch on the training PC 48 passed, 9 skipped (restricted table absent) |
+
+No weights, predictions, ledgers, manifests or results changed. **Open action for the authors:** confirm that the historical database credential (F18) has been rotated or revoked.
 
 ## Verdict
 
