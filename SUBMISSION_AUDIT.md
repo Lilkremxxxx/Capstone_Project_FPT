@@ -24,11 +24,11 @@ Severity: **P0** blocks submission; **P1** is an important reproducibility or do
 | F11 | P1 | Confirmed | No `results/` artifacts for the thesis tables | Added 50 authentic result files with `MANIFEST.tsv` (§5) |
 | F12 | P1 | Confirmed | The README did not separate the research model from the deployed model, the historical MHQc test score from the untested MHQc_live, or the step-800 explainer from step 1872. It also lacked the §6.2 exceptions | README rewritten; REPRODUCIBILITY.md and DATA_ACCESS.md added |
 | F13 | P1 | Confirmed | Defense slide 31 mixes snapshots (§6) | Documented. The slides are not modified |
-| F14 | P1 | Confirmed | The live `score.py` on the data server has failed since 26/11/2026. 30 sessions are sealed but only 19 are scored | Reported; not fixed (outside this repository, and fixing it would change the scoring run) |
+| F14 | P1 | Confirmed | The live `score.py` failed from 26/11/2026: an empty system file (Gemini 0/47) gave object-typed probability columns and `np.log` failed | Fixed with the authors' approval (2026-12-06), on the data server and here: two `to_numpy(dtype=float)` casts, no scoring rule changed. Rescored: 26 sessions, saved as a separate post-thesis snapshot |
 | F15 | P2 | Confirmed | Historical ground-truth scripts `17_*`–`21_*` and some docstrings still assume the original workspace (`Training_model/`, `New_method_training/` as siblings). Data-server deployment files keep production paths | Documented in DATA_ACCESS/REPRODUCIBILITY; production paths made overridable rather than replaced |
 | F16 | P2 | Confirmed | `model/weights/q15b_ck1872/config.json` records a local Windows path in `"preds"` | Left unchanged (frozen training record; not a secret) |
-| F17 | P2 | Unverified | The full validation run of each released T1 seed was not repeated (only a 64-row smoke run) | Listed as unverified |
-| F18 | P2 | Confirmed | Secret scan of all 285 commits on 14 branches: the only hits are fixtures in the web backend's redaction tests (`GOCSPX-abcd…`, a dummy Telegram token, a dummy database URL) | No real credential found; no rotation or history rewrite needed |
+| F17 | P2 | Confirmed | Released T1 seeds had never been re-run from `model/weights` | Done: full validation inference of seeds 0–2 reproduces the frozen validation AUC/MCC exactly (§3) |
+| F18 | P2 | Confirmed | Secret scan of all 285 commits on 14 branches. Patterns completed at release time: Google OAuth secret, Telegram bot token, `PG_PASSWORD=`, `PGPASSWORD=`, `sk-`, `ghp_`, `hf_`. The only hits are fixtures in the web backend's redaction tests (`GOCSPX-abcd…`, a dummy Telegram token). AWS keys, private keys, Google API keys, database URLs and `SECRET_KEY=` were still being scanned | No real credential found so far; no rotation or history rewrite needed |
 
 ## 2. Files changed (code)
 
@@ -75,6 +75,8 @@ Not changed:
 | `pytest tests` | training PC, LLM stack, no table | 47 passed, 9 skipped |
 | `pytest tests` with `FINSTAR_PARQUET=finstar_train_table_v4_1.parquet` | training PC | **56 passed, 0 skipped**: split sizes, label map, manifest sha256, leakage guard and decision-token tests included |
 | `predict_t1.py --ckpt-dir t1_v4_run1 --limit 64 --gen-val 0` | training PC, GPU | 5 files sha256-checked; 64 validation rows only; finite, non-negative probabilities summing to 1 |
+| `predict_t1.py --ckpt-dir {t1_v4_run1,_s1,_s2} --gen-val 0` on `table_v4` | training PC, GPU | **validation AUC 0.45660 / 0.52763 / 0.48117, MCC −0.03193 / 0.00000 / 0.01476: identical to the frozen `T1_TEST_ONCE.csv`**; 0 test rows |
+| `score.py` after the dtype fix | data server | 26 sessions scored; separate post-thesis snapshot; sealed files untouched |
 | `predict_t1.py --help`, bad `--ckpt-dir`, `--include-test` without `FINSTAR_D3`, missing `--run` | training PC | actionable error messages |
 | Python AST parse of every changed `.py`; PowerShell parser on every changed `.ps1` | training PC | OK |
 | Git history secret scan, all 285 commits | training PC | see F18 |
@@ -82,7 +84,6 @@ Not changed:
 Not run:
 
 - full training;
-- full validation inference of each T1 seed;
 - any test-split scoring;
 - web backend/frontend (not on this branch);
 - the data pipeline (needs PostgreSQL and vendor access).
@@ -162,12 +163,11 @@ The ledger is held by the same team that wrote the predictions. A match proves t
 - Qlib's "0.050 measured / 0.047 published" is only in a hand-written log.
 - The public-data and XGBoost scripts ran on the team laptop and are not in this repository; only their outputs are.
 - Per-sample prediction parquets and all raw data are restricted ([DATA_ACCESS.md](DATA_ACCESS.md)).
-- **Contact address for data requests:** not filled in. The authors must provide it.
 
 ## 8. Remaining blockers and decisions for the authors
 
 1. **Push and tag.** Nothing has been pushed. A local annotated tag marks the submission commit; pushing the branch and tag needs the authors' approval.
-2. **Data request contact.** Fill in DATA_ACCESS.md.
+2. **Data request contact.** Requests go to the authors or through the supervisor (no public address, by the authors' choice).
 3. **Slide corrections.** Optional; listed in §6.
 4. **`.env.example`.** It exists here because the brief requires it. It holds placeholders only.
 
@@ -181,7 +181,6 @@ The remaining limits:
 
 - restricted data;
 - partial, hand-logged rows;
-- the stalled live scorer;
 - slide discrepancies;
 - no test-set forecasting skill, which is a research finding, not a repository defect.
 

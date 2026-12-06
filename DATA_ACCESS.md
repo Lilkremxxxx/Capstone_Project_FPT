@@ -4,7 +4,7 @@ The code, the trained weights, the sealed live forecasts and the result files ar
 
 ## How to request access
 
-Requests from the examination committee go to the thesis authors (group AIP491_G19) through the supervisor named in the thesis. **Contact address: _to be filled in by the authors_.** This repository does not grant any data permission and does not provide download links.
+Requests from the examination committee go to the thesis authors (group AIP491_G19) or through the supervisor named in the thesis, MSc. Do Thai Giang. This repository does not grant any data permission and does not provide download links.
 
 ## What is restricted and what is public
 

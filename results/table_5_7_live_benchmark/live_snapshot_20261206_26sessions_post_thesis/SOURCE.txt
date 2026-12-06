@@ -1,0 +1,3 @@
+Generated 2026-12-06 on the data server by score.py after a dtype fix (empty system files gave object columns; no scoring rule changed).
+Runner repository: ~/lb_runner (runner repository on the data server), working tree on top of commit 09fdf59 (2026-12-04); not committed there.
+Scored sessions: 26 (22/10-27/11/2026); post-thesis snapshot, not used in the thesis or the slides.

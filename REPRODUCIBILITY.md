@@ -61,7 +61,7 @@ Set `FINSTAR_PARQUET` and `FINSTAR_MANIFEST` to the authorized table and manifes
 | Workflow | Command | Status |
 |---|---|---|
 | Load every released LoRA on its base model | `python tools/verify_weights.py --load-lm` | **verified** (4 LoRAs, 18,464,768 LoRA parameters each; T1 heads 5,261,060 parameters, total trainable 23.7 M as in the thesis) |
-| Multi-task Transformer, released seed 0, validation rows | `python model/t1/predict_t1.py --ckpt-dir t1_v4_run1 --gen-val 0 [--limit N]` | **verified with `--limit 64`** on the v4_1 table: 64 validation rows, valid probabilities. The full validation run was not repeated |
+| Multi-task Transformer, released seeds 0–2, full validation | `FINSTAR_PARQUET=.../finstar_train_table_v4.parquet python model/t1/predict_t1.py --ckpt-dir t1_v4_run1 --gen-val 0` (same for `_s1`, `_s2`) | **verified, exact match**: validation AUC 0.45660 / 0.52763 / 0.48117 and MCC −0.03193 / 0.00000 / 0.01476 for seeds 0/1/2, identical to `results/table_5_1_multitask_final_label/T1_TEST_ONCE.csv`. 5,358 rows each; 0 test rows read. Use the table the seeds were trained on (`table_v4`, sha256 `c809100c…`) |
 | Multi-task Transformer, test (frozen protocol) | `FINSTAR_D3=1 FINSTAR_LABEL_TABLE=... FINSTAR_MHQC_FTEST=... python model/t1/score_t1_test_once.py --runs v4_run1 v4_run1_s1 v4_run1_s2` | **not re-run**. The historical output is `results/table_5_1_multitask_final_label/T1_TEST_ONCE.csv`. Re-running reads test rows; only do it to audit the frozen score |
 | Explainer scoring on validation | `python model/t1/eval_head2.py --run <run> --split val` | not re-run; historical outputs in `results/table_5_4_explanations/` |
 | LightGBM walk-forward benchmark | `python model/experiments/laptop_head1_xs/run_rolling.py` | not re-run; outputs `results/table_5_5_lightgbm/bench_*.csv` |
@@ -85,5 +85,5 @@ Expected values are the ones in [`results/README.md`](results/README.md). Re-run
 
 Known state of the live chain:
 
-- `score.py` on the data server has failed with a TypeError since 26/11/2026, so the score snapshot stops at 19 sessions while 30 sessions are sealed.
+- `score.py` failed with a TypeError from 26/11/2026 (empty Gemini files). It was fixed on 06/12/2026 with a dtype cast only, and rescoring gave 26 sessions (`results/table_5_7_live_benchmark/live_snapshot_20261206_26sessions_post_thesis`).
 - The historical ground-truth scripts `17_*`–`21_*` expect the original workspace layout (sibling `Training_model/` and `New_method_training/`).

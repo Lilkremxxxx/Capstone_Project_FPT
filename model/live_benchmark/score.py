@@ -42,7 +42,7 @@ def auc_updown(y, p):
 
 def metrics(df):
     y, yh = df.y.to_numpy(), df.label.to_numpy()
-    P = df[["p_flat", "p_down", "p_up"]].to_numpy().clip(1e-6, 1)
+    P = df[["p_flat", "p_down", "p_up"]].to_numpy(dtype=float).clip(1e-6, 1)  # an empty system file gives object columns
     P = P / P.sum(1, keepdims=True)
     return {"n": len(df), "acc": (y == yh).mean(), "mcc": matthews_corrcoef(y, yh),
             "f1_macro": f1_score(y, yh, average="macro", labels=lib.CLASSES, zero_division=0),
@@ -101,7 +101,7 @@ def main():
     lines += ["", "Nhãn thật theo phiên: " + str(A.drop_duplicates(['session', 'ticker']).groupby('session')['y'].value_counts().unstack(fill_value=0).to_dict('index'))]
     # primary endpoint: paired differences (same ticker, same session), bootstrap over sessions
     A["correct"] = (A.y == A.label).astype(float)
-    P = A[["p_flat", "p_down", "p_up"]].to_numpy().clip(1e-6, 1)
+    P = A[["p_flat", "p_down", "p_up"]].to_numpy(dtype=float).clip(1e-6, 1)
     P = P / P.sum(1, keepdims=True)
     A["nll"] = -np.log(P[np.arange(len(A)), A.y.map({c: i for i, c in enumerate(lib.CLASSES)}).to_numpy()])
     systems = sorted(A.system.unique())
