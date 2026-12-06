@@ -1,9 +1,10 @@
-# Submission audit: branch `code`
+# Submission audit: branch `main`
 
 - **Date:** 6 December 2026
-- **Scope:** the `code` branch of `Capstone_Project_FPT`, checked against the final thesis (`main.pdf`, 54 pages, built 05/12/2026 16:56 from the current LaTeX sources) and the defense slides (`FinSTAR_Final_Slide.pptx`, 38 slides).
+- **Scope:** the `main` branch of `Capstone_Project_FPT` (identical tree to the audited `code` branch), checked against the final thesis (`main.pdf`, 54 pages, built 05/12/2026 16:56 from the current LaTeX sources) and the defense slides (`FinSTAR_Final_Slide.pptx`, 38 slides).
 - **Baseline:** commit `90a4c9a`.
-- **Changes:** committed locally. Nothing was pushed.
+- **Changes:** pushed with the authors' approval on 6 December 2026, without force. `main` received a new commit on top of the previous `main` (`69e8c68`, kept as tag `backup/main-before-submission`); the release commit is tagged `v1.0-submission` (`74fed0b`).
+- **Verified remote commit:** `origin/main` = `42f0d296363f93b37d279d48e4862594a71e18da` (see §9). This audit file itself is updated in the commit that follows it.
 
 ## 1. Findings
 
@@ -166,10 +167,27 @@ The ledger is held by the same team that wrote the predictions. A match proves t
 
 ## 8. Remaining blockers and decisions for the authors
 
-1. **Push and tag.** Nothing has been pushed. A local annotated tag marks the submission commit; pushing the branch and tag needs the authors' approval.
+1. **Push and tag.** Done (see the header). Tag `v1.0-submission` stays on the release commit `74fed0b`; later commits only update documentation.
 2. **Data request contact.** Requests go to the authors or through the supervisor (no public address, by the authors' choice).
 3. **Slide corrections.** Optional; listed in §6.
 4. **`.env.example`.** It exists here because the brief requires it. It holds placeholders only.
+
+## 9. Final verification of the remote `main` branch
+
+Fresh clone of `https://github.com/Lilkremxxxx/Capstone_Project_FPT.git`, branch `main`, at `42f0d296363f93b37d279d48e4862594a71e18da` (646 files), new venv from Python 3.11.17 on Windows 11, `pip install -r requirements.txt` only (exit 0):
+
+| Command | Result |
+|---|---|
+| `python tools/verify_weights.py` | ALL OK: SHA256SUMS 46/46; MHQc_live 25/25 boosters with the manifest feature order; explainer LoRA = recorded hash; T1 layouts OK (heads.pt not opened: no torch) |
+| `python tools/verify_ledger.py` | OK: 30 sessions, 150 sealed files, 0 failures; the documented late back-fills and empty Gemini files are listed |
+| `python main.py` | check OK; predict: 47/47 match the sealed 30/10/2026 forecast in label and probability; replay and snapshot OK |
+| `python main.py test` | 37 passed, 10 skipped (torch/transformers tests excluded on a CPU install; 9 skipped for the restricted table) |
+
+Content present: `data_pipeline/`, `model/` (46 weight files + `SHA256SUMS`), `results/` (57 artifacts + README + manifest), `model/live_benchmark/` (30 sealed sessions, 37-line ledger), `model/demo/` (4 fixture files), `tools/`, `main.py`, README, REPRODUCIBILITY, DATA_ACCESS, `.env.example`, LICENSE. All relative links in the five documents resolve.
+
+**Website source (FastAPI + React):** not in `main`. It is in the companion repository `Finstar_Capstone_Detailed` (`web/BE`, `web/FE`) and in this repository's history at tag `backup/main-before-submission` (`05_web/`).
+
+**Exposed database credential (F18), status on 6 December 2026:** it is absent from the tip of every remote branch (`main`, `code`, `Bang`, `Tuan`, `Web`, `crawl_bctc`, `dataset`, `news`) and from `v1.0-submission`. It remains in older commits and at the tip of `backup/main-before-submission`. Whether the live database still accepts it could not be checked without reading the server credentials; rotating it is the remaining action for the authors.
 
 ## Verdict
 
