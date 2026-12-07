@@ -39,7 +39,8 @@ def verify_parquet(path=PARQUET):
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 22), b""):
             h.update(chunk)
-    want = json.load(open(MANIFEST, encoding="utf-8"))["sha256"]
+    manifest = json.load(open(MANIFEST, encoding="utf-8"))
+    want = manifest["sha256"]
     if h.hexdigest() != want:
         raise ValueError(f"sha256 parquet {h.hexdigest()} khác manifest {want}")
 
@@ -47,7 +48,8 @@ def verify_parquet(path=PARQUET):
 def load(columns=(), splits=SPLITS, drop_masked=True):
     """Các dòng thuộc `splits`, có thêm cột `y` (0..2). Luôn kèm KEY_COLS. v4: bỏ dòng head1_mask = 0."""
     opt = [c for c in ("head1_mask", "excess_return_5d_clip", "limit_lock_t") if c in pq.read_schema(PARQUET).names]  # chỉ có từ v4
-    cols = list(dict.fromkeys(KEY_COLS + opt + list(columns)))
+    wanted = KEY_COLS + opt + list(columns)
+    cols = list(dict.fromkeys(wanted))  # bỏ cột trùng, giữ thứ tự
     df = pd.read_parquet(PARQUET, columns=cols)
     keep = df["split"].isin(splits)
     if drop_masked and "head1_mask" in df:
@@ -70,7 +72,8 @@ def select_rows(part, columns=(), fold=None):
     d = pd.to_datetime(df["date"])
     if part == "val":  # bỏ 5 phiên đầu năm Y (cách inner cuối ≥ 5 phiên)
         year = (d >= f"{fold}-01-01") & (d < f"{fold + 1}-01-01")
-        keep = year & (d >= np.sort(d[year].unique())[PURGE])
+        year_days = np.sort(d[year].unique())
+        keep = year & (d >= year_days[PURGE])
     else:
         base = (d < f"{fold}-01-01") if fold else pd.Series(True, index=d.index)
         days = np.sort(d[base].unique())
@@ -99,20 +102,30 @@ def tokens(df, groups):
     Trả {g: [N, k], g_mask: [N, k], "ids": [N, 2] (ticker_id, sector_id)}."""
     t = pd.read_parquet(TOKENS, columns=["sample_id", "ticker_id", "sector_id"] + [c for g in groups for c in (g, f"{g}_mask")])
     t = t.set_index("sample_id").loc[df["sample_id"]]
-    out = {k: np.stack(t[k]).astype(np.float32) for g in groups for k in (g, f"{g}_mask")}
+    out = {}
+    for g in groups:
+        for k in (g, f"{g}_mask"):
+            out[k] = np.stack(t[k]).astype(np.float32)
     out["ids"] = t[["ticker_id", "sector_id"]].to_numpy(np.int64)
     return out
 
 
 def kich_ban_by_class(df):
     """{lớp 0..2: chuỗi kich_ban}. Khi suy luận, kịch bản lấy theo lớp dự báo."""
-    g = df.groupby("y")["kich_ban"].unique()
-    assert all(len(v) == 1 for v in g), "mỗi nhãn phải có đúng một kich_ban"
-    return {int(k): v[0] for k, v in g.items()}
+    by_class = df.groupby("y")
+    g = by_class["kich_ban"].unique()
+    for v in g:
+        assert len(v) == 1, "mỗi nhãn phải có đúng một kich_ban"
+    kb = {}
+    for k, v in g.items():
+        kb[int(k)] = v[0]
+    return kb
 
 
 def check_preds(p):
-    missing = set(PRED_COLS) - set(p.columns)
+    expected = set(PRED_COLS)
+    present = set(p.columns)
+    missing = expected - present
     assert not missing, f"thiếu cột {missing}"
     assert p["sample_id"].is_unique
     P = p[["p_flat", "p_down", "p_up"]].to_numpy()
@@ -123,10 +136,15 @@ def check_preds(p):
 
 def save_preds(df, P, pred_excess, name, explanation=None):
     """Ghi runs/preds_<name>.parquet theo định dạng chung."""
+    pred_excess_col = np.asarray(pred_excess, dtype=float)
+    if explanation is not None:
+        explanation_col = explanation
+    else:
+        explanation_col = pd.Series([None] * len(df), dtype=object)
     p = pd.DataFrame({"sample_id": df["sample_id"].to_numpy(), "split": df["split"].to_numpy(),
                       "p_flat": P[:, 0], "p_down": P[:, 1], "p_up": P[:, 2],
-                      "pred_excess": np.asarray(pred_excess, dtype=float),
-                      "explanation": explanation if explanation is not None else pd.Series([None] * len(df), dtype=object)})
+                      "pred_excess": pred_excess_col,
+                      "explanation": explanation_col})
     check_preds(p)
     os.makedirs(RUNS, exist_ok=True)
     path = os.path.join(RUNS, f"preds_{name}.parquet")

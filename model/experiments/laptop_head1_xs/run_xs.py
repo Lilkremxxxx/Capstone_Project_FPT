@@ -57,9 +57,12 @@ def load_all(ob):
         CACHE["raw"] = raw.drop(columns="sample_id")
     meta, base, raw = CACHE["meta"], CACHE["base"], CACHE["raw"]
     tok, cols = B.load_tokens(meta, ob)
-    ids = pd.read_parquet(B.tokens_path(ob)[0], columns=["sample_id", "ticker_id", "sector_id"], filters=B.NO_TEST)
+    tok_path = B.tokens_path(ob)[0]
+    ids = pd.read_parquet(tok_path, columns=["sample_id", "ticker_id", "sector_id"], filters=B.NO_TEST)
     assert ids["sample_id"].tolist() == meta["sample_id"].tolist()
-    X = {f"tab_{j}": np.where(base["tab_mask"][:, j] > 0, base["tab"][:, j], np.nan) for j in range(base["tab"].shape[1])}
+    X = {}
+    for j in range(base["tab"].shape[1]):
+        X[f"tab_{j}"] = np.where(base["tab_mask"][:, j] > 0, base["tab"][:, j], np.nan)
     for g in B.TOKEN_GROUPS:
         for j, c in enumerate(cols[g]):
             X[f"{g}.{c}"] = np.where(tok[f"{g}_mask"][:, j] > 0, tok[g][:, j], np.nan)
@@ -97,7 +100,9 @@ def rank_target(meta):
     ok = meta["head1_mask"] == 1
     e = meta["excess_return_5d"].where(ok)
     g = e.groupby(meta["date"])
-    q = (g.rank() - 0.5) / g.transform("count")
+    day_rank = g.rank()
+    day_count = g.transform("count")
+    q = (day_rank - 0.5) / day_count
     return pd.Series(norm.ppf(q), index=meta.index)
 
 
@@ -109,7 +114,8 @@ def fit_cls(F, y, fit, inner, ev):
         d_fit = lgb.Dataset(F.iloc[fit], y[fit], weight=w[y[fit]], categorical_feature=["ticker", "sector"])
         d_in = lgb.Dataset(F.iloc[inner], y[inner], weight=w[y[inner]], reference=d_fit)
         b = lgb.train(PARAMS | {"seed": s}, d_fit, 3000, valid_sets=[d_in], callbacks=[lgb.early_stopping(100, verbose=False)])
-        P = P + b.predict(F.iloc[ev], num_iteration=b.best_iteration) / len(SEEDS)
+        seed_pred = b.predict(F.iloc[ev], num_iteration=b.best_iteration)
+        P = P + seed_pred / len(SEEDS)
         iters.append(b.best_iteration)
     return P, P[:, 2] - P[:, 1], iters
 
@@ -121,8 +127,10 @@ def fit_rank(F, y, t, fit, inner, ev):
         d_fit = lgb.Dataset(F.iloc[fit], t[fit], categorical_feature=["ticker", "sector"])
         d_in = lgb.Dataset(F.iloc[inner], t[inner], reference=d_fit)
         b = lgb.train(prm | {"seed": s}, d_fit, 3000, valid_sets=[d_in], callbacks=[lgb.early_stopping(100, verbose=False)])
-        s_in = s_in + b.predict(F.iloc[inner], num_iteration=b.best_iteration) / len(SEEDS)
-        s_ev = s_ev + b.predict(F.iloc[ev], num_iteration=b.best_iteration) / len(SEEDS)
+        pred_in = b.predict(F.iloc[inner], num_iteration=b.best_iteration)
+        s_in = s_in + pred_in / len(SEEDS)
+        pred_ev = b.predict(F.iloc[ev], num_iteration=b.best_iteration)
+        s_ev = s_ev + pred_ev / len(SEEDS)
         iters.append(b.best_iteration)
     z = lambda v: np.c_[v, v ** 2]  # noqa: E731
     cal = LogisticRegression(max_iter=1000, class_weight="balanced").fit(z(s_in), y[inner])  # chỉ inner
@@ -140,11 +148,15 @@ def paired_boot(y_lab, dates, s_x, s_a, n=1000, seed=0):
     y, d, sx, sa = y_lab[m] == 1, dates[m], s_x[m], s_a[m]
     days = np.sort(np.unique(d))
     blk = np.searchsorted(days, d) // 5
-    idx = [np.flatnonzero(blk == b) for b in range(blk.max() + 1)]
+    idx = []
+    for b in range(blk.max() + 1):
+        idx.append(np.flatnonzero(blk == b))
     rng, vals = np.random.default_rng(seed), []
     for _ in range(n):
         ii = np.concatenate([idx[b] for b in rng.integers(0, len(idx), len(idx))])
-        vals.append(roc_auc_score(y[ii], sx[ii]) - roc_auc_score(y[ii], sa[ii]))
+        auc_x = roc_auc_score(y[ii], sx[ii])
+        auc_a = roc_auc_score(y[ii], sa[ii])
+        vals.append(auc_x - auc_a)
     return float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
 
 
@@ -174,19 +186,26 @@ def main():
             B.write_preds(meta, ev, P, s, OUT / "preds" / f"{name}_{fold}.parquet")
             r = B.score(y_lab[ev], P, s, dates[ev], exc[ev])
             r["AUC_UPDOWN"] = auc_s(y_lab[ev], s)  # = p_up − p_down cho cls; điểm s cho rank
-            row = {"variant": name, "fold": fold, "n_feat": F.shape[1], **{k: round(v, 5) for k, v in r.items()},
-                   "pred_flat": round(float((P.argmax(1) == 0).mean()), 3), "iters": "/".join(map(str, iters)),
-                   "n_eval": len(ev), "runtime_s": round(time.time() - t0, 1)}
+            rounded = {}
+            for k, v in r.items():
+                rounded[k] = round(v, 5)
+            pred_flat = round(float((P.argmax(1) == 0).mean()), 3)
+            runtime_s = time.time() - t0
+            row = {"variant": name, "fold": fold, "n_feat": F.shape[1], **rounded,
+                   "pred_flat": pred_flat, "iters": "/".join(map(str, iters)),
+                   "n_eval": len(ev), "runtime_s": round(runtime_s, 1)}
             pd.DataFrame([row]).to_csv(OUT / "summary.csv", mode="a", header=not (OUT / "summary.csv").exists(), index=False)
             print(row, flush=True)
             base = "A_" + name.split("_")[1]
             pa = OUT / "preds" / f"{base}_{fold}.parquet"
             if name != base and pa.exists():
                 A = pd.read_parquet(pa)
-                assert A["sample_id"].tolist() == meta["sample_id"].to_numpy()[ev].tolist()
+                ev_ids = meta["sample_id"].to_numpy()[ev]
+                assert A["sample_id"].tolist() == ev_ids.tolist()
                 sa = A["pred_excess"].to_numpy()
                 lo, hi = paired_boot(y_lab[ev], dates[ev], s, sa)
-                prow = {"variant": name, "vs": base, "fold": fold, "d_auc": round(r["AUC_UPDOWN"] - auc_s(y_lab[ev], sa), 5),
+                auc_base = auc_s(y_lab[ev], sa)
+                prow = {"variant": name, "vs": base, "fold": fold, "d_auc": round(r["AUC_UPDOWN"] - auc_base, 5),
                         "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)}
                 pd.DataFrame([prow]).to_csv(OUT / "paired.csv", mode="a", header=not (OUT / "paired.csv").exists(), index=False)
                 print(prow, flush=True)

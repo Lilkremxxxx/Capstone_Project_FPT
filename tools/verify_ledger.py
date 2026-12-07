@@ -79,8 +79,12 @@ def check_schema(doc, session, universe):
 
 def verify(lb=LB):
     """Returns (sessions in force, list of (severity, session, message))."""
-    lines = [json.loads(x) for x in open(os.path.join(lb, "ledger.jsonl"), encoding="utf-8") if x.strip()]
-    universe = json.load(open(os.path.join(lb, "universe.json"), encoding="utf-8"))["tickers"]
+    lines = []
+    for x in open(os.path.join(lb, "ledger.jsonl"), encoding="utf-8"):
+        if x.strip():
+            lines.append(json.loads(x))
+    universe_doc = json.load(open(os.path.join(lb, "universe.json"), encoding="utf-8"))
+    universe = universe_doc["tickers"]
     issues, by_session = [], {}
     for e in lines:
         by_session.setdefault(e["session"], []).append(e)
@@ -129,12 +133,17 @@ def verify(lb=LB):
             if f in SYSTEM_FILES:
                 doc = json.load(open(p, encoding="utf-8"))
                 issues += [(sev, s, f"{f}: {m}") for sev, m in check_schema(doc, s, universe)]
-        unsealed = sorted(set(os.listdir(folder)) - set(last["files"])) if os.path.isdir(folder) else []
+        if os.path.isdir(folder):
+            files_on_disk = set(os.listdir(folder))
+            unsealed = sorted(files_on_disk - set(last["files"]))
+        else:
+            unsealed = []
         if unsealed:
             issues.append(("warn", s, f"files not in the ledger: {unsealed}"))
         if "team.json" not in last["files"]:
             issues.append(("warn", s, "no team.json sealed"))
-    stray = sorted(set(os.listdir(os.path.join(lb, "predictions"))) - set(in_force))
+    folders_on_disk = set(os.listdir(os.path.join(lb, "predictions")))
+    stray = sorted(folders_on_disk - set(in_force))
     for s in stray:
         issues.append(("fail", s, "prediction folder without a ledger line in force"))
     return in_force, issues
@@ -146,7 +155,9 @@ def main():
     ap.add_argument("--lb", default=LB, help="live benchmark folder")
     a = ap.parse_args()
     sessions, issues = verify(a.lb)
-    n_files = sum(len(es[-1]["files"]) for es in sessions.values())
+    n_files = 0
+    for es in sessions.values():
+        n_files += len(es[-1]["files"])
     print(f"{len(sessions)} sessions in force ({min(sessions)} .. {max(sessions)}), {n_files} sealed files")
     for sev in ("fail", "late", "warn"):
         rows = [(s, m) for v, s, m in issues if v == sev]

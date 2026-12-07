@@ -69,7 +69,9 @@ def _scores(cm):
     f1 = np.divide(2 * prec * rec, prec + rec, out=np.zeros(3), where=(prec + rec) > 0)
     t, p = cm.sum(1), cm.sum(0)  # multiclass MCC (Gorodkin), same as sklearn.matthews_corrcoef
     num = np.trace(cm) * n - t @ p
-    den = np.sqrt(n ** 2 - p @ p) * np.sqrt(n ** 2 - t @ t)
+    den_pred = np.sqrt(n ** 2 - p @ p)
+    den_true = np.sqrt(n ** 2 - t @ t)
+    den = den_pred * den_true
     return {"accuracy": acc, "macro_f1": f1.mean(), "mcc": num / den if den > 0 else 0.0}
 
 
@@ -95,7 +97,11 @@ class Scorer:
 
     def parts(self, pred_class, score):
         y = self.df["label_direction"].to_numpy()
-        cms = np.stack([_confusion(y[self.block == b], pred_class[self.block == b]) for b in range(self.n_blocks)])
+        block_cms = []
+        for b in range(self.n_blocks):
+            in_block = self.block == b
+            block_cms.append(_confusion(y[in_block], pred_class[in_block]))
+        cms = np.stack(block_cms)
         ic = _daily_ic(self.df["date"].to_numpy(), score, self.df["excess_return_5d"].to_numpy())
         ic_block = np.array([self.block_of_day[d] for d in ic.index], dtype=int)
         return cms, ic.to_numpy(), ic_block
@@ -113,7 +119,12 @@ class Scorer:
             s = _scores(cms[blocks].sum(0))
             counts = np.bincount(blocks, minlength=self.n_blocks)
             w = counts[ic_block]
-            s["ic_mean_daily"] = float((ic * w).sum() / w.sum()) if w.sum() else np.nan
+            if w.sum():
+                ic_sum = (ic * w).sum()
+                weighted_ic = ic_sum / w.sum()
+                s["ic_mean_daily"] = float(weighted_ic)
+            else:
+                s["ic_mean_daily"] = np.nan
             out.append(s)
         return pd.DataFrame(out)
 
@@ -144,21 +155,32 @@ def evaluate(preds, labels, split="val", n_boot=1000, seed=0, baseline=None, blo
         if len(sub) < 50:
             continue
         sc = Scorer(sub, block_days)
-        draws = [rng.integers(0, sc.n_blocks, sc.n_blocks) for _ in range(n_boot)]
+        draws = []
+        for _ in range(n_boot):
+            draws.append(rng.integers(0, sc.n_blocks, sc.n_blocks))
         cls, score = predicted(sub)
         parts = sc.parts(cls, score)
         point, boot = sc.point(parts), sc.draws(parts, draws)
-        res = {k: {"value": round(float(point[k]), 4), "lo": round(float(boot[k].quantile(0.025)), 4),
-                   "hi": round(float(boot[k].quantile(0.975)), 4)} for k in point}
+        res = {}
+        for k in point:
+            value = round(float(point[k]), 4)
+            lo = round(float(boot[k].quantile(0.025)), 4)
+            hi = round(float(boot[k].quantile(0.975)), 4)
+            res[k] = {"value": value, "lo": lo, "hi": hi}
         res["n"] = len(sub)
         res["accuracy_majority"] = round(float((sub["label_direction"] == train_major).mean()), 4)
         if baseline is not None:
             bsub = sub[[c for c in sub.columns if c.startswith("b_")]].rename(columns=lambda c: c[2:])
             bparts = sc.parts(*predicted(bsub))
             bpoint, bboot = sc.point(bparts), sc.draws(bparts, draws)
-            res["minus_baseline"] = {k: {"value": round(float(point[k] - bpoint[k]), 4),
-                                         "lo": round(float((boot[k] - bboot[k]).quantile(0.025)), 4),
-                                         "hi": round(float((boot[k] - bboot[k]).quantile(0.975)), 4)} for k in point}
+            minus_baseline = {}
+            for k in point:
+                value = round(float(point[k] - bpoint[k]), 4)
+                diff_boot = boot[k] - bboot[k]
+                lo = round(float(diff_boot.quantile(0.025)), 4)
+                hi = round(float(diff_boot.quantile(0.975)), 4)
+                minus_baseline[k] = {"value": value, "lo": lo, "hi": hi}
+            res["minus_baseline"] = minus_baseline
         out[g] = res
     return out
 

@@ -22,12 +22,17 @@ class GroupTokens(nn.Module):
 
     def __init__(self, widths, d):
         super().__init__()
-        self.proj = nn.ModuleDict({g: nn.Sequential(nn.Linear(2 * w, d), nn.GELU(), nn.Linear(d, d))
-                                   for g, w in widths.items()})
+        group_proj = {}
+        for g, w in widths.items():
+            group_proj[g] = nn.Sequential(nn.Linear(2 * w, d), nn.GELU(), nn.Linear(d, d))
+        self.proj = nn.ModuleDict(group_proj)
 
     def forward(self, batch):
-        return torch.stack([self.proj[g](torch.cat([batch[g], batch[f"{g}_mask"].float()], -1))
-                            for g in self.proj], 1)
+        group_tokens = []
+        for g in self.proj:
+            values_and_mask = torch.cat([batch[g], batch[f"{g}_mask"].float()], -1)
+            group_tokens.append(self.proj[g](values_and_mask))
+        return torch.stack(group_tokens, 1)
 
 
 class AttentionPool(nn.Module):
@@ -35,12 +40,15 @@ class AttentionPool(nn.Module):
 
     def __init__(self, d):
         super().__init__()
-        self.q = nn.Parameter(torch.randn(d) / d ** 0.5)
+        q_init = torch.randn(d) / d ** 0.5
+        self.q = nn.Parameter(q_init)
         self.norm = nn.LayerNorm(d)
 
     def forward(self, tokens):
         w = torch.softmax(tokens @ self.q / tokens.shape[-1] ** 0.5, 1)
-        return self.norm((w.unsqueeze(-1) * tokens).sum(1))
+        weighted = w.unsqueeze(-1) * tokens
+        pooled = weighted.sum(1)
+        return self.norm(pooled)
 
 
 class SeqEncoder(nn.Module):

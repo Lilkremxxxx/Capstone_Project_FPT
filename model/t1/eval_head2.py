@@ -40,7 +40,10 @@ ROUGE = rouge_scorer.RougeScorer(["rougeL"], tokenizer=_WS())
 
 def against(facts_json, label_dir):
     """Như 12_l2_audit.main: đa số dữ kiện có chiều ngược nhãn (chỉ áp cho UP / DOWN)."""
-    dirs = [f.get("direction") for f in json.loads(facts_json)]
+    facts = json.loads(facts_json)
+    dirs = []
+    for f in facts:
+        dirs.append(f.get("direction"))
     return (label_dir == 1 and dirs.count("-") > dirs.count("+")) or (label_dir == 0 and dirs.count("+") > dirs.count("-"))
 
 
@@ -69,7 +72,10 @@ def verify(res):
 
 def summary(res, name):
     cs = [c for c in res.columns if c.startswith("C")]
-    out = [f"| {name} | {len(res)} | **{res['ok'].mean():.1%}** | " + " | ".join(f"{res[c].mean():.1%}" for c in cs) +
+    rates = []
+    for c in cs:
+        rates.append(f"{res[c].mean():.1%}")
+    out = [f"| {name} | {len(res)} | **{res['ok'].mean():.1%}** | " + " | ".join(rates) +
            f" | {int(res['n_words'].median())} |"]
     return cs, out
 
@@ -88,17 +94,29 @@ def main():
     if a.ref_all:
         v = full[(full["split"] == "val") & full["head2_mask"]].reset_index(drop=True)
         res = check(v["explanation_vi"], v["y"], v, kb, tickers, v["nguoc_kich_ban"].to_numpy())
-        res["computed_against"] = [against(s, TO_DIR[int(c)]) for s, c in zip(v["selected_facts_json"], v["y"])]
+        computed_against = []
+        for s, c in zip(v["selected_facts_json"], v["y"]):
+            computed_against.append(against(s, TO_DIR[int(c)]))
+        res["computed_against"] = computed_against
         cs, line = summary(res, "ref val (head2_mask)")
+        match_rate = (res['computed_against'] == v['nguoc_kich_ban']).mean()
         md = ["# Kiểm bộ chấm head 2 trên lời giải thích tham chiếu (val, head2_mask)", "",
               "| Tập | n | Đạt tất cả | " + " | ".join(cs) + " | Số từ (trung vị) |", "|---" * (len(cs) + 4) + "|", *line, "",
-              f"Cờ ngược kịch bản tính lại từ dữ kiện khớp `nguoc_kich_ban`: {(res['computed_against'] == v['nguoc_kich_ban']).mean():.1%}",
+              f"Cờ ngược kịch bản tính lại từ dữ kiện khớp `nguoc_kich_ban`: {match_rate:.1%}",
               "", "Trượt nhiều nhất:", ""]
-        md += [f"- {c}: {int((~res[c]).sum())} mẫu" for c in cs if (~res[c]).any()]
-        md += ["", "Số lạ (C3) hay gặp: " + ", ".join(f"`{k}` ({n})" for k, n in
-                                                 res.loc[~res["C3_numbers"], "extra_numbers"].str.split(",").explode().value_counts().head(10).items())]
+        for c in cs:
+            if (~res[c]).any():
+                n_fail = int((~res[c]).sum())
+                md.append(f"- {c}: {n_fail} mẫu")
+        extra = res.loc[~res["C3_numbers"], "extra_numbers"]
+        extra_counts = extra.str.split(",").explode().value_counts().head(10)
+        top_extra = []
+        for k, n in extra_counts.items():
+            top_extra.append(f"`{k}` ({n})")
+        md += ["", "Số lạ (C3) hay gặp: " + ", ".join(top_extra)]
         path = os.path.join(data.RUNS, "t1", "head2_ref_val.md")
-        open(path, "w", encoding="utf-8").write("\n".join(md) + "\n")
+        md_text = "\n".join(md) + "\n"
+        open(path, "w", encoding="utf-8").write(md_text)
         print("\n".join(md))
         return
 
@@ -110,7 +128,10 @@ def main():
     gen = check(g["explanation_gen"], g["pred"], meta, kb, tickers)
     ref = check(g["explanation_ref"], g["y"], meta, kb, tickers, g["nguoc_kich_ban"].to_numpy())
     same = (g["pred"] == g["y"]).to_numpy()
-    rl = np.array([ROUGE.score(r, h)["rougeL"].fmeasure for r, h in zip(g["explanation_ref"], g["explanation_gen"])])
+    rouge_f = []
+    for r, h in zip(g["explanation_ref"], g["explanation_gen"]):
+        rouge_f.append(ROUGE.score(r, h)["rougeL"].fmeasure)
+    rl = np.array(rouge_f)
     refuse = verify(gen)
     per = g[["sample_id", "y", "pred"]].assign(rougeL=rl, refuse=refuse, **{f"gen_{c}": gen[c] for c in gen.columns})
     emb_line = "bge-m3: không chạy (thêm --emb, cần Ollama đang chạy)"
@@ -125,6 +146,15 @@ def main():
 
     cs, l_gen = summary(gen, f"gen `{a.run}` (theo nhãn dự báo)")
     _, l_ref = summary(ref, "ref cùng mẫu (theo nhãn thật)")
+    if gen['against'].any():
+        c7_rate = gen.loc[gen['against'], 'C7_honesty'].mean()
+    else:
+        c7_rate = float('nan')
+    extra = gen.loc[~gen["C3_numbers"], "extra_numbers"]
+    extra_counts = extra.str.split(",").explode().value_counts().head(10)
+    top_extra = []
+    for k, n in extra_counts.items():
+        top_extra.append(f"`{k}` ({n})")
     md = [f"# Head 2 `{a.run}` trên {a.split} ({len(g)} mẫu head2_mask)", "",
           "Bộ kiểm C1–C7 của `ground_truth_verify/Data_GroundTruth_v7_bang/scripts/12_l2_audit.py`. "
           "C3 = mọi con số có trong fact sheet (hoặc ngày phiên / kịch bản). Gen chấm theo nhãn dự báo, ref theo nhãn thật.", "",
@@ -135,11 +165,11 @@ def main():
           f"- ROUGE-L F gen vs ref: tất cả {rl.mean():.3f}; pred = y ({same.sum()} mẫu) {rl[same].mean():.3f}; pred ≠ y {rl[~same].mean():.3f}",
           f"- {emb_line}",
           f"- Mẫu gen bị coi là ngược kịch bản (C7 áp dụng): {gen['against'].mean():.1%}; trong đó đạt C7: "
-          f"{gen.loc[gen['against'], 'C7_honesty'].mean() if gen['against'].any() else float('nan'):.1%}", "",
-          "Số lạ (C3) hay gặp trong gen: " + (", ".join(f"`{k}` ({n})" for k, n in gen.loc[~gen["C3_numbers"], "extra_numbers"]
-                                                    .str.split(",").explode().value_counts().head(10).items()) or "không có")]
+          f"{c7_rate:.1%}", "",
+          "Số lạ (C3) hay gặp trong gen: " + (", ".join(top_extra) or "không có")]
     path = os.path.join(run_dir, f"head2_{a.split}.md")
-    open(path, "w", encoding="utf-8").write("\n".join(md) + "\n")
+    md_text = "\n".join(md) + "\n"
+    open(path, "w", encoding="utf-8").write(md_text)
     print("\n".join(md))
 
 
@@ -149,9 +179,12 @@ def bge_cos(a, b):
         def emb(xs):  # lô 100: gửi cả 1.000 câu một lần thì Ollama lỗi (test D3, 27/10)
             out = []
             for i in range(0, len(xs), 100):
-                req = urllib.request.Request(os.environ.get("FINSTAR_OLLAMA", "http://localhost:11434") + "/api/embed",
-                                             json.dumps({"model": "bge-m3", "input": xs[i:i + 100]}).encode(), {"Content-Type": "application/json"})
-                out.append(np.asarray(json.load(urllib.request.urlopen(req, timeout=600))["embeddings"], dtype=np.float32))
+                url = os.environ.get("FINSTAR_OLLAMA", "http://localhost:11434") + "/api/embed"
+                body = json.dumps({"model": "bge-m3", "input": xs[i:i + 100]}).encode()
+                req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
+                resp = urllib.request.urlopen(req, timeout=600)
+                vectors = json.load(resp)["embeddings"]
+                out.append(np.asarray(vectors, dtype=np.float32))
             return np.concatenate(out)
         ea, eb = emb(a), emb(b)
     except OSError as e:

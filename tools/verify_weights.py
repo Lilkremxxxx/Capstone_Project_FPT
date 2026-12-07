@@ -39,11 +39,23 @@ def main():
     a = ap.parse_args()
 
     sums = ck.read_sums()
-    bad = [n for n, h in sums.items() if ck.sha256(os.path.join(ck.WEIGHTS, n)) != h]
-    check("SHA256SUMS", not bad, f"{len(sums) - len(bad)}/{len(sums)} files match" + (f", mismatch {bad}" if bad else ""))
-    on_disk = {os.path.relpath(os.path.join(d, f), ck.WEIGHTS).replace(os.sep, "/")
-               for d, _, fs in os.walk(ck.WEIGHTS) for f in fs if f != "SHA256SUMS"}
-    check("no unlisted files in model/weights", on_disk <= set(sums), str(sorted(on_disk - set(sums))))
+    bad = []
+    for n, h in sums.items():
+        if ck.sha256(os.path.join(ck.WEIGHTS, n)) != h:
+            bad.append(n)
+    summary = f"{len(sums) - len(bad)}/{len(sums)} files match"
+    if bad:
+        summary += f", mismatch {bad}"
+    check("SHA256SUMS", not bad, summary)
+
+    on_disk = set()  # every file under model/weights, as a path relative to it
+    for d, _, fs in os.walk(ck.WEIGHTS):
+        for f in fs:
+            if f != "SHA256SUMS":
+                rel_path = os.path.relpath(os.path.join(d, f), ck.WEIGHTS)
+                on_disk.add(rel_path.replace(os.sep, "/"))
+    listed = set(sums)
+    check("no unlisted files in model/weights", on_disk <= listed, str(sorted(on_disk - listed)))
 
     # MHQc_live: LightGBM, 5 horizons x 5 seeds, 65 features, 3 classes (FLAT, DOWN, UP)
     mdir = os.path.join(ck.WEIGHTS, "MHQc_live")
@@ -77,7 +89,10 @@ def main():
         detail = f"base {info['base_model']}, seed {info['config'].get('seed')}, r={info['lora_r']}, sha256 {info['sha256_checked']} files"
         if torch is not None:
             sd = torch.load(os.path.join(ck.WEIGHTS, name, "heads.pt"), map_location="cpu", weights_only=True)
-            n_params = sum(t.numel() for part in ("num", "head") for t in sd[part].values())
+            n_params = 0
+            for part in ("num", "head"):
+                for t in sd[part].values():
+                    n_params += t.numel()
             detail += f", heads.pt {sorted(sd)} {n_params:,} params"
             check(f"{name} heads.pt", {"num", "head"} <= set(sd), detail)
         else:
@@ -89,10 +104,14 @@ def main():
         dev = "cuda" if torch is not None and torch.cuda.is_available() else "cpu"
         for name in (EXPLAINER,) + T1:
             d = os.path.join(ck.WEIGHTS, name)
-            base = json.load(open(os.path.join(d, "lora", "adapter_config.json"), encoding="utf-8"))["base_model_name_or_path"]
+            adapter_config = json.load(open(os.path.join(d, "lora", "adapter_config.json"), encoding="utf-8"))
+            base = adapter_config["base_model_name_or_path"]
             lm = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16).to(dev)
             lm = PeftModel.from_pretrained(lm, os.path.join(d, "lora"))
-            n_lora = sum(p.numel() for n, p in lm.named_parameters() if "lora_" in n)
+            n_lora = 0
+            for n, p in lm.named_parameters():
+                if "lora_" in n:
+                    n_lora += p.numel()
             check(f"{name} LoRA loads on {base}", n_lora > 0, f"{n_lora:,} LoRA params on {dev}")
             del lm
             if dev == "cuda":

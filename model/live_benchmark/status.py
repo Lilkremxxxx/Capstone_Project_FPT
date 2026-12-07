@@ -68,7 +68,11 @@ def main():
         print(f"!!! SỰ CỐ: settings.json của {loose} không còn chặn lệnh/đọc/ghi file: predict_gemini bỏ qua các tài khoản này")
     # 10-13/11/2026 four sessions sealed with Gemini 0/47 and the check said "không can thiệp": make it impossible to miss
     gj = os.path.join(d, "gemini.json")
-    n_g = len(json.load(open(gj))["predictions"]) if os.path.exists(gj) else None
+    if os.path.exists(gj):
+        gemini_js = json.load(open(gj))
+        n_g = len(gemini_js["predictions"])
+    else:
+        n_g = None
     if not any(us.values()):
         print("!!! SỰ CỐ: không tài khoản agy nào đọc được quota (chưa đăng nhập / agy hỏng): Gemini không thể chạy")
     if t and n_g is not None and n_g == 0:
@@ -77,7 +81,8 @@ def main():
     mine = 0  # only agy started by the benchmark (LB_BENCH=1): the owner's hub uses the same ~/.agy_profiles since 9/11
     for pid in subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "agy"], capture_output=True, text=True).stdout.split():
         try:
-            mine += b"\0LB_BENCH=1\0" in b"\0" + open(f"/proc/{pid}/environ", "rb").read()
+            env_block = b"\0" + open(f"/proc/{pid}/environ", "rb").read()
+            mine += b"\0LB_BENCH=1\0" in env_block
         except OSError:
             pass
     print(f"agy của benchmark còn chạy (không tính lượt đọc quota ngay trên): {mine}")

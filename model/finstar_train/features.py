@@ -16,16 +16,27 @@ def ohlcv_features(W):
     o, h, l, c, v = (W[..., i] for i in range(5))
     r = np.diff(c, axis=1)
     f = {f"ret_{k}": c[:, -1] - c[:, -1 - k] for k in (1, 5, 10, 20, 59)}
-    f.update(vol_20=r[:, -20:].std(1), vol_60=r.std(1),
-             range_5=(h - l)[:, -5:].mean(1), range_20=(h - l)[:, -20:].mean(1),
-             gap_1=o[:, -1] - c[:, -2], dist_high=h.max(1) - c[:, -1], dist_low=c[:, -1] - l.min(1),
-             volz_1=v[:, -1], volz_5=v[:, -5:].mean(1), vol_trend=v[:, -5:].mean(1) - v[:, -20:].mean(1))
+    day_range = h - l
+    f["vol_20"] = r[:, -20:].std(1)
+    f["vol_60"] = r.std(1)
+    f["range_5"] = day_range[:, -5:].mean(1)
+    f["range_20"] = day_range[:, -20:].mean(1)
+    f["gap_1"] = o[:, -1] - c[:, -2]
+    f["dist_high"] = h.max(1) - c[:, -1]
+    f["dist_low"] = c[:, -1] - l.min(1)
+    f["volz_1"] = v[:, -1]
+    volz_5 = v[:, -5:].mean(1)
+    volz_20 = v[:, -20:].mean(1)
+    f["volz_5"] = volz_5
+    f["vol_trend"] = volz_5 - volz_20
     return pd.DataFrame(f)
 
 
 def numeric_features(df):
     """Cùng đầu vào số mà T1 thấy: tabular(8) + mask(8) + macro(12) + đặc trưng OHLCV."""
-    tab, mask, mac = (data.array(df, c) for c in ("tabular_feature_vector", "tabular_mask_vector", "macro_tabular"))
+    tab = data.array(df, "tabular_feature_vector")
+    mask = data.array(df, "tabular_mask_vector")
+    mac = data.array(df, "macro_tabular")
     parts = [pd.DataFrame(tab, columns=[f"tab_{i}" for i in range(8)]),
              pd.DataFrame(mask, columns=[f"tabmask_{i}" for i in range(8)]),
              pd.DataFrame(mac, columns=[f"macro_{i}" for i in range(12)]),

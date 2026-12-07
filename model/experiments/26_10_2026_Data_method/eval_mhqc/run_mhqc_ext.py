@@ -76,11 +76,15 @@ def main():
             print(rows[-1], flush=True)
         for k in [v for v in sc if v != "MHQc" and "MHQc" in sc]:
             lo, hi = R.paired_boot(y5[ev], dates[ev], sc[k], sc["MHQc"])
+            auc_k = R.auc_s(y5[ev], sc[k])
+            auc_base = R.auc_s(y5[ev], sc["MHQc"])
             prows.append({"variant": k, "vs": "MHQc", "fold": fold,
-                          "d_auc": round(R.auc_s(y5[ev], sc[k]) - R.auc_s(y5[ev], sc["MHQc"]), 5),
+                          "d_auc": round(auc_k - auc_base, 5),
                           "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)})
             print(prows[-1], flush=True)
-    t = pd.DataFrame(rows).pivot(index="variant", columns="fold", values="AUC")[R.B.FOLDS]
+    auc_df = pd.DataFrame(rows)
+    t = auc_df.pivot(index="variant", columns="fold", values="AUC")
+    t = t[R.B.FOLDS]
     t["mean"] = t.mean(1)
     t.loc["laptop_MHQc"] = [*LAPTOP_MHQC.values(), np.mean(list(LAPTOP_MHQC.values()))]
     pd.DataFrame(rows).to_csv(HERE / "auc.csv", index=False)

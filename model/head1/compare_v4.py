@@ -25,12 +25,17 @@ def paired_auc(a, b, lab, n_boot=1000, seed=0):
     sa, sb = (d["p_up_a"] - d["p_down_a"]).to_numpy(), (d["p_up_b"] - d["p_down_b"]).to_numpy()
     days = np.sort(d["date"].unique())
     blk = d["date"].map({x: i // 5 for i, x in enumerate(days)}).to_numpy()
-    idx = [np.flatnonzero(blk == k) for k in range(blk.max() + 1)]
+    nb = blk.max() + 1
+    idx = []
+    for k in range(nb):
+        idx.append(np.flatnonzero(blk == k))
     rng, diff = np.random.default_rng(seed), []
     for _ in range(n_boot):
         ii = np.concatenate([idx[k] for k in rng.integers(0, len(idx), len(idx))])
         if 0 < y[ii].mean() < 1:
-            diff.append(roc_auc_score(y[ii], sa[ii]) - roc_auc_score(y[ii], sb[ii]))
+            auc_a = roc_auc_score(y[ii], sa[ii])
+            auc_b = roc_auc_score(y[ii], sb[ii])
+            diff.append(auc_a - auc_b)
     A, B = roc_auc_score(y, sa), roc_auc_score(y, sb)
     return A, B, A - B, np.quantile(diff, 0.025), np.quantile(diff, 0.975)
 
@@ -48,7 +53,11 @@ def main():
             fs = glob.glob(os.path.join(N.OUT, f"preds_{enc}_{head}_{var}_s*_{fold}.parquet"))
             if not fs:  # lưới chưa chạy tới
                 continue
-            avg = pd.concat([pd.read_parquet(f) for f in fs]).groupby("sample_id", as_index=False)[P].mean()
+            seed_preds = []
+            for f in fs:
+                seed_preds.append(pd.read_parquet(f))
+            all_seeds = pd.concat(seed_preds)
+            avg = all_seeds.groupby("sample_id", as_index=False)[P].mean()
             lg = pd.read_parquet(os.path.join(N.OUT, f"preds_lgbm_{var}_{fold}.parquet"))
             A, B, dA, lo, hi = paired_auc(avg, lg, ev_lab)
             rows.append({"encoder": enc, "head": head, "variant": var, "fold": fold, "seeds": len(fs),

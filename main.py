@@ -62,15 +62,33 @@ def predict(a):
     OUT.mkdir(exist_ok=True)
     run([sys.executable, LIVE / "predict_live.py", "--feats", DEMO / "live_feats.parquet", "--universe", LIVE / "lb_universe.json",
          "--out", OUT, "--sessions", a.session], cwd=LIVE)
-    new = json.loads((OUT / a.session / "team.json").read_text(encoding="utf-8"))["predictions"]
-    old = {p["ticker"]: p for p in json.loads((SEALED / a.session / "team.json").read_text(encoding="utf-8"))["predictions"]}
-    universe = set(json.loads((LIVE / "lb_universe.json").read_text(encoding="utf-8"))["tickers"]) - {"ITA"}
+    new_text = (OUT / a.session / "team.json").read_text(encoding="utf-8")
+    new = json.loads(new_text)["predictions"]
+
+    sealed_text = (SEALED / a.session / "team.json").read_text(encoding="utf-8")
+    sealed_predictions = json.loads(sealed_text)["predictions"]
+    old = {}
+    for p in sealed_predictions:
+        old[p["ticker"]] = p
+
+    universe_text = (LIVE / "lb_universe.json").read_text(encoding="utf-8")
+    universe_tickers = json.loads(universe_text)["tickers"]
+    universe = set(universe_tickers) - {"ITA"}
     assert {p["ticker"] for p in new} == set(old) == universe and len(new) == len(universe), "danh sách mã khác universe hoặc file niêm phong"
     fixed = a.session >= FIRST_FIXED_SESSION
     sealed_name = {"UP": "UP", "DOWN": "DOWN", "FLAT": "FLAT"} if fixed else {"UP": "UP", "DOWN": "FLAT", "FLAT": "DOWN"}  # PROTOCOL §8
-    off = [p["ticker"] for p in new
-           if sealed_name[p["label"]] != old[p["ticker"]]["label"]
-           or any(abs(p["p_" + c.lower()] - old[p["ticker"]]["p_" + sealed_name[c].lower()]) > 1e-3 for c in sealed_name)]
+    off = []  # tickers whose label or any of the 3 probabilities differs from the sealed file
+    for p in new:
+        sealed = old[p["ticker"]]
+        if sealed_name[p["label"]] != sealed["label"]:
+            off.append(p["ticker"])
+            continue
+        for c in sealed_name:
+            our_prob = p["p_" + c.lower()]
+            sealed_prob = sealed["p_" + sealed_name[c].lower()]
+            if abs(our_prob - sealed_prob) > 1e-3:
+                off.append(p["ticker"])
+                break
     assert not off, f"khác file niêm phong: {off}"
     print(f"predict: {len(new)}/{len(universe)} mã khớp file niêm phong {a.session}, cả nhãn lẫn 3 xác suất"
           + ("" if fixed else " (phiên niêm phong với tên lớp FLAT/DOWN đảo, đọc theo PROTOCOL §8)"))
@@ -92,7 +110,10 @@ def explain(a):
         path = OUT / a.session / "team_with_expl.json"
     else:
         path = SEALED / a.session / "team.json"
-    rows = {p["ticker"]: p for p in json.loads(path.read_text(encoding="utf-8"))["predictions"]}
+    predictions = json.loads(path.read_text(encoding="utf-8"))["predictions"]
+    rows = {}
+    for p in predictions:
+        rows[p["ticker"]] = p
     assert a.ticker in rows, f"không có mã {a.ticker}"
     print(f"\n{a.ticker}, phiên {a.session} ({path.relative_to(ROOT)}):")
     print(rows[a.ticker]["explanation"] or "Phiên này chưa có lời giải thích (28, 29/10 chạy trễ, chỉ để tham khảo).")

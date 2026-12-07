@@ -44,9 +44,13 @@ PRED_DIR = os.path.join(HERE, "preds")
 
 def num_features(df):
     tab, m = data.array(df, "tabular_safe_vector"), data.array(df, "tabular_safe_mask")
-    X = {f"tab_{j}": np.where(m[:, j] > 0, tab[:, j], np.nan) for j in range(tab.shape[1])}
+    X = {}
+    for j in range(tab.shape[1]):
+        X[f"tab_{j}"] = np.where(m[:, j] > 0, tab[:, j], np.nan)
     t = data.tokens(df, GROUPS)
-    cols = json.load(open(data.TOKENS.replace("token_features.parquet", "token_spec.json"), encoding="utf-8"))["groups"]
+    spec_path = data.TOKENS.replace("token_features.parquet", "token_spec.json")
+    token_spec = json.load(open(spec_path, encoding="utf-8"))
+    cols = token_spec["groups"]
     for g in GROUPS:
         for j, c in enumerate(cols[g]["columns"]):
             X[f"{g}.{c}"] = np.where(t[f"{g}_mask"][:, j] > 0, t[g][:, j], np.nan)
@@ -59,7 +63,8 @@ def sign_features(F, ids):
     f = F[F["mod"].isin(MODS)].assign(pos=lambda d: d["dir"].eq("+"), neg=lambda d: d["dir"].eq("-"),
                                       sal=lambda d: pd.to_numeric(d["sal"], errors="coerce").fillna(0))
     f = f.assign(sal_pos=f["sal"] * f["pos"], sal_neg=f["sal"] * f["neg"])
-    g = f.groupby(["sample_id", "mod"])[["pos", "neg", "sal_pos", "sal_neg"]].sum().unstack("mod")
+    sums = f.groupby(["sample_id", "mod"])[["pos", "neg", "sal_pos", "sal_neg"]].sum()
+    g = sums.unstack("mod")
     g.columns = [f"s.{m}.{k}" for k, m in g.columns]
     return g.reindex(ids).fillna(0.0).astype(float)  # không có dữ kiện của nhóm = 0 dữ kiện
 
@@ -67,7 +72,8 @@ def sign_features(F, ids):
 def value_features(F, ids, min_cov=0.002):
     f = F[F["mod"].isin(MODS)].assign(value=lambda d: pd.to_numeric(d["value"], errors="coerce")).dropna(subset=["value"])
     v = f.pivot_table(index="sample_id", columns="metric", values="value", aggfunc="mean")
-    v = v.loc[:, v.notna().sum() >= min_cov * len(ids)]
+    n_present = v.notna().sum()
+    v = v.loc[:, n_present >= min_cov * len(ids)]
     v.columns = [f"v.{c}" for c in v.columns]
     return v.reindex(ids)  # không nêu = NaN
 
@@ -75,7 +81,9 @@ def value_features(F, ids, min_cov=0.002):
 def emb_means(F, ids):
     z = np.load(os.path.join(HERE, "phrase_emb.npz"), allow_pickle=True)
     row = {p: i for i, p in enumerate(z["phrases"])}
-    f = F[F["mod"].isin(MODS) & F["phrase"].isin(row)]
+    in_mods = F["mod"].isin(MODS)
+    has_emb = F["phrase"].isin(row)
+    f = F[in_mods & has_emb]
     out = {}
     for m in MODS:
         s = f[f["mod"] == m]
@@ -90,7 +98,8 @@ def emb_features(means, fit_ids, ids, k=8):
         pca = PCA(k, random_state=0).fit(E.loc[fit_ids].dropna().to_numpy())  # chỉ fit trên phần fit
         has = E.notna().all(axis=1).to_numpy()
         Z = np.full((len(ids), k), np.nan)
-        Z[has] = pca.transform(E.to_numpy()[has])
+        E_rows = E.to_numpy()[has]
+        Z[has] = pca.transform(E_rows)
         cols.update({f"e.{m}.{j}": Z[:, j] for j in range(k)})
     return pd.DataFrame(cols, index=ids)
 
@@ -104,7 +113,8 @@ def run_fold(X, y, parts):
         d_fit = lgb.Dataset(X.loc[fit], y.loc[fit], weight=w[y.loc[fit]], categorical_feature=["ticker", "sector"])
         d_in = lgb.Dataset(X.loc[inner], y.loc[inner], weight=w[y.loc[inner]], reference=d_fit)
         b = lgb.train(PARAMS | {"seed": s}, d_fit, 3000, valid_sets=[d_in], callbacks=[lgb.early_stopping(100, verbose=False)])
-        P = P + b.predict(X.loc[ev], num_iteration=b.best_iteration) / len(SEEDS)
+        seed_pred = b.predict(X.loc[ev], num_iteration=b.best_iteration)
+        P = P + seed_pred / len(SEEDS)
         iters.append(b.best_iteration)
     return pd.DataFrame({"sample_id": ev, "p_flat": P[:, 0], "p_down": P[:, 1], "p_up": P[:, 2],
                          "pred_excess": P[:, 2] - P[:, 1]}), iters
@@ -123,12 +133,18 @@ def main():
     assert set(F["sample_id"]) <= set(ids)
     blocks = {"num": num_features(df), "sign": sign_features(F, ids), "value": value_features(F, ids)}
     print({k: v.shape for k, v in blocks.items()}, flush=True)
-    means = emb_means(F, ids) if {"emb", "text"} & set(a.variants) else None
+    if {"emb", "text"} & set(a.variants):
+        means = emb_means(F, ids)
+    else:
+        means = None
     labels = M.load_labels(data.PARQUET)
     os.makedirs(PRED_DIR, exist_ok=True)
     rows = []
     for fold, year in FOLDS.items():
-        parts = [data.select_rows(p, fold=year)["sample_id"].to_numpy() for p in ("fit", "inner", "val")]
+        parts = []
+        for p in ("fit", "inner", "val"):
+            part_rows = data.select_rows(p, fold=year)
+            parts.append(part_rows["sample_id"].to_numpy())
         lab = labels.assign(split=np.where(labels["sample_id"].isin(parts[2]), "eval", "other"))
         lab.loc[lab["sample_id"].isin(parts[0]), "split"] = "train"  # lớp đa số tính trên fit
         base = None

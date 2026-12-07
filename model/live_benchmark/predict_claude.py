@@ -30,8 +30,10 @@ def main():
     uni = [tk for tk in lib.UNIVERSE if tk in s.index][:a.test or None]
     rows += [f"| {tk} | {s.at[tk, 'close']:,.0f} | {s.at[tk, 'band']:.2f} |" for tk in uni]
     tmpl = open(os.path.join(lib.HERE, "prompts", "claude_daily.md"), encoding="utf-8").read()
-    prompt = tmpl.format(session=f"{t:%d/%m/%Y}", price_date=f"{p.date.max():%d/%m/%Y}", table="\n".join(rows),
-                         n=len(rows) - 2)
+    price_date = p.date.max()
+    n_tickers = len(rows) - 2  # minus the two header rows
+    prompt = tmpl.format(session=f"{t:%d/%m/%Y}", price_date=f"{price_date:%d/%m/%Y}", table="\n".join(rows),
+                         n=n_tickers)
     out = os.path.join(lib.HERE, "predictions_test" if a.test else "predictions", f"{t:%Y-%m-%d}")
     os.makedirs(out, exist_ok=True)
     cwd = os.path.join(lib.HERE, "work_empty")
@@ -42,7 +44,8 @@ def main():
                         "--disallowedTools", "Bash", "Edit", "Write", "Read", "Glob", "Grep", "NotebookEdit", "Agent"],
                        cwd=cwd, capture_output=True, text=True, timeout=a.timeout)
     raw = json.loads(r.stdout) if r.stdout.strip().startswith("{") else {"stdout": r.stdout, "stderr": r.stderr[-3000:]}
-    raw.update(model=a.model, wall_s=round(time.time() - t0), prompt=prompt)
+    wall_s = round(time.time() - t0)
+    raw.update(model=a.model, wall_s=wall_s, prompt=prompt)
     json.dump(raw, open(os.path.join(out, "claude_raw.json"), "w"), ensure_ascii=False, indent=1)
     text = raw.get("result", "")
     m = re.search(r"\[.*\]", text, re.S)
@@ -50,7 +53,9 @@ def main():
     good = []
     for x in preds:
         if x.get("ticker") in lib.UNIVERSE and x.get("label") in lib.CLASSES:
-            ps = [float(x.get(k, 0) or 0) for k in ("p_flat", "p_down", "p_up")]
+            ps = []
+            for k in ("p_flat", "p_down", "p_up"):
+                ps.append(float(x.get(k, 0) or 0))
             tot = sum(ps) or 1.0
             good.append({"ticker": x["ticker"], "label": x["label"], "p_flat": ps[0] / tot, "p_down": ps[1] / tot,
                          "p_up": ps[2] / tot, "explanation": x.get("explanation")})

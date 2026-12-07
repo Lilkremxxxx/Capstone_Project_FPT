@@ -40,7 +40,8 @@ OUT = os.path.join(lib.HERE, "predictions_backfill")
 
 def cutoff_of(t):
     """09:00 (Asia/Ho_Chi_Minh) of the next business day: the live deadline for session t."""
-    return (pd.Timestamp(t) + pd.offsets.BDay(1)).normalize() + pd.Timedelta(hours=9)
+    next_day = (pd.Timestamp(t) + pd.offsets.BDay(1)).normalize()
+    return next_day + pd.Timedelta(hours=9)
 
 
 DATE_RES = [  # (regex, builder) -> Timestamp of a date written in the text
@@ -75,10 +76,13 @@ def news(t, cut):
            f"docker exec -e PGPASSWORD=\"$PG_PASSWORD\" postgres psql -U \"$PG_USER\" -d fin_cap -c \"{q}\"")
     raw = subprocess.run(["ssh", "minipc", cmd], capture_output=True, text=True, timeout=300, check=True).stdout
     d = pd.read_csv(io.StringIO(raw), parse_dates=["pt"])
-    d["end"] = d.pt + pd.to_timedelta((d.prec == "hour").astype(int), unit="h")  # hour precision: could be up to :59
+    extra_hour = pd.to_timedelta((d.prec == "hour").astype(int), unit="h")
+    d["end"] = d.pt + extra_hour  # hour precision: could be up to :59
     # 00:00-00:09 is common on cafef and may be a date-only stamp: count it as the end of that day (conservative)
-    early = (d.pt - d.pt.dt.normalize()) < pd.Timedelta(minutes=10)
-    d.loc[early, "end"] = d.loc[early, "pt"].dt.normalize() + pd.Timedelta(days=1)
+    time_of_day = d.pt - d.pt.dt.normalize()
+    early = time_of_day < pd.Timedelta(minutes=10)
+    early_day = d.loc[early, "pt"].dt.normalize()
+    d.loc[early, "end"] = early_day + pd.Timedelta(days=1)
     d = d[d.end <= cut]
     out, dropped = {}, []
     for tk, g in d.groupby("ticker"):
@@ -100,7 +104,11 @@ def build_prompt(tickers, s, t, p, base, cut, nw):
     tmpl = open(os.path.join(lib.HERE, "prompts", "agent_backfill_noweb.md"), encoding="utf-8").read()
     rows = ["| mã | giá đóng cửa | nguong_% |", "|---|---|---|"]
     rows += [f"| {tk} | {s.at[tk, 'close']:,.0f} | {s.at[tk, 'band']:.2f} |" for tk in tickers]
-    nblock = "\n\n".join(f"**{tk}**\n" + ("\n".join(nw.get(tk) or []) or "- (không có tin trong dữ liệu)") for tk in tickers)
+    blocks = []
+    for tk in tickers:
+        news_lines = "\n".join(nw.get(tk) or []) or "- (không có tin trong dữ liệu)"
+        blocks.append(f"**{tk}**\n" + news_lines)
+    nblock = "\n\n".join(blocks)
     tables = pg.history(p, tickers, t)
     prompt = tmpl.format(session=f"{t:%d/%m/%Y}", price_date=f"{t:%d/%m/%Y}", cutoff=f"{cut:%H:%M %d/%m/%Y}", table="\n".join(rows), n=len(tickers),
                          history=tables, news=nblock, base=", ".join(f"{k} {v}%" for k, v in base.items()))
@@ -148,10 +156,14 @@ def run_session(t, a, accs):
     uni = [tk for tk in lib.UNIVERSE if tk in s.index]
     nw, dropped, n_news = news(t, cut)
     chunks = [uni[i:i + a.chunk] for i in range(0, len(uni), a.chunk)]
-    prompts = {tuple(ch): build_prompt(ch, s, t, p, base, cut, nw) for ch in chunks}
+    prompts = {}
+    for ch in chunks:
+        prompts[tuple(ch)] = build_prompt(ch, s, t, p, base, cut, nw)
     print(f"== {t:%d/%m}: cut-off {cut:%d/%m %H:%M}, {n_news} news before cut-off ({len(dropped)} dropped for a later date),"
           f" {len(chunks)} chunks, prompt audit OK", flush=True)
-    sem = {x: threading.Semaphore(a.per_account) for x in accs}
+    sem = {}
+    for x in accs:
+        sem[x] = threading.Semaphore(a.per_account)
 
     def run(acc, ch):
         with sem[acc]:
@@ -159,7 +171,10 @@ def run_session(t, a, accs):
 
     res = {}
     with cf.ThreadPoolExecutor(2 * len(chunks)) as ex:
-        fut = {ex.submit(run, accs[i % len(accs)], tuple(ch)): (tuple(ch), False) for i, ch in enumerate(chunks)}
+        fut = {}
+        for i, ch in enumerate(chunks):
+            future = ex.submit(run, accs[i % len(accs)], tuple(ch))
+            fut[future] = (tuple(ch), False)
         while fut:
             done, _ = cf.wait(fut, return_when=cf.FIRST_COMPLETED)
             for f in done:
@@ -183,7 +198,9 @@ def run_session(t, a, accs):
             late = [d for d in dates_in(x.get("explanation") or "", cut.year) if d.normalize() > cut.normalize()]
             if late:  # listed for a manual read, not dropped (see the docstring)
                 late_cites.append({"ticker": x["ticker"], "dates": [f"{d:%d/%m/%Y}" for d in late]})
-            ps = [float(x.get(k, 0) or 0) for k in ("p_flat", "p_down", "p_up")]
+            ps = []
+            for k in ("p_flat", "p_down", "p_up"):
+                ps.append(float(x.get(k, 0) or 0))
             tot = sum(ps) or 1.0
             good.append({"ticker": x["ticker"], "label": x["label"], "p_flat": ps[0] / tot, "p_down": ps[1] / tot,
                          "p_up": ps[2] / tot, "explanation": x.get("explanation")})
@@ -193,8 +210,15 @@ def run_session(t, a, accs):
             "reference_only": "chạy bù 16/11/2026 sau sự cố tài khoản agy; KHÔNG chấm, không vào ledger (PROTOCOL §8)",
             "price_max_date": f"{p.date.max():%Y-%m-%d}", "n_news_before_cutoff": n_news, "news_dropped_late_date": dropped,
             "explanations_late_date_to_review": late_cites, "run_at": pd.Timestamp.now(tz="Asia/Ho_Chi_Minh").isoformat(timespec="seconds")}
-    json.dump({**meta, "calls": [{"tickers": list(k), "prompt_sha": __import__("hashlib").sha256(prompts[k].encode()).hexdigest(),
-                                  **{kk: v for kk, v in r.items() if kk != "preds"}} for k, r in res.items()]},
+    calls = []  # every call's answer, without the parsed predictions, with the sha256 of its prompt
+    for k, r in res.items():
+        prompt_bytes = prompts[k].encode()
+        call_info = {"tickers": list(k), "prompt_sha": __import__("hashlib").sha256(prompt_bytes).hexdigest()}
+        for kk, v in r.items():
+            if kk != "preds":
+                call_info[kk] = v
+        calls.append(call_info)
+    json.dump({**meta, "calls": calls},
               open(os.path.join(d, "gemini_noweb_raw.json"), "w"), ensure_ascii=False, indent=1)
     json.dump({"system": f"gemini ({a.model}, agy, KHÔNG web, chạy bù)", **meta, "predictions": good, "n_expected": len(uni)},
               open(os.path.join(d, "gemini_noweb.json"), "w"), ensure_ascii=False, indent=1)

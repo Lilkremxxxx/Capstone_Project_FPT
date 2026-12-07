@@ -44,11 +44,16 @@ def metrics(df):
     y, yh = df.y.to_numpy(), df.label.to_numpy()
     P = df[["p_flat", "p_down", "p_up"]].to_numpy(dtype=float).clip(1e-6, 1)  # an empty system file gives object columns
     P = P / P.sum(1, keepdims=True)
+    # log-loss computed by hand: sklearn's log_loss assumes probability columns in sorted label order (DOWN, FLAT, UP)
+    y_idx = []
+    for v in y:
+        y_idx.append(lib.CLASSES.index(v))
+    p_true = P[np.arange(len(y)), y_idx]
+    logloss = float(-np.mean(np.log(p_true)))
     return {"n": len(df), "acc": (y == yh).mean(), "mcc": matthews_corrcoef(y, yh),
             "f1_macro": f1_score(y, yh, average="macro", labels=lib.CLASSES, zero_division=0),
             "auc_updown": auc_updown(y, P),
-            # computed by hand: sklearn's log_loss assumes probability columns in sorted label order (DOWN, FLAT, UP)
-            "logloss": float(-np.mean(np.log(P[np.arange(len(y)), [lib.CLASSES.index(v) for v in y]])))}
+            "logloss": logloss}
 
 
 def main():
@@ -93,12 +98,19 @@ def main():
         bs = []
         for _ in range(1000):
             pick = rng.choice(days, len(days))
-            bs.append(matthews_corrcoef(*pd.concat([g[g.session == x] for x in pick])[["y", "label"]].to_numpy().T))
+            picked = []
+            for x in pick:
+                picked.append(g[g.session == x])
+            boot = pd.concat(picked)
+            y_true, y_pred = boot[["y", "label"]].to_numpy().T
+            bs.append(matthews_corrcoef(y_true, y_pred))
         lo, hi = np.quantile(bs, [.025, .975])
         cum_rows.append({"system": s, "n_sessions": g.session.nunique(), **m, "mcc_lo": lo, "mcc_hi": hi})
         lines.append(f"| {s} | {m['n']} | {m['acc']:.3f} | {m['mcc']:.3f} [{lo:.3f}; {hi:.3f}] | {m['f1_macro']:.3f} | "
                      f"{m['auc_updown']:.3f} | {m['logloss']:.3f} |")
-    lines += ["", "Nhãn thật theo phiên: " + str(A.drop_duplicates(['session', 'ticker']).groupby('session')['y'].value_counts().unstack(fill_value=0).to_dict('index'))]
+    one_row_per_ticker = A.drop_duplicates(['session', 'ticker'])
+    true_counts = one_row_per_ticker.groupby('session')['y'].value_counts().unstack(fill_value=0)
+    lines += ["", "Nhãn thật theo phiên: " + str(true_counts.to_dict('index'))]
     # primary endpoint: paired differences (same ticker, same session), bootstrap over sessions
     A["correct"] = (A.y == A.label).astype(float)
     P = A[["p_flat", "p_down", "p_up"]].to_numpy(dtype=float).clip(1e-6, 1)
@@ -124,9 +136,14 @@ def main():
         bc, bn = [], []
         for _ in range(2000):
             pick = rng.choice(len(ss), len(ss))
-            bc.append(dc["sum"].to_numpy()[pick].sum() / dc["count"].to_numpy()[pick].sum())
-            bn.append(dn["sum"].to_numpy()[pick].sum() / dn["count"].to_numpy()[pick].sum())
-        mc, mn = dc["sum"].sum() / dc["count"].sum(), dn["sum"].sum() / dn["count"].sum()
+            correct_sum = dc["sum"].to_numpy()[pick].sum()
+            correct_count = dc["count"].to_numpy()[pick].sum()
+            bc.append(correct_sum / correct_count)
+            nll_sum = dn["sum"].to_numpy()[pick].sum()
+            nll_count = dn["count"].to_numpy()[pick].sum()
+            bn.append(nll_sum / nll_count)
+        mc = dc["sum"].sum() / dc["count"].sum()
+        mn = dn["sum"].sum() / dn["count"].sum()
         pair_rows.append({"system": a_, "baseline": b_, "n_sessions": len(ss), "d_acc": mc, "d_acc_lo": np.quantile(bc, .025),
                           "d_acc_hi": np.quantile(bc, .975), "d_logloss": mn, "d_logloss_lo": np.quantile(bn, .025),
                           "d_logloss_hi": np.quantile(bn, .975)})
@@ -134,11 +151,15 @@ def main():
                      f"{mn:+.3f} [{np.quantile(bn, .025):+.3f}; {np.quantile(bn, .975):+.3f}] |")
     pd.DataFrame(cum_rows).to_csv(os.path.join(lib.HERE, "scores", "cumulative.csv"), index=False)
     pd.DataFrame(pair_rows).to_csv(os.path.join(lib.HERE, "scores", "paired.csv"), index=False)
-    pd.concat([labels.assign(session=d) for d, labels in outcome_frames]).to_csv(
-        os.path.join(lib.HERE, "scores", "outcomes.csv"), index_label="ticker")
+    outcome_parts = []
+    for d, labels in outcome_frames:
+        outcome_parts.append(labels.assign(session=d))
+    outcomes = pd.concat(outcome_parts)
+    outcomes.to_csv(os.path.join(lib.HERE, "scores", "outcomes.csv"), index_label="ticker")
     if A.session.nunique() < 40:
         lines += ["", f"_Mới {A.session.nunique()} phiên (< 40): chỉ đọc mô tả, chưa kết luận (PROTOCOL.md mục 6)._"]
-    open(os.path.join(lib.HERE, "scores", "SUMMARY.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    summary = "\n".join(lines) + "\n"
+    open(os.path.join(lib.HERE, "scores", "SUMMARY.md"), "w", encoding="utf-8").write(summary)
     print("\n".join(lines))
 
 

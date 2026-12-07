@@ -51,7 +51,10 @@ def generate(model, tok, enc_row, arr_row, max_new=480):
     """Một mẫu một lần (không padding): soft token + fact sheet + [DECISION] + kịch bản dự báo -> lời giải thích."""
     ids = torch.tensor([enc_row["ids"]], device="cuda")
     emb = model.lm.get_input_embeddings()(ids)
-    soft = model.num({k: torch.as_tensor(v[None], device="cuda") for k, v in arr_row.items()}).to(emb.dtype)
+    num_inputs = {}
+    for k, v in arr_row.items():
+        num_inputs[k] = torch.as_tensor(v[None], device="cuda")  # thêm chiều batch = 1
+    soft = model.num(num_inputs).to(emb.dtype)
     x = torch.cat([soft, emb], 1)
     out = model.lm.generate(inputs_embeds=x, attention_mask=torch.ones(x.shape[:2], dtype=torch.long, device="cuda"),
                             max_new_tokens=max_new, do_sample=False, repetition_penalty=1.05,
@@ -129,7 +132,11 @@ def gen_val(a, model, tok, va, run_dir):
     pick = full.index[full["head2_mask"]].to_numpy()
     pick = np.random.default_rng(0).choice(pick, min(a.gen_val, len(pick)), replace=False)
     pred = P.argmax(1)
-    enc = text.encode(tok, full.loc[pick, "fact_sheet_vi"].tolist(), [kb[int(c)] for c in pred[pick]])
+    facts = full.loc[pick, "fact_sheet_vi"].tolist()
+    pred_kb = []
+    for c in pred[pick]:
+        pred_kb.append(kb[int(c)])
+    enc = text.encode(tok, facts, pred_kb)
     rows, t0 = [], time.time()
     for j, (i, e) in enumerate(zip(pick, enc)):
         g = generate(model, tok, e, {k: v[i] for k, v in varr.items()})

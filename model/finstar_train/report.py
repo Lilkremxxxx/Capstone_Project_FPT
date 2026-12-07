@@ -17,13 +17,16 @@ def _ci(v, ci):
 
 def table(names, split, base=None, n_boot=1000, block=metrics.HORIZON):
     labels = data.load(["ohlcv_window"], splits=(split,))
-    labels["range_20"] = features.ohlcv_features(data.array(labels, "ohlcv_window"))["range_20"].to_numpy()
+    ohlcv = data.array(labels, "ohlcv_window")
+    ohlcv_feats = features.ohlcv_features(ohlcv)
+    labels["range_20"] = ohlcv_feats["range_20"].to_numpy()
     labels = labels.drop(columns="ohlcv_window")
     frames = {}
     for n in names:
         p = pd.read_parquet(os.path.join(data.RUNS, f"preds_{n}.parquet"))
         frames[n] = metrics.frame(p[p["split"] == split], labels)
-        frames[n]["range_20"] = frames[n]["sample_id"].map(labels.set_index("sample_id")["range_20"])
+        range_by_id = labels.set_index("sample_id")["range_20"]
+        frames[n]["range_20"] = frames[n]["sample_id"].map(range_by_id)
     head = ("| Hướng | n (ngày) | Acc (luôn UP) | Macro-F1 [CI 95%] | MCC [CI 95%] | AUC up / down | "
             "Rank-IC theo ngày [CI 95%] (t chỉnh chồng nhãn) | L-S gộp / ròng (điểm %) |")
     lines = [head, "|---" * 8 + "|"]
@@ -33,7 +36,9 @@ def table(names, split, base=None, n_boot=1000, block=metrics.HORIZON):
                  "ρ = Spearman(p_flat, −range_20): gần 1 nghĩa là p_flat chủ yếu là độ biến động.", "",
                  "| Hướng | AUC FLAT | AUC chiều [CI 95%] | MCC chiều | ρ(p_flat, −range_20) |", "|---|---|---|---|---|"]
     recall = ["", "| Hướng | Recall FLAT / DOWN / UP | Log-loss |", "|---|---|---|"]
-    pts = {n: metrics.point(d) for n, d in frames.items()}
+    pts = {}
+    for n, d in frames.items():
+        pts[n] = metrics.point(d)
     for n, d in frames.items():
         pt, ci = pts[n], metrics.bootstrap(d, n=n_boot, block=block)
         lines.append(f"| {n} | {pt['n']} ({pt['n_days']}) | {pt['acc']:.4f} ({pt['acc_always_up']:.4f}) | "

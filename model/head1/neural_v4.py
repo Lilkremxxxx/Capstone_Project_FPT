@@ -60,13 +60,20 @@ def inputs(df, variant):
     data.TOKENS = TOKENS_LAG1 if variant == "ob_lag1" else TOKENS_ORIG  # data.tokens đọc biến này lúc gọi
     t = data.tokens(df, GROUPS)
     if variant == "no_ob":
-        spec = json.load(open(TOKENS_ORIG.replace("token_features.parquet", "token_spec.json"), encoding="utf-8"))["groups"]
+        spec_path = TOKENS_ORIG.replace("token_features.parquet", "token_spec.json")
+        spec_json = json.load(open(spec_path, encoding="utf-8"))
+        spec = spec_json["groups"]
         for g, cols in LAG.items():
-            pos = [spec[g]["columns"].index(c) for c in cols]
+            pos = []
+            for c in cols:
+                pos.append(spec[g]["columns"].index(c))
             t[g][:, pos], t[f"{g}_mask"][:, pos] = 0.0, 0.0
     X = {"ohlcv": data.array(df, "ohlcv_window"), "tab": data.array(df, "tabular_safe_vector"),
          "tab_mask": data.array(df, "tabular_safe_mask")} | {k: t[k] for g in GROUPS for k in (g, f"{g}_mask")}
-    return {k: torch.from_numpy(np.ascontiguousarray(v)) for k, v in X.items()}
+    tensors = {}
+    for k, v in X.items():
+        tensors[k] = torch.from_numpy(np.ascontiguousarray(v))
+    return tensors
 
 
 def batch_of(X, b):
@@ -77,7 +84,11 @@ def batch_of(X, b):
 def predict(model, X, idx, dev, bs=2048):
     model.eval()
     ix = torch.from_numpy(np.asarray(idx)).to(dev)
-    out = torch.cat([model(batch_of(X, ix[i:i + bs])).float().cpu() for i in range(0, len(ix), bs)]).numpy()
+    chunks = []
+    for i in range(0, len(ix), bs):
+        batch_out = model(batch_of(X, ix[i:i + bs]))
+        chunks.append(batch_out.float().cpu())
+    out = torch.cat(chunks).numpy()
     model.train()
     return np.concatenate([torch.softmax(torch.from_numpy(out[:, :3]), -1).numpy(), out[:, 3:]], 1)
 
@@ -93,7 +104,8 @@ def run(a, X, y, r, widths, df, pos, fold, enc, head, variant, seed, lab, ev_lab
     torch.manual_seed(seed), np.random.seed(seed)
     model = Model(build(enc, widths, d=a.d), a.d).to(dev)
     freq = np.bincount(y[fit].cpu().numpy(), minlength=3)
-    ce = nn.CrossEntropyLoss(weight=torch.tensor(freq.sum() / (3 * freq), dtype=torch.float32, device=dev))
+    class_weight = freq.sum() / (3 * freq)
+    ce = nn.CrossEntropyLoss(weight=torch.tensor(class_weight, dtype=torch.float32, device=dev))
     huber, lam = nn.HuberLoss(delta=2.0), (1.0 if head == "cls_heavy" else 0.1)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
     y_in = y[inner].cpu().numpy()
@@ -104,7 +116,9 @@ def run(a, X, y, r, widths, df, pos, fold, enc, head, variant, seed, lab, ev_lab
         for i in range(0, len(perm), a.bs):
             b = perm[i:i + a.bs]
             out = model(batch_of(X, b))
-            loss = ce(out[:, :3], y[b]) + lam * huber(out[:, 3], r[b])
+            cls_loss = ce(out[:, :3], y[b])
+            reg_loss = huber(out[:, 3], r[b])
+            loss = cls_loss + lam * reg_loss
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -112,7 +126,11 @@ def run(a, X, y, r, widths, df, pos, fold, enc, head, variant, seed, lab, ev_lab
         o = predict(model, X, inner, dev)
         auc = auc_ud(y_in, o)
         if auc > best[0]:
-            best, bad = (auc, {k: v.detach().clone() for k, v in model.state_dict().items()}, epoch), 0
+            best_state = {}
+            for k, v in model.state_dict().items():
+                best_state[k] = v.detach().clone()
+            best = (auc, best_state, epoch)
+            bad = 0
         else:
             bad += 1
         print(f"  {fold} {enc}/{head}/{variant} s{seed} ep {epoch}: inner AUC {auc:.4f}", flush=True)
@@ -121,19 +139,30 @@ def run(a, X, y, r, widths, df, pos, fold, enc, head, variant, seed, lab, ev_lab
     secs = time.time() - t0
     model.load_state_dict(best[1])
     o = predict(model, X, ev, dev)
-    p = pd.DataFrame({"sample_id": df["sample_id"].to_numpy()[ev], "split": df["split"].to_numpy()[ev],
+    ev_ids = df["sample_id"].to_numpy()[ev]
+    ev_split = df["split"].to_numpy()[ev]
+    p = pd.DataFrame({"sample_id": ev_ids, "split": ev_split,
                       "p_flat": o[:, 0], "p_down": o[:, 1], "p_up": o[:, 2], "pred_excess": o[:, 3]})
     G.L.M.check_preds(p, lab)
     tag = f"{enc}_{head}_{variant}_s{seed}_{fold}"
     p.to_parquet(os.path.join(OUT, f"preds_{tag}.parquet"), index=False)
     res = G.L.M.evaluate(p, lab, split="eval", n_boot=a.n_boot)["all"]
     y_ev = y[ev].cpu().numpy()
+    eval_auc = round(auc_ud(y_ev, o), 4)
+    eval_logloss = round(log_loss(y_ev, o[:, :3], labels=[0, 1, 2]), 4)
+    pred_class = o[:, :3].argmax(1)
+    pred_flat_share = round(float((pred_class == 0).mean()), 3)
+    if dev == "cuda":
+        peak_bytes = torch.cuda.max_memory_allocated()
+        vram_gb = round(peak_bytes / 2**30, 2)
+    else:
+        vram_gb = None
     row = {"encoder": enc, "head": head, "variant": variant, "fold": fold, "seed": seed, "best_epoch": best[2],
-           "epochs_run": epoch, "inner_auc": round(best[0], 4), "auc": round(auc_ud(y_ev, o), 4),
+           "epochs_run": epoch, "inner_auc": round(best[0], 4), "auc": eval_auc,
            "auc_ci": G.auc_updown(p, ev_lab), "mcc": G.L.M._fmt(res["mcc"]), "ic": G.L.M._fmt(res["ic_mean_daily"]),
-           "macro_f1": G.L.M._fmt(res["macro_f1"]), "logloss": round(log_loss(y_ev, o[:, :3], labels=[0, 1, 2]), 4),
-           "pred_flat": round(float((o[:, :3].argmax(1) == 0).mean()), 3), "n": len(ev), "secs": round(secs, 1),
-           "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if dev == "cuda" else None}
+           "macro_f1": G.L.M._fmt(res["macro_f1"]), "logloss": eval_logloss,
+           "pred_flat": pred_flat_share, "n": len(ev), "secs": round(secs, 1),
+           "vram_gb": vram_gb}
     path = os.path.join(OUT, "summary.csv")
     pd.DataFrame([row]).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
     print(f"{tag}: ep {best[2]}/{epoch}, inner AUC {best[0]:.4f} | eval AUC {row['auc_ci']} MCC {row['mcc']} "
@@ -147,7 +176,10 @@ def fold_setup(fold_names):
     labels = labels[labels["head1_mask"] == 1].reset_index(drop=True)
     folds = {}
     for fold in fold_names:
-        ids = [data.select_rows(p, fold=G.L.FOLDS[fold])["sample_id"].to_numpy() for p in ("fit", "inner", "val")]
+        ids = []
+        for p in ("fit", "inner", "val"):
+            part_rows = data.select_rows(p, fold=G.L.FOLDS[fold])
+            ids.append(part_rows["sample_id"].to_numpy())
         if fold == "Fval":
             assert tuple(map(len, ids)) == FVAL_N, tuple(map(len, ids))
         lab = labels.assign(split=np.where(labels["sample_id"].isin(ids[2]), "eval", "other"))
@@ -181,10 +213,14 @@ def main():
     r = torch.from_numpy(df["excess_return_5d_clip"].to_numpy(np.float32)).to(dev)
     folds = fold_setup(a.fold)
     for variant in a.variant:
-        X = {k: v.to(dev) for k, v in inputs(df, variant).items()}
+        X = {}
+        for k, v in inputs(df, variant).items():
+            X[k] = v.to(dev)
         widths = {g: X[g].shape[1] for g in ["tab"] + GROUPS}
         for fold, (ids, lab, ev_lab) in folds.items():
-            pos = [row_of.loc[i].to_numpy() for i in ids]
+            pos = []
+            for i in ids:
+                pos.append(row_of.loc[i].to_numpy())
             for head in a.head:
                 for enc in a.encoder:
                     for seed in a.seeds:

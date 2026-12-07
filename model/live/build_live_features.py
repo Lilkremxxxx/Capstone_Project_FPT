@@ -50,13 +50,17 @@ def scale(x, s):
     if s["kind"] in ("binary", "prescaled"):
         return x
     if s.get("transform") == "slog":
-        x = np.sign(x) * np.log1p(np.abs(x))
+        x_sign = np.sign(x)
+        x_log = np.log1p(np.abs(x))
+        x = x_sign * x_log
     return np.clip((x - s["center"]) / s["scale"], -SPEC["clip"], SPEC["clip"])
 
 
 def features(start, end):
     """-> DataFrame (ticker, date, <group>.<col> …) cho mọi phiên trong [start, end]; NaN = thiếu."""
-    lo = (pd.Timestamp(start) - pd.Timedelta(days=20)).date()  # đủ phiên trước cho lag và cửa sổ tin 5 phiên
+    start_day = pd.Timestamp(start)
+    lo_day = start_day - pd.Timedelta(days=20)
+    lo = lo_day.date()  # đủ phiên trước cho lag và cửa sổ tin 5 phiên
     o = q(f"select * from finstar.ohlcv_daily where date between '{lo}' and '{end}'").rename(columns={"stock_id": "ticker"})
     f = q(f"select * from finstar.features_daily where date between '{lo}' and '{end}'").rename(columns={"stock_id": "ticker"})
     m = q(f"select * from finstar.macro_daily where date between '{lo}' and '{end}'")
@@ -76,7 +80,8 @@ def features(start, end):
     out = out.sort_values(["ticker", "date"]).reset_index(drop=True)
     for g, cols in LAG.items():
         for c in cols:
-            out[f"{g}.{c}"] = out.groupby("ticker")[f"{g}.{c}"].shift(1)
+            col = f"{g}.{c}"
+            out[col] = out.groupby("ticker")[col].shift(1)
     m = m.rename(columns={"policy_rate_refi": "policy_refi_rate"})
     mac = m[["date"]].copy()
     for c in G["macro"]["columns"]:
@@ -134,13 +139,17 @@ def n_articles_5s(keys, lo, end):
 
 def cal(dates):
     d = pd.to_datetime(dates)
-    qe = d.dt.to_period("Q").dt.start_time - pd.Timedelta(days=1)
+    quarter_start = d.dt.to_period("Q").dt.start_time
+    qe = quarter_start - pd.Timedelta(days=1)
     ds = (d - qe).dt.days
     nxt = np.searchsorted(TET.values, d.values)  # Tết gần nhất; cách đều thì lấy Tết sau (khớp train, vd 13/08/2026)
     tet = np.where((TET.values[nxt] - d.values) <= (d.values - TET.values[nxt - 1]), TET.values[nxt], TET.values[nxt - 1])
+    reporting_window = (ds <= 45).astype(float)
+    days_to_tet = (d.values - tet) / np.timedelta64(1, "D")
+    days_from_tet = np.clip(days_to_tet / 60, -1, 1)
     return pd.DataFrame({"date": d, "cal.days_since_quarter_end": ds / 91,  # train không cắt trên: 30/09, 31/12 = 92/91
-                         "cal.reporting_window": (ds <= 45).astype(float),
-                         "cal.days_from_tet": np.clip((d.values - tet) / np.timedelta64(1, "D") / 60, -1, 1)})
+                         "cal.reporting_window": reporting_window,
+                         "cal.days_from_tet": days_from_tet})
 
 
 def train_tokens(lo, hi):
@@ -169,7 +178,9 @@ def check(lo="2026-08-01", hi="2026-09-16"):
     rows = []
     for c in [c for c in new.columns if c not in ("ticker", "date") and f"{c}_ref" in m]:
         a, b = m[c].to_numpy(float), m[f"{c}_ref"].to_numpy(float)
-        both = np.isfinite(a) & np.isfinite(b)
+        a_ok = np.isfinite(a)
+        b_ok = np.isfinite(b)
+        both = a_ok & b_ok
         rows.append({"col": c, "maxdiff": float(np.abs(a[both] - b[both]).max()) if both.any() else np.nan,
                      "share_diff>1e-4": float((np.abs(a[both] - b[both]) > 1e-4).mean()) if both.any() else np.nan,
                      "nan_mismatch": int((np.isfinite(a) != np.isfinite(b)).sum())})

@@ -93,7 +93,8 @@ def explain(F, dates, man, bs):
         for hh, b in bs:
             if hh != h:
                 continue
-            P = P + b.predict(F) / len(man["seeds"])
+            seed_pred = b.predict(F) / len(man["seeds"])
+            P = P + seed_pred
             c = b.predict(F, pred_contrib=True).reshape(n, 3, k + 1)
             tot += (c[:, UP] - c[:, DOWN]) / len(bs)
         ranks.append(pd.Series(P[:, 2] - P[:, 1]).groupby(np.asarray(dates)).rank(pct=True).to_numpy())
@@ -105,7 +106,8 @@ def drivers(c, x, feats):
     out = []
     for j in np.argsort(-a)[:TOP]:
         f = feats[j]
-        d = {"feature": f, "name": NAME.get(f, f), "contrib": round(float(c[j]), 4), "share": round(float(a[j] / a.sum()), 3)}
+        share = a[j] / a.sum()
+        d = {"feature": f, "name": NAME.get(f, f), "contrib": round(float(c[j]), 4), "share": round(float(share), 3)}
         if f.split(".")[-1].startswith(("media_has_", "m_", "reporting", "policy_recent")) and not pd.isna(x[j]):
             d["present"] = bool(x[j] == 1)
         out.append(d)
@@ -123,7 +125,8 @@ def session_rows(day, man, bs, sector, pol, uni):
         X = pd.concat(frames)
     else:
         X = pd.DataFrame(columns=["ticker", "date"])
-    X = X[X.ticker.isin(uni) & (X.date == pd.Timestamp(day))].copy()
+    keep = X.ticker.isin(uni) & (X.date == pd.Timestamp(day))
+    X = X[keep].copy()
     for c, v in pol.items():
         X[c] = v
     X["sector"] = pd.Categorical(X.ticker.map(sector), categories=man["sector_categories"])
@@ -135,12 +138,19 @@ def session_rows(day, man, bs, sector, pol, uni):
         return None, "không có đặc trưng của phiên"
     if set(sealed) != set(X.ticker):
         return None, f"mã lệch: {len(sealed)} niêm phong / {len(X)} đặc trưng"
-    gap = max(abs(sealed[t] - s) for t, s in zip(X.ticker, score))
+    gaps = []
+    for t, s in zip(X.ticker, score):
+        gaps.append(abs(sealed[t] - s))
+    gap = max(gaps)
     if gap > 1e-4:
         return None, f"điểm tính lại lệch điểm niêm phong {gap:.4f}"
-    rows = [{"session": day, "ticker": t, "tilt": round(float(C[i].sum()), 4),
-             "drivers": json.dumps(drivers(C[i], F.iloc[i].to_numpy(), man["features"]), ensure_ascii=False),
-             "model_manifest_sha256": team["model_manifest_sha256"]} for i, t in enumerate(X.ticker)]
+    rows = []
+    for i, t in enumerate(X.ticker):
+        tilt = round(float(C[i].sum()), 4)
+        top_drivers = drivers(C[i], F.iloc[i].to_numpy(), man["features"])
+        rows.append({"session": day, "ticker": t, "tilt": tilt,
+                     "drivers": json.dumps(top_drivers, ensure_ascii=False),
+                     "model_manifest_sha256": team["model_manifest_sha256"]})
     return rows, f"ok, lệch điểm tối đa {gap:.1e}"
 
 
@@ -176,7 +186,8 @@ def main():
     ap.add_argument("--force", action="store_true", help="tính lại cả phiên đã có")
     a = ap.parse_args()
     man = json.loads((MODEL / "manifest.json").read_text(encoding="utf-8"))
-    uni = json.loads((LB / "universe.json").read_text(encoding="utf-8"))["tickers"]
+    universe_file = json.loads((LB / "universe.json").read_text(encoding="utf-8"))
+    uni = universe_file["tickers"]
     sys.path.insert(0, str(LB))
     import lib  # ledger() đã bỏ phiên void
     sealed = sorted({e["session"] for e in lib.ledger() if "team.json" in e["files"]})

@@ -39,20 +39,27 @@ def main(src, out):
     day = pd.Series(np.searchsorted(np.sort(date.unique()), date), index=t.index)  # chỉ số phiên trên lịch chung
     order = np.lexsort((day.to_numpy(), t["ticker_id"].to_numpy()))
     prev = np.full(len(t), -1)
-    same = (t["ticker_id"].to_numpy()[order][1:] == t["ticker_id"].to_numpy()[order][:-1]) & \
-           (day.to_numpy()[order][1:] - day.to_numpy()[order][:-1] == 1)
+    ticker_sorted = t["ticker_id"].to_numpy()[order]
+    day_sorted = day.to_numpy()[order]
+    same_ticker = ticker_sorted[1:] == ticker_sorted[:-1]
+    next_session = day_sorted[1:] - day_sorted[:-1] == 1
+    same = same_ticker & next_session
     prev[order[1:][same]] = order[:-1][same]  # dòng của phiên liền trước cùng mã, -1 nếu không có
     ok = prev >= 0
     stats = {}
     for g, cols in LAG.items():
-        pos = [spec["groups"][g]["columns"].index(c) for c in cols]
+        pos = []
+        for c in cols:
+            pos.append(spec["groups"][g]["columns"].index(c))
         V, M = np.stack(t[g]).astype(np.float32), np.stack(t[f"{g}_mask"])
         V0, M0 = V.copy(), M.copy()
         V[:, pos] = np.where(ok[:, None], V0[np.maximum(prev, 0)][:, pos], 0)
         M[:, pos] = np.where(ok[:, None], M0[np.maximum(prev, 0)][:, pos], 0)
         rest = [i for i in range(V.shape[1]) if i not in pos]
         assert (V[:, rest] == V0[:, rest]).all() and (M[:, rest] == M0[:, rest]).all(), f"{g}: cột không lùi bị đổi"
-        i = np.flatnonzero(ok)[:: max(1, ok.sum() // 500)]
+        ok_rows = np.flatnonzero(ok)
+        step = max(1, ok.sum() // 500)
+        i = ok_rows[::step]
         assert (V[i][:, pos] == V0[prev[i]][:, pos]).all(), f"{g}: giá trị t khác giá trị t−1"
         t[g], t[f"{g}_mask"] = list(V), list(M)
         stats[g] = {"lagged": cols, "mask_valid_before": M0[:, pos].mean(0).round(4).tolist(),

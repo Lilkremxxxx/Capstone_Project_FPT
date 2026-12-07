@@ -19,13 +19,15 @@ def quarter_starts(dates_ev):
 
 
 def train_predict(F, y, cat, fit, inner, pred_idx):
-    w = len(fit) / (3 * np.bincount(y[fit], minlength=3))
+    class_counts = np.bincount(y[fit], minlength=3)
+    w = len(fit) / (3 * class_counts)
     P = 0
     for s in R.SEEDS:
         d_f = lgb.Dataset(F.iloc[fit], y[fit], weight=w[y[fit]], categorical_feature=cat)
         d_i = lgb.Dataset(F.iloc[inner], y[inner], weight=w[y[inner]], reference=d_f)
         b = lgb.train(R.PARAMS | {"seed": s}, d_f, 3000, valid_sets=[d_i], callbacks=[lgb.early_stopping(100, verbose=False)])
-        P = P + b.predict(F.iloc[pred_idx], num_iteration=b.best_iteration) / len(R.SEEDS)
+        seed_pred = b.predict(F.iloc[pred_idx], num_iteration=b.best_iteration)
+        P = P + seed_pred / len(R.SEEDS)
     return P
 
 
@@ -33,7 +35,9 @@ def rolling(F, y, cat, meta, fold, ev, valid=None):
     """Dự báo cho các dòng ev bằng model train lại đầu mỗi quý (valid: chỉ fit/inner trên dòng có nhãn, §32)."""
     dates, split = meta["date"].to_numpy(), meta["split"].to_numpy()
     ok = meta["head1_mask"].to_numpy() == 1
-    allowed = ok & np.isin(split, {"Fval": ["train", "val"], "Ftest": ["train", "val", "test"]}.get(fold, ["train"]))
+    splits_by_fold = {"Fval": ["train", "val"], "Ftest": ["train", "val", "test"]}
+    allowed_splits = splits_by_fold.get(fold, ["train"])
+    allowed = ok & np.isin(split, allowed_splits)
     if valid is not None:
         allowed = allowed & valid
     cal = np.sort(np.unique(dates))
@@ -46,7 +50,8 @@ def rolling(F, y, cat, meta, fold, ev, valid=None):
         last_t = cal[k - PURGE - 1]                         # nhãn t..t+5 kết thúc trước phiên Qs
         base = allowed & (dates <= last_t)
         bd = np.sort(np.unique(dates[base]))
-        n_in = int(np.ceil(FRAC * len(bd)))
+        n_base_dates = len(bd)
+        n_in = int(np.ceil(FRAC * n_base_dates))
         inner_start, fit_end = bd[-n_in], bd[-n_in - PURGE]
         fit = np.flatnonzero(base & (dates < fit_end))
         inner = np.flatnonzero(base & (dates >= inner_start))
@@ -57,7 +62,10 @@ def rolling(F, y, cat, meta, fold, ev, valid=None):
 
 
 def rank_mean(scores, dates):
-    return np.mean([pd.Series(s).groupby(dates).rank(pct=True).to_numpy() for s in scores], axis=0)
+    ranks = []
+    for s in scores:
+        ranks.append(pd.Series(s).groupby(dates).rank(pct=True).to_numpy())
+    return np.mean(ranks, axis=0)
 
 
 def main():
@@ -77,8 +85,11 @@ def main():
         A = pd.read_parquet(R.OUT / "preds" / f"A_ob_{fold}.parquet")
         assert A["sample_id"].tolist() == ids.tolist()
         P["A_ob"] = A[["p_flat", "p_down", "p_up"]].to_numpy()
-        pt = np.mean([pd.read_parquet(H / f"preds_cls_patchtst_ob_lag1_s{s}_{fold}.parquet").set_index("sample_id")
-                      .loc[ids, ["p_flat", "p_down", "p_up"]].to_numpy() for s in range(5)], axis=0)
+        pt_probs = []
+        for s in range(5):
+            pt_preds = pd.read_parquet(H / f"preds_cls_patchtst_ob_lag1_s{s}_{fold}.parquet").set_index("sample_id")
+            pt_probs.append(pt_preds.loc[ids, ["p_flat", "p_down", "p_up"]].to_numpy())
+        pt = np.mean(pt_probs, axis=0)
         for k, v in P.items():
             sc[k] = v[:, 2] - v[:, 1]
         sc_pt = pt[:, 2] - pt[:, 1]
@@ -89,15 +100,22 @@ def main():
             R.B.write_preds(meta, ev, P[k], sc[k], R.OUT / "preds" / f"{k}_{fold}.parquet")
             r = R.B.score(y_lab[ev], P[k], sc[k], dates[ev], exc[ev])
             r["AUC_UPDOWN"] = R.auc_s(y_lab[ev], sc[k])
-            rows.append({"variant": k, "fold": fold, **{m: round(r[m], 5) for m in ("AUC_UPDOWN", "IC", "MCC", "logloss")}})
+            metrics = {}
+            for m in ("AUC_UPDOWN", "IC", "MCC", "logloss"):
+                metrics[m] = round(r[m], 5)
+            rows.append({"variant": k, "fold": fold, **metrics})
             print(rows[-1], flush=True)
         for k, base in (("Q_nt", "S_nt"), ("Q_ob", "A_ob"), ("S_nt", "A_ob"), ("E_S", "A_ob"), ("E_Q", "A_ob")):
             lo, hi = R.paired_boot(y_lab[ev], dates[ev], sc[k], sc[base])
-            prows.append({"variant": k, "vs": base, "fold": fold, "d_auc": round(R.auc_s(y_lab[ev], sc[k]) - R.auc_s(y_lab[ev], sc[base]), 5),
+            auc_k = R.auc_s(y_lab[ev], sc[k])
+            auc_base = R.auc_s(y_lab[ev], sc[base])
+            prows.append({"variant": k, "vs": base, "fold": fold, "d_auc": round(auc_k - auc_base, 5),
                           "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)})
     pd.DataFrame(rows).to_csv(R.OUT / "rolling.csv", index=False)
     pd.DataFrame(prows).to_csv(R.OUT / "rolling_paired.csv", index=False)
-    t = pd.DataFrame(rows).pivot(index="variant", columns="fold", values="AUC_UPDOWN")[["F2023", "F2024", "Fval"]]
+    auc_df = pd.DataFrame(rows)
+    t = auc_df.pivot(index="variant", columns="fold", values="AUC_UPDOWN")
+    t = t[["F2023", "F2024", "Fval"]]
     t["mean"] = t.mean(1)
     print(t.round(4))
     p = pd.DataFrame(prows)

@@ -65,8 +65,10 @@ create or replace view benchmark.v_compare as
 
 def frames():
     led = lib.ledger()
-    sess = pd.DataFrame([{"session": e["session"], "sealed_at": e["sealed_at"], "files": json.dumps(e["files"])} for e in led],
-                        columns=["session", "sealed_at", "files"])
+    sess_rows = []
+    for e in led:
+        sess_rows.append({"session": e["session"], "sealed_at": e["sealed_at"], "files": json.dumps(e["files"])})
+    sess = pd.DataFrame(sess_rows, columns=["session", "sealed_at", "files"])
     rows = []
     for e in led:
         for f, sha in e["files"].items():
@@ -100,9 +102,10 @@ def frames():
     bf = []
     for f in sorted(glob.glob(os.path.join(lib.HERE, "predictions_backfill", "*", "gemini_noweb.json"))):
         js = json.load(open(f))
-        bf += [{"session": js["session"], "ticker": x["ticker"], "label": x["label"], "p_flat": x["p_flat"],
-                "p_down": x["p_down"], "p_up": x["p_up"], "explanation": x.get("explanation"),
-                "cutoff": js["cutoff"] + "+07", "run_at": js["run_at"], "note": js["reference_only"]} for x in js["predictions"]]
+        for x in js["predictions"]:
+            bf.append({"session": js["session"], "ticker": x["ticker"], "label": x["label"], "p_flat": x["p_flat"],
+                       "p_down": x["p_down"], "p_up": x["p_up"], "explanation": x.get("explanation"),
+                       "cutoff": js["cutoff"] + "+07", "run_at": js["run_at"], "note": js["reference_only"]})
     bf = pd.DataFrame(bf, columns=["session", "ticker", "label", "p_flat", "p_down", "p_up", "explanation", "cutoff", "run_at",
                                    "note"])
     return {"sessions": sess, "predictions": pred, "outcomes": out, "scores_session": per, "scores_cumulative": cum,
@@ -128,8 +131,10 @@ def main():
         sql += [f"delete from benchmark.{n};", f"insert into benchmark.{n} select * from s_{n};"]
     sql += ["commit;", "select 'predictions', count(*) from benchmark.predictions union all "
             "select 'sessions', count(*) from benchmark.sessions union all select 'outcomes', count(*) from benchmark.outcomes;"]
-    open(os.path.join(LOAD, "load.sql"), "w").write("\n".join(sql).replace("benchmark.", SCHEMA_NAME + ".").replace(
-        "create schema if not exists benchmark;", f"create schema if not exists {SCHEMA_NAME};") + "\n")
+    sql_text = "\n".join(sql)
+    sql_text = sql_text.replace("benchmark.", SCHEMA_NAME + ".")
+    sql_text = sql_text.replace("create schema if not exists benchmark;", f"create schema if not exists {SCHEMA_NAME};")
+    open(os.path.join(LOAD, "load.sql"), "w").write(sql_text + "\n")
     subprocess.run(["ssh", "minipc", f"mkdir -p {MINI_DIR}"], check=True)
     subprocess.run(["rsync", "-a", "--delete", LOAD + "/", f"minipc:{MINI_DIR}/"], check=True)
     cmd = (f"cd ~/FPT_Capstone && set -a && . ./.env && set +a && docker exec postgres rm -rf /tmp/bench_load && "

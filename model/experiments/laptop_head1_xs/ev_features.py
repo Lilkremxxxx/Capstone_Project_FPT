@@ -39,7 +39,9 @@ def ev_block(raw, ev):
     ev = ev.assign(k=np.searchsorted(cal, ev["exrightDate"].to_numpy()),            # phiên đầu tiên >= ngày GDKHQ
                    pub=np.searchsorted(cal, ev["publicDate"].to_numpy()))          # phiên đầu tiên >= publicDate
     n = len(raw)
-    out = {c: np.full(n, np.nan) for c in ("ev.sess_to_ex", "ev.sess_since_ex", "ev.stock_ratio_last")}
+    out = {}
+    for c in ("ev.sess_to_ex", "ev.sess_since_ex", "ev.stock_ratio_last"):
+        out[c] = np.full(n, np.nan)
     for c in ("ev.in5", "ev.cash_yield5", "ev.stock_ratio5", "ev.rights_ratio5"):
         out[c] = np.zeros(n)
     close = raw["raw_close"].to_numpy()
@@ -72,10 +74,16 @@ def ev_block(raw, ev):
             out["ev.sess_since_ex"][p] = np.fmin(out["ev.sess_since_ex"][p], -gap[past])
         # tỷ lệ CP + thưởng của mọi sự kiện đã biết ở đúng phiên GDKHQ gần nhất đã qua
         has = ~np.isnan(out["ev.sess_since_ex"][r])
-        last_k = it - np.nan_to_num(out["ev.sess_since_ex"][r]).astype(int)
+        since_ex = np.nan_to_num(out["ev.sess_since_ex"][r]).astype(int)
+        last_k = it - since_ex
         ratio = np.zeros(len(r))
         for e in g[g["kind"] == "stock"].itertuples():
-            known = (it > e.pub) if pd.Timestamp(cal[min(e.pub, len(cal) - 1)]) <= e.publicDate else (it >= e.pub)
+            last_session = len(cal) - 1
+            pub_day = pd.Timestamp(cal[min(e.pub, last_session)])
+            if pub_day <= e.publicDate:
+                known = (it > e.pub)
+            else:
+                known = (it >= e.pub)
             ratio += np.where(known & has & (last_k == e.k), e.exerciseRatio or 0, 0)
         out["ev.stock_ratio_last"][r] = np.where(has, ratio, np.nan)
     return pd.DataFrame(out, index=raw.index)

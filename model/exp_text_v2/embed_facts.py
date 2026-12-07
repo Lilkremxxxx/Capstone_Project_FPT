@@ -23,8 +23,11 @@ NEWS = "news"  # tin tức đang được nhóm xử lý lại: không dùng
 def facts(splits=("train", "val")):
     """Mọi dữ kiện trong fact sheet (selected_facts_json), 1 dòng / dữ kiện."""
     df = data.load(["selected_facts_json"], splits=splits)
-    rows = [(sid, f.get("modality"), f.get("metric"), f.get("direction"), f.get("salience"), f.get("value"), f.get("phrase_vi"))
-            for sid, s in zip(df["sample_id"], df["selected_facts_json"]) for f in json.loads(s)]
+    rows = []
+    for sid, s in zip(df["sample_id"], df["selected_facts_json"]):
+        for f in json.loads(s):
+            rows.append((sid, f.get("modality"), f.get("metric"), f.get("direction"), f.get("salience"), f.get("value"),
+                         f.get("phrase_vi")))
     return pd.DataFrame(rows, columns=["sample_id", "mod", "metric", "dir", "sal", "value", "phrase"])
 
 

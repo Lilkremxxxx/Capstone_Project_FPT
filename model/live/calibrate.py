@@ -22,12 +22,17 @@ CLASSES = ["p_flat", "p_down", "p_up"]  # lớp 0/1/2 = label_direction + 1 = FL
 
 def check(m):
     """Điểm hạng thấp nhất thì DOWN phải có xác suất cao nhất: bắt lỗi đặt nhầm tên lớp."""
-    assert CLASSES[m.predict_proba(Z([0.0]))[0].argmax()] == "p_down", "tên lớp sai thứ tự"
+    zero_features = Z([0.0])
+    zero_probs = m.predict_proba(zero_features)[0]
+    assert CLASSES[zero_probs.argmax()] == "p_down", "tên lớp sai thứ tự"
 
 
 def Z(s):
     s = np.asarray(s, float)
-    return np.column_stack([s, s ** 2, (s - 0.5) * np.abs(s - 0.5)])
+    s_squared = s ** 2
+    s_centered = s - 0.5
+    s_signed_sq = s_centered * np.abs(s_centered)
+    return np.column_stack([s, s_squared, s_signed_sq])
 
 
 def load(fold, model="MHQc_live"):
@@ -37,17 +42,31 @@ def load(fold, model="MHQc_live"):
                          f"table via FINSTAR_PARQUET (now {TABLE})")
     p = pd.read_parquet(src)
     y = pd.read_parquet(TABLE, columns=["sample_id", "label_direction", "date"]).set_index("sample_id").loc[p.sample_id]
-    return p.score.to_numpy(), y.label_direction.to_numpy() + 1, pd.to_datetime(y.date).to_numpy()
+    scores = p.score.to_numpy()
+    labels = y.label_direction.to_numpy() + 1
+    dates = pd.to_datetime(y.date).to_numpy()
+    return scores, labels, dates
 
 
 def report(P, y, name):
     logloss = -np.log(np.clip(P[np.arange(len(y)), y], 1e-12, 1)).mean()
-    brier = ((P - np.eye(3)[y]) ** 2).sum(1).mean()
+    onehot = np.eye(3)[y]
+    sq_err = (P - onehot) ** 2
+    brier = sq_err.sum(1).mean()
     conf, hit = P.max(1), P.argmax(1) == y
     bins = np.minimum((conf * 10).astype(int), 9)
-    ece = sum(abs(hit[bins == b].mean() - conf[bins == b].mean()) * (bins == b).mean() for b in np.unique(bins))
+    ece = 0
+    for b in np.unique(bins):
+        in_bin = bins == b
+        hit_rate = hit[in_bin].mean()
+        mean_conf = conf[in_bin].mean()
+        gap = abs(hit_rate - mean_conf)
+        ece = ece + gap * in_bin.mean()
+    pred_counts = np.bincount(P.argmax(1), minlength=3)
+    pred_share = pred_counts / len(y)
+    pred_share_text = "/".join(f"{x:.2f}" for x in pred_share)
     row = {"model": name, "logloss": logloss, "brier": brier, "ece": ece, "acc": hit.mean(),
-           "pred_share_down/flat/up": "/".join(f"{x:.2f}" for x in np.bincount(P.argmax(1), minlength=3) / len(y))}
+           "pred_share_down/flat/up": pred_share_text}
     for k in (0.1, 0.2, 0.5):
         keep = conf >= np.quantile(conf, 1 - k)
         row[f"acc_top{int(k * 100)}%"] = hit[keep].mean()
@@ -59,12 +78,16 @@ def fit(s, y):
 
 
 def main():
-    d = {f: load(f) for f in ("F2023", "F2024", "Fval")}
+    d = {}
+    for f in ("F2023", "F2024", "Fval"):
+        d[f] = load(f)
     s_fit = np.concatenate([d[f][0] for f in ("F2023", "F2024")])
     y_fit = np.concatenate([d[f][1] for f in ("F2023", "F2024")])
     s_ev, y_ev, _ = d["Fval"]
     m = fit(s_fit, y_fit)
-    base = np.tile(np.bincount(y_fit, minlength=3) / len(y_fit), (len(y_ev), 1))
+    class_counts = np.bincount(y_fit, minlength=3)
+    class_share = class_counts / len(y_fit)
+    base = np.tile(class_share, (len(y_ev), 1))
     rows = [report(base, y_ev, "tỷ lệ lớp (mốc)"), report(m.predict_proba(Z(s_ev)), y_ev, "MHQc_live + hiệu chỉnh")]
     r = pd.DataFrame(rows)
     r.to_csv(HERE / "calib_report.csv", index=False)

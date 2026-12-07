@@ -26,9 +26,11 @@ def cross_sectional(X, date, sector, cols):
     rank = g_day.rank(pct=True)
     dm = X[cols] - g_day.transform("median")
     g_sec = X[cols].groupby([key["d"], key["s"]])
-    n_sec = key.groupby(["d", "s"])["d"].transform("size").to_numpy()
+    d_by_sector_day = key.groupby(["d", "s"])["d"]
+    n_sec = d_by_sector_day.transform("size").to_numpy()
     big = np.repeat((n_sec >= MIN_SECTOR)[:, None], len(cols), axis=1)
-    sdm = (X[cols] - g_sec.transform("median")).where(big, dm)
+    sec_median = g_sec.transform("median")
+    sdm = (X[cols] - sec_median).where(big, dm)
     out = [rank.add_prefix("xs_rank."), dm.add_prefix("xs_dm."), sdm.add_prefix("sec_dm.")]
     return pd.concat(out, axis=1)
 
@@ -51,7 +53,8 @@ def price_relative(raw):
     res = {}
     for w in (1, 5, 20):
         c = out[f"ret{w}"]
-        res[f"px.ret{w}_dm"] = c - c.groupby(d).transform("median")
+        day_median = c.groupby(d).transform("median")
+        res[f"px.ret{w}_dm"] = c - day_median
         res[f"px.ret{w}_rank"] = c.groupby(d).rank(pct=True)
     res["px.val20_rank"] = out["val20"].groupby(d).rank(pct=True)
     return pd.DataFrame(res, index=raw.index)

@@ -35,9 +35,15 @@ def frozen_context():
 
 def probs(score, calib):
     s = np.asarray(score, float)
-    Z = np.column_stack([s, s ** 2, (s - 0.5) * np.abs(s - 0.5)])
-    logit = Z @ np.asarray(calib["coef"]).T + np.asarray(calib["intercept"])
-    p = np.exp(logit - logit.max(1, keepdims=True))
+    s_squared = s ** 2
+    s_centered = s - 0.5
+    s_signed_sq = s_centered * np.abs(s_centered)
+    Z = np.column_stack([s, s_squared, s_signed_sq])
+    coef = np.asarray(calib["coef"])
+    intercept = np.asarray(calib["intercept"])
+    logit = Z @ coef.T + intercept
+    row_max = logit.max(1, keepdims=True)
+    p = np.exp(logit - row_max)
     return p / p.sum(1, keepdims=True)
 
 
@@ -53,8 +59,10 @@ def main():
     man = json.loads((MODEL / "manifest.json").read_text(encoding="utf-8"))
     calib = json.loads((MODEL / "calib.json").read_text(encoding="utf-8"))
     assert calib["classes"] == list(CLASSES)
-    assert CLASSES[probs([0.0], calib)[0].argmax()] == "p_down", "tên lớp sai thứ tự"  # điểm thấp nhất → DOWN cao nhất
-    uni = json.load(open(a.universe, encoding="utf-8"))["tickers"]
+    zero_probs = probs([0.0], calib)[0]
+    assert CLASSES[zero_probs.argmax()] == "p_down", "tên lớp sai thứ tự"  # điểm thấp nhất → DOWN cao nhất
+    universe_json = json.load(open(a.universe, encoding="utf-8"))
+    uni = universe_json["tickers"]
     sector, pol = frozen_context()
     X = pd.read_parquet(a.feats)
     X = X[X.ticker.isin(uni)].copy()
@@ -74,9 +82,12 @@ def main():
     for d, g in X.groupby("date"):
         day = str(d.date())
         assert len(g) == len(uni), f"{day}: {len(g)}/{len(uni)} mã"
-        preds = [{"ticker": r.ticker, "label": LABEL[max(CLASSES, key=lambda c: getattr(r, c))],
-                  "p_flat": round(r.p_flat, 4), "p_down": round(r.p_down, 4), "p_up": round(r.p_up, 4),
-                  "score": round(r.score, 4), "explanation": None} for r in g.itertuples()]
+        preds = []
+        for r in g.itertuples():
+            best_class = max(CLASSES, key=lambda c: getattr(r, c))
+            preds.append({"ticker": r.ticker, "label": LABEL[best_class],
+                          "p_flat": round(r.p_flat, 4), "p_down": round(r.p_down, 4), "p_up": round(r.p_up, 4),
+                          "score": round(r.score, 4), "explanation": None})
         out = Path(a.out) / day / "team.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"system": "team (MHQc_live, head 1)", "session": day, "n_expected": len(uni),

@@ -44,15 +44,27 @@ _s.loader.exec_module(agy)
 def base_rates(p, n=60):
     """Label frequencies (%) over the last n sessions whose t+5 outcome is known: the prior the team model learns."""
     dates = np.sort(p.date.unique())
-    labs = [lib.labels_for(p, t) for t in dates[-(n + lib.H + 1):-lib.H]]
-    c = pd.concat([x for x in labs if x is not None])["label"].value_counts(normalize=True) * 100
-    return {k: round(float(c.get(k, 0))) for k in lib.CLASSES}
+    labs = []
+    for t in dates[-(n + lib.H + 1):-lib.H]:
+        labs.append(lib.labels_for(p, t))
+    known = []
+    for x in labs:
+        if x is not None:
+            known.append(x)
+    known_labels = pd.concat(known)
+    label_share = known_labels["label"].value_counts(normalize=True)
+    c = label_share * 100
+    rates = {}
+    for k in lib.CLASSES:
+        rates[k] = round(float(c.get(k, 0)))
+    return rates
 
 
 def history(p, tickers, t, n=20):
     """Last n sessions per ticker from the team DB: OHLC, volume, return, excess vs the 47-ticker median, foreign net."""
     q = p[p.date <= t].copy()
-    q["excess"] = (q["return"] - q.groupby("date")["return"].transform("median")) * 100
+    day_median = q.groupby("date")["return"].transform("median")
+    q["excess"] = (q["return"] - day_median) * 100
     out = []
     for tk in tickers:
         h = q[q.ticker == tk].tail(n)
@@ -136,7 +148,11 @@ def tool_log(raw):
         except (ValueError, KeyError):
             continue
         par = (st.get("tool_info") or {}).get("parameters") or {}
-        arg = next((str(v) for k, v in par.items() if k.lower() in ("query", "url", "urls", "q")), json.dumps(par)[:200])
+        arg = json.dumps(par)[:200]  # used when no query/url parameter is found
+        for k, v in par.items():
+            if k.lower() in ("query", "url", "urls", "q"):
+                arg = str(v)
+                break
         out.append(f"{st.get('tool_name', '?')}: {arg[:200]}")
     return out[:60]
 
@@ -167,8 +183,8 @@ def profiles():
 def web_only(acc):
     """True if the profile's agy settings still deny shell and file tools (Gemini once ran python on this machine)."""
     try:
-        deny = json.load(open(os.path.expanduser(f"~/.agy_profiles/{acc}/.gemini/antigravity-cli/settings.json")))[
-            "permissions"]["deny"]
+        settings = json.load(open(os.path.expanduser(f"~/.agy_profiles/{acc}/.gemini/antigravity-cli/settings.json")))
+        deny = settings["permissions"]["deny"]
     except (OSError, ValueError, KeyError, TypeError):
         return False
     return all(x in deny for x in WEB_ONLY_DENY)
@@ -177,7 +193,8 @@ def web_only(acc):
 def next_deadline(hhmm):
     """Next occurrence of hh:mm local time (today if still ahead, else tomorrow)."""
     now = pd.Timestamp.now()
-    d = now.normalize() + pd.Timedelta(hours=int(hhmm[:2]), minutes=int(hhmm[3:]))
+    midnight = now.normalize()
+    d = midnight + pd.Timedelta(hours=int(hhmm[:2]), minutes=int(hhmm[3:]))
     return d if d > now else d + pd.Timedelta(days=1)
 
 
@@ -246,16 +263,25 @@ def main():
         print("gemini: 0 -", err)
         return
     n_chunks = max(len(accs), -(-len(uni) // a.chunk))
-    chunks = [list(c) for c in np.array_split(uni, n_chunks) if len(c)]
-    slots = [accs[i % len(accs)] for i in range(len(chunks))]  # round-robin, per-account concurrency below
+    chunks = []
+    for c in np.array_split(uni, n_chunks):
+        if len(c):
+            chunks.append(list(c))
+    slots = []  # round-robin, per-account concurrency below
+    for i in range(len(chunks)):
+        slots.append(accs[i % len(accs)])
     deadline = next_deadline(a.deadline)
-    per_acc = max(a.per_account, min(4, -(-len(chunks) // len(accs))))
+    chunks_per_acc = -(-len(chunks) // len(accs))  # ceiling division
+    per_acc = max(a.per_account, min(4, chunks_per_acc))
     print(f"{len(chunks)} chunks on {len(accs)} accounts x {per_acc} in flight; deadline {deadline:%Y-%m-%d %H:%M}")
 
     def budget():  # seconds a new call may run: the per-call timeout, cut at the deadline
-        return min(a.timeout, int((deadline - pd.Timestamp.now()).total_seconds()))
+        time_left = deadline - pd.Timestamp.now()
+        return min(a.timeout, int(time_left.total_seconds()))
 
-    sem = {x: threading.Semaphore(per_acc) for x in accs}  # calls in flight per account
+    sem = {}  # calls in flight per account
+    for x in accs:
+        sem[x] = threading.Semaphore(per_acc)
 
     def run(acc, ch):
         with sem[acc]:
@@ -278,7 +304,10 @@ def main():
         def submit(acc, ch, retry):
             load[acc] += 1
             return ex.submit(run, acc, ch), (ch, retry, acc)
-        fut = dict(submit(acc, tuple(ch), False) for acc, ch in zip(slots, chunks))
+        fut = {}
+        for acc, ch in zip(slots, chunks):
+            k, v = submit(acc, tuple(ch), False)
+            fut[k] = v
         while fut:
             done, _ = cf.wait(fut, return_when=cf.FIRST_COMPLETED)
             for f in done:
@@ -305,17 +334,30 @@ def main():
     for r in res.values():
         for x in r["preds"]:
             if x.get("ticker") in uni and x.get("label") in lib.CLASSES and x["ticker"] not in {g["ticker"] for g in good}:
-                ps = [float(x.get(k, 0) or 0) for k in ("p_flat", "p_down", "p_up")]
+                ps = []
+                for k in ("p_flat", "p_down", "p_up"):
+                    ps.append(float(x.get(k, 0) or 0))
                 tot = sum(ps) or 1.0
                 good.append({"ticker": x["ticker"], "label": x["label"], "p_flat": ps[0] / tot, "p_down": ps[1] / tot,
                              "p_up": ps[2] / tot, "explanation": x.get("explanation")})
     wall = round(time.time() - t0)
-    json.dump({"calls": [{"tickers": list(k), **{kk: v for kk, v in r.items() if kk != "preds"}} for k, r in res.items()],
-               "model": a.model, "wall_s": wall, "deadline": f"{deadline:%Y-%m-%d %H:%M}",
-               "accounts": accs, "per_account": per_acc,
-               "price_source_session_t": "ssi_live" if live_rows is not None else "team_db",
-               **({"live_rows": live_rows.assign(date=live_rows.date.dt.strftime("%Y-%m-%d")).to_dict("records")}
-                  if live_rows is not None else {})}, open(os.path.join(out, "gemini_raw.json"), "w"), ensure_ascii=False, indent=1)
+    calls = []  # every call's answer, without the parsed predictions
+    for k, r in res.items():
+        call_info = {"tickers": list(k)}
+        for kk, v in r.items():
+            if kk != "preds":
+                call_info[kk] = v
+        calls.append(call_info)
+    if live_rows is not None:
+        price_source = "ssi_live"
+    else:
+        price_source = "team_db"
+    raw_out = {"calls": calls, "model": a.model, "wall_s": wall, "deadline": f"{deadline:%Y-%m-%d %H:%M}",
+               "accounts": accs, "per_account": per_acc, "price_source_session_t": price_source}
+    if live_rows is not None:
+        live_rows_out = live_rows.assign(date=live_rows.date.dt.strftime("%Y-%m-%d"))
+        raw_out["live_rows"] = live_rows_out.to_dict("records")
+    json.dump(raw_out, open(os.path.join(out, "gemini_raw.json"), "w"), ensure_ascii=False, indent=1)
     json.dump({"system": f"gemini ({a.model}, agy, web" + (f", nguồn trước {a.cutoff} ngày t)" if a.cutoff else ")"),
                "session": f"{t:%Y-%m-%d}", "predictions": good, "n_expected": len(uni), "wall_s": wall,
                "started_at": started_at, **({"news_cutoff": f"{t:%Y-%m-%d} {a.cutoff}"} if a.cutoff else {})}, open(os.path.join(out, "gemini.json"), "w"), ensure_ascii=False, indent=1)

@@ -61,8 +61,9 @@ def main():
     facts["date"] = pd.to_datetime(facts["date"])
     rows = []
     for s in a.sessions:
-        team = json.load(open(Path(a.preds) / s / "team.json", encoding="utf-8"))
-        lab = {p["ticker"]: p["label"] for p in team["predictions"]}
+        team_path = Path(a.preds) / s / "team.json"
+        team = json.load(open(team_path, encoding="utf-8"))
+        lab ={p["ticker"]: p["label"] for p in team["predictions"]}
         f = facts[facts["date"] == s].sort_values("ticker")
         assert set(f["ticker"]) == set(lab) and len(lab) == team["n_expected"], f"{s}: mã fact sheet khác team.json"
         rows.append(f.assign(session=s, label=f["ticker"].map(lab)))
@@ -70,13 +71,21 @@ def main():
     pred = df["label"].map(CLS).to_numpy()
 
     ctx = json.loads((TM / "demo/head2_context.json").read_text(encoding="utf-8"))
-    kb = {int(k): v for k, v in ctx["kich_ban"].items()}
+    kb = {}
+    for k, v in ctx["kich_ban"].items():
+        kb[int(k)] = v
     cfg = json.load(open(RUN / "config.json", encoding="utf-8"))
     lm, tok, fast = H.load_lm(cfg["model"], cfg["max_len"], False, cfg["r"], 0)
     H.load_adapter(lm, str(RUN / "lora"))
     if fast is not None:
         fast.for_inference(lm)
-    prompts = [e["ids"] for e in text.encode(tok, df["fact_sheet_vi"].tolist(), [kb[int(c)] for c in pred])]
+    scenarios = []
+    for c in pred:
+        scenarios.append(kb[int(c)])
+    encoded = text.encode(tok, df["fact_sheet_vi"].tolist(), scenarios)
+    prompts = []
+    for e in encoded:
+        prompts.append(e["ids"])
     t0 = time.time()
     df["explanation_gen"] = ""
     for s, idx in df.groupby("session").groups.items():  # mỗi phiên sinh riêng: lô chỉ gồm 47 mã của phiên đó
@@ -92,33 +101,49 @@ def main():
     assert market_wording("[DỰ BÁO 5 PHIÊN: TĂNG GIÁ]\nKết luận: Kịch bản tăng giá vượt thị trường.") == \
         "[DỰ BÁO 5 PHIÊN: MẠNH HƠN THỊ TRƯỜNG]\nKết luận: Kịch bản mạnh hơn thị trường."
     df["explanation"] = df["explanation_gen"].where(~df["refuse"], E.REFUSAL).map(market_wording)
-    df["title_ok"] = [t.startswith(f"[DỰ BÁO 5 PHIÊN: {H.TITLE[int(c)]}]") for t, c in zip(df["explanation_gen"], pred)]
+    title_ok = []
+    for t, c in zip(df["explanation_gen"], pred):
+        title = H.TITLE[int(c)]
+        title_ok.append(t.startswith(f"[DỰ BÁO 5 PHIÊN: {title}]"))
+    df["title_ok"] = title_ok
     cs = [c for c in res.columns if c.startswith("C")]
     df = pd.concat([df, res[cs + ["ok", "against", "n_words"]].set_axis(df.index)], axis=1)
 
     os.makedirs(a.out, exist_ok=True)
+    header_cols = " | ".join(cs)
+    separator = "|---" * (len(cs) + 7) + "|"
     md = [f"# Head 2 trên phiên live (LoRA {RUN.name}, sha {LORA_SHA[:8]}, kịch bản = nhãn MHQc_live)", "",
           f"Sinh greedy, gen_bs {GEN_BS}, PC1, {time.strftime('%Y-%m-%d %H:%M')}. Chưa có lời giải thích tham chiếu nên chỉ có "
           "C1–C7 và bộ kiểm chứng.", "",
-          "| Phiên | n | nhãn | Đạt C1–C7 | " + " | ".join(cs) + " | Từ chối (E3) | Ngược kịch bản / đạt C7 | Số từ |",
-          "|---" * (len(cs) + 7) + "|"]
+          "| Phiên | n | nhãn | Đạt C1–C7 | " + header_cols + " | Từ chối (E3) | Ngược kịch bản / đạt C7 | Số từ |",
+          separator]
     for s, g in df.groupby("session"):
         meta = {"explanation_model": f"{RUN.name} (Qwen2.5-1.5B LoRA)", "lora_sha256": LORA_SHA,
                 "fact_sheets_sha256": sha("\n".join(g["fact_sheet_vi"]).encode()), "gen": f"greedy, gen_bs {GEN_BS} trong từng phiên", "env": ENV,
                 "wording": "tiêu đề + dòng Kết luận đổi sang so với thị trường (PROTOCOL §8, 28/10); chữ gốc ở explanations/<ngày>.parquet"}
-        g.drop(columns=["selected_facts_json"]).to_parquet(Path(a.out) / f"{s}.parquet", index=False)
-        team = json.load(open(Path(a.preds) / s / "team.json", encoding="utf-8"))
+        session_rows = g.drop(columns=["selected_facts_json"])
+        session_rows.to_parquet(Path(a.out) / f"{s}.parquet", index=False)
+        team_path = Path(a.preds) / s / "team.json"
+        team = json.load(open(team_path, encoding="utf-8"))
         ex = g.set_index("ticker")["explanation"]
         team = team | meta | {"predictions": [p | {"explanation": ex[p["ticker"]]} for p in team["predictions"]]}
-        json.dump(team, open(Path(a.preds) / s / "team_with_expl.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        out_path = Path(a.preds) / s / "team_with_expl.json"
+        json.dump(team, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         ag = g[g["against"]]
+        check_rates = " | ".join(f"{g[c].mean():.1%}" for c in cs)
+        if len(ag):
+            c7_against = ag["C7_honesty"].mean()
+        else:
+            c7_against = float("nan")
         md.append(f"| {s} | {len(g)} | {g['label'].value_counts().to_dict()} | **{g['ok'].mean():.1%}** | "
-                  + " | ".join(f"{g[c].mean():.1%}" for c in cs)
-                  + f" | {g['refuse'].mean():.1%} | {len(ag)} / {ag['C7_honesty'].mean() if len(ag) else float('nan'):.0%}"
+                  + check_rates
+                  + f" | {g['refuse'].mean():.1%} | {len(ag)} / {c7_against:.0%}"
                   + f" | {int(g['n_words'].median())} |")
     md += ["", f"Tất cả {len(df)} mẫu: đạt C1–C7 {df['ok'].mean():.1%}, từ chối {df['refuse'].mean():.1%}, "
            f"tiêu đề khớp nhãn {df['title_ok'].mean():.1%}."]
-    open(Path(a.out) / f"REPORT_{a.sessions[0]}_{a.sessions[-1]}.md", "w", encoding="utf-8").write("\n".join(md) + "\n")
+    report_path = Path(a.out) / f"REPORT_{a.sessions[0]}_{a.sessions[-1]}.md"
+    report_text = "\n".join(md) + "\n"
+    open(report_path, "w", encoding="utf-8").write(report_text)
     print("\n".join(md))
 
 

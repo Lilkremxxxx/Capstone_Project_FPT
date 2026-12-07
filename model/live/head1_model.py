@@ -22,6 +22,8 @@ def predict(F, dates, root):
         for s in man["seeds"]:
             f = root / f"h{h}_s{s}.txt"
             assert sha(f) == man["sha256"][f.name], f"sha256 {f.name} khác manifest"
-            P = P + lgb.Booster(model_file=str(f)).predict(F) / len(man["seeds"])
+            booster = lgb.Booster(model_file=str(f))
+            seed_pred = booster.predict(F)
+            P = P + seed_pred / len(man["seeds"])
         ranks.append(pd.Series(P[:, 2] - P[:, 1]).groupby(np.asarray(dates)).rank(pct=True).to_numpy())
     return np.mean(ranks, 0)

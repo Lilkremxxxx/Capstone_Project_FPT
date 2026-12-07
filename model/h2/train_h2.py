@@ -66,7 +66,10 @@ def load_adapter(lm, path):
 
 def collate(enc, idx, pad, device="cuda"):
     """Pad phải; labels = -100 ở phần prompt (trước tgt_start) và ở padding, nên loss chỉ tính trên lời giải thích + eos."""
-    L = max(len(enc[i]["ids"]) for i in idx)
+    lengths = []
+    for i in idx:
+        lengths.append(len(enc[i]["ids"]))
+    L = max(lengths)
     ids = torch.full((len(idx), L), pad, dtype=torch.long)
     att = torch.zeros((len(idx), L), dtype=torch.long)
     lab = torch.full((len(idx), L), -100, dtype=torch.long)
@@ -83,7 +86,8 @@ def length_batches(enc, bs, rng):
     idx, out = rng.permutation(len(enc)), []
     for i in range(0, len(idx), bs * 50):
         chunk = sorted(idx[i:i + bs * 50], key=lambda j: len(enc[j]["ids"]))
-        out += [np.asarray(chunk[k:k + bs]) for k in range(0, len(chunk), bs)]
+        for k in range(0, len(chunk), bs):
+            out.append(np.asarray(chunk[k:k + bs]))
     rng.shuffle(out)
     return out
 
@@ -94,7 +98,10 @@ def head2_rows(part, tok, limit=None, seed=0, max_len=1100):
     if limit and limit < len(df):
         df = df.sample(limit, random_state=seed).reset_index(drop=True)
     enc = text.encode(tok, df["fact_sheet_vi"].tolist(), df["kich_ban"].tolist(), df["explanation_vi"].tolist())
-    keep = np.array([len(e["ids"]) <= max_len for e in enc])
+    fits = []
+    for e in enc:
+        fits.append(len(e["ids"]) <= max_len)
+    keep = np.array(fits)
     assert keep.mean() > 0.99, f"{(~keep).sum()} mẫu dài hơn {max_len} token"
     return df[keep].reset_index(drop=True), [e for e, k in zip(enc, keep) if k]
 
@@ -117,14 +124,23 @@ def lm_loss_on(lm, enc, pad, bs=8):
 def generate(lm, tok, prompts, bs, max_new=480):
     """Pad trái để sinh theo lô; greedy như predict_t1 (repetition_penalty 1,05)."""
     lm.eval()
-    order, out = np.argsort([len(p) for p in prompts]), [None] * len(prompts)
+    prompt_lens = []
+    for p in prompts:
+        prompt_lens.append(len(p))
+    order = np.argsort(prompt_lens)
+    out = [None] * len(prompts)
     for i in range(0, len(order), bs):
         idx = order[i:i + bs]
-        L = max(len(prompts[j]) for j in idx)
+        lengths = []
+        for j in idx:
+            lengths.append(len(prompts[j]))
+        L = max(lengths)
         ids = torch.full((len(idx), L), tok.pad_token_id, dtype=torch.long)
         att = torch.zeros((len(idx), L), dtype=torch.long)
         for r, j in enumerate(idx):
-            ids[r, L - len(prompts[j]):], att[r, L - len(prompts[j]):] = torch.as_tensor(prompts[j]), 1
+            start = L - len(prompts[j])
+            ids[r, start:] = torch.as_tensor(prompts[j])
+            att[r, start:] = 1
         g = lm.generate(input_ids=ids.cuda(), attention_mask=att.cuda(), max_new_tokens=max_new, do_sample=False,
                         repetition_penalty=1.05, eos_token_id=tok.eos_token_id, pad_token_id=tok.pad_token_id, use_cache=True)
         for r, j in enumerate(idx):
@@ -140,17 +156,29 @@ def gen_split(a, lm, tok, run_dir):
     pool = df[df["head2_mask"]].sort_values("sample_id").reset_index(drop=True)
     pick = pool.iloc[np.sort(np.random.default_rng(0).choice(len(pool), min(a.gen_n, len(pool)), replace=False))]
     if a.fact_extra:  # phương án A: thêm dòng dữ kiện (xác suất head 1, ý kiến theo nguồn) vào cuối fact sheet
-        ex = pd.read_parquet(a.fact_extra).set_index("sample_id")["extra"]
-        pick = pick.assign(fact_sheet_vi=pick["fact_sheet_vi"] + "\n" + ex.loc[pick["sample_id"]].to_numpy())
+        extra_df = pd.read_parquet(a.fact_extra)
+        ex = extra_df.set_index("sample_id")["extra"]
+        extra_lines = ex.loc[pick["sample_id"]].to_numpy()
+        pick = pick.assign(fact_sheet_vi=pick["fact_sheet_vi"] + "\n" + extra_lines)
     p = pd.read_parquet(a.preds).set_index("sample_id").loc[pick["sample_id"]]
     pred = p[["p_flat", "p_down", "p_up"]].to_numpy().argmax(1)
-    prompts = [e["ids"] for e in text.encode(tok, pick["fact_sheet_vi"].tolist(), [kb[int(c)] for c in pred])]
+    scenarios = []
+    for c in pred:
+        scenarios.append(kb[int(c)])
+    encoded = text.encode(tok, pick["fact_sheet_vi"].tolist(), scenarios)
+    prompts = []
+    for e in encoded:
+        prompts.append(e["ids"])
     t0 = time.time()
     gen = generate(lm, tok, prompts, a.gen_bs)
     g = pd.DataFrame({"sample_id": pick["sample_id"].to_numpy(), "y": pick["y"].to_numpy(), "pred": pred,
                       "nguoc_kich_ban": pick["nguoc_kich_ban"].to_numpy(), "fact_sheet_vi": pick["fact_sheet_vi"].to_numpy(),
                       "explanation_gen": gen, "explanation_ref": pick["explanation_vi"].to_numpy()})
-    g["title_ok"] = [s.startswith(f"[DỰ BÁO 5 PHIÊN: {TITLE[int(c)]}]") for s, c in zip(g["explanation_gen"], g["pred"])]
+    title_ok = []
+    for s, c in zip(g["explanation_gen"], g["pred"]):
+        title = TITLE[int(c)]
+        title_ok.append(s.startswith(f"[DỰ BÁO 5 PHIÊN: {title}]"))
+    g["title_ok"] = title_ok
     g.to_parquet(os.path.join(run_dir, f"gen_{a.gen_split}.parquet"), index=False)
     print(f"gen_{a.gen_split}: {len(g)} mẫu, tiêu đề khớp nhãn dự báo {g['title_ok'].mean():.3f}, "
           f"{time.time() - t0:.0f}s ({(time.time() - t0) / len(g):.2f} s/mẫu), preds={a.preds}", flush=True)
@@ -184,7 +212,9 @@ def main():
     data.verify_parquet()
     torch.manual_seed(a.seed)
     if a.gen_only:
-        a.model = json.load(open(os.path.join(run_dir, "config.json"), encoding="utf-8"))["model"]
+        config_path = os.path.join(run_dir, "config.json")
+        saved_cfg = json.load(open(config_path, encoding="utf-8"))
+        a.model = saved_cfg["model"]
     lm, tok, fast = load_lm(a.model, a.max_len, a.four_bit, a.r, a.seed)
     pad = tok.pad_token_id
 
@@ -195,14 +225,17 @@ def main():
         va_enc = va_enc[:256]
         lora = [p for p in lm.parameters() if p.requires_grad]
         opt = torch.optim.AdamW(lora, lr=a.lr, weight_decay=0.01)
-        n_batches = math.ceil(len(tr_enc) / a.bs)
+        n_train = len(tr_enc)
+        n_batches = math.ceil(n_train / a.bs)
         total = a.max_steps or int(a.epochs * n_batches / a.accum)
         warm = max(1, int(0.03 * total))
         sched = torch.optim.lr_scheduler.LambdaLR(
             opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total))))
         eval_every = max(1, total // a.evals)
-        cfg = vars(a) | {"n_fit": len(tr_df), "total_steps": total, "unsloth": fast is not None, "torch": torch.__version__,
-                         "parquet_sha256": json.load(open(data.MANIFEST, encoding="utf-8"))["sha256"]}
+        manifest = json.load(open(data.MANIFEST, encoding="utf-8"))
+        run_info = {"n_fit": len(tr_df), "total_steps": total, "unsloth": fast is not None, "torch": torch.__version__,
+                    "parquet_sha256": manifest["sha256"]}
+        cfg = vars(a) | run_info
         json.dump(cfg, open(os.path.join(run_dir, "config.json"), "w", encoding="utf-8"), indent=1, default=str)
         log = open(os.path.join(run_dir, "log.jsonl"), "a", encoding="utf-8")
         print(json.dumps(cfg, default=str), flush=True)
@@ -217,29 +250,44 @@ def main():
                 if not torch.isfinite(loss):
                     raise FloatingPointError(f"loss không hữu hạn ở bước {step}")
                 (loss / a.accum).backward()
-                seen, run, nb = seen + len(idx), run + loss.item(), nb + 1
+                seen = seen + len(idx)
+                run = run + loss.item()
+                nb = nb + 1
                 if (bi + 1) % a.accum:
                     continue
                 torch.nn.utils.clip_grad_norm_(lora, 1.0)
-                opt.step(), sched.step(), opt.zero_grad(set_to_none=True)
+                opt.step()
+                sched.step()
+                opt.zero_grad(set_to_none=True)
                 step += 1
                 if step % 25 == 0 or step == 1:
                     el = time.time() - t0
-                    rec = {"step": step, "total": total, "epoch": round(seen / len(tr_enc), 3), "lm": round(run / nb, 4),
-                           "samples_per_s": round(seen / el, 2), "eta_h": round((total - step) * el / step / 3600, 2),
-                           "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
-                           "reserved_gb": round(torch.cuda.memory_reserved() / 2**30, 2), "lr": sched.get_last_lr()[0]}
+                    epoch_frac = round(seen / n_train, 3)
+                    eta_h = round((total - step) * el / step / 3600, 2)
+                    peak_bytes = torch.cuda.max_memory_allocated()
+                    vram_gb = round(peak_bytes / 2**30, 2)
+                    reserved_bytes = torch.cuda.memory_reserved()
+                    reserved_gb = round(reserved_bytes / 2**30, 2)
+                    lr_now = sched.get_last_lr()[0]
+                    rec = {"step": step, "total": total, "epoch": epoch_frac, "lm": round(run / nb, 4),
+                           "samples_per_s": round(seen / el, 2), "eta_h": eta_h,
+                           "vram_gb": vram_gb,
+                           "reserved_gb": reserved_gb, "lr": lr_now}
                     print(json.dumps(rec), flush=True)
-                    log.write(json.dumps(rec) + "\n"), log.flush()
+                    log.write(json.dumps(rec) + "\n")
+                    log.flush()
                     run, nb = 0.0, 0
                 if step % eval_every == 0 or step == total:
-                    ev = {"step": step, "epoch": round(seen / len(tr_enc), 3), "inner_lm": round(lm_loss_on(lm, va_enc, pad), 4)}
+                    epoch_frac = round(seen / n_train, 3)
+                    inner_lm = round(lm_loss_on(lm, va_enc, pad), 4)
+                    ev = {"step": step, "epoch": epoch_frac, "inner_lm": inner_lm}
                     if ev["inner_lm"] < best:
                         best, ev["saved"] = ev["inner_lm"], True
                         lm.save_pretrained(os.path.join(run_dir, "lora"))
                         json.dump(ev, open(os.path.join(run_dir, "best.json"), "w", encoding="utf-8"), indent=1)
                     print("EVAL " + json.dumps(ev), flush=True)
-                    log.write(json.dumps(ev) + "\n"), log.flush()
+                    log.write(json.dumps(ev) + "\n")
+                    log.flush()
                 if step >= total:
                     break
         lm.save_pretrained(os.path.join(run_dir, "last", "lora"))

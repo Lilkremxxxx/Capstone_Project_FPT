@@ -44,7 +44,9 @@ def predict(F, dates, root=DIR):
         for s in man["seeds"]:
             f = root / f"h{h}_s{s}.txt"
             assert sha(f) == man["sha256"][f.name], f"sha256 {f.name} khác manifest"
-            P = P + lgb.Booster(model_file=str(f)).predict(F) / len(man["seeds"])
+            booster = lgb.Booster(model_file=str(f))
+            seed_pred = booster.predict(F)
+            P = P + seed_pred / len(man["seeds"])
         ranks.append(pd.Series(P[:, 2] - P[:, 1]).groupby(np.asarray(dates)).rank(pct=True).to_numpy())
     return np.mean(ranks, 0)
 
@@ -61,9 +63,20 @@ def main():
     sigma = pd.Series(sig["sigma_idio60"].to_numpy(), index=meta.index)
     L = MX.labels(meta, MX.daily(meta, raw), sigma, (1, 2, 3, 4, 5), False)
     dates = meta["date"].to_numpy()
-    ok_rows = (meta["head1_mask"].to_numpy() == 1) & np.isin(meta["split"].to_numpy(), ["train", "val", "test"])
-    man = {"model": "MHQc_live" if LIVE else "MHQc", "journal": "NHAT_KY_LAPTOP.md §34b, §38b, §39" + (" + eval_mhqc/RESULTS.md (MHQc_live)" if LIVE else ""), "horizons": [1, 2, 3, 4, 5], "seeds": list(R.SEEDS),
-           "params": R.PARAMS, "features": list(F.columns), "sector_categories": [int(c) for c in F["sector"].cat.categories],
+    in_head1 = meta["head1_mask"].to_numpy() == 1
+    in_splits = np.isin(meta["split"].to_numpy(), ["train", "val", "test"])
+    ok_rows = in_head1 & in_splits
+    journal = "NHAT_KY_LAPTOP.md §34b, §38b, §39"
+    if LIVE:
+        model_name = "MHQc_live"
+        journal = journal + " + eval_mhqc/RESULTS.md (MHQc_live)"
+    else:
+        model_name = "MHQc"
+    sector_categories = []
+    for c in F["sector"].cat.categories:
+        sector_categories.append(int(c))
+    man = {"model": model_name, "journal": journal, "horizons": [1, 2, 3, 4, 5], "seeds": list(R.SEEDS),
+           "params": R.PARAMS, "features": list(F.columns), "sector_categories": sector_categories,
            "table": str(R.B.PARQUET.name), "table_sha256": R.B.SHA["table"], "tokens_sha256": R.B.SHA["tok_lag1"],
            "label": "h=5: label_direction; h<5: run_mh_ext.labels(resid=False), FLAT nếu |excess cộng dồn| < 0,270749·σ_idio60·√h",
            "score": "TB 5 kỳ hạn của hạng trong ngày của (p_up − p_down), TB 5 seed", "fit": {}, "sha256": {}}
@@ -71,10 +84,12 @@ def main():
         valid = ok_rows & (L[h] != -9)
         y = np.searchsorted(R.B.CLASSES, np.where(valid, L[h], -1))
         bd = np.sort(np.unique(dates[valid]))
-        n_in = int(np.ceil(RR.FRAC * len(bd)))
+        n_base_dates = len(bd)
+        n_in = int(np.ceil(RR.FRAC * n_base_dates))
         inner_start, fit_end = bd[-n_in], bd[-n_in - RR.PURGE]
         fit, inner = np.flatnonzero(valid & (dates < fit_end)), np.flatnonzero(valid & (dates >= inner_start))
-        w = len(fit) / (3 * np.bincount(y[fit], minlength=3))
+        class_counts = np.bincount(y[fit], minlength=3)
+        w = len(fit) / (3 * class_counts)
         iters = []
         for s in R.SEEDS:
             d_f = lgb.Dataset(F.iloc[fit], y[fit], weight=w[y[fit]], categorical_feature=["sector"])
@@ -84,8 +99,12 @@ def main():
             b.save_model(str(f), num_iteration=b.best_iteration)
             man["sha256"][f.name] = sha(f)
             iters.append(b.best_iteration)
-        man["fit"][h] = {"fit_rows": len(fit), "fit_dates": [str(dates[fit].min())[:10], str(dates[fit].max())[:10]],
-                         "inner_rows": len(inner), "inner_dates": [str(dates[inner].min())[:10], str(dates[inner].max())[:10]],
+        fit_first_day = str(dates[fit].min())
+        fit_last_day = str(dates[fit].max())
+        inner_first_day = str(dates[inner].min())
+        inner_last_day = str(dates[inner].max())
+        man["fit"][h] = {"fit_rows": len(fit), "fit_dates": [fit_first_day[:10], fit_last_day[:10]],
+                         "inner_rows": len(inner), "inner_dates": [inner_first_day[:10], inner_last_day[:10]],
                          "best_iter": iters}
         print(h, man["fit"][h], flush=True)
     (DIR / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")

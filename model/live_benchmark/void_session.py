@@ -29,7 +29,8 @@ def main():
     assert day in {e["session"] for e in lib.ledger()}, f"{day} is not sealed"
     t = pd.Timestamp(day)
     assert lib.labels_for(lib.prices(60), t) is None, "outcome already known: a sealed session can no longer be voided"
-    cutoff = (t + pd.offsets.BDay(1)).normalize() + pd.Timedelta(hours=9)
+    next_day = (t + pd.offsets.BDay(1)).normalize()
+    cutoff = next_day + pd.Timedelta(hours=9)
     assert pd.Timestamp.now() < cutoff, f"after {cutoff}: too late to replace {day}"
     if os.path.isdir(os.path.join(lib.HERE, "predictions_void")):
         n_voided = 0
@@ -44,7 +45,8 @@ def main():
     subprocess.run(["git", "mv", f"live_benchmark/predictions/{day}", f"live_benchmark/{dst}"], cwd=CAP, check=True)
     entry = {"session": day, "void": True, "voided_at": datetime.now().astimezone().isoformat(timespec="seconds"),
              "reason": a.reason, "moved_to": dst}
-    open(os.path.join(lib.HERE, "ledger.jsonl"), "a").write(json.dumps(entry, ensure_ascii=False) + "\n")
+    line = json.dumps(entry, ensure_ascii=False) + "\n"
+    open(os.path.join(lib.HERE, "ledger.jsonl"), "a").write(line)
     subprocess.run(["git", "add", "live_benchmark/ledger.jsonl", f"live_benchmark/{dst}"], cwd=CAP, check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"live benchmark: void sealed run of {day} ({a.reason})"], cwd=CAP, check=True)
     subprocess.run(["ssh", "minipc", f"mkdir -p {MINI}/predictions_void && mv {MINI}/predictions/{day} {MINI}/{dst}"], check=True)

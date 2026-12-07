@@ -56,7 +56,8 @@ def logo():
         for gname, cols in groups(list(F0.columns)).items():
             p = HERE / "preds" / f"LOGO_{gname}_{fold}.parquet"
             if p.exists():
-                sc = pd.read_parquet(p)["score"].to_numpy()
+                pred_df = pd.read_parquet(p)
+                sc = pred_df["score"].to_numpy()
             else:
                 F = F0.drop(columns=cols)
                 if "sector" not in F:  # rolling luôn khai báo sector là cột phân loại: thay bằng hằng số
@@ -76,13 +77,15 @@ def logo():
 
 
 def fit_p(F, y, fit, inner, ev):
-    w = len(fit) / (3 * np.bincount(y[fit], minlength=3))
+    class_counts = np.bincount(y[fit], minlength=3)
+    w = len(fit) / (3 * class_counts)
     P = 0
     for s in R.SEEDS:
         d_f = lgb.Dataset(F.iloc[fit], y[fit], weight=w[y[fit]], categorical_feature=["sector"])
         d_i = lgb.Dataset(F.iloc[inner], y[inner], weight=w[y[inner]], reference=d_f)
         b = lgb.train(R.PARAMS | {"seed": s}, d_f, 3000, valid_sets=[d_i], callbacks=[lgb.early_stopping(100, verbose=False)])
-        P = P + b.predict(F.iloc[ev], num_iteration=b.best_iteration) / len(R.SEEDS)
+        seed_pred = b.predict(F.iloc[ev], num_iteration=b.best_iteration)
+        P = P + seed_pred / len(R.SEEDS)
     return P
 
 
@@ -91,14 +94,16 @@ def leak():
     y5 = meta["label_direction"].to_numpy()
     y = np.searchsorted(R.B.CLASSES, y5)
     d = MX.daily(meta, raw)
-    fwd1 = d.groupby("ticker")["rx"].shift(-1).reindex(meta.index)  # lợi suất vượt phiên t+1: THÔNG TIN TƯƠNG LAI (cố ý)
+    rx_by_ticker = d.groupby("ticker")["rx"]
+    fwd1 = rx_by_ticker.shift(-1).reindex(meta.index)  # lợi suất vượt phiên t+1: THÔNG TIN TƯƠNG LAI (cố ý)
     rng = np.random.default_rng(0)
     rows = []
     for fold in R.B.FOLDS:
         fit, inner, ev = R.B.fold_split(meta, fold)
         perm = rng.permutation(np.concatenate([fit, inner, ev]))
         ev_r, rest = np.sort(perm[:len(ev)]), perm[len(ev):]
-        n_in = int(0.1 * len(rest))
+        n_rest = len(rest)
+        n_in = int(0.1 * n_rest)
         cases = {"OK": (F0, fit, inner, ev),
                  "L1_random": (F0, np.sort(rest[n_in:]), np.sort(rest[:n_in]), ev_r),
                  "L2_future": (F0.assign(**{"leak.fwd1": fwd1.to_numpy()}), fit, inner, ev),

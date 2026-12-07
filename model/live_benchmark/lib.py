@@ -20,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 K = 0.270749
 H = 5
 CLASSES = ["FLAT", "DOWN", "UP"]  # probability order p_flat, p_down, p_up (team convention)
-UNIVERSE = json.load(open(os.path.join(HERE, "universe.json")))["tickers"]
+universe_file = json.load(open(os.path.join(HERE, "universe.json")))
+UNIVERSE = universe_file["tickers"]
 
 
 def ledger():
@@ -49,9 +50,12 @@ def prices(days=200):
 def state_at(p, t):
     """Per ticker at session t (data up to t only): close, sigma_idio60 (%), FLAT band (%), past-5 excess (%)."""
     p = p[p.date <= t].copy()
-    p["res"] = p["return"] - p.groupby("date")["return"].transform("median")
-    p["sigma"] = p.groupby("ticker")["res"].transform(lambda s: s.rolling(60, min_periods=20).std()) * 100
-    p["past5"] = p.groupby("ticker")["adj_close_pit"].transform(lambda s: s / s.shift(H) - 1) * 100
+    day_median = p.groupby("date")["return"].transform("median")
+    p["res"] = p["return"] - day_median
+    sigma = p.groupby("ticker")["res"].transform(lambda s: s.rolling(60, min_periods=20).std())
+    p["sigma"] = sigma * 100
+    past5 = p.groupby("ticker")["adj_close_pit"].transform(lambda s: s / s.shift(H) - 1)
+    p["past5"] = past5 * 100
     s = p[p.date == t].set_index("ticker")
     s["past5_excess"] = s["past5"] - s["past5"].median()
     s["band"] = K * s["sigma"] * np.sqrt(H)
@@ -63,7 +67,8 @@ def labels_for(p, t):
     dates = np.sort(p.date.unique())
     if t not in set(dates):
         return None
-    i = int(np.where(dates == t)[0][0])
+    positions = np.where(dates == t)[0]
+    i = int(positions[0])
     if i + H >= len(dates):
         return None
     end = dates[i + H]
@@ -76,7 +81,8 @@ def labels_for(p, t):
                       "nt_fwd": nt_fwd}).dropna(subset=["fwd", "sigma"])
     d["valid"] = (d.nt0 == 0) & (d.nt_fwd == 0) & (d.sigma > 0)
     d["excess"] = d["fwd"] - d.loc[d.valid, "fwd"].median()
-    z = (d["excess"] / (d["sigma"] * np.sqrt(H))).abs()
+    scale = d["sigma"] * np.sqrt(H)
+    z = (d["excess"] / scale).abs()
     d["label"] = np.select([z < K, d["excess"] > 0], ["FLAT", "UP"], "DOWN")
     d["end_date"] = pd.Timestamp(end)
     return d[d.valid][["fwd", "excess", "sigma", "label", "end_date"]]

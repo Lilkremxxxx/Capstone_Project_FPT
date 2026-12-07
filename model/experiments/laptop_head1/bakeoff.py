@@ -80,9 +80,15 @@ def load_table():
     gt = pd.read_parquet(PARQUET, columns=TABLE_COLS, filters=NO_TEST)
     assert ALLOW_TEST or not (gt["split"] == "test").any()
     gt["date"] = pd.to_datetime(gt["date"])
-    base = {"ohlcv": np.nan_to_num(np.stack([np.stack(w) for w in gt["ohlcv_window"]]).astype(np.float32)),
-            "tab": np.nan_to_num(np.stack(gt["tabular_safe_vector"]).astype(np.float32)),
-            "tab_mask": np.stack(gt["tabular_safe_mask"]).astype(np.float32)}
+    windows = []
+    for w in gt["ohlcv_window"]:
+        windows.append(np.stack(w))
+    ohlcv = np.stack(windows).astype(np.float32)
+    tab = np.stack(gt["tabular_safe_vector"]).astype(np.float32)
+    tab_mask = np.stack(gt["tabular_safe_mask"]).astype(np.float32)
+    base = {"ohlcv": np.nan_to_num(ohlcv),
+            "tab": np.nan_to_num(tab),
+            "tab_mask": tab_mask}
     meta = gt.drop(columns=["ohlcv_window", "tabular_safe_vector", "tabular_safe_mask"]).reset_index(drop=True)
     return meta, base
 
@@ -130,18 +136,26 @@ def fold_split(meta, fold, frac=0.1, purge=5):
         ev_dates = np.sort(np.unique(dates[tr & (yr == year)]))
         ev = tr & (yr == year) & (dates >= ev_dates[purge]) & ok
     base = np.sort(np.unique(dates[base_rows]))
-    k = int(len(base) * (1 - frac))
+    n_base_dates = len(base)
+    k = int(n_base_dates * (1 - frac))
     inner_start, purge_start = base[k], base[k - purge]
     fit = base_rows & (dates < purge_start) & ok
     inner = base_rows & (dates >= inner_start) & ok
-    return np.where(fit)[0], np.where(inner)[0], np.where(ev)[0]
+    fit_idx = np.where(fit)[0]
+    inner_idx = np.where(inner)[0]
+    ev_idx = np.where(ev)[0]
+    return fit_idx, inner_idx, ev_idx
 
 
 def describe(meta, idx, fold):
     d = meta["date"]
-    return f"[{fold}] " + "; ".join(
-        f"{n} {len(ix)} rows/{d.iloc[ix].nunique()} dates {d.iloc[ix].min().date()}..{d.iloc[ix].max().date()}"
-        for n, ix in zip(("fit", "inner", "eval"), idx))
+    parts = []
+    for n, ix in zip(("fit", "inner", "eval"), idx):
+        part_dates = d.iloc[ix]
+        first_day = part_dates.min().date()
+        last_day = part_dates.max().date()
+        parts.append(f"{n} {len(ix)} rows/{part_dates.nunique()} dates {first_day}..{last_day}")
+    return f"[{fold}] " + "; ".join(parts)
 
 
 class Model(nn.Module):  # = head1_exp/neural.py Model
@@ -162,7 +176,10 @@ def batch_of(X, b):
 def predict(model, X, idx, device, bs=2048):
     model.eval()
     ix = torch.from_numpy(np.asarray(idx)).to(device)
-    out = [model(batch_of(X, ix[i:i + bs])).float().cpu() for i in range(0, len(ix), bs)]
+    out = []
+    for i in range(0, len(ix), bs):
+        logits = model(batch_of(X, ix[i:i + bs]))
+        out.append(logits.float().cpu())
     model.train()
     return torch.cat(out).numpy()
 
@@ -201,7 +218,9 @@ def tag_of(head, enc, variant, seed):
 
 
 def write_preds(meta, ix, P, pe, path):
-    df = pd.DataFrame({"sample_id": meta["sample_id"].to_numpy()[ix], "split": meta["split"].to_numpy()[ix],
+    sample_ids = meta["sample_id"].to_numpy()[ix]
+    splits = meta["split"].to_numpy()[ix]
+    df = pd.DataFrame({"sample_id": sample_ids, "split": splits,
                        "p_flat": P[:, 0], "p_down": P[:, 1], "p_up": P[:, 2], "pred_excess": pe})
     assert df["sample_id"].is_unique and np.allclose(df[["p_flat", "p_down", "p_up"]].sum(1), 1, atol=1e-3)
     df.to_parquet(path, index=False)
@@ -211,9 +230,13 @@ def run(fold, enc, head, variant, seed, a, meta, X, y, r, widths, device, idx):
     fit, inner, ev = idx
     torch.manual_seed(seed), np.random.seed(seed)
     model = Model(build(enc, widths, d=a.d), a.d, 4).to(device)
-    n_params = sum(p.numel() for p in model.parameters())
+    n_params = 0
+    for p in model.parameters():
+        n_params += p.numel()
     freq = np.bincount(y[fit].cpu().numpy(), minlength=3)
-    ce = nn.CrossEntropyLoss(weight=torch.tensor(freq.sum() / (3 * freq), dtype=torch.float32, device=device))
+    class_w = freq.sum() / (3 * freq)
+    class_weight = torch.tensor(class_w, dtype=torch.float32, device=device)
+    ce = nn.CrossEntropyLoss(weight=class_weight)
     huber = nn.HuberLoss(delta=2.0)
     lam = 1.0 if head == "cls_heavy" else 0.1
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
@@ -228,7 +251,9 @@ def run(fold, enc, head, variant, seed, a, meta, X, y, r, widths, device, idx):
         for i in range(0, len(perm), a.bs):
             b = perm[i:i + a.bs]
             out = model(batch_of(X, b))
-            loss = ce(out[:, :3], y[b]) + lam * huber(out[:, 3], r[b])
+            cls_loss = ce(out[:, :3], y[b])
+            reg_loss = huber(out[:, 3], r[b])
+            loss = cls_loss + lam * reg_loss
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -244,13 +269,18 @@ def run(fold, enc, head, variant, seed, a, meta, X, y, r, widths, device, idx):
               flush=True)
         if crit > best:
             best, best_epoch, bad = crit, epoch, 0
-            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            best_state = {}
+            for k, v in model.state_dict().items():
+                best_state[k] = v.detach().clone()
         else:
             bad += 1
             if bad >= a.patience:
                 break
     secs = time.time() - t0
-    vram = torch.cuda.max_memory_allocated() / 2 ** 30 if device == "cuda" else float("nan")
+    if device == "cuda":
+        vram = torch.cuda.max_memory_allocated() / 2 ** 30
+    else:
+        vram = float("nan")
     model.load_state_dict(best_state)
     o_in, o_ev = predict(model, X, inner, device), predict(model, X, ev, device)
     tag = tag_of(head, enc, variant, seed)
@@ -272,10 +302,15 @@ def run(fold, enc, head, variant, seed, a, meta, X, y, r, widths, device, idx):
 
 
 def write_summary():
-    rows = [json.loads(p.read_text()) for p in sorted((OUT / "runs").glob("*.json"))]
+    rows = []
+    for p in sorted((OUT / "runs").glob("*.json")):
+        rows.append(json.loads(p.read_text()))
     if not rows:
         return None
-    df = pd.DataFrame([{k: v for k, v in r.items() if k != "history"} for r in rows])
+    records = []
+    for r in rows:
+        records.append({k: v for k, v in r.items() if k != "history"})
+    df = pd.DataFrame(records)
     first = ["model", "encoder", "head", "variant", "fold", "seed", "status", "MCC", "AUC_UPDOWN", "AUC_UP",
              "AUC_DOWN", "IC", "logloss", "runtime_s", "peak_vram_gb", "best_epoch", "epochs_run"]
     df = df[[c for c in first if c in df] + [c for c in df if c not in first]]
@@ -311,7 +346,10 @@ def main():
         folds[fold] = fold_split(meta, fold)
         print(describe(meta, folds[fold], fold), flush=True)
         if fold in FOLD_CHECK:
-            got = tuple(len(i) for i in folds[fold])
+            sizes = []
+            for i in folds[fold]:
+                sizes.append(len(i))
+            got = tuple(sizes)
             assert got == FOLD_CHECK[fold], f"{fold} counts {got} != {FOLD_CHECK[fold]}"
     y = torch.from_numpy(np.searchsorted(CLASSES, meta["label_direction"].to_numpy())).to(device)
     r = torch.from_numpy(meta["excess_return_5d_clip"].to_numpy(np.float32)).to(device)
@@ -326,7 +364,8 @@ def main():
             print(f"[{variant}]   {g}: {cols[g]}", flush=True)
         if a.check_only:
             continue
-        X = {k: torch.from_numpy(v).to(device) for k, v in X.items()}
+        for k, v in X.items():
+            X[k] = torch.from_numpy(v).to(device)
         for fold in a.fold:
             for head in a.head:
                 for enc in a.encoder:

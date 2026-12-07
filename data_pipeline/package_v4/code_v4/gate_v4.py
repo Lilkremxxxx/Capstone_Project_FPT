@@ -55,8 +55,12 @@ def auc_updown(preds, labels, n_boot=500, seed=0):
     y, s = (d["label_direction"] == 1).to_numpy(), (d["p_up"] - d["p_down"]).to_numpy()
     days = np.sort(d["date"].unique())
     blk = d["date"].map({x: i // 5 for i, x in enumerate(days)}).to_numpy()
-    nb, rng, vals = blk.max() + 1, np.random.default_rng(seed), []
-    idx = [np.flatnonzero(blk == b) for b in range(nb)]
+    nb = blk.max() + 1
+    rng = np.random.default_rng(seed)
+    vals = []
+    idx = []
+    for b in range(nb):
+        idx.append(np.flatnonzero(blk == b))
     for _ in range(n_boot):
         ii = np.concatenate([idx[b] for b in rng.integers(0, nb, nb)])
         if np.ptp(s[ii]) > 0 and 0 < y[ii].mean() < 1:
@@ -82,7 +86,10 @@ def main():
         labels = labels[labels["head1_mask"] == 1].reset_index(drop=True)
     rows = []
     for fold, year in L.FOLDS.items():
-        parts = [data.select_rows(p, fold=year)["sample_id"].to_numpy() for p in ("fit", "inner", "val")]
+        parts = []
+        for p in ("fit", "inner", "val"):
+            part_rows = data.select_rows(p, fold=year)
+            parts.append(part_rows["sample_id"].to_numpy())
         lab = labels.assign(split=np.where(labels["sample_id"].isin(parts[2]), "eval", "other"))
         lab.loc[lab["sample_id"].isin(parts[0]), "split"] = "train"
         ev_lab = lab[lab["split"] == "eval"]

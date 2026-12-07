@@ -35,7 +35,11 @@ def snapshot():
     for sym in SAMPLE:
         try:
             rows, _ = vietcap.fetch_range(sv, cfg, sym, today, today)
-            r = next((x for x in rows if str(x.get("tradingDate", ""))[:10] == f"{today}"), None)
+            r = None  # the first row of today, if any
+            for x in rows:
+                if str(x.get("tradingDate", ""))[:10] == f"{today}":
+                    r = x
+                    break
             if r:
                 vc_row = {}
                 for k, v in FIELDS_VC.items():
@@ -70,7 +74,8 @@ def snapshot():
                 out[key][sym] = f"error: {e}"[:200]
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, "a") as f:
-        f.write(json.dumps(out, ensure_ascii=False, default=str) + "\n")
+        line = json.dumps(out, ensure_ascii=False, default=str) + "\n"
+        f.write(line)
     got = sum(1 for v in out["vietcap"].values() if isinstance(v, dict))
     print(f"{out['at']}: vietcap has today for {got}/{len(SAMPLE)}; ssi rows {sum(1 for v in out['ssi'].values() if isinstance(v, dict))}")
 

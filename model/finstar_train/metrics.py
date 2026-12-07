@@ -32,7 +32,9 @@ def mcc(cm):
 
 def macro_f1(cm):
     tp, t, p = np.diag(cm), cm.sum(1), cm.sum(0)
-    return float(np.mean(np.where(t + p > 0, 2 * tp / np.maximum(t + p, 1e-12), 0.0)))
+    t_plus_p = t + p
+    f1_per_class = np.where(t_plus_p > 0, 2 * tp / np.maximum(t_plus_p, 1e-12), 0.0)
+    return float(np.mean(f1_per_class))
 
 
 def daily(d):
@@ -50,9 +52,12 @@ def daily(d):
         if len(g) < 5:
             out.append((date, ic, np.nan))
             continue
-        k = max(1, int(round(len(g) * QUINTILE)))
+        k = int(round(len(g) * QUINTILE))  # số mã mỗi quintile
+        k = max(1, k)
         order = np.argsort(x, kind="stable")
-        out.append((date, ic, r[order[-k:]].mean() - r[order[:k]].mean()))
+        top_mean = r[order[-k:]].mean()
+        bottom_mean = r[order[:k]].mean()
+        out.append((date, ic, top_mean - bottom_mean))
     return pd.DataFrame(out, columns=["date", "ic", "ls"]).set_index("date")
 
 
@@ -61,14 +66,26 @@ def point(d):
     cm = _cm(y, P.argmax(1))
     day = daily(d)
     ic = day["ic"].dropna()
-    rec = np.diag(cm) / np.maximum(cm.sum(1), 1)
+    correct = np.diag(cm)
+    n_true = np.maximum(cm.sum(1), 1)
+    rec = correct / n_true
+    P_clip = np.clip(P, 1e-7, 1)
+    P_norm = P_clip / P_clip.sum(1, keepdims=True)
+    logloss = float(log_loss(y, P_norm, labels=[0, 1, 2]))
+    if len(ic):
+        rank_ic = float(ic.mean())
+    else:
+        rank_ic = np.nan
+    if len(ic) > 2 and ic.std() > 0:
+        rank_ic_t = float(ic.mean() / ic.std(ddof=1) * np.sqrt(len(ic) / HORIZON))
+    else:
+        rank_ic_t = np.nan
+    ls_mean = day["ls"].mean()
     res = dict(n=len(d), n_days=d["date"].nunique(), acc=float(np.trace(cm) / cm.sum()),
                acc_always_up=float((y == 2).mean()), macro_f1=macro_f1(cm), mcc=mcc(cm),
                recall_flat=rec[0], recall_down=rec[1], recall_up=rec[2],
-               logloss=float(log_loss(y, (Q := np.clip(P, 1e-7, 1)) / Q.sum(1, keepdims=True), labels=[0, 1, 2])),
-               rank_ic=float(ic.mean()) if len(ic) else np.nan,
-               rank_ic_t=float(ic.mean() / ic.std(ddof=1) * np.sqrt(len(ic) / HORIZON)) if len(ic) > 2 and ic.std() > 0 else np.nan,
-               ls_gross=float(day["ls"].mean()), ls_net=float(day["ls"].mean() - 2 * FEE_PER_LEG))
+               logloss=logloss, rank_ic=rank_ic, rank_ic_t=rank_ic_t,
+               ls_gross=float(ls_mean), ls_net=float(ls_mean - 2 * FEE_PER_LEG))
     for k, cls in ((2, "up"), (1, "down")):
         res[f"auc_{cls}"] = float(roc_auc_score(y == k, P[:, k])) if np.ptp(P[:, k]) > 0 else 0.5
     # tách MCC: phần "đoán FLAT" (thực chất là đoán biến động) và phần "đoán chiều" trên các mẫu không FLAT
@@ -89,26 +106,38 @@ def bootstrap(d, other=None, n=1000, seed=0, block=HORIZON):
     frames = [d] if other is None else [d, other.set_index("sample_id").loc[d["sample_id"]].reset_index()]
     codes, dates = pd.factorize(d["date"])
     nd = len(dates)
-    by_day = [np.flatnonzero(codes == i) for i in range(nd)]
+    by_day = []
+    for i in range(nd):
+        by_day.append(np.flatnonzero(codes == i))
     stats = []
     for f in frames:
-        ic = daily(f)["ic"].reindex(dates).to_numpy()
+        day_stats = daily(f)
+        ic = day_stats["ic"].reindex(dates).to_numpy()
         P = f[PCOLS].to_numpy()
         stats.append((f["y"].to_numpy(), P.argmax(1), ic, P[:, 2] - P[:, 1]))
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(n):
         starts = rng.integers(0, nd - block + 1, -(-nd // block))
-        days = (starts[:, None] + np.arange(block)).ravel()[:nd]
+        days = starts[:, None] + np.arange(block)  # [số khối, block] chỉ số ngày
+        days = days.ravel()[:nd]
         idx = np.concatenate([by_day[i] for i in days])
         vals = []
         for y, yhat, ic, s in stats:
             cm = _cm(y[idx], yhat[idx])
             nf = idx[y[idx] != 0]
-            vals.append([mcc(cm), macro_f1(cm), np.trace(cm) / cm.sum(),
-                         np.nanmean(ic[days]) if np.isfinite(ic[days]).any() else np.nan, _auc(y[nf] == 2, s[nf])])
+            ic_days = ic[days]
+            if np.isfinite(ic_days).any():
+                ic_mean = np.nanmean(ic_days)
+            else:
+                ic_mean = np.nan
+            vals.append([mcc(cm), macro_f1(cm), np.trace(cm) / cm.sum(), ic_mean, _auc(y[nf] == 2, s[nf])])
         out.append(np.subtract(*vals) if other is not None else vals[0])
     out = np.asarray(out)
     warnings.filterwarnings("ignore", "All-NaN slice", RuntimeWarning)  # dự đoán hằng (T0a) không có IC
-    return {m: (float(np.nanpercentile(out[:, i], 2.5)), float(np.nanpercentile(out[:, i], 97.5)))
-            for i, m in enumerate(["mcc", "macro_f1", "acc", "rank_ic", "auc_dir"])}
+    ci = {}
+    for i, m in enumerate(["mcc", "macro_f1", "acc", "rank_ic", "auc_dir"]):
+        lo = float(np.nanpercentile(out[:, i], 2.5))
+        hi = float(np.nanpercentile(out[:, i], 97.5))
+        ci[m] = (lo, hi)
+    return ci

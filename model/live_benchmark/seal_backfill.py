@@ -31,7 +31,8 @@ def main(day):
              "files": {**prev["files"], ADD: sha(os.path.join(d, ADD))},
              "backfill": [ADD], "prev_sealed_at": prev["sealed_at"]}
     with open(os.path.join(lib.HERE, "ledger.jsonl"), "a") as fh:
-        fh.write(json.dumps(entry) + "\n")
+        line = json.dumps(entry) + "\n"
+        fh.write(line)
     subprocess.run(["git", "add", f"live_benchmark/predictions/{day}/{ADD}", "live_benchmark/ledger.jsonl"], cwd=CAP, check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"live benchmark: backfill {ADD} for session {day} (PROTOCOL §4)"], cwd=CAP, check=True)
     subprocess.run(["rsync", "-a", d, f"{MINI}/predictions/"], check=True)

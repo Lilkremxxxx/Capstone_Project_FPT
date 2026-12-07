@@ -33,13 +33,18 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--tag", default="", help="hậu tố file ra, vd _s3 (không ghi đè số chính)")
     args = ap.parse_args(); runs = args.runs
-    mh = pd.read_parquet(MHQC).set_index("sample_id")["score"]
+    mhqc = pd.read_parquet(MHQC)
+    mh = mhqc.set_index("sample_id")["score"]
     rows, prows, S = [], [], {}
     for split in ("val", "test"):
         for r in runs:
             s, d = scores(ROOT / "runs" / f"preds_t1_{r}.parquet", split)
             S[split, r] = s
-        S[split, "mean_seeds"] = pd.concat([S[split, r].groupby(level=0).first().rank(pct=True) for r in runs], axis=1).mean(1)
+        ranks = []
+        for run_name in runs:
+            first_score = S[split, run_name].groupby(level=0).first()  # một dòng mỗi sample_id
+            ranks.append(first_score.rank(pct=True))
+        S[split, "mean_seeds"] = pd.concat(ranks, axis=1).mean(1)
     for split in ("val", "test"):
         ids = S[split, runs[0]].index
         if split == "test":
@@ -56,15 +61,19 @@ def main():
             rows.append(row)
             if split == "test":
                 m = mh.loc[ids].to_numpy(); lo, hi = R.paired_boot(y, dt, v, m)
-                prows.append({"model": k, "vs": "MHQc", "d_auc": round(R.auc_s(y, v) - R.auc_s(y, m), 5), "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)})
+                d_auc = R.auc_s(y, v) - R.auc_s(y, m)
+                prows.append({"model": k, "vs": "MHQc", "d_auc": round(d_auc, 5), "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)})
         if split == "test":
             m = mh.loc[ids].to_numpy(); lo, hi = R.paired_boot(y, dt, m, np.zeros(len(m)))
             rows.append({"split": "test", "model": "MHQc", "AUC": round(R.auc_s(y, m), 5), "ci_lo": round(.5 + lo, 5), "ci_hi": round(.5 + hi, 5), "n": len(ids)})
     a, b = pd.DataFrame(rows), pd.DataFrame(prows)
     out = ROOT / "runs" / "t1"
     pd.concat([a.assign(table="auc"), b.assign(table="paired")]).to_csv(out / f"T1_TEST_ONCE{args.tag}.csv", index=False)
-    (out / f"T1_TEST_ONCE{args.tag}.md").write_text("# T1 head 1: chấm test một lần (20/11/2026)\n\nAUC UP/DOWN (bỏ FLAT), CI bootstrap khối 5 phiên. Điểm = p_up − p_down.\n\n"
-                                         + a.to_markdown(index=False) + "\n\nSo cặp với MHQc (test, d_auc = T1 − MHQc):\n\n" + b.to_markdown(index=False) + "\n", encoding="utf-8")
+    auc_table = a.to_markdown(index=False)
+    paired_table = b.to_markdown(index=False)
+    md_text = ("# T1 head 1: chấm test một lần (20/11/2026)\n\nAUC UP/DOWN (bỏ FLAT), CI bootstrap khối 5 phiên. Điểm = p_up − p_down.\n\n"
+               + auc_table + "\n\nSo cặp với MHQc (test, d_auc = T1 − MHQc):\n\n" + paired_table + "\n")
+    (out / f"T1_TEST_ONCE{args.tag}.md").write_text(md_text, encoding="utf-8")
     print(a.to_string(), b.to_string(), sep="\n")
 
 

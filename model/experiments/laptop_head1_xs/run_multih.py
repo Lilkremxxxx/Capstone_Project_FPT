@@ -12,9 +12,13 @@ K = 0.270749  # hệ số FLAT của nhãn v4
 
 
 def labels_h(meta, raw):
+    close = raw["raw_close"].to_numpy()
+    ref_price = raw["raw_ref_price"].to_numpy()
     d = pd.DataFrame({"ticker": raw["ticker"].to_numpy(), "date": meta["date"].to_numpy(),
-                      "r": raw["raw_close"].to_numpy() / raw["raw_ref_price"].to_numpy() - 1}, index=meta.index)
-    d["rx"] = 100 * (d["r"].clip(-0.2, 0.2) - d.groupby("date")["r"].transform("median"))  # điểm %
+                      "r": close / ref_price - 1}, index=meta.index)
+    r_by_day = d.groupby("date")["r"]
+    day_median = r_by_day.transform("median")
+    d["rx"] = 100 * (d["r"].clip(-0.2, 0.2) - day_median)  # điểm %
     d = d.sort_values(["ticker", "date"])
     g = d.groupby("ticker")["rx"]
     cum = 0
@@ -25,8 +29,10 @@ def labels_h(meta, raw):
     for h in range(1, 5):
         cum = cum + g.shift(-h)
         ex = cum.loc[meta.index]
-        lab = np.select([ex.abs() < K * sigma * np.sqrt(h), ex > 0], [-1, 1], 0)
-        out[h] = np.where(ex.notna() & sigma.notna(), lab, -9)
+        flat_band = K * sigma * np.sqrt(h)
+        lab = np.select([ex.abs() < flat_band, ex > 0], [-1, 1], 0)
+        valid = ex.notna() & sigma.notna()
+        out[h] = np.where(valid, lab, -9)
     out[5] = meta["label_direction"].to_numpy()
     return out
 
@@ -38,7 +44,8 @@ def main():
     R.XS.assert_allowed(F.columns)
     L = labels_h(meta, raw)
     y5 = meta["label_direction"].to_numpy()
-    lk = pd.read_parquet(R.B.PARQUET, columns=["sample_id", "limit_lock_t"], filters=R.B.NO_TEST)["limit_lock_t"].to_numpy() == 1
+    lock_df = pd.read_parquet(R.B.PARQUET, columns=["sample_id", "limit_lock_t"], filters=R.B.NO_TEST)
+    lk = lock_df["limit_lock_t"].to_numpy() == 1
     dates, exc = meta["date"].to_numpy(), meta["excess_return_5d"].to_numpy()
     rows, prows = [], []
     for fold in R.B.FOLDS:
@@ -48,13 +55,15 @@ def main():
             yl = L[h]
             fit, inner = fit0[yl[fit0] != -9], inner0[yl[inner0] != -9]
             y = np.searchsorted(R.B.CLASSES, np.where(yl == -9, -1, yl))
-            w = len(fit) / (3 * np.bincount(y[fit], minlength=3))
+            class_counts = np.bincount(y[fit], minlength=3)
+            w = len(fit) / (3 * class_counts)
             P = 0
             for s in R.SEEDS:
                 d_f = lgb.Dataset(F.iloc[fit], y[fit], weight=w[y[fit]], categorical_feature=["sector"])
                 d_i = lgb.Dataset(F.iloc[inner], y[inner], weight=w[y[inner]], reference=d_f)
                 b = lgb.train(R.PARAMS | {"seed": s}, d_f, 3000, valid_sets=[d_i], callbacks=[lgb.early_stopping(100, verbose=False)])
-                P = P + b.predict(F.iloc[ev], num_iteration=b.best_iteration) / len(R.SEEDS)
+                seed_pred = b.predict(F.iloc[ev], num_iteration=b.best_iteration)
+                P = P + seed_pred / len(R.SEEDS)
             s_ = P[:, 2] - P[:, 1]
             sc[h] = s_
             R.B.write_preds(meta, ev, P, s_, R.OUT / "preds" / f"MH_H{h}_{fold}.parquet")
@@ -72,7 +81,9 @@ def main():
             rows.append({"variant": v + "_khongkhoa", "fold": fold, "AUC": round(R.auc_s(y5[ev][nl], s_[nl]), 5)})
         print(rows[-1], flush=True)
         lo, hi = R.paired_boot(y5[ev], dates[ev], mh, sc[5])
-        prows.append({"variant": "MH", "vs": "S_nt(H5)", "fold": fold, "d_auc": round(R.auc_s(y5[ev], mh) - R.auc_s(y5[ev], sc[5]), 5),
+        auc_mh = R.auc_s(y5[ev], mh)
+        auc_h5 = R.auc_s(y5[ev], sc[5])
+        prows.append({"variant": "MH", "vs": "S_nt(H5)", "fold": fold, "d_auc": round(auc_mh - auc_h5, 5),
                       "ci_lo": round(lo, 5), "ci_hi": round(hi, 5)})
     pd.DataFrame(rows).to_csv(R.OUT / "multih.csv", index=False)
     p = pd.DataFrame(prows)

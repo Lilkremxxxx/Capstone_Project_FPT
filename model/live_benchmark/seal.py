@@ -27,9 +27,13 @@ def main(day):
     assert files, f"no predictions in {d}"
     led = os.path.join(lib.HERE, "ledger.jsonl")
     assert day not in {e["session"] for e in lib.ledger()}, f"{day} already sealed: never re-seal a day"
-    entry = {"session": day, "sealed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-             "files": {f: sha(os.path.join(d, f)) for f in files}}
-    open(led, "a").write(json.dumps(entry) + "\n")
+    sealed_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    file_hashes = {}
+    for f in files:
+        file_hashes[f] = sha(os.path.join(d, f))
+    entry = {"session": day, "sealed_at": sealed_at, "files": file_hashes}
+    line = json.dumps(entry) + "\n"
+    open(led, "a").write(line)
     subprocess.run(["git", "add", "live_benchmark/predictions/" + day, "live_benchmark/ledger.jsonl"], cwd=CAP, check=True)
     subprocess.run(["git", "commit", "-q", "-m", f"live benchmark: seal predictions of session {day}"], cwd=CAP, check=True)
     subprocess.run(["ssh", "minipc", f"mkdir -p {MINI}/predictions"], check=True)
@@ -37,7 +41,10 @@ def main(day):
     subprocess.run(["rsync", "-a", led, f"minipc:{MINI}/"], check=True)
     remote = subprocess.run(["ssh", "minipc", f"cd {MINI}/predictions/{day} && sha256sum *.json"], capture_output=True,
                             text=True, check=True).stdout
-    rs = dict(reversed(ln.split()) for ln in remote.strip().splitlines())
+    rs = {}
+    for ln in remote.strip().splitlines():
+        file_sha, name = ln.split()  # sha256sum prints "<sha>  <file>"
+        rs[name] = file_sha
     assert rs == entry["files"], "minipc copy differs"
     print(f"sealed {day}: {len(files)} files, git + minipc ok, {entry['sealed_at']}")
 

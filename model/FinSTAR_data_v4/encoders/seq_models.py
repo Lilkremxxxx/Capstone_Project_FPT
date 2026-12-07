@@ -26,7 +26,8 @@ class LinearPatch(SeqEncoder):
 
     def forward_seq(self, ohlcv):
         b = ohlcv.shape[0]
-        return self.proj(ohlcv.reshape(b, T // self.patch, self.patch * C)) + self.pos
+        patches = ohlcv.reshape(b, T // self.patch, self.patch * C)
+        return self.proj(patches) + self.pos
 
 
 class RNN(SeqEncoder):
@@ -61,7 +62,9 @@ class TCN(SeqEncoder):
         x = self.inp(ohlcv.transpose(1, 2))  # [B, d, T]
         for blk in self.blocks:
             y = blk["conv"](x)[..., :x.shape[-1]]  # cut the right padding -> causal
-            x = x + blk["drop"](torch.relu(blk["norm"](y)))
+            y_norm = blk["norm"](y)
+            y_act = torch.relu(y_norm)
+            x = x + blk["drop"](y_act)
         return chunk_mean(x.transpose(1, 2), self.k)
 
 
@@ -81,7 +84,8 @@ class PatchTST(SeqEncoder):
     def forward_seq(self, ohlcv):
         b = ohlcv.shape[0]
         x = ohlcv.transpose(1, 2).reshape(b * C, self.n, self.patch)   # [B*C, n, patch]
-        x = self.enc(self.embed(x) + self.pos)                          # [B*C, n, d]
+        x = self.embed(x) + self.pos                                    # [B*C, n, d]
+        x = self.enc(x)
         x = x.reshape(b, C, self.n, self.d).permute(0, 2, 1, 3).reshape(b, self.n, C * self.d)
         return self.merge(x)
 
@@ -98,7 +102,8 @@ class ITransformer(SeqEncoder):
         self.enc = nn.TransformerEncoder(layer, layers)
 
     def forward_seq(self, ohlcv):
-        return self.embed(ohlcv.transpose(1, 2)) + self.chan  # [B, 5, d]; mixed in forward()
+        channels = ohlcv.transpose(1, 2)  # [B, 5, 60]
+        return self.embed(channels) + self.chan  # [B, 5, d]; mixed in forward()
 
     def forward(self, batch):
         return self.enc(super().forward(batch))

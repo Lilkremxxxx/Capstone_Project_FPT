@@ -42,9 +42,16 @@ def load_split(tok, part, limit=None, seed=0, with_targets=True, feat=False, fol
     df = data.select_rows(part, COLS, fold)
     if limit and limit < len(df):
         df = df.sample(limit, random_state=seed).reset_index(drop=True)
-    arrays = {k: data.array(df, c) for k, c in ARR.items()} | data.tokens(df, TOK)
+    table_arrays = {}
+    for k, c in ARR.items():
+        table_arrays[k] = data.array(df, c)
+    token_arrays = data.tokens(df, TOK)
+    arrays = table_arrays | token_arrays
     if ablate == "num":  # C2: bỏ thông tin số (ids = 0 là <none>), soft token chỉ còn hằng (bias + vị trí)
-        arrays = {k: np.zeros_like(v) for k, v in arrays.items()}
+        zeroed = {}
+        for k, v in arrays.items():
+            zeroed[k] = np.zeros_like(v)
+        arrays = zeroed
     if feat:  # 15 đặc trưng OHLCV (biên độ, biến động, lợi suất...), không có giá trị mức
         arrays["feat"] = features.ohlcv_features(arrays["ohlcv"]).to_numpy(np.float32)
     # kịch bản (nhãn thật) + lời giải thích chỉ ở dòng head2_mask; dòng khác dừng tại [DECISION] cho đỡ tốn tính toán
@@ -52,7 +59,10 @@ def load_split(tok, part, limit=None, seed=0, with_targets=True, feat=False, fol
     kb = df["kich_ban"].where(df["head2_mask"], None).tolist() if with_targets else None
     if feat and ablate == "num":
         arrays["feat"] = np.zeros_like(arrays["feat"])
-    facts = [""] * len(df) if ablate == "facts" else df["fact_sheet_vi"].tolist()  # C2: bỏ fact sheet
+    if ablate == "facts":  # C2: bỏ fact sheet
+        facts = [""] * len(df)
+    else:
+        facts = df["fact_sheet_vi"].tolist()
     return df, arrays, text.encode(tok, facts, kb, expl)
 
 
@@ -63,7 +73,10 @@ def length_batches(enc, idx, bs, rng):
     for i in range(0, len(idx), bs * 50):
         chunk = sorted(idx[i:i + bs * 50], key=lambda j: len(enc[j]["ids"]))
         # bỏ batch 1 mẫu (BatchNorm của token đặc trưng không train được với 1 mẫu); mất ≤ 1 mẫu mỗi epoch
-        out += [np.asarray(chunk[k:k + bs]) for k in range(0, len(chunk), bs) if len(chunk[k:k + bs]) > 1]
+        for k in range(0, len(chunk), bs):
+            batch = chunk[k:k + bs]
+            if len(batch) > 1:
+                out.append(np.asarray(batch))
     rng.shuffle(out)
     return out
 
@@ -72,7 +85,10 @@ def length_batches(enc, idx, bs, rng):
 def predict_head1(model, enc, arrays, pad_id, bs=32):
     """Head 1 chỉ cần phần tới [DECISION] (causal), nên chạy trên prefix: xác suất 3 lớp và excess dự báo (điểm %)."""
     model.eval()
-    order = np.argsort([len(e["ids"]) for e in enc])
+    lengths = []
+    for e in enc:
+        lengths.append(len(e["ids"]))
+    order = np.argsort(lengths)
     P, R = np.zeros((len(enc), 3), np.float32), np.zeros(len(enc), np.float32)
     for i in range(0, len(order), bs):
         idx = order[i:i + bs]
@@ -80,7 +96,8 @@ def predict_head1(model, enc, arrays, pad_id, bs=32):
         with torch.autocast("cuda", dtype=torch.bfloat16):
             logits, reg, _ = model(b, with_lm=False)
         P[idx] = torch.softmax(logits.float(), -1).cpu().numpy()
-        R[idx] = reg.float().cpu().numpy() * EXCESS_SCALE
+        reg_np = reg.float().cpu().numpy()
+        R[idx] = reg_np * EXCESS_SCALE
     model.train()
     return P, R
 
@@ -179,11 +196,14 @@ def main():
     ex_col = "excess_return_5d_clip" if "excess_return_5d_clip" in tr_df else "excess_return_5d"  # v4: cắt ±15
     ex_tr = torch.as_tensor(tr_df[ex_col].to_numpy(), dtype=torch.float32, device="cuda")
     cls_w = class_weights(tr_df["y"].to_numpy()).cuda()
-    lm_w = tr_df["head2_mask"].to_numpy() * np.where(tr_df["nguoc_kich_ban"], a.nguoc_w, 1.0)
+    has_expl = tr_df["head2_mask"].to_numpy()
+    nguoc_scale = np.where(tr_df["nguoc_kich_ban"], a.nguoc_w, 1.0)
+    lm_w = has_expl * nguoc_scale
 
     lora = [p for n, p in model.lm.named_parameters() if p.requires_grad]
+    head_params = list(model.num.parameters()) + list(model.head.parameters())
     opt = torch.optim.AdamW([{"params": lora, "lr": a.lr_lora},
-                             {"params": list(model.num.parameters()) + list(model.head.parameters()), "lr": a.lr_head}],
+                             {"params": head_params, "lr": a.lr_head}],
                             weight_decay=0.01)
     n_batches = math.ceil(len(tr_enc) / a.bs)
     total = a.max_steps or int(a.epochs * n_batches / a.accum)
@@ -192,7 +212,8 @@ def main():
         opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total))))
     eval_every = max(1, (a.max_steps or n_batches // a.accum) // a.evals_per_epoch)
 
-    cfg = vars(a) | {"model": MODEL, "parquet_sha256": json.load(open(data.MANIFEST))["sha256"], "label_map": data.LABEL_MAP,
+    manifest = json.load(open(data.MANIFEST))
+    cfg = vars(a) | {"model": MODEL, "parquet_sha256": manifest["sha256"], "label_map": data.LABEL_MAP,
                      "class_weights": cls_w.tolist(), "n_fit": len(tr_df), "n_inner": len(va_df), "data": "v2", "total_steps": total,
                      "torch": torch.__version__, "unsloth": unsloth.__version__}
     json.dump(cfg, open(os.path.join(out, "config.json"), "w", encoding="utf-8"), indent=1, default=str)
@@ -219,28 +240,42 @@ def main():
             run["n"] += 1
             if (bi + 1) % a.accum:
                 continue
-            torch.nn.utils.clip_grad_norm_(lora + list(model.num.parameters()) + list(model.head.parameters()), 1.0)
-            opt.step(), sched.step(), opt.zero_grad(set_to_none=True)
+            torch.nn.utils.clip_grad_norm_(lora + head_params, 1.0)
+            opt.step()
+            sched.step()
+            opt.zero_grad(set_to_none=True)
             step += 1
             if step % 25 == 0 or step == 1:
                 el = time.time() - t0
+                avg_losses = {}
+                for k in ("loss", "ce", "hub", "lm"):
+                    avg_losses[k] = round(run[k] / run["n"], 4)
+                eta_h = round((total - step) * el / step / 3600, 2)
+                vram_gb = round(torch.cuda.max_memory_allocated() / 2**30, 2)
                 rec = {"step": step, "total": total, "epoch": round(seen / len(tr_enc), 3),
-                       **{k: round(run[k] / run["n"], 4) for k in ("loss", "ce", "hub", "lm")},
-                       "samples_per_s": round(seen / el, 2), "eta_h": round((total - step) * el / step / 3600, 2),
-                       "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2), "lr": sched.get_last_lr()[0]}
+                       **avg_losses,
+                       "samples_per_s": round(seen / el, 2), "eta_h": eta_h,
+                       "vram_gb": vram_gb, "lr": sched.get_last_lr()[0]}
                 print(json.dumps(rec), flush=True)
-                log.write(json.dumps(rec) + "\n"), log.flush()
+                log.write(json.dumps(rec) + "\n")
+                log.flush()
                 run = dict.fromkeys(run, 0.0) | {"n": 0}
             if step % eval_every == 0 or step == total:
                 P, R = predict_head1(model, va_pre, va_arr, pad)
-                ev = {"step": step, "epoch": round(seen / len(tr_enc), 3), "inner": head1_val(va_df, P, R),
-                      "inner_lm": round(lm_loss_on(model, va_lm_enc, va_lm_arr, pad), 4) if use_lm else None}
+                inner = head1_val(va_df, P, R)
+                if use_lm:
+                    inner_lm = round(lm_loss_on(model, va_lm_enc, va_lm_arr, pad), 4)
+                else:
+                    inner_lm = None
+                ev = {"step": step, "epoch": round(seen / len(tr_enc), 3), "inner": inner,
+                      "inner_lm": inner_lm}
                 if ev["inner"]["mcc"] > best:
                     best = ev["inner"]["mcc"]
                     save_ckpt(model, out, ev)
                     ev["saved"] = True
                 print("EVAL " + json.dumps(ev, default=float), flush=True)
-                log.write(json.dumps(ev, default=float) + "\n"), log.flush()
+                log.write(json.dumps(ev, default=float) + "\n")
+                log.flush()
             if step >= total:
                 break
     # best.json chọn theo MCC head 1 trên inner; lưu thêm bước cuối cho head 2 (inner_lm giảm tới cuối). Dùng: --run <run>/last

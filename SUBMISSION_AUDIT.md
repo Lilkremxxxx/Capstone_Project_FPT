@@ -210,6 +210,18 @@ No weights, predictions, ledgers, manifests or results changed. **Open action fo
 - Re-run after the pass, same results as before it: `python main.py test` (48 passed, 9 skipped), `python main.py` (47/47 match the sealed 30/10/2026 file, label and three probabilities), `tools/verify_weights.py` (ALL OK), `tools/verify_ledger.py` (output identical to the previous code: 30 sessions, 150 sealed files, 0 failures), `data_pipeline/finstar/ohlcv/tests`, `data_pipeline/finstar/macro/tests` and `data_pipeline/Script_auto_crawl/tests` (same pass/skip counts and the same 4 failures as before the pass: `statsmodels` missing and 3 crawl tests that already failed). Scripts that need restricted data were checked by compiling and code review only.
 - No weights, predictions, ledgers, manifests or result files changed.
 
+## 13. Second readability pass: model code (7 December 2026)
+
+- Scope: `model/` (except `model/tests/`, which is the check), `main.py`, `tools/`, plus the two `data_pipeline/package_v4` files that are byte copies of model files (they stay identical). Dense statements were split into named steps and explicit loops: comprehensions whose element calls a function, and statements that chain several calls with indexing or arithmetic (for example `NumEncoder.forward` in `model/t1/model_t1.py`). A static scan flagged 347 such statements; 72 remain on purpose (a single step the scan flags only by syntax, a `lambda`, or text formatting for printing). `data_pipeline/` and `research/` were not part of this pass.
+- No behaviour change intended. Checks, all old (HEAD `b252c98`) against new on the same inputs:
+  - bit-identical state_dict (keys, order, values), outputs and gradients for T1 on a tiny Qwen2 (with and without the feature token), `make_batch`, `NumEncoder`, all 7 numeric encoders in both encoder packages, `AttentionPool`, `Head1`, and `finstar_train.metrics` (point, daily, bootstrap);
+  - `python main.py`: 47/47 match the sealed 30/10/2026 file; the regenerated forecast file differs from the old code's only in `started_at`;
+  - `tools/verify_ledger.py` and `tools/verify_weights.py`: output identical to the old code;
+  - `python main.py test`: 48 passed, 9 skipped;
+  - live benchmark: `seal.py`/`seal_backfill.py` rebuild the 30 seal and 5 back-fill ledger lines byte for byte; `score.py`, `report.py`, `publish_db.py`, `explain_shap.py` give the same outputs on the sealed files.
+  Training scripts (`train_t1.py`, `train_h2.py`, `neural_v4.py`, `model/experiments/*`) need restricted data or a GPU and were checked by compiling and code review only.
+- No weights, predictions, ledgers, manifests or result files changed.
+
 ## Verdict
 
 **READY WITH DOCUMENTED LIMITATIONS.**
