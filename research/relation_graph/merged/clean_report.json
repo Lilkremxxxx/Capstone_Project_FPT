@@ -1,0 +1,68 @@
+{
+ "bctc_edges_before": 4573,
+ "bctc_edges_after": 4473,
+ "edges_removed": 100,
+ "removed_by_reason": {
+  "tên rác": 98,
+  "FRT là công ty liên kết của FPT (kiểm văn bản Q3, Q4/2020)": 1,
+  "công ty mẹ (bên liên quan) không kiểm được": 1
+ },
+ "junk_names": 62,
+ "junk_by_reason": {
+  "tiêu đề/khoản mục bảng": 52,
+  "nhãn bảng": 6,
+  "OCR dính 2 dòng": 3,
+  "nhiều tên dính nhau": 1
+ },
+ "names_renamed_kept": 124,
+ "nodes_before": 2151,
+ "nodes_after": 2089,
+ "bctc_bridge_pairs_before": 30,
+ "bctc_bridge_pairs_after": 18,
+ "bridge_pairs_lost": {
+  "BVH-GAS": [
+   "Công ty liên kết"
+  ],
+  "BVH-HSG": [
+   "Công ty liên kết"
+  ],
+  "BVH-POW": [
+   "Công ty liên kết"
+  ],
+  "CII-HSG": [
+   "Công ty con"
+  ],
+  "CII-ITA": [
+   "Công ty con"
+  ],
+  "GAS-HSG": [
+   "Công ty liên kết"
+  ],
+  "GAS-POW": [
+   "Công ty liên kết"
+  ],
+  "HDB-VIB": [
+   "(e) Chứng khoán do doanh nghiệp (trừ TCTD) phát hành được niêm yết trên Sở giao dịch chứng khoán",
+   "(g) Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá do doanh nghiệp có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành;",
+   "Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá do doanh nghiệp không có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành"
+  ],
+  "HSG-ITA": [
+   "Công ty con"
+  ],
+  "HSG-POW": [
+   "Công ty liên kết"
+  ],
+  "PLX-SSI": [
+   "Đầu tư vào công ty liên doanh, liên kết (2)"
+  ],
+  "PVD-VND": [
+   "Cổ phiếu quỹ ()"
+  ]
+ },
+ "named_false_bridges_gone": {
+  "HSG-ITA": true,
+  "PVD-VND": true,
+  "HDB-VIB": true
+ },
+ "sub_assoc_overlap_after_FRT_fix": 214
+}

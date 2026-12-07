@@ -1,0 +1,128 @@
+﻿ticker,nam_name,nam_norm,nam_mech,nam_src,nam_first,level,my_name,score,ticker_has_my_list,nam_is_holder_or_person,hand_ok
+BID,BSC,bsc,"công ty con, BIDV sở hữu 51%",bctn,2024-04-19,exact,"Công ty Cổ phần Chứng khoán BIDV (""BSC"")",1.0,True,False,True
+BID,LVB,lvb,BIDV sở hữu ngân hàng LVB tại Lào,bctn,2023-04-24,exact,"Ngân Hàng Liên Doanh Lào Việt (""LVB"")",1.0,True,False,True
+BID,Công ty Cổ phần Chứng khoán BIDV,chung khoan bidv,"công ty con, liên doanh, liên kết của BIDV",bctn,2026-04-20,exact,"Công ty Cổ phần Chứng khoán BIDV (""BSC"")",1.0,True,False,True
+BID,Công ty Cho thuê tài chính TNHH BIDV - SuMi TRUST,cho thue tai chinh bidv sumi trust,"công ty con, liên doanh, liên kết của BIDV",bctn,2026-04-20,exact,"Công ty Cho thuê Tài chính TNHH BIDV Sumi-Trust (""BSL"")",1.0,True,False,True
+BID,Công ty TNHH Quản lý nợ và Khai thác tài sản BIDV,quan ly no va khai thac tai san bidv,"công ty con, liên doanh, liên kết của BIDV",bctn,2026-04-20,exact,"Công ty TNHH Quản lý Nợ và Khai thác Tài sản BIDV (""BAMC"")",1.0,True,False,True
+BID,BIC,bic,"công ty con, BIDV sở hữu 51%",bctn,2024-04-19,,"Ngân hàng Đầu tư và Phát triển Campuchia (""BIDC"")",0.857,True,False,
+BID,BTL,btl,"BIDV nắm 50% BIDV Trust Leasing, cổ đông lớn nhất",bctn,2024-04-19,,"Công ty Cho thuê Tài chính TNHH BIDV Sumi-Trust (""BSL"")",0.667,True,False,
+BID,LAOVIET BANK,laoviet bank,BIDV sở hữu 65% Ngân hàng liên doanh Lào-Việt,bctn,2024-04-19,,Ngân hàng liên doanh Việt Nga,0.516,True,False,
+BID,Tổng Công ty Cổ phần Bảo hiểm BIDV,bao hiem bidv,"công ty con, liên doanh, liên kết của BIDV",bctn,2026-04-20,,Công ty TNHH Bảo hiểm nhân thọ BIDV Metlife,0.605,True,False,
+BVH,BVF,bvf,công ty con của Bảo Việt,bctn,2025-04-21,exact,"Công ty TNHH Quản lý Quỹ Bảo Việt (""BVF"")",1.0,True,False,True
+BVH,BVSC,bvsc,công ty con của Bảo Việt,bctn,2025-04-21,exact,"Công ty Cổ phần Chứng khoán Bảo Việt (""BVSC"")",1.0,True,False,True
+BVH,Bảo Việt - Áu Lạc,bao viet au lac,công ty con của Bảo Việt,bctn,2025-04-21,exact,"Công ty TNHH Bảo Việt - Âu Lạc (""Bảo Việt - Âu Lạc"")",1.0,True,False,True
+BVH,BVInvest,bvinvest,công ty con của Bảo Việt,bctn,2025-04-21,exact,"Công ty TNHH MTV Đầu tư Bảo Việt (""BVInvest"")",1.0,True,False,True
+BVH,Công ty Cổ phần Đầu tư và Xây dựng Long Việt,dau tu va xay dung long viet,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Công ty Cổ phần Đầu tư và Xây dựng Long Việt (""Long Việt"")",1.0,True,False,True
+BVH,Công ty Cổ phần Đầu tư SCIC - Bảo Việt,dau tu scic bao viet,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Công ty Cổ phần Đầu tư SCIC - Bảo Việt (""Bảo Việt SCIC"")",1.0,True,False,True
+BVH,Ngân hàng TMCP Bảo Việt,bao viet,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Ngân hàng TMCP Bảo Việt (""Bảo Việt Bank"")",1.0,True,False,True
+BVH,Công ty Cổ phần Trung Nam Phú Quốc,trung nam phu quoc,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Công ty Cổ phần Trung Nam Phú Quốc (""Trung Nam Phú Quốc"")",1.0,True,False,True
+BVH,Công ty Cổ phần Công nghệ thông tin PLT,cong nghe thong tin plt,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Công ty Cổ phần Công nghệ thông tin PLT (""PLT"")",1.0,True,False,True
+BVH,Công ty TNHH Bảo hiểm Tokio Marine Việt Nam,bao hiem tokio marine viet nam,"công ty liên doanh, liên kết của Bảo Việt",bctn,2025-04-21,exact,"Công ty TNHH Bảo hiểm Tokio Marine Việt Nam (""Tokio Marine Việt Nam"")",1.0,True,False,True
+BVH,BVIF,bvif,đầu tư trực tiếp 42% vốn quỹ BVIF,bctn,2025-04-21,,"Công ty TNHH Quản lý Quỹ Bảo Việt (""BVF"")",0.857,True,False,
+CTG,Ngân hàng Nhà nước Việt Nam,nha nuoc viet nam,"cổ đông Nhà nước nắm 64,46% vốn",bctn,2021-04-12,,Công ty Cổ phần Chứng khoán Ngân hàng Công thương Việt Nam,0.653,True,True,
+CTG,NHNN Việt Nam,nhnn viet nam,"cổ đông Nhà nước nắm 64,46%",bctn,2021-04-12,,Ngân hàng TNHH Công thương Việt Nam tại Lào,0.585,True,True,
+DCM,Tập đoàn Dầu khí Việt Nam,dau khi viet nam,"công ty mẹ, nắm 75,56% vốn cổ phần",bctn,2022-04-06,exact,Tập đoàn Dầu khí Việt Nam,1.0,True,True,True
+DPM,Tập đoàn Dầu Khí Việt Nam (PVN),dau khi viet nam,PVN là cổ đông lớn sở hữu trên 10%,bctn,2024-04-10,exact,Tập đoàn Dầu khí Việt Nam,1.0,True,True,True
+DPM,Tập đoàn Dầu khí Việt Nam,dau khi viet nam,Tập đoàn Dầu khí Việt Nam là công ty mẹ,bctn,2025-04-16,exact,Tập đoàn Dầu khí Việt Nam,1.0,True,True,True
+DPM,Công ty CP Bao Bì Đạm Phú Mỹ,bao bi dam phu my,"DPM góp 43,34% vốn, mua bao bì",bctn,2025-04-16,,Tập đoàn Dầu khí Việt Nam,0.364,True,False,
+DPM,"Nhóm cổ đông nước ngoài (CTBC Vietnam Equity Fund, DC Developing Markets Strategies PLC, Norges Banks, KB Vietnam Focus Balanced Fund, Samsung Vietnam Securites Master Investment Trust)",nhom dong nuoc ngoai,"nhóm cổ đông nước ngoài cùng sở hữu 9,2023%",bctn,2023-04-03,,Tập đoàn Dầu khí Việt Nam,0.278,True,True,
+FPT,Công ty Cổ phần Synnex FPT,synnex fpt,công ty liên kết của FPT,bctn,2022-03-24,exact,Công ty Cổ phần Synnex FPT,1.0,True,False,True
+FPT,Công ty Cổ phần Quản lý Quỹ Đầu tư FPT,quan ly dau tu fpt,công ty liên kết của FPT,bctn,2022-03-24,exact,Công ty Cổ phần Quản lý quỹ Đầu tư FPT,1.0,True,False,True
+FPT,Công ty Cổ phần Chứng khoán FPT,chung khoan fpt,công ty liên kết của FPT,bctn,2022-03-24,exact,Công ty Cổ phần Chứng khoán FPT,1.0,True,False,True
+FPT,Công ty Cổ phần Quản lý Quỹ đầu tư FPT,quan ly dau tu fpt,công ty liên kết của FPT,bctn,2023-03-30,exact,Công ty Cổ phần Quản lý quỹ Đầu tư FPT,1.0,True,False,True
+FPT,Trương Gia Bình,truong gia binh,"Chủ tịch HĐQT và cổ đông 6,99%",bctn,2024-03-28,,Công ty TNHH Truyền hình FPT,0.533,True,True,
+GAS,Công ty Cổ phần Kinh doanh khí Miền Nam,kinh doanh khi mien nam,công ty liên kết của GAS,bctn,2022-04-25,exact,Công ty Cổ phần Kinh doanh Khí Miền Nam,1.0,True,False,True
+GAS,Công ty TNHH Khí nhiên liệu Giao thông Vận tải PVGazprom,khi nhien lieu giao thong van tai pvgazprom,công ty liên kết của GAS,bctn,2022-04-25,exact,Công ty TNHH Khí nhiên liệu Giao thông Vận tải PVGazprom,1.0,True,False,True
+GAS,Tập đoàn Dầu khí Việt Nam,dau khi viet nam,công ty mẹ của GAS,bctn,2022-04-25,,Công ty Cổ phần Bạc ông Dầu khí Việt Nam,0.889,True,True,
+HAG,Công ty cổ phần Lê Me,le me,trở thành công ty con sau chuyển nợ thành vốn,bctn,2024-04-17,exact,Công ty Cổ phần Lê Me,1.0,True,False,True
+HDB,Công ty Cổ phần Sovico,sovico,Sovico là cổ đông lớn của HDBank,bctn,2022-04-21,,Ngân hàng Trách nhiệm hữu hạn Một thành viên Số Vikki,0.571,True,True,
+KBC,Công ty cổ phần Phát triển Đô thị Sài Gòn Tây Bắc,phat trien do thi sai gon tay bac,công ty con của KBC,bctn,2026-04-08,exact,Công ty Cổ phần Phát triển Đô thị Sài Gòn - Tây Bắc,1.0,True,False,True
+KBC,Công ty TNHH MTV Đầu tư NGD,dau tu ngd,công ty con lập năm 2017 quản lý dự án,bctn,2021-04-08,exact,Công ty TNHH Một thành viên Đầu tư NGD,1.0,True,False,True
+KBC,Công ty Cổ phần Đầu tư Vinatex – Tân Tạo,dau tu vinatex tan tao,"cổ đông lớn của KBC, đại diện 5,11% cổ phiếu",bctn,2024-04-19,,Công ty Cổ phần Tập đoàn Đầu tư Vũng Tàu,0.649,True,False,
+KBC,Đặng Thành Tâm,dang thanh tam,Chủ tịch HĐQT và cổ đông lớn,bctn,2021-04-08,,Công ty Cổ phần Đầu tư Láng Hạ,0.5,True,True,
+MBB,Tập đoàn Công nghiệp Viễn thông quân đội (Viettel),cong nghiep vien thong quan doi,"cổ đông lớn nắm 14,70% vốn MB",bctn,2025-04-23,,"Công ty TNHH Quản lý Nợ và Khai thác tài sản Ngân hàng TMCP Quân đội (""MB AMC"")",0.535,True,True,
+MBB,Tổng công ty đầu tư và kinh doanh vốn Nhà nước,dau tu va kinh doanh von nha nuoc,"cổ đông lớn nắm 9,83% vốn MB",bctn,2025-04-23,,"Công ty Cổ phần Chứng khoán MB (""MBS"")",0.34,True,True,
+MBB,Tổng công ty Tân Cảng Sài Gòn,tan cang sai gon,"cổ đông lớn nắm 7,09% vốn MB",bctn,2025-04-23,,Ngân hàng TNHH Một thành viên Việt Nam Hiện đại (MBV),0.364,True,True,
+MBB,Tổng công ty Trực thăng Việt Nam,truc thang viet nam,"cổ đông lớn nắm 8,43% vốn MB",bctn,2025-04-23,,Ngân hàng TNHH Một thành viên Việt Nam Hiện đại (MBV),0.444,True,True,
+MBB,Tập đoàn Công nghiệp - Viễn thông Quân đội,cong nghiep vien thong quan doi,"cổ đông lớn nắm 14,70% vốn",bctn,2026-03-31,,"Công ty TNHH Quản lý Nợ và Khai thác tài sản Ngân hàng TMCP Quân đội (""MB AMC"")",0.535,True,True,
+MBB,Tổng Công ty trực thăng Việt Nam,truc thang viet nam,"cổ đông lớn nắm 8,43% vốn",bctn,2026-03-31,,Ngân hàng TNHH Một thành viên Việt Nam Hiện đại (MBV),0.444,True,True,
+MBB,Tổng Công ty Tân Cảng Sài Gòn,tan cang sai gon,"cổ đông lớn nắm 7,09% vốn",bctn,2026-03-31,,Ngân hàng TNHH Một thành viên Việt Nam Hiện đại (MBV),0.364,True,True,
+MSN,Phúc Long Heritage,phuc long heritage,"mua thêm 31%, nâng sở hữu lên 51%",bctn,2022-04-12,exact,"Công ty Cổ phần Phúc Long Heritage (""Phúc Long Heritage"")",1.0,True,False,True
+MSN,Công ty Cổ phần Mobicast,mobicast,mua cổ phần kiểm soát Mobicast,bctn,2022-04-12,exact,"Công ty Cổ phần Mobicast (""MOB"")",1.0,True,False,True
+MSN,VISSAN,vissan,đầu tư vào công ty liên kết,bctn,2022-04-12,exact,"Công ty Cổ phần Kỹ nghệ Súc sản (""Vissan"") (iii)",1.0,True,False,True
+MSN,Cholimex,cholimex,đầu tư vào công ty liên kết,bctn,2022-04-12,exact,"Công ty Cổ phần Thực phẩm Cholimex (""Cholimex"")",1.0,True,False,True
+MSN,MasanConsumerHoldings,masanconsumerholdings,"công ty con, lợi ích kinh tế 60%",bctn,2021-03-30,exact,"Công ty TNHH MasanConsumerHoldings (""MCH"")",1.0,True,False,True
+MSN,Masan MEATLife,masan meatlife,"công ty con, lợi ích kinh tế 87,27%",bctn,2021-03-30,exact,"Công ty Cổ phần Masan MEATLife (""MML"")",1.0,True,False,True
+MSN,Masan High-Tech Materials,masan high tech materials,"công ty con, lợi ích kinh tế 95,99%",bctn,2021-03-30,exact,"Công ty Cổ phần Masan High-Tech Materials (""MHT"")",1.0,True,False,True
+MSN,VCM,vcm,"công ty con, lợi ích kinh tế 58,6%",bctn,2021-03-30,exact,"Công ty Cổ phần Phát triển Thương mại và Dịch vụ VCM (""WCM"")",1.0,True,False,True
+MSN,Masan Consumer,masan consumer,"Tập đoàn sở hữu Masan Consumer 77,7%",bctn,2026-04-03,exact,"Masan Consumer (Thailand) Limited (""MTH"")",1.0,True,False,True
+PLX,Công ty Cổ phần Cơ khí Xăng dầu,khi xang dau,công ty liên kết của PLX,bctn,2026-04-22,exact,Công ty Cổ phần Cơ khí Xăng dầu,1.0,True,False,True
+PLX,Công ty Cổ phần Xây lắp III - Petrolimex,xay lap iii petrolimex,công ty liên kết của PLX,bctn,2026-04-22,exact,Công ty Cổ phần Xây lắp III Petrolimex,1.0,True,False,True
+PLX,Ngân hàng TMCP Xăng dầu Petrolimex,xang dau petrolimex,thoái toàn bộ vốn công ty liên kết,bctn,2024-04-22,exact,Ngân hàng TMCP Xăng dầu Petrolimex,1.0,True,False,True
+PLX,Công ty Cổ phần Nhiên liệu bay Petrolimex,nhien lieu bay petrolimex,Petrolimex sở hữu 59% công ty con PA,bctn,2021-04-23,exact,Công ty CP nhiên liệu bay Petrolimex,1.0,True,False,True
+PLX,Công ty TNHH Xăng dầu Kiên Giang,xang dau kien giang,công ty con xăng dầu,bctn,2023-07-17,exact,Công ty TNHH xăng dầu Kiên Giang,1.0,True,False,True
+PLX,Công ty TNHH MTV Petrolimex Singapore,petrolimex singapore,công ty con xăng dầu Singapore,bctn,2023-07-17,exact,Petrolimex Singapore Pte. Ltd,1.0,True,False,True
+PLX,Công ty TNHH MTV Petrolimex Lào,petrolimex lao,công ty con xăng dầu Lào,bctn,2023-07-17,exact,Petrolimex Lào Pte. Ltd,1.0,True,False,True
+PLX,Công ty Cổ phần Nhiên liệu Bay Petrolimex,nhien lieu bay petrolimex,công ty con nhiên liệu bay,bctn,2023-07-17,exact,Công ty CP nhiên liệu bay Petrolimex,1.0,True,False,True
+PLX,Tổng Công ty Cổ phần Bảo hiểm Petrolimex,bao hiem petrolimex,công ty liên kết của PLX,bctn,2026-04-22,,Công ty CP Tập đoàn Xây lắp I Petrolimex,0.718,True,False,
+PLX,Tổng Công ty Vận tải thủy Petrolimex,van tai thuy petrolimex,công ty con vận tải xăng dầu,bctn,2023-07-17,,Ngân hàng TMCP Xăng dầu Petrolimex,0.762,True,False,
+PLX,Công ty TNHH Liên doanh Kho Ngoại quan Xăng dầu Vân Phong,lien doanh kho ngoai quan xang dau van phong,công ty con kho ngoại quan,bctn,2023-07-17,,Công ty LD TNHH kho XD N Quan Văn Phong,0.657,True,False,
+PLX,Tổng Công ty Hóa dầu Petrolimex - CTCP,hoa dau petrolimex,công ty con hóa dầu,bctn,2023-07-17,,Ngân hàng TMCP Xăng dầu Petrolimex,0.865,True,False,
+PLX,Tổng Công ty Gas Petrolimex - CTCP,gas petrolimex,công ty con kinh doanh gas,bctn,2023-07-17,,Ngân hàng TMCP Xăng dầu Petrolimex,0.788,True,False,
+POW,Tập đoàn Dầu khí Việt Nam,dau khi viet nam,công ty mẹ của POW,bctn,2023-04-05,exact,Tập đoàn Dầu khí Việt Nam,1.0,True,True,True
+POW,Công ty Cổ phần Điện lực Dầu khí Nhơn Trạch 2,dien luc dau khi nhon trach 2,công ty con của POW,bctn,2023-04-05,exact,Công ty Cổ phần Điện lực Dầu khí Nhơn Trạch 2,1.0,True,False,True
+TCB,Công ty Cổ phần Tập đoàn Masan,masan,Masan là cổ đông lớn của Techcombank,bctn,2021-04-14,brand,"Công ty TNHH Vonfram Masan (""MTC"")",1.0,True,True,False
+TCB,Công ty Cổ phần Bảo hiểm Phi nhân thọ Techcom,bao hiem phi nhan tho techcom,công ty con của Techcombank,bctn,2026-04-07,exact,Công ty Cổ phần Bảo hiểm Phi nhân thọ Techcom,1.0,True,False,True
+TCB,Công ty Cổ phần Bảo hiểm nhân thọ Techcom,bao hiem nhan tho techcom,Techcombank sở hữu 100% vốn góp Techcom Life,bctn,2026-04-07,fuzzy,Công ty Cổ phần Bảo hiểm Phi nhân thọ Techcom,0.926,True,False,False
+TCB,TCBS,tcbs,công ty con chứng khoán của Techcombank,bctn,2022-04-21,,"Công ty TNHH Vonfram Masan (""MTC"")",0.571,True,False,
+VCB,Công ty Liên doanh TNHH Vietcombank Bonday Benthanh,lien doanh vietcombank bonday benthanh,vốn góp liên doanh 52%,bctn,2024-04-19,exact,Công ty Liên doanh TNHH Vietcombank - Bonday - Bến Thành,1.0,True,False,True
+VCB,Công ty Liên doanh Quản lý Quỹ đầu tư Chứng khoán Vietcombank,lien doanh quan ly dau tu chung khoan vietcombank,vốn góp liên doanh 51%,bctn,2024-04-19,exact,Công ty liên doanh Quản lý quỹ đầu tư chứng khoán Vietcombank,1.0,True,False,True
+VCB,Công ty Liên doanh Hữu hạn Vietcombank – Bonday,lien doanh huu han vietcombank bonday,đầu tư vào công ty liên kết 16%,bctn,2024-04-19,exact,Công ty Liên doanh hữu hạn Vietcombank - Bonday,1.0,True,False,True
+VCB,Công ty Liên doanh TNHH Vietcombank – Bonday – Bến Thành,lien doanh vietcombank bonday ben thanh,"vốn góp liên doanh 52%, văn phòng cho thuê",bctn,2021-04-22,exact,Công ty Liên doanh TNHH Vietcombank - Bonday - Bến Thành,1.0,True,False,True
+VCB,Công ty TNHH Bảo hiểm Nhân thọ Vietcombank – Cardif,bao hiem nhan tho vietcombank cardif,"vốn góp 45%, đã chuyển nhượng cho FWD",bctn,2021-04-22,exact,Công ty TNHH bảo hiểm nhân thọ Vietcombank-Cardif,1.0,True,False,True
+VHM,Công ty KCN Vinhomes,kcn vinhomes,"mua 100% cổ phần, thành công ty con",bctn,2021-04-20,exact,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",1.0,True,False,True
+VHM,Công ty Đại An,dai an,"mua 99% cổ phần, thành công ty con",bctn,2021-04-20,exact,"Công ty Cổ phần đầu tư xây dựng Đại An (""Công ty Đại An"")",1.0,True,False,True
+VHM,Công ty Hòn Một,hon mot,"mua 100% cổ phần, thành công ty con",bctn,2021-04-20,exact,"Công ty Cổ phần Du lịch Hòn Một (""Công ty Hòn Một"") (i)",1.0,True,False,True
+VHM,Công ty Sài Đồng,sai dong,"nâng tỷ lệ nắm giữ lên 100%, công ty con",bctn,2021-04-20,exact,"Công ty Cổ phần Đầu tư và Phát triển Đô thị Sài Đồng (""Công ty Sài Đồng"") (i)",1.0,True,False,True
+VHM,Công ty Công viên Trung tâm,cong vien trung tam,công ty con gián tiếp qua Công ty Sài Đồng,bctn,2021-04-20,exact,Công ty TNHH Phát triển Công viên Trung tâm,1.0,True,False,True
+VIC,Công ty Vinsmart,vinsmart,"nắm biểu quyết 67,34%, lợi ích 67,34%",bctn,2022-04-21,brand,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,1.0,True,False,True
+VIC,Công ty VinFast,vinfast,VinFast là công ty con của Vingroup,bctn,2025-04-21,brand,Công ty Cổ phần Đầu tư và Phát triển VinFast,1.0,True,False,True
+VIC,Công ty VinEG,vineg,VinEG là công ty con của Vingroup,bctn,2025-04-21,brand,Công ty Cổ phần Giải pháp Năng lượng Xanh VinEG,1.0,True,False,True
+VIC,Công ty Cổ phần Kinh doanh Thương mại SADO,kinh doanh thuong mai sado,"nắm biểu quyết 100,00%, lợi ích 99,93%",bctn,2022-04-21,exact,Công ty CP Kinh Doanh Thương Mại SADO,1.0,True,False,True
+VIC,Công ty Cổ phần Đầu tư Cam Ranh,dau tu cam ranh,"nắm biểu quyết 100,00%, lợi ích 86,56%",bctn,2022-04-21,exact,Công ty CP Đầu tư Cam Ranh (i),1.0,True,False,True
+VIC,Công ty Cổ phần Đầu tư và Phát triển Newco,dau tu va phat trien newco,"nắm biểu quyết 100,00%, lợi ích 70,91%",bctn,2022-04-21,exact,"Công ty Cổ phần Đầu tư và Phát triển Newco (""Công ty Newco"") (i)",1.0,True,False,True
+VIC,Công ty Cổ phần Vinpearl,vinpearl,"nắm biểu quyết 100,00%, lợi ích 99,95%",bctn,2022-04-21,exact,Công ty CP Vinpearl,1.0,True,False,True
+VIC,Công ty Cổ phần Vinpearl Invest,vinpearl invest,"nắm biểu quyết 70,00%, lợi ích 70,00%",bctn,2022-04-21,exact,Công ty CP Vinpearl Invest,1.0,True,False,True
+VIC,Công ty Cổ phần Cảng Nha Trang,cang nha trang,"nắm biểu quyết 98,96%, lợi ích 69,27%",bctn,2022-04-21,exact,Công ty CP Cảng Nha Trang,1.0,True,False,True
+VIC,Công ty TNHH Làng Hoa Thụy Khuê,lang hoa thuy khue,"nắm biểu quyết 69,99%, lợi ích 49,98%",bctn,2022-04-21,exact,Công ty TNHH Làng Hoa Thụy Khuê,1.0,True,False,True
+VIC,Công ty TNHH Việt Nam Grand Prix,viet nam grand prix,"nắm biểu quyết 100,00%, lợi ích 100,00%",bctn,2022-04-21,exact,Công ty TNHH Việt Nam Grand Prix,1.0,True,False,True
+VIC,Công ty CP Thương mại và Đầu tư Phát triển Nguyên Phú,thuong mai va dau tu phat trien nguyen phu,"nắm biểu quyết 100,00%, lợi ích 99,36%",bctn,2022-04-21,exact,Công ty CP thương mại và đầu tư phát triển Nguyên Phú,1.0,True,False,True
+VIC,Công ty TNHH Đầu Tư và Phát triển Du lịch Phúc An,dau tu va phat trien du lich phuc an,"nắm biểu quyết 100,00%, lợi ích 99,95%",bctn,2022-04-21,exact,Công ty TNHH Đầu Tư Và Phát Triển Du Lịch Phúc An,1.0,True,False,True
+VIC,Công ty TNHH Vinpearl Travel,vinpearl travel,"nắm biểu quyết 100,00%, lợi ích 70,00%",bctn,2022-04-21,exact,Công ty TNHH Vinpearl Travel,1.0,True,False,True
+VIC,Công ty TNHH Vinpearl Australia,vinpearl australia,"nắm biểu quyết 100,00%, lợi ích 70,00%",bctn,2022-04-21,exact,Công ty TNHH Vinpearl Australia,1.0,True,False,True
+VIC,Công ty TNHH Cape Wickham Golf Links,cape wickham golf links,"nắm biểu quyết 100,00%, lợi ích 70,00%",bctn,2022-04-21,exact,Công ty TNHH Cape Wickham Golf Links,1.0,True,False,True
+VIC,Công ty Cổ phần One Mount Group,one mount,"nắm biểu quyết 51,22%, lợi ích 51,22%",bctn,2022-04-21,exact,Công ty CP One Mount Group,1.0,True,False,True
+VIC,Công ty Cổ phần One Mount Consumer,one mount consumer,"nắm biểu quyết 99,95%, lợi ích 51,22%",bctn,2022-04-21,exact,Công ty CP One Mount Consumer,1.0,True,False,True
+VIC,Công ty Cổ phần VinID Pay,vinid pay,"nắm biểu quyết 100,00%, lợi ích 54,02%",bctn,2022-04-21,exact,Công ty CP VinID Pay,1.0,True,False,True
+VIC,Công ty Cổ phần One Mount Distribution,one mount distribution,"nắm biểu quyết 99,90%, lợi ích 51,17%",bctn,2022-04-21,exact,Công ty Cổ phần One Mount Distribution,1.0,True,False,True
+VIC,Công ty Cổ phần One Mount Real Estate,one mount real estate,"nắm biểu quyết 99,90%, lợi ích 51,17%",bctn,2022-04-21,exact,Công ty CP One Mount Real Estate,1.0,True,False,True
+VIC,Công ty Cổ phần Đầu tư Kinh doanh VMC Holding,dau tu kinh doanh vmc holding,"nắm biểu quyết 75,00%, lợi ích 74,85%",bctn,2022-04-21,exact,Công ty CP Đầu Tư Kinh Doanh VMC Holding,1.0,True,False,True
+VIC,Công ty Cổ phần Bệnh viện Đa khoa Quốc tế Vinmec,benh vien da khoa quoc te vinmec,"nắm biểu quyết 100,00%, lợi ích 74,85%",bctn,2022-04-21,exact,Công ty CP Bệnh Viện Đa Khoa Quốc Tế Vinmec,1.0,True,False,True
+VIC,Công ty TNHH Một thành viên Vinschool,vinschool,"nắm biểu quyết 100,00%, lợi ích 100,00%",bctn,2022-04-21,exact,Công ty Cổ phần Vinschool,1.0,True,False,True
+VIC,Công ty TNHH Giáo dục và Đào tạo VinAcademy,giao duc va dao tao vinacademy,"nắm biểu quyết 100,00%, lợi ích 99,61%",bctn,2022-04-21,exact,Công ty TNHH Giáo Dục Và Đào Tạo VinAcademy,1.0,True,False,True
+VIC,Công ty TNHH Dịch vụ Bảo vệ Vincom,dich vu bao ve vincom,"nắm biểu quyết 100,00%, lợi ích 100,00%",bctn,2022-04-21,exact,Công ty TNHH Dịch Vụ Bảo Vệ Vincom,1.0,True,False,True
+VIC,Công ty TNHH Dịch vụ Vận tải Sinh thái Vinbus,dich vu van tai sinh thai vinbus,"nắm biểu quyết 100,00%, lợi ích 100,00%",bctn,2022-04-21,exact,Công ty TNHH Dịch Vụ Vận Tải Sinh Thái VinBus,1.0,True,False,True
+VIC,Công ty Cổ phần Sản xuất và Kinh doanh VinFast,san xuat va kinh doanh vinfast,"nắm biểu quyết 51,52%, lợi ích 51,52%",bctn,2022-04-21,exact,Công ty Cổ phần Sản Xuất và Kinh Doanh Vinfast,1.0,True,False,True
+VIC,Công ty TNHH Kinh doanh thương mại và Dịch vụ VinFast,kinh doanh thuong mai va dich vu vinfast,"nắm biểu quyết 99,50%, lợi ích 51,26%",bctn,2022-04-21,exact,Công ty TNHH Kinh Doanh Thương Mại Và Dịch Vụ Vinfast,1.0,True,False,True
+VIC,Công ty Cổ phần Kinh doanh dịch vụ Smart Solution,kinh doanh dich vu smart solution,"nắm biểu quyết 100,00%, lợi ích 99,85%",bctn,2022-04-21,exact,Công ty TNHH Kinh doanh dịch vụ Smart Solution,1.0,True,False,True
+VIC,Công ty TNHH VinFast Germany,vinfast germany,"nắm biểu quyết 100,00%, lợi ích 51,52%",bctn,2022-04-21,exact,Công ty TNHH Vinfast Germany,1.0,True,False,True
+VIC,Công ty TNHH VinFast Engineering Australia,vinfast engineering australia,"nắm biểu quyết 100,00%, lợi ích 51,52%",bctn,2022-04-21,exact,Công ty TNHH Vinfast Engineering Australia,1.0,True,False,True
+VIC,Công ty Cổ phần Hương Hải - Quảng Ngãi,huong hai quang ngai,"nắm biểu quyết 100,00%, lợi ích 67,69%",bctn,2022-04-21,exact,Công ty CP Hương Hải- Quảng Ngãi,1.0,True,False,True
+VIC,Công ty Cổ phần Đô thị Du lịch Cần Giờ,do thi du lich can gio,Cần Giờ là công ty con của Vingroup,bctn,2025-04-21,exact,Công ty Cổ phần Đô thị Du lịch Cần Giờ,1.0,True,False,True
+VIC,Phạm Nhật Vượng,pham nhat vuong,"Chủ tịch HĐQT, cổ đông lớn",bctn,2024-04-19,,Công ty TNHH Giải pháp Năng Lượng,0.629,True,True,
+VJC,Công ty Cổ phần Sovico,sovico,cổ đông lớn của Vietjet,bctn,2023-04-24,,Công ty Cổ phần VietJetAir Cargo (iv),0.364,True,True,
+VRE,Công ty TNHH Vận hành Vincom Retail,van hanh vincom retail,công ty con của VRE,bctn,2025-04-17,exact,Công ty TNHH Vận hành Vincom Retail,1.0,True,False,True
+VRE,Công ty TNHH Đầu tư và Phát triển Đô thị Suối Hoa,dau tu va phat trien do thi suoi hoa,công ty con của VRE,bctn,2025-04-17,exact,Công ty Cổ phần Đầu tư và Phát triển Đô thị Suối Hoa,1.0,True,False,True
+VRE,Công ty TNHH Vincom Retail Landmark 81,vincom retail landmark 81,công ty con của VRE,bctn,2025-04-17,exact,Công ty TNHH Vincom Retail Landmark 81,1.0,True,False,True
+VRE,Công ty TNHH Bất Động sản Vincom NCT,bat dong san vincom nct,công ty con của VRE,bctn,2025-04-17,exact,Công ty TNHH Bất động sản Vincom NCT,1.0,True,False,True
+VRE,Công ty Cổ phần Kinh doanh Thương mại SADO,kinh doanh thuong mai sado,"cổ đông lớn nắm 40,50% vốn VRE",bctn,2022-04-21,,Công ty Cổ phần Đầu tư và Phát triển Đô thị Suối Hoa,0.387,True,True,

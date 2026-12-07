@@ -1,0 +1,53 @@
+{
+ "alias_candidates": 73,
+ "alias_kept": 38,
+ "dropped_by_reason": {
+  "không có bài nào": 23,
+  "đã có trong bảng tên của Nam": 5,
+  "thuộc nhiều mã cùng lúc": 4,
+  "chứa tên đã có của Nam": 3
+ },
+ "kept_by_ticker": {
+  "HAG": 1,
+  "MSN": 8,
+  "SBT": 2,
+  "VIC": 27
+ },
+ "alias_hits_in_window": 1676,
+ "already_in_nam": 1376,
+ "new_links": 300,
+ "new_links_useful": 120,
+ "new_links_by_ticker": {
+  "VIC": 277,
+  "MSN": 17,
+  "SBT": 6
+ },
+ "new_links_top_alias": {
+  "vinfast": 143,
+  "vinpearl": 48,
+  "vinwonders": 41,
+  "vinmec": 25,
+  "wincommerce": 11,
+  "vinschool": 9,
+  "agris": 6,
+  "vincommerce": 5,
+  "vinid": 5,
+  "vinmetal": 2,
+  "vinbigdata": 1,
+  "vinsmart": 1,
+  "vineco": 1,
+  "vinbus": 1,
+  "vinpro": 1
+ },
+ "new_articles": 298,
+ "coverage_stock_sessions": {
+  "sessions": 1695,
+  "stock_sessions": 81360,
+  "window": "bài ở phiên i tính cho phiên i..i+4; chỉ bài useful",
+  "old_assigned_only": 0.5963,
+  "nam_new_links": 0.8246,
+  "nam_new_plus_alias": 0.8248,
+  "nam_new_plus_alias_all_articles": 0.952,
+  "nam_new_all_articles": 0.952
+ }
+}

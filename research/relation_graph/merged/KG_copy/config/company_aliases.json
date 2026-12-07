@@ -1,0 +1,338 @@
+{
+  "ACB": {
+    "name": "Ngân hàng TMCP Á Châu",
+    "en_name": "Asia Commercial Joint Stock Bank",
+    "short_name": "ACB",
+    "domain": "acb.com.vn",
+    "category": "banking"
+  },
+  "BID": {
+    "name": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam",
+    "en_name": "Joint Stock Commercial Bank for Investment and Development of Vietnam",
+    "short_name": "BIDV",
+    "domain": "bidv.com.vn",
+    "category": "banking"
+  },
+  "BVH": {
+    "name": "Tập đoàn Bảo Việt",
+    "en_name": "Bao Viet Holdings",
+    "short_name": "Bảo Việt",
+    "domain": "baoviet.com.vn",
+    "category": "survivorship_distressed"
+  },
+  "CII": {
+    "name": "Công ty Cổ phần Đầu tư Hạ tầng Kỹ thuật TP.Hồ Chí Minh",
+    "en_name": "Ho Chi Minh City Infrastructure Investment JSC",
+    "short_name": "CII",
+    "domain": "cii.com.vn",
+    "category": "survivorship_distressed"
+  },
+  "CTG": {
+    "name": "Ngân hàng TMCP Công Thương Việt Nam",
+    "en_name": "Vietnam Joint Stock Commercial Bank for Industry and Trade",
+    "short_name": "VietinBank",
+    "domain": "vietinbank.vn",
+    "category": "banking"
+  },
+  "DCM": {
+    "name": "Công ty Cổ phần Phân bón Dầu khí Cà Mau",
+    "en_name": "PetroVietnam Ca Mau Fertilizer JSC",
+    "short_name": "PVCFC",
+    "domain": "pvcfc.com.vn",
+    "category": "chemicals_fertilizers"
+  },
+  "DGC": {
+    "name": "Công ty Cổ phần Tập đoàn Hóa chất Đức Giang",
+    "en_name": "Duc Giang Chemicals Group JSC",
+    "short_name": "Đức Giang",
+    "domain": "ducgiangchem.vn",
+    "category": "chemicals_fertilizers"
+  },
+  "DPM": {
+    "name": "Tổng Công ty Phân bón và Hóa chất Dầu khí",
+    "en_name": "PetroVietnam Fertilizer and Chemicals Corporation",
+    "short_name": "PVFCCo",
+    "domain": "dpm.vn",
+    "category": "chemicals_fertilizers"
+  },
+  "DXG": {
+    "name": "Công ty Cổ phần Tập đoàn Đất Xanh",
+    "en_name": "Dat Xanh Group JSC",
+    "short_name": "Đất Xanh",
+    "domain": "datxanh.vn",
+    "category": "real_estate"
+  },
+  "FPT": {
+    "name": "Công ty Cổ phần FPT",
+    "en_name": "FPT Corporation",
+    "short_name": "FPT",
+    "domain": "fpt.com",
+    "category": "technology_retail"
+  },
+  "FRT": {
+    "name": "Công ty Cổ phần Bán lẻ Kỹ thuật số FPT",
+    "en_name": "FPT Digital Retail JSC",
+    "short_name": "FPT Retail",
+    "domain": "fptretail.com.vn",
+    "category": "technology_retail"
+  },
+  "GAS": {
+    "name": "Tổng Công ty Khí Việt Nam",
+    "en_name": "PetroVietnam Gas JSC",
+    "short_name": "PV GAS",
+    "domain": "pvgas.com.vn",
+    "category": "energy_oil_gas"
+  },
+  "GMD": {
+    "name": "Công ty Cổ phần Gemadept",
+    "en_name": "Gemadept Corporation",
+    "short_name": "Gemadept",
+    "domain": "gemadept.com.vn",
+    "category": "logistics_transport"
+  },
+  "HAG": {
+    "name": "Công ty Cổ phần Hoàng Anh Gia Lai",
+    "en_name": "Hoang Anh Gia Lai JSC",
+    "short_name": "HAGL",
+    "domain": "hagl.com.vn",
+    "category": "survivorship_distressed"
+  },
+  "HAH": {
+    "name": "Công ty Cổ phần Vận tải và Xếp dỡ Hải An",
+    "en_name": "Hai An Transport and Stevedoring JSC",
+    "short_name": "Hải An",
+    "domain": "haianshipping.vn",
+    "category": "logistics_transport"
+  },
+  "HDB": {
+    "name": "Ngân hàng TMCP Phát triển TP.Hồ Chí Minh",
+    "en_name": "Ho Chi Minh City Development Joint Stock Commercial Bank",
+    "short_name": "HDBank",
+    "domain": "hdbank.com.vn",
+    "category": "banking"
+  },
+  "HPG": {
+    "name": "Công ty Cổ phần Tập đoàn Hòa Phát",
+    "en_name": "Hoa Phat Group JSC",
+    "short_name": "Hòa Phát",
+    "domain": "hoaphat.com.vn",
+    "category": "materials_steel"
+  },
+  "HSG": {
+    "name": "Công ty Cổ phần Tập đoàn Hoa Sen",
+    "en_name": "Hoa Sen Group",
+    "short_name": "Hoa Sen",
+    "domain": "hoasengroup.vn",
+    "category": "materials_steel"
+  },
+  "ITA": {
+    "name": "Công ty Cổ phần Đầu tư và Công nghiệp Tân Tạo",
+    "en_name": "Tan Tao Investment and Industry Corporation",
+    "short_name": "Tân Tạo",
+    "domain": "tantaocity.com",
+    "category": "survivorship_distressed"
+  },
+  "KBC": {
+    "name": "Tổng Công ty Phát triển Đô thị Kinh Bắc",
+    "en_name": "Kinh Bac City Development Holding Corporation",
+    "short_name": "Kinh Bắc",
+    "domain": "kinhbaccity.vn",
+    "category": "real_estate"
+  },
+  "KDH": {
+    "name": "Công ty Cổ phần Đầu tư và Kinh doanh Nhà Khang Điền",
+    "en_name": "Khang Dien House Trading and Investment JSC",
+    "short_name": "Khang Điền",
+    "domain": "khangdien.com.vn",
+    "category": "real_estate"
+  },
+  "LPB": {
+    "name": "Ngân hàng TMCP Lộc Phát Việt Nam",
+    "en_name": "Fortune Vietnam Joint Stock Commercial Bank",
+    "short_name": "LPBank",
+    "domain": "lpbank.com.vn",
+    "category": "banking"
+  },
+  "MBB": {
+    "name": "Ngân hàng TMCP Quân đội",
+    "en_name": "Military Commercial Joint Stock Bank",
+    "short_name": "MBBank",
+    "domain": "mbbank.com.vn",
+    "category": "banking"
+  },
+  "MSN": {
+    "name": "Công ty Cổ phần Tập đoàn Masan",
+    "en_name": "Masan Group Corporation",
+    "short_name": "Masan",
+    "domain": "masangroup.com",
+    "category": "consumer_goods"
+  },
+  "MWG": {
+    "name": "Công ty Cổ phần Đầu tư Thế Giới Di Động",
+    "en_name": "Mobile World Investment Corporation",
+    "short_name": "Thế Giới Di Động",
+    "domain": "mwg.vn",
+    "category": "technology_retail"
+  },
+  "NKG": {
+    "name": "Công ty Cổ phần Thép Nam Kim",
+    "en_name": "Nam Kim Steel JSC",
+    "short_name": "Nam Kim",
+    "domain": "namkimgroup.vn",
+    "category": "materials_steel"
+  },
+  "NVL": {
+    "name": "Công ty Cổ phần Tập đoàn Đầu tư Địa ốc No Va",
+    "en_name": "No Va Land Investment Group Corporation",
+    "short_name": "Novaland",
+    "domain": "novaland.com.vn",
+    "category": "survivorship_distressed"
+  },
+  "PDR": {
+    "name": "Công ty Cổ phần Phát triển Bất động sản Phát Đạt",
+    "en_name": "Phat Dat Real Estate Development Corporation",
+    "short_name": "Phát Đạt",
+    "domain": "phatdat.com.vn",
+    "category": "real_estate"
+  },
+  "PLX": {
+    "name": "Tập đoàn Xăng dầu Việt Nam",
+    "en_name": "Vietnam National Petroleum Group",
+    "short_name": "Petrolimex",
+    "domain": "petrolimex.com.vn",
+    "category": "energy_oil_gas"
+  },
+  "PNJ": {
+    "name": "Công ty Cổ phần Vàng bạc Đá quý Phú Nhuận",
+    "en_name": "Phu Nhuan Jewelry JSC",
+    "short_name": "PNJ",
+    "domain": "pnj.com.vn",
+    "category": "technology_retail"
+  },
+  "POW": {
+    "name": "Tổng Công ty Điện lực Dầu khí Việt Nam",
+    "en_name": "PetroVietnam Power Corporation",
+    "short_name": "PV Power",
+    "domain": "pvpower.vn",
+    "category": "energy_oil_gas"
+  },
+  "PVD": {
+    "name": "Tổng Công ty Cổ phần Khoan và Dịch vụ Khoan Dầu khí",
+    "en_name": "Petrovietnam Drilling and Well Services Corporation",
+    "short_name": "PV Drilling",
+    "domain": "pvdrilling.com.vn",
+    "category": "energy_oil_gas"
+  },
+  "SAB": {
+    "name": "Tổng Công ty Cổ phần Bia - Rượu - Nước giải khát Sài Gòn",
+    "en_name": "Saigon Beer - Alcohol - Beverage Corporation",
+    "short_name": "Sabeco",
+    "domain": "sabeco.com.vn",
+    "category": "consumer_goods"
+  },
+  "SBT": {
+    "name": "Công ty Cổ phần Thành Thành Công - Biên Hòa",
+    "en_name": "Thanh Thanh Cong - Bien Hoa JSC",
+    "short_name": "TTC AgriS",
+    "domain": "ttcagris.com.vn",
+    "category": "survivorship_distressed"
+  },
+  "SHB": {
+    "name": "Ngân hàng TMCP Sài Gòn - Hà Nội",
+    "en_name": "Saigon - Hanoi Commercial Joint Stock Bank",
+    "short_name": "SHB",
+    "domain": "shb.com.vn",
+    "category": "banking"
+  },
+  "SSI": {
+    "name": "Công ty Cổ phần Chứng khoán SSI",
+    "en_name": "SSI Securities Corporation",
+    "short_name": "SSI",
+    "domain": "ssi.com.vn",
+    "category": "securities"
+  },
+  "STB": {
+    "name": "Ngân hàng TMCP Sài Gòn Thương Tín",
+    "en_name": "Saigon Thuong Tin Commercial Joint Stock Bank",
+    "short_name": "Sacombank",
+    "domain": "sacombank.com.vn",
+    "category": "banking"
+  },
+  "TCB": {
+    "name": "Ngân hàng TMCP Kỹ thương Việt Nam",
+    "en_name": "Vietnam Technological and Commercial Joint Stock Bank",
+    "short_name": "Techcombank",
+    "domain": "techcombank.com",
+    "category": "banking"
+  },
+  "VCB": {
+    "name": "Ngân hàng TMCP Ngoại thương Việt Nam",
+    "en_name": "Joint Stock Commercial Bank for Foreign Trade of Vietnam",
+    "short_name": "Vietcombank",
+    "domain": "vietcombank.com.vn",
+    "category": "banking"
+  },
+  "VCI": {
+    "name": "Công ty Cổ phần Chứng khoán Vietcap",
+    "en_name": "Vietcap Securities JSC",
+    "short_name": "Vietcap",
+    "domain": "vietcap.com.vn",
+    "category": "securities"
+  },
+  "VHM": {
+    "name": "Công ty Cổ phần Vinhomes",
+    "en_name": "Vinhomes JSC",
+    "short_name": "Vinhomes",
+    "domain": "vinhomes.vn",
+    "category": "real_estate"
+  },
+  "VIB": {
+    "name": "Ngân hàng TMCP Quốc tế Việt Nam",
+    "en_name": "Vietnam International Commercial Joint Stock Bank",
+    "short_name": "VIB",
+    "domain": "vib.com.vn",
+    "category": "banking"
+  },
+  "VIC": {
+    "name": "Tập đoàn Vingroup",
+    "en_name": "Vingroup JSC",
+    "short_name": "Vingroup",
+    "domain": "vingroup.net",
+    "category": "real_estate"
+  },
+  "VJC": {
+    "name": "Công ty Cổ phần Hàng không Vietjet",
+    "en_name": "Vietjet Aviation Joint Stock Company",
+    "short_name": "Vietjet Air",
+    "domain": "vietjetair.com",
+    "category": "logistics_transport"
+  },
+  "VND": {
+    "name": "Công ty Cổ phần Chứng khoán VNDIRECT",
+    "en_name": "VNDIRECT Securities Corporation",
+    "short_name": "VNDIRECT",
+    "domain": "vndirect.com.vn",
+    "category": "securities"
+  },
+  "VNM": {
+    "name": "Công ty Cổ phần Sữa Việt Nam",
+    "en_name": "Vietnam Dairy Products JSC",
+    "short_name": "Vinamilk",
+    "domain": "vinamilk.com.vn",
+    "category": "consumer_goods"
+  },
+  "VPB": {
+    "name": "Ngân hàng TMCP Việt Nam Thịnh Vượng",
+    "en_name": "Vietnam Prosperity Joint Stock Commercial Bank",
+    "short_name": "VPBank",
+    "domain": "vpbank.com.vn",
+    "category": "banking"
+  },
+  "VRE": {
+    "name": "Công ty Cổ phần Vincom Retail",
+    "en_name": "Vincom Retail JSC",
+    "short_name": "Vincom Retail",
+    "domain": "vincom.com.vn",
+    "category": "real_estate"
+  }
+}

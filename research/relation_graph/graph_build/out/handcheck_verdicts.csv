@@ -1,0 +1,22 @@
+row,src,dst,rel_type,value,verdict,note
+0,co:nuoc_khoang_vinh_hao,MSN,subsidiary_of,59.7,correct,MSN Q2/2020 p.13 (PDF p.14): VHC 59.7% at 30/6/2020
+1,co:ngan_hang_lien_doanh_viet_nga,BID,associate_of,50.0,correct,BID Q1/2020 p.20 list of associates/JVs: 50%
+2,MBB,VCB,associate_of,4.35,wrong_rel_type,VCB Q4/2024 p.36 '(c) Đầu tư dài hạn khác' 4.35% - other investment not associate (value right)
+3,co:van_tai_hoa_dau_vp,PLX,subsidiary_of,57.62,correct,PLX Q4/2020 appendix 'Đầu tư vào công ty con' 57.62%
+4,co:masan_high_tech_materials,MSN,subsidiary_of,92.9,correct,MSN Q2/2026 p.12: MHT 92.9% at 30/6/2026
+5,co:dau_tu_bat_dong_san_mien_dong,DXG,subsidiary_of,100.0,correct,DXG Q2/2026 p.11: 100% (dissolving)
+6,co:vindfs,VIC,subsidiary_of,80.0,correct,VIC Q3/2022 Phụ lục 1 p.63: VINDFS 80%/80%
+7,co:bat_dong_san_linkgroup,DXG,subsidiary_of,80.47,correct,DXG Q4/2024 p.12: Linkgroup 80.47
+8,co:taivas,MSN,subsidiary_of,99.9,correct,MSN Q1/2022 p.12: Taivas 99.9%
+9,co:cong_nghe_homa,FPT,associate_of,30.43,correct,FPT Q2/2020 p.13 associates: HOMA 30.43%
+10,co:cafe_de_nam,MSN,subsidiary_of,56.6,correct,MSN Q2/2020 p.13: CDN 56.6%
+11,co:dau_tu_va_phat_trien_bat_dong_san_ngoc_kha...,DXG,subsidiary_of,100.0,correct,DXG Q2/2025 p.14: Ngọc Khánh 100
+12,co:khai_thac_va_quan_ly_khu_cong_nghiep_dang_huynh,SBT,associate_of,7.39,wrong_rel_type,SBT Q1/2025 p.35 '17.2 Đầu tư góp vốn vào đơn vị khác' 7.39% - other investment (value right)
+13,co:dau_tu_xay_dung_dai_an,VIC,subsidiary_of,73.44,correct,VIC Q3/2025 Phụ lục 1 p.60: 100%/73.44%
+14,co:dich_vu_tong_hop_duong_dinh_vu...,HAH,subsidiary_of,40.82,name_garbled,HAH Q2/2023 p.14: 'CTCP Dịch vụ Tổng hợp Hải An' 40.82%/68.03% - relation and % right; OCR merged address words into the name
+15,co:dau_tu_va_phat_trien_du_lich_phuc_an,VIC,subsidiary_of,99.95,correct,VIC Q4/2021 Phụ lục 1 p.57: 100%/99.95%
+16,co:bat_dong_san_duc_giang,DGC,subsidiary_of,100.0,correct,DGC Q1/2021 p.12: 100%
+17,co:gemadept_vung_tau,GMD,subsidiary_of,70.0,correct,GMD Q1/2020 p.10: 70%/70%
+18,co:tu_van_dau_tu_va_dau_tu_viet_nam,VIC,subsidiary_of,48.44,correct,VIC Q3/2023 Phụ lục 1 p.58: 70%/48.44%
+19,co:hoang_anh_oyadav,HAG,subsidiary_of,43.91,correct,HAG Q3/2020 p.26 '14.1 Đầu tư vào các công ty con': 43.91
+extra,VRE,VIC,associate_of,18.82,correct,VIC Q2/2024 p.36 16.1: Vincom Retail 18.82/18.82; OCR had shifted the % one row down - the repair put 18.82 on VRE and 49/24.81 on V-G (both right); last row (Aivicam 49.73) is dropped by the repair

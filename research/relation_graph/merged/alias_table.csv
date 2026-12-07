@@ -1,0 +1,461 @@
+﻿ticker,alias,spelling,entity,rel,vf,vt,reason,df,kept
+CTG,vietinbank,VietinBank,Công ty Cổ phần Chứng khoán VietinBank,subsidiary_of,2026-05-04,2262-01-01,đã có trong bảng tên của Nam,0,False
+DXG,vinahomes,Vinahomes,"Công ty Cổ phần Dịch vụ và Địa Ốc Vinahomes (""Vinahomes"")",subsidiary_of,2020-04-21,2020-10-22,không có bài nào,0,False
+DXG,vinahomes,Vinahomes,"Công ty Cổ phần Dịch vụ và Địa Ốc Vinahomes (""Vinahomes"")",subsidiary_of,2021-08-16,2022-02-07,không có bài nào,0,False
+DXG,tiptek,TipTek,Công ty Cổ phần Tiptek (trước đây là Công ty Cổ phần Dịch vụ Bất động sản Quốc tế),subsidiary_of,2023-10-31,2024-05-02,không có bài nào,0,False
+DXG,tiptek,TipTek,Công ty Cổ phần Tiptek (trước đây là Công ty Cổ phần Dịch vụ Bất động sản Quốc tế),subsidiary_of,2024-10-31,2026-05-05,không có bài nào,0,False
+DXG,tiptek,TipTek,Công ty Cổ phần Tiptek (trước đây là Công ty Cổ phần Dịch vụ Bất động sản Quốc tế),subsidiary_of,2026-09-04,2262-01-01,không có bài nào,0,False
+FPT,novax,NovaX,Công ty TNHH FPT NovaX,subsidiary_of,2026-08-24,2262-01-01,không có bài nào,0,False
+FPT,techup,TechUp,Công ty Cổ phần Truyền thông TechUp,subsidiary_of,2024-08-22,2024-10-25,không có bài nào,0,False
+FPT,techup,TechUp,Công ty Cổ phần Truyền thông TechUp,subsidiary_of,2025-03-17,2025-04-24,không có bài nào,0,False
+FPT,techup,TechUp,Công ty Cổ phần Truyền thông TechUp,subsidiary_of,2025-08-22,2025-10-27,không có bài nào,0,False
+GMD,jinjiang,JinJiang,Công ty TNHH JinJiang Shipping Logistics (Việt Nam),associate_of,2025-09-03,2262-01-01,không có bài nào,0,False
+HAG,sanamxay,SanamXay,Công ty TNHH Phát Triển Nông và Lâm nghiệp SanamXay,subsidiary_of,2026-03-31,2026-05-05,,1,True
+HAG,sanamxay,SanamXay,Công ty TNHH Phát Triển Nông và Lâm nghiệp SanamXay,subsidiary_of,2026-05-05,2026-09-04,,1,True
+HAG,sanamxay,SanamXay,Công ty TNHH Phát Triển Nông và Lâm nghiệp SanamXay,subsidiary_of,2026-09-04,2262-01-01,,1,True
+MSN,wincommerce,WinCommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2021-10-29,2022-01-28,,444,True
+MSN,wincommerce,Wincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2021-10-29,2022-01-28,,444,True
+MSN,wincommerce,WinCommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2022-04-29,2024-10-25,,444,True
+MSN,wincommerce,Wincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2022-04-29,2024-10-25,,444,True
+MSN,wincommerce,WinCommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2024-10-25,2025-04-25,,444,True
+MSN,wincommerce,Wincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2024-10-25,2025-04-25,,444,True
+MSN,wincommerce,WinCommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2025-04-25,2262-01-01,,444,True
+MSN,wincommerce,Wincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2025-04-25,2262-01-01,,444,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",associate_of,2020-11-03,2021-10-29,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2020-08-05,2021-02-02,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2021-02-02,2022-01-28,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2022-01-28,2022-04-29,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2022-04-29,2025-04-25,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2025-04-25,2026-04-29,,166,True
+MSN,crownx,CrownX,"Công ty Cổ phần The CrownX (""CrownX"")",subsidiary_of,2026-08-10,2262-01-01,,166,True
+MSN,vincommerce,VinCommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,associate_of,2020-11-03,2021-10-29,,136,True
+MSN,vincommerce,Vincommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,associate_of,2020-11-03,2021-10-29,,136,True
+MSN,vincommerce,VinCommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-05-04,2020-08-05,,136,True
+MSN,vincommerce,Vincommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-05-04,2020-08-05,,136,True
+MSN,vincommerce,VinCommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-08-05,2021-02-02,,136,True
+MSN,vincommerce,Vincommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-08-05,2021-02-02,,136,True
+MSN,vincommerce,VinCommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2021-02-02,2021-08-25,,136,True
+MSN,vincommerce,Vincommerce,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2021-02-02,2021-08-25,,136,True
+MSN,vincommerce,Vincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2021-10-29,2022-01-28,,136,True
+MSN,vincommerce,Vincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2022-04-29,2024-10-25,,136,True
+MSN,vincommerce,Vincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2024-10-25,2025-04-25,,136,True
+MSN,vincommerce,Vincommerce,"Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Wincommerce (""WinCommerce"")",subsidiary_of,2025-04-25,2262-01-01,,136,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2021-10-29,2022-01-28,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2022-01-28,2022-04-29,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2022-04-29,2023-01-31,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2023-01-31,2023-10-31,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2023-10-31,2262-01-01,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2021-10-29,2022-01-28,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-01-28,2022-04-29,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-04-29,2023-01-31,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-01-31,2023-08-10,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-08-10,2262-01-01,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2022-04-29,2023-01-31,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2023-01-31,2262-01-01,,31,True
+MSN,wineco,WinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (trước đây là Công ty TNHH Nông nghiệp Đồng Nai – VinEco) (""VinEco Đồng Nai"")s",subsidiary_of,2022-01-28,2022-08-22,,31,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),associate_of,2020-11-03,2021-10-29,,25,True
+MSN,vineco,Vineco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),associate_of,2020-11-03,2021-10-29,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),associate_of,2020-11-03,2021-10-29,,25,True
+MSN,vineco,VinEco,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),associate_of,2020-11-03,2021-10-29,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2020-05-04,2020-08-05,,25,True
+MSN,vineco,Vineco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2020-05-04,2020-08-05,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2020-08-05,2021-02-02,,25,True
+MSN,vineco,Vineco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2020-08-05,2021-02-02,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2021-02-02,2021-08-25,,25,True
+MSN,vineco,Vineco,Công ty TNHH Đầu tư Sản xuất Phát triển Nông Nghiệp Vineco (“VinEco”),subsidiary_of,2021-02-02,2021-08-25,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2021-10-29,2022-01-28,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2022-01-28,2022-04-29,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2022-04-29,2023-01-31,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2023-01-31,2023-10-31,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất Phát triển Nông nghiệp WinEco (""WinEco"")",subsidiary_of,2023-10-31,2262-01-01,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-05-04,2020-08-05,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-08-05,2021-02-02,,25,True
+MSN,vineco,VinEco,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2021-02-02,2021-08-25,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2021-10-29,2022-01-28,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-01-28,2022-04-29,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-04-29,2023-01-31,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-01-31,2023-08-10,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-08-10,2262-01-01,,25,True
+MSN,vineco,VinEco,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-05-04,2020-08-05,,25,True
+MSN,vineco,VinEco,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-08-05,2021-02-02,,25,True
+MSN,vineco,VinEco,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-02-02,2021-08-25,,25,True
+MSN,vineco,VinEco,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-10-29,2022-01-28,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2022-04-29,2023-01-31,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2023-01-31,2262-01-01,,25,True
+MSN,vineco,VinEco,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (trước đây là Công ty TNHH Nông nghiệp Đồng Nai – VinEco) (""VinEco Đồng Nai"")s",subsidiary_of,2022-01-28,2022-08-22,,25,True
+MSN,winx,WinX,"Công ty Cổ phần The WinX (""WINX"")",subsidiary_of,2025-03-04,2262-01-01,,6,True
+MSN,winphar,Winphar,"Công ty Cổ phần Dr.Win (""Dr.Win"")",subsidiary_of,2022-08-22,2023-01-31,,2,True
+MSN,winphar,Winphar,"Công ty Cổ phần Dr.Win (""Dr.Win"")",subsidiary_of,2023-01-31,2024-08-12,,2,True
+MSN,winphar,Winphar,"Công ty Cổ phần Dr.Win (""Dr.Win"")",subsidiary_of,2024-08-12,2262-01-01,,2,True
+MSN,chemilytics,ChemiLytics,ChemiLytics Beteiligungs GmbH (Germany),associate_of,2021-05-05,2021-10-29,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics GmbH & Co. KG (Germany),associate_of,2020-11-03,2021-10-29,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics Beteiligungs GmbH (Germany),subsidiary_of,2020-08-05,2021-02-02,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics Beteiligungs GmbH (Germany),subsidiary_of,2021-02-02,2021-08-25,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics Beteiligungs GmbH (Germany),subsidiary_of,2021-10-29,2025-08-12,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics GmbH & Co. KG (Germany),subsidiary_of,2020-08-05,2021-02-02,,1,True
+MSN,chemilytics,ChemiLytics,ChemiLytics GmbH & Co. KG (Germany),subsidiary_of,2021-08-25,2025-08-12,,1,True
+MSN,vineco tam dao,VinEco Tam Dao,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),associate_of,2020-11-03,2021-10-29,không có bài nào,0,False
+MSN,vineco tam đảo,VinEco Tam Đảo,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),associate_of,2020-11-03,2021-10-29,không có bài nào,0,False
+MSN,vinc,VinC,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,associate_of,2020-11-03,2021-10-29,không có bài nào,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",associate_of,2020-11-03,2021-10-29,chứa tên đã có của Nam,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),associate_of,2020-11-03,2021-10-29,không có bài nào,0,False
+MSN,vineco dong nai,VinEco Dong Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),associate_of,2020-11-03,2021-10-29,không có bài nào,0,False
+MSN,vineco tam dao,VinEco Tam Dao,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-05-04,2020-08-05,không có bài nào,0,False
+MSN,vineco tam đảo,VinEco Tam Đảo,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-05-04,2020-08-05,không có bài nào,0,False
+MSN,vineco tam dao,VinEco Tam Dao,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-08-05,2021-02-02,không có bài nào,0,False
+MSN,vineco tam đảo,VinEco Tam Đảo,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2020-08-05,2021-02-02,không có bài nào,0,False
+MSN,vineco tam dao,VinEco Tam Dao,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2021-02-02,2021-08-25,không có bài nào,0,False
+MSN,vineco tam đảo,VinEco Tam Đảo,Công ty TNHH Đầu tư Sản xuất và Phát triển Nông Nghiệp VinEco – Tam Dao (“VinEco Tam Dao”),subsidiary_of,2021-02-02,2021-08-25,không có bài nào,0,False
+MSN,wineco tam đảo,WinEco Tam Đảo,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2021-10-29,2022-01-28,không có bài nào,0,False
+MSN,wineco tam đảo,WinEco Tam Đảo,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-01-28,2022-04-29,không có bài nào,0,False
+MSN,wineco tam đảo,WinEco Tam Đảo,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2022-04-29,2023-01-31,không có bài nào,0,False
+MSN,wineco tam đảo,WinEco Tam Đảo,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-01-31,2023-08-10,không có bài nào,0,False
+MSN,wineco tam đảo,WinEco Tam Đảo,"Công ty TNHH Đầu tư Sản xuất và Phát triển Nông nghiệp WinEco – Tam Đảo (""WinEco Tam Đảo"")",subsidiary_of,2023-08-10,2262-01-01,không có bài nào,0,False
+MSN,vinc,VinC,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-05-04,2020-08-05,không có bài nào,0,False
+MSN,vinc,VinC,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2020-08-05,2021-02-02,không có bài nào,0,False
+MSN,vinc,VinC,Công ty Cổ phần Dịch vụ Thương mại Tổng hợp Vincommerce,subsidiary_of,2021-02-02,2021-08-25,không có bài nào,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2020-05-04,2020-08-05,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2020-08-05,2020-11-03,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2020-11-03,2021-08-25,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2021-08-25,2022-01-28,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2022-01-28,2022-04-29,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2022-04-29,2025-04-25,chứa tên đã có của Nam,0,False
+MSN,masanconsumerholdings,MasanConsumerHoldings,"Công ty TNHH MasanConsumerHoldings (""MCH"")",subsidiary_of,2025-04-25,2026-04-29,chứa tên đã có của Nam,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-05-04,2020-08-05,không có bài nào,0,False
+MSN,vineco dong nai,VinEco Dong Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-05-04,2020-08-05,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-08-05,2021-02-02,không có bài nào,0,False
+MSN,vineco dong nai,VinEco Dong Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2020-08-05,2021-02-02,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-02-02,2021-08-25,không có bài nào,0,False
+MSN,vineco dong nai,VinEco Dong Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-02-02,2021-08-25,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-10-29,2022-01-28,không có bài nào,0,False
+MSN,vineco dong nai,VinEco Dong Nai,Công ty TNHH Nông nghiệp Đồng Nai – VinEco (“VinEco Đồng Nai”),subsidiary_of,2021-10-29,2022-01-28,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2022-04-29,2023-01-31,không có bài nào,0,False
+MSN,wineco đồng nai,WinEco Đồng Nai,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2022-04-29,2023-01-31,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2023-01-31,2262-01-01,không có bài nào,0,False
+MSN,wineco đồng nai,WinEco Đồng Nai,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (""WinEco Đồng Nai"")",subsidiary_of,2023-01-31,2262-01-01,không có bài nào,0,False
+MSN,vineco đồng nai,VinEco Đồng Nai,"Công ty TNHH Nông nghiệp Đồng Nai – WinEco (trước đây là Công ty TNHH Nông nghiệp Đồng Nai – VinEco) (""VinEco Đồng Nai"")s",subsidiary_of,2022-01-28,2022-08-22,không có bài nào,0,False
+SBT,agris,AgriS,Công ty AgriS Globe Pte. Ltd,subsidiary_of,2024-11-01,2262-01-01,,194,True
+SBT,agris,AgriS,Công ty Cổ phần Điện AgriS Gia Lai,subsidiary_of,2024-11-01,2262-01-01,,194,True
+SBT,agris,AgriS,Công ty Cổ phần Điện AgriS Gia Lai - tên cũ là Công ty TNHH MTV Nhiệt điện Gia Lai,subsidiary_of,2023-10-02,2023-10-31,,194,True
+SBT,agris,AgriS,Công ty Cổ phần Điện AgriS Gia Lai - tên cũ là Công ty TNHH MTV Nhiệt điện Gia Lai,subsidiary_of,2024-09-24,2024-11-01,,194,True
+SBT,agris,AgriS,Công ty CP Nông nghiệp AgriS Gia Lai,subsidiary_of,2024-11-01,2262-01-01,,194,True
+SBT,agris,AgriS,Công ty CP Nông nghiệp AgriS Gia Lai - tên cũ là Công ty TNHH MTV Thành Thành Công Gia Lai,subsidiary_of,2023-10-02,2023-10-31,,194,True
+SBT,agris,AgriS,Công ty CP Nông nghiệp AgriS Gia Lai - tên cũ là Công ty TNHH MTV Thành Thành Công Gia Lai,subsidiary_of,2024-09-24,2024-11-01,,194,True
+SBT,agris,AgriS,Công ty Cổ phần Phát triển Nông nghiệp AgriS,subsidiary_of,2025-03-21,2262-01-01,,194,True
+SBT,agris,AgriS,Công ty Cổ Phần Phát Triển Sản Xuất AgriS,subsidiary_of,2024-11-01,2262-01-01,,194,True
+SBT,agris,AgriS,Công ty Cổ phần Xuất nhập khẩu AgriS Ninh Hòa,subsidiary_of,2024-11-01,2262-01-01,,194,True
+SBT,agrimind,AgriMind,Công ty Cổ Phần AgriMind,associate_of,2025-10-31,2026-03-16,,1,True
+SBT,agrimind,AgriMind,Công ty Cổ Phần AgriMind Coco Investment Pte. Ltd,associate_of,2026-03-16,2262-01-01,,1,True
+VCB,vinafico,Vinafico,Công ty TNHH Tài chính Việt Nam tại Hồng Kông,subsidiary_of,2020-04-21,2262-01-01,không có bài nào,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-04-29,2020-09-03,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-04-29,2020-09-03,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-09-03,2020-10-30,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-09-03,2020-10-30,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-10-30,2021-11-01,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-10-30,2021-11-01,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2021-11-01,2022-02-07,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2021-11-01,2022-02-07,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2022-02-07,2026-04-29,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2022-02-07,2026-04-29,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2026-09-08,2262-01-01,đã có trong bảng tên của Nam,0,False
+VHM,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2026-09-08,2262-01-01,chứa tên đã có của Nam,0,False
+VHM,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hà Tĩnh (i),subsidiary_of,2025-03-28,2262-01-01,đã có trong bảng tên của Nam,0,False
+VHM,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hải Phòng (i),subsidiary_of,2025-03-28,2262-01-01,đã có trong bảng tên của Nam,0,False
+VHM,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2020-09-03,2021-04-29,thuộc nhiều mã cùng lúc,0,False
+VHM,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2021-11-01,2023-04-24,thuộc nhiều mã cùng lúc,0,False
+VHM,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2023-08-31,2024-05-02,thuộc nhiều mã cùng lúc,0,False
+VHM,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2024-10-31,2025-09-03,thuộc nhiều mã cùng lúc,0,False
+VHM,vinltis,VinlTIS,"Công ty Cổ phần Giải pháp Công nghệ thông tin Và Hạ tầng truyền dẫn VinlTIS (""Công ty VinlTIS"")",subsidiary_of,2023-04-24,2023-08-31,không có bài nào,0,False
+VHM,vinitis,VinITIS,"Công ty Cổ phần Giải pháp Công nghệ thông tin Và Hạ tầng truyền dẫn VinTIS (""Công ty VinTIS"")",subsidiary_of,2021-04-29,2021-11-01,thuộc nhiều mã cùng lúc,0,False
+VHM,vintis,VinTIS,"Công ty Cổ phần Giải pháp Công nghệ thông tin Và Hạ tầng truyền dẫn VinTIS (""Công ty VinTIS"")",subsidiary_of,2021-04-29,2021-11-01,không có bài nào,0,False
+VHM,vinitis,VinITIS,"Công ty Cổ phần Giải pháp Công nghệ thông tin Và Hạ tầng truyền dẫn VinTIS (""Công ty VinTIS"")",subsidiary_of,2024-05-02,2024-10-31,thuộc nhiều mã cùng lúc,0,False
+VHM,vintis,VinTIS,"Công ty Cổ phần Giải pháp Công nghệ thông tin Và Hạ tầng truyền dẫn VinTIS (""Công ty VinTIS"")",subsidiary_of,2024-05-02,2024-10-31,không có bài nào,0,False
+VHM,vines,VinES,Công ty Cổ Phần Giải Pháp Năng Lượng VinES,subsidiary_of,2026-03-25,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VHM,vincons,Vincons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2023-01-31,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VHM,vincons,VinCons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2023-01-31,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VHM,vincons,Vincons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons 2,subsidiary_of,2023-01-31,2023-04-24,thuộc nhiều mã cùng lúc,0,False
+VHM,vincans,Vincans,Công ty Cổ phần Phát triển Xây dựng Vincans Windows,subsidiary_of,2026-09-08,2262-01-01,không có bài nào,0,False
+VHM,vincons,Vincons,Công ty Phát triển xây dựng Vincons 2,subsidiary_of,2023-04-24,2024-05-02,thuộc nhiều mã cùng lúc,0,False
+VHM,vincons,Vincons,Công ty Cổ phần Phát triển Xây dựng Vincons Windows,subsidiary_of,2024-05-02,2026-09-08,thuộc nhiều mã cùng lúc,0,False
+VIC,vinfast,VinFast,Công ty Cổ phần Đầu tư và Phát triển VinFast,subsidiary_of,2025-04-01,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Kinh Doanh Thương Mại Và Dịch Vụ Vinfast,subsidiary_of,2020-05-04,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty TNHH Kinh Doanh Thương Mại Và Dịch Vụ Vinfast,subsidiary_of,2020-05-04,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Linh kiện nhựa ô tô Vinfast-An Phát,subsidiary_of,2021-09-06,2022-05-04,,626,True
+VIC,vinfast,VinFast,Công ty PT VinFast Automobile Indonesia,subsidiary_of,2023-10-25,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty PT.Vinfast Trading Indonesia,subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Sản Xuất Pin Lithium Vinfast,subsidiary_of,2023-10-25,2024-10-31,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Sản Xuất Pin Lithium Vinfast,subsidiary_of,2024-10-31,2026-04-29,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Sản Xuất Pin Lithium Vinfast,subsidiary_of,2026-04-29,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty Cổ phần Sản Xuất và Kinh Doanh Vinfast,subsidiary_of,2020-05-04,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty Cổ phần Sản Xuất và Kinh Doanh Vinfast,subsidiary_of,2020-05-04,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty VinFast Auto Ltd.,subsidiary_of,2022-08-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Auto Ltd.,subsidiary_of,2022-08-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty TNHH VinFast Auto Canada,subsidiary_of,2021-05-05,2024-10-31,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Auto Canada Inc.,subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Auto India Private Limited,subsidiary_of,2024-05-02,2262-01-01,,626,True
+VIC,vinfast,VinFast,"Công ty VinFast Auto, LLC",subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,"Công ty VinFast Auto México, S. DE R.L DE C.V.",subsidiary_of,2024-05-02,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Auto Nigeria Ltd,subsidiary_of,2024-05-02,2025-11-03,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Auto Philippines Corp.,subsidiary_of,2024-05-02,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty TNHH VinFast Auto USA Distribution,subsidiary_of,2022-08-31,2023-04-25,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Dealer San Francisco #1,subsidiary_of,2020-09-01,2021-02-02,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Dealer San Francisco #1,subsidiary_of,2021-02-02,2021-05-05,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Dealer San Francisco #1,subsidiary_of,2021-05-05,2022-11-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Engineering Australia,subsidiary_of,2020-05-04,2024-10-31,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast Engineering Australia PTY Ltd,subsidiary_of,2024-09-04,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast France,subsidiary_of,2021-05-05,2026-09-04,,626,True
+VIC,vinfast,VinFast,Công ty Vinfast France,subsidiary_of,2021-05-05,2026-09-04,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast France,subsidiary_of,2026-09-04,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty Vinfast France,subsidiary_of,2026-09-04,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Germany,subsidiary_of,2020-05-04,2024-10-31,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast Germany GmbH,subsidiary_of,2024-09-04,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Kazakhstan,subsidiary_of,2024-05-02,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty TNHH VinFast Manufacturing US,subsidiary_of,2022-08-31,2024-10-31,,626,True
+VIC,vinfast,VinFast,"Công ty VinFast Manufacturing US, LLC",subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,Công ty VinFast Middle East FZE,subsidiary_of,2025-05-05,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast Netherlands B.V,subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinfast,VinFast,"Công ty VinFast OEM US Holdings, Inc",subsidiary_of,2022-08-31,2024-05-02,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Trading & Investment,subsidiary_of,2021-09-06,2022-02-07,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast Trading & Investment,subsidiary_of,2022-02-07,2023-08-31,,626,True
+VIC,vinfast,Vinfast,Công ty Vinfast UK Ltd,subsidiary_of,2024-02-01,2262-01-01,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast USA,subsidiary_of,2022-08-31,2023-04-25,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast USA Distributio,subsidiary_of,2020-09-01,2021-09-06,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast USA Distribution,subsidiary_of,2021-02-02,2021-05-05,,626,True
+VIC,vinfast,VinFast,Công ty TNHH Vinfast USA Distribution,subsidiary_of,2021-02-02,2021-05-05,,626,True
+VIC,vinfast,Vinfast,Công ty TNHH Vinfast USA Distribution,subsidiary_of,2021-05-05,2022-11-01,,626,True
+VIC,vinfast,VinFast,Công ty TNHH Vinfast USA Distribution,subsidiary_of,2021-05-05,2022-11-01,,626,True
+VIC,vinfast,Vinfast,"Công ty Vinfast USA Distribution, LLC",subsidiary_of,2024-10-31,2262-01-01,,626,True
+VIC,vinpearl,Vinpearl,Công ty CP Hàng Không Vinpearl Air,subsidiary_of,2020-05-04,2020-09-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Hàng Không Vinpearl Air,subsidiary_of,2020-09-01,2021-02-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Hàng Không Vinpearl Air,subsidiary_of,2021-02-02,2022-02-07,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl,subsidiary_of,2020-05-04,2021-09-06,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl,subsidiary_of,2021-09-06,2022-02-07,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl,subsidiary_of,2022-02-07,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl,subsidiary_of,2024-05-02,2262-01-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Australia,subsidiary_of,2021-05-05,2022-08-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Australia,subsidiary_of,2022-08-31,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Australia,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Vinpearl Australia PTY LTD,subsidiary_of,2024-09-04,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Vinpearl Australia PTY LTD,subsidiary_of,2024-10-31,2026-04-29,,287,True
+VIC,vinpearl,Vinpearl,Công ty Vinpearl Australia PTY LTD,subsidiary_of,2026-04-29,2262-01-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Cửa Hội,subsidiary_of,2024-02-01,2025-09-04,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Cửa Hội,subsidiary_of,2025-09-04,2262-01-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hà Nam,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hà Nam,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hà Nam,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hotel Cần Thơ,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hotel Cần Thơ,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Hotel Cần Thơ,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Huế,subsidiary_of,2022-08-31,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Huế,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl Invest,subsidiary_of,2020-05-04,2021-02-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl Invest,subsidiary_of,2021-02-02,2022-08-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty CP Vinpearl Invest,subsidiary_of,2022-08-31,2023-04-25,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Landmark 81,subsidiary_of,2022-05-04,2022-08-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Landmark 81,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Lạng Sơn,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Lạng Sơn,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Lạng Sơn,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Quảng Bình,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Quảng Bình,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Quảng Bình,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Tây Ninh,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Tây Ninh,subsidiary_of,2024-02-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Tây Ninh,subsidiary_of,2024-05-02,2024-10-31,,287,True
+VIC,vinpearl,Vinpearl,Công ty Cổ phần Vinpearl Thanh Hóa,subsidiary_of,2022-08-31,2024-02-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel,subsidiary_of,2020-05-04,2021-05-05,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel,subsidiary_of,2021-05-05,2022-11-01,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel,subsidiary_of,2022-11-01,2024-05-02,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel Australia,subsidiary_of,2020-05-04,2021-09-06,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel Australia,subsidiary_of,2021-09-06,2022-05-04,,287,True
+VIC,vinpearl,Vinpearl,Công ty TNHH Vinpearl Travel Ru,subsidiary_of,2020-05-04,2022-02-07,,287,True
+VIC,vinwonders,VinWonders,Công ty Cổ phần VinWonders Nha Trang,subsidiary_of,2024-05-02,2262-01-01,,137,True
+VIC,vinmec,Vinmec,Công ty CP Bệnh Viện Đa Khoa Quốc Tế Vinmec,subsidiary_of,2020-05-04,2021-02-02,,121,True
+VIC,vinmec,Vinmec,Công ty CP Bệnh Viện Đa Khoa Quốc Tế Vinmec,subsidiary_of,2021-02-02,2025-04-01,,121,True
+VIC,vinmec,Vinmec,Công ty CP Bệnh Viện Đa Khoa Quốc Tế Vinmec,subsidiary_of,2025-04-01,2026-04-29,,121,True
+VIC,vinmec,Vinmec,Công ty CP Bệnh Viện Đa Khoa Quốc Tế Vinmec,subsidiary_of,2026-04-29,2262-01-01,,121,True
+VIC,vinschool,VinSchool,Công ty Cổ phần Vinschool,subsidiary_of,2020-05-04,2022-11-01,,102,True
+VIC,vinschool,Vinschool,Công ty Cổ phần Vinschool,subsidiary_of,2020-05-04,2022-11-01,,102,True
+VIC,vinschool,VinSchool,Công ty Cổ phần Vinschool,subsidiary_of,2022-11-01,2024-02-01,,102,True
+VIC,vinschool,Vinschool,Công ty Cổ phần Vinschool,subsidiary_of,2022-11-01,2024-02-01,,102,True
+VIC,vinschool,VinSchool,Công ty Cổ phần Vinschool,subsidiary_of,2024-02-01,2262-01-01,,102,True
+VIC,vinschool,Vinschool,Công ty Cổ phần Vinschool,subsidiary_of,2024-02-01,2262-01-01,,102,True
+VIC,vinmetal,VinMetal,Công ty Cổ phần Sản xuất và Kinh doanh VinMetal,subsidiary_of,2026-03-27,2262-01-01,,98,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2020-05-04,2021-09-06,,35,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2021-09-06,2022-02-07,,35,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2022-02-07,2262-01-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2024-09-04,2024-10-31,,35,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2024-10-31,2026-04-29,,35,True
+VIC,vinsmart,Vinsmart,Công ty CP Nghiên Cứu Và Sản Xuất Vinsmart,subsidiary_of,2026-04-29,2262-01-01,,35,True
+VIC,vinsmart,Vinsmart,Công Ty CP Vinsmart Future,subsidiary_of,2025-11-03,2026-09-04,,35,True
+VIC,vinsmart,VinSmart,Công Ty CP Vinsmart Future,subsidiary_of,2025-11-03,2026-09-04,,35,True
+VIC,vinsmart,Vinsmart,Công Ty CP Vinsmart Future,subsidiary_of,2026-09-04,2262-01-01,,35,True
+VIC,vinsmart,VinSmart,Công Ty CP Vinsmart Future,subsidiary_of,2026-09-04,2262-01-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Technology,subsidiary_of,2020-05-04,2021-09-06,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Technology,subsidiary_of,2021-09-06,2022-02-07,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Technology,subsidiary_of,2022-02-07,2022-11-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Technology,subsidiary_of,2022-11-01,2023-08-31,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Trading And Investment,subsidiary_of,2022-08-31,2022-11-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Trading And Investment,subsidiary_of,2022-11-01,2262-01-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty Vinsmart Trading And Investment Pte. Ltd.,subsidiary_of,2024-09-04,2024-10-31,,35,True
+VIC,vinsmart,Vinsmart,Công ty Vinsmart Trading And Investment Pte. Ltd.,subsidiary_of,2024-10-31,2026-04-29,,35,True
+VIC,vinsmart,Vinsmart,Công ty Vinsmart Trading And Investment Pte. Ltd.,subsidiary_of,2026-04-29,2262-01-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2020-05-04,2021-02-02,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2021-02-02,2021-05-05,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2021-05-05,2021-09-06,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2021-09-06,2022-02-07,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2022-02-07,2022-11-01,,35,True
+VIC,vinsmart,Vinsmart,Công ty TNHH Vinsmart Ukraine,subsidiary_of,2022-11-01,2262-01-01,,35,True
+VIC,vinid,VinID,Công ty CP VinID Pay,subsidiary_of,2020-05-04,2021-09-06,,24,True
+VIC,vinid,VinID,Công ty CP VinID Pay,subsidiary_of,2022-02-07,2022-11-01,,24,True
+VIC,vinbus,VinBus,Công ty TNHH Dịch Vụ Vận Tải Sinh Thái VinBus,subsidiary_of,2020-05-04,2262-01-01,,19,True
+VIC,vinrobotics,VinRobotics,Công ty Cổ phần Nghiên cứu Phát triển và Ứng dụng Người máy VinRobotics,subsidiary_of,2025-04-01,2262-01-01,,18,True
+VIC,vinmotion,VinMotion,Công ty Cổ phần Nghiên cứu Phát triển và Ứng dụng Người máy Đa năng VinMotion,subsidiary_of,2025-05-05,2262-01-01,,16,True
+VIC,vinmotion,VinMotion,Công ty VinMotion INC,subsidiary_of,2026-04-29,2262-01-01,,16,True
+VIC,vinmotion,VinMotion,"Công ty VinMotion USA, INC",subsidiary_of,2026-03-27,2262-01-01,,16,True
+VIC,vinai,VinAI,Công ty Cổ phần Nghiên cứu Và Ứng dụng Trí Tuệ Nhân Tạo VinAI,subsidiary_of,2022-02-07,2022-11-01,,12,True
+VIC,vinai,VinAI,Công ty Cổ phần Nghiên cứu Và Ứng dụng Trí Tuệ Nhân Tạo VinAI,subsidiary_of,2026-03-27,2262-01-01,,12,True
+VIC,vinai,VinAI,Công ty Cổ phần Nghiên cứu VàỨng dụng Trí Tuệ Nhân Tạo VinAI,subsidiary_of,2025-09-04,2026-04-29,,12,True
+VIC,vindynamics,VinDynamics,"Công ty Cổ phần Nghiên cứu, Phát triển và Ứng dụng Robot hình người VinDynamics",subsidiary_of,2026-03-27,2262-01-01,,11,True
+VIC,vinclub,VinClub,Công ty Cổ phần VinClub,subsidiary_of,2024-10-31,2025-11-03,,11,True
+VIC,vindynamics,VinDynamics,VinDynamics USA Inc.,subsidiary_of,2026-04-29,2262-01-01,,11,True
+VIC,vinbigdata,Vinbigdata,Công ty Cổ Phần Vinbigdata,subsidiary_of,2022-02-07,2022-11-01,,10,True
+VIC,vinbigdata,Vinbigdata,Công ty Cổ Phần Vinbigdata,subsidiary_of,2024-05-02,2025-09-04,,10,True
+VIC,vinbigdata,Vinbigdata,Công ty Cổ Phần Vinbigdata,subsidiary_of,2025-09-04,2026-04-29,,10,True
+VIC,vinbrain,VinBrain,Công ty CP VinBrain,associate_of,2023-04-25,2025-09-04,,9,True
+VIC,vinbrain,Vinbrain,Công ty CP VinBrain,associate_of,2023-04-25,2025-09-04,,9,True
+VIC,vinbrain,Vinbrain,Công ty TNHH tư vấn giải pháp tự động hóa quản trị Vinbrain,subsidiary_of,2020-05-04,2021-09-06,,9,True
+VIC,vinbrain,VinBrain,Công ty CP VinBrain,subsidiary_of,2021-05-05,2022-05-04,,9,True
+VIC,vinbrain,Vinbrain,Công ty CP VinBrain,subsidiary_of,2021-05-05,2022-05-04,,9,True
+VIC,vinventures,VinVentures,Công ty CP Quỹ đầu tư mạo hiểm VinVentures,associate_of,2025-09-04,2262-01-01,,8,True
+VIC,vinwonder,Vinwonder,Công ty TNHH Vinwonder,subsidiary_of,2020-05-04,2022-02-07,,6,True
+VIC,vintech,VinTech,Công ty CP Phát Triển Công Nghệ VinTech,associate_of,2026-09-04,2262-01-01,,5,True
+VIC,vinfa,VinFa,Công ty Cổ phần VinFa,associate_of,2024-02-01,2025-09-04,,5,True
+VIC,vinpro,Vinpro,Công ty TNHH Kinh Doanh Và Thương Mại Dịch Vụ Vinpro,subsidiary_of,2020-05-04,2024-10-31,,5,True
+VIC,vinpro,Vinpro,Công ty TNHH Kinh Doanh Và Thương Mại Dịch Vụ Vinpro,subsidiary_of,2025-09-04,2262-01-01,,5,True
+VIC,vintech,VinTech,Công ty CP Phát Triển Công Nghệ VinTech,subsidiary_of,2020-05-04,2022-11-01,,5,True
+VIC,vintech,VinTech,Công ty CP Phát Triển Công Nghệ VinTech,subsidiary_of,2022-11-01,2262-01-01,,5,True
+VIC,vinfa,VinFa,Công ty Cổ phần VinFa,subsidiary_of,2020-05-04,2021-09-06,,5,True
+VIC,vinfa,VinFa,Công ty Cổ phần VinFa,subsidiary_of,2022-08-31,2024-05-02,,5,True
+VIC,vintech,Vintech,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2020-09-01,2020-11-02,,5,True
+VIC,vintech,Vintech,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2020-11-02,2021-09-06,,5,True
+VIC,vintech,Vintech,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2021-09-06,2262-01-01,,5,True
+VIC,vintech,Vintech,Công ty TNHH Vintech Ventures,subsidiary_of,2020-05-04,2021-02-02,,5,True
+VIC,vinbiocare,Vinbiocare,Công ty Cổ Phần Công Nghệ Sinh Học Vinbiocare,subsidiary_of,2021-09-06,2022-02-07,,3,True
+VIC,vinbiocare,VinBiocare,Công ty Cổ Phần Công Nghệ Sinh Học Vinbiocare,subsidiary_of,2021-09-06,2022-02-07,,3,True
+VIC,vinbiocare,Vinbiocare,Công ty Cổ Phần Công Nghệ Sinh Học Vinbiocare,subsidiary_of,2022-02-07,2023-08-31,,3,True
+VIC,vinbiocare,VinBiocare,Công ty Cổ Phần Công Nghệ Sinh Học Vinbiocare,subsidiary_of,2022-02-07,2023-08-31,,3,True
+VIC,vinsurgical,VinSurgical,Công ty CP VinSurgical,subsidiary_of,2026-09-04,2262-01-01,,3,True
+VIC,vinsoc,VinSOC,Công ty Cổ phần VinSOC,subsidiary_of,2025-11-03,2262-01-01,,2,True
+VIC,vinit,VinIT,Công Ty CP Giải Pháp Công Nghệ Thông Tin VinIT,subsidiary_of,2025-05-05,2025-09-04,,1,True
+VIC,vinit,VinIT,Công Ty CP Giải Pháp Công Nghệ Thông Tin VinIT,subsidiary_of,2025-09-04,2026-04-29,,1,True
+VIC,vineg,VinEG,Công ty Cổ phần Giải pháp Năng lượng Xanh VinEG,subsidiary_of,2024-09-04,2262-01-01,,1,True
+VIC,vinhms,VinHMS,Công ty Cổ phần Sản Xuất Và Kinh Doanh Phần Mềm VinHMS,subsidiary_of,2021-05-05,2022-05-04,,1,True
+VIC,vinhms,VinHMS,Công ty Cổ phần Sản Xuất Và Kinh Doanh Phần Mềm VinHMS,subsidiary_of,2022-08-31,2026-04-29,,1,True
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-05-04,2020-11-02,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-05-04,2020-11-02,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-11-02,2021-02-02,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2020-11-02,2021-02-02,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2021-02-02,2022-02-07,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2021-02-02,2022-02-07,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2022-02-07,2022-11-01,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2022-02-07,2022-11-01,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2025-04-01,2026-04-29,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2025-04-01,2026-04-29,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,kcn vinhomes,KCN Vinhomes,"Công ty Cổ phần đầu tư Khu công nghiệp Vinhomes (""Công ty KCN Vinhomes"") (i)",subsidiary_of,2026-04-29,2262-01-01,chứa tên đã có của Nam,0,False
+VIC,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hà Tĩnh (i),subsidiary_of,2025-04-01,2026-04-29,đã có trong bảng tên của Nam,0,False
+VIC,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hà Tĩnh (i),subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hải Phòng (i),subsidiary_of,2025-04-01,2026-04-29,đã có trong bảng tên của Nam,0,False
+VIC,vinhomes,Vinhomes,Công ty cổ phần đầu tư khu công nghiệp Vinhomes Hải Phòng (i),subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vincom,Vincom,Công ty Cổ phần Đầu tư Vincom Retail,subsidiary_of,2022-08-31,2024-05-02,thuộc nhiều mã cùng lúc,0,False
+VIC,vincom,Vincom,Công ty TNHH Dịch Vụ Bảo Vệ Vincom,subsidiary_of,2020-05-04,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2020-09-01,2022-05-04,thuộc nhiều mã cùng lúc,0,False
+VIC,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2023-04-25,2025-04-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vinitis,VinITIS,Công Ty CP Giải Pháp Công Nghệ Thông Tin Và Hạ Tầng Truyền Dẫn VINITIS,subsidiary_of,2025-04-01,2025-11-03,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty Cổ Phần Giải Pháp Năng Lượng VinES,subsidiary_of,2022-02-07,2024-10-31,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty Cổ Phần Giải Pháp Năng Lượng VinES,subsidiary_of,2026-04-29,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty Cổ Phần Giải Pháp Năng Lượng VinES Hà Tĩnh,subsidiary_of,2022-02-07,2024-02-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty Cổ Phần Giải Pháp Năng Lượng VinES Hà Tĩnh,subsidiary_of,2024-02-01,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vinacademy,VinAcademy,Công ty TNHH Giáo Dục Và Đào Tạo VinAcademy,subsidiary_of,2020-05-04,2021-02-02,không có bài nào,0,False
+VIC,vinacademy,VinAcademy,Công ty TNHH Giáo Dục Và Đào Tạo VinAcademy,subsidiary_of,2021-02-02,2021-09-06,không có bài nào,0,False
+VIC,vinacademy,VinAcademy,Công ty TNHH Giáo Dục Và Đào Tạo VinAcademy,subsidiary_of,2021-09-06,2022-02-07,không có bài nào,0,False
+VIC,vinacademy,VinAcademy,Công ty TNHH Giáo Dục Và Đào Tạo VinAcademy,subsidiary_of,2022-02-07,2262-01-01,không có bài nào,0,False
+VIC,educore,EduCore,Công ty TNHH Nghiên cứu và Tư vấn EduCore,subsidiary_of,2025-09-04,2262-01-01,không có bài nào,0,False
+VIC,oneid,OneID,Công ty CP OneID,subsidiary_of,2020-05-04,2021-09-06,không có bài nào,0,False
+VIC,vincons,Vincons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2025-04-01,2026-04-29,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,VinCons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2025-04-01,2026-04-29,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,Vincons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2026-04-29,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,VinCons,Công ty Cổ phần Phát triển và Đầu tư xây dựng Vincons,subsidiary_of,2026-04-29,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,Vincons,Công ty Cổ phần Phát triển Xây dựng Vincons Windows,subsidiary_of,2024-02-01,2025-04-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,Vincons,Công ty Cổ phần Phát triển Xây dựng Vincons Windows,subsidiary_of,2025-04-01,2026-04-29,thuộc nhiều mã cùng lúc,0,False
+VIC,vincons,Vincons,Công ty Cổ phần Phát triển Xây dựng Vincons Windows,subsidiary_of,2026-04-29,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vincos,Vincos,Công ty Cổ phần Phát triển Xây dựng Vincos 2,subsidiary_of,2023-04-25,2024-02-01,không có bài nào,0,False
+VIC,specco,SpecCo,Công ty SpecCo,subsidiary_of,2023-10-25,2024-10-31,không có bài nào,0,False
+VIC,vingroup,Vingroup,Công ty THNH Vingroup Myanmar,subsidiary_of,2020-05-04,2021-11-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty THNH Vingroup Myanmar,subsidiary_of,2021-11-01,2022-11-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty THNH Vingroup Myanmar,subsidiary_of,2022-11-01,2023-08-31,đã có trong bảng tên của Nam,0,False
+VIC,vinsoftware,Vinsoftware,Công ty TNHH triển khai hệ thống phần mềm Vinsoftware,subsidiary_of,2020-05-04,2022-05-04,không có bài nào,0,False
+VIC,vincom,Vincom,Công ty TNHH Vận hành Vincom Retail,subsidiary_of,2022-02-07,2024-05-02,thuộc nhiều mã cùng lúc,0,False
+VIC,vincargo,VinCargo,Công ty Cổ phần VinCargo,subsidiary_of,2025-09-04,2262-01-01,không có bài nào,0,False
+VIC,vincom,Vincom,Công ty TNHH Vincom Retail Landmark 81,subsidiary_of,2022-05-04,2022-11-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vincom,Vincom,Công ty TNHH Vincom Retail Landmark 81,subsidiary_of,2022-11-01,2024-05-02,thuộc nhiều mã cùng lúc,0,False
+VIC,vincom,Vincom,Công ty TNHH Vincom Retail Miền Bắc,subsidiary_of,2020-05-04,2022-05-04,thuộc nhiều mã cùng lúc,0,False
+VIC,vincom,Vincom,Công ty TNHH Vincom Retail Miền Nam,subsidiary_of,2020-05-04,2022-05-04,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty VinES Canada Energy Inc,subsidiary_of,2022-08-31,2023-10-25,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty TNHH VinES Manufacturing US,subsidiary_of,2022-08-31,2024-02-01,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,Công ty TNHH VinES USA,subsidiary_of,2022-08-31,2024-10-31,thuộc nhiều mã cùng lúc,0,False
+VIC,vines,VinES,"Công ty VinES USA, LLC",subsidiary_of,2024-09-04,2026-03-27,thuộc nhiều mã cùng lúc,0,False
+VIC,vingroup,Vingroup,Công ty Vingroup DRC Holding S.A.R.L.U,subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Global,subsidiary_of,2020-05-04,2020-09-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Global,subsidiary_of,2020-09-01,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Global,subsidiary_of,2021-09-06,2022-02-07,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Global,subsidiary_of,2022-02-07,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Global Pte. Ltd.,",subsidiary_of,2024-09-04,2024-10-31,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Global Pte. Ltd.,",subsidiary_of,2024-10-31,2026-04-29,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Global Pte. Ltd.,",subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Hàn Quốc,subsidiary_of,2020-05-04,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Investment,subsidiary_of,2020-05-04,2020-09-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Investment,subsidiary_of,2020-09-01,2021-02-02,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Investment,subsidiary_of,2021-02-02,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Investment,subsidiary_of,2021-09-06,2022-02-07,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Investment,subsidiary_of,2022-02-07,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Investment Pte. Ltd.,",subsidiary_of,2024-09-04,2024-10-31,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Investment Pte. Ltd.,",subsidiary_of,2024-10-31,2026-04-29,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup Investment Pte. Ltd.,",subsidiary_of,2026-04-29,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2020-09-01,2020-11-02,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2020-11-02,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty CP Vingroup Investment Việt Nam,subsidiary_of,2021-09-06,2262-01-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Myanmar,subsidiary_of,2021-09-06,2022-05-04,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Nhật Bản,subsidiary_of,2020-05-04,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Ru,subsidiary_of,2020-05-04,2020-09-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Ru,subsidiary_of,2020-09-01,2021-02-02,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Ru,subsidiary_of,2021-02-02,2021-09-06,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup Ru,subsidiary_of,2021-09-06,2022-11-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup USA,subsidiary_of,2020-05-04,2021-02-02,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,VinGroup,Công ty TNHH Vingroup USA,subsidiary_of,2020-05-04,2021-02-02,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup USA,subsidiary_of,2021-02-02,2021-05-05,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,VinGroup,Công ty TNHH Vingroup USA,subsidiary_of,2021-02-02,2021-05-05,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,Công ty TNHH Vingroup USA,subsidiary_of,2021-05-05,2022-11-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,VinGroup,Công ty TNHH Vingroup USA,subsidiary_of,2021-05-05,2022-11-01,đã có trong bảng tên của Nam,0,False
+VIC,vingroup,Vingroup,"Công ty Vingroup USA, LLC",subsidiary_of,2024-10-31,2262-01-01,đã có trong bảng tên của Nam,0,False
+VJC,vietjetair,VietjetAir,Công ty Cổ phần Việt Nam VietjetAir Cargo (iv),subsidiary_of,2024-02-01,2024-05-02,chứa tên đã có của Nam,0,False
+VJC,vietjet,VietJet,Vietjet Air Ireland No. 1 Limited (i),subsidiary_of,2022-04-12,2262-01-01,đã có trong bảng tên của Nam,0,False
+VJC,vietjet,VietJet,Vietjet Air IVB No. I Limited (i),subsidiary_of,2026-05-04,2262-01-01,đã có trong bảng tên của Nam,0,False
+VJC,vietjetair,VietjetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2022-04-12,2022-10-31,chứa tên đã có của Nam,0,False
+VJC,vietjetair,VietJetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2022-04-12,2022-10-31,chứa tên đã có của Nam,0,False
+VJC,vietjetair,VietjetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2022-10-31,2024-11-01,chứa tên đã có của Nam,0,False
+VJC,vietjetair,VietJetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2022-10-31,2024-11-01,chứa tên đã có của Nam,0,False
+VJC,vietjetair,VietjetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2025-05-15,2026-09-03,chứa tên đã có của Nam,0,False
+VJC,vietjetair,VietJetAir,Công ty Cổ phần VietJetAir Cargo (iv),subsidiary_of,2025-05-15,2026-09-03,chứa tên đã có của Nam,0,False
+VNM,vinamilk,Vinamilk,"Del Monte – Vinamilk Dairy Inc., Philippines",associate_of,2021-11-02,2024-05-02,đã có trong bảng tên của Nam,0,False
+VNM,vinamilk,Vinamilk,"Del Monte – Vinamilk Dairy Philippines, Inc.",associate_of,2024-05-02,2026-07-31,đã có trong bảng tên của Nam,0,False
+VRE,vincom,Vincom,Công ty TNHH Bất động sản Vincom NCT,subsidiary_of,2024-10-31,2026-04-28,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty Cổ phần Đầu tư Vincom Retail,subsidiary_of,2022-09-07,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vận hành Vincom Retail,subsidiary_of,2021-08-31,2025-09-03,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vận hành Vincom Retail,subsidiary_of,2025-09-03,2025-10-30,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vận hành Vincom Retail,subsidiary_of,2025-10-30,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vincom Retail Landmark 81,subsidiary_of,2022-10-28,2262-01-01,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vincom Retail Miền Bắc,subsidiary_of,2020-04-29,2021-08-31,thuộc nhiều mã cùng lúc,0,False
+VRE,vincom,Vincom,Công ty TNHH Vincom Retail Miền Nam,subsidiary_of,2020-04-29,2022-02-07,thuộc nhiều mã cùng lúc,0,False

@@ -1,0 +1,70 @@
+{
+  "bctc": {
+    "files": 1226,
+    "observations": 19548,
+    "obs_by_class": {
+      "sub": 12546,
+      "assoc": 2619,
+      "related": 2411,
+      "other": 1906,
+      "parent": 66
+    },
+    "ocr_row_shift_repairs": 25,
+    "recall_filings_with_stated_count": 425,
+    "recall_parsed_over_stated": 0.552
+  },
+  "market": {
+    "snapshots": 26,
+    "first": "2020-07-01",
+    "last": "2026-10-01",
+    "gold": "gold: ok"
+  },
+  "news": {
+    "articles": 40624,
+    "kept_after_filter": 23403,
+    "pair_article_links": 2147,
+    "theme_article_links": 2600,
+    "note": "HPG rail offer article: 2026-04-21 https://www.tinnhanhchungkhoan.vn/dhcd-hoa-phat-hpg-quy-i2026-lai-sau-thue-9056-ty-dong-tang-truong-170-post389217.html"
+  },
+  "snapshot_sources": [
+    "vietcap shareholder endpoint: 48/48 tickers returned data, 86 holders >= 5%",
+    "wikidata: 18 edges from 9 items"
+  ],
+  "counts_by_source_rel": {
+    "bctc_notes | associate_of": 617,
+    "bctc_notes | invests_in": 380,
+    "bctc_notes | subsidiary_of": 3023,
+    "bctc_related_party | related_party_txn": 529,
+    "bctc_related_party | subsidiary_of": 24,
+    "macro_beta | sensitive_to": 1936,
+    "macro_beta_gold_yahoo_NEW | sensitive_to": 102,
+    "news_comention | co_mentioned_with": 633,
+    "news_keyword | mentions_theme": 748,
+    "news_keyword | supplies": 1,
+    "ohlcv_excess_corr | co_moves_with": 1233,
+    "stock_universe | in_sector": 48,
+    "stock_universe | same_sector": 129,
+    "vietcap_profile_snapshot | major_shareholder_of": 86,
+    "wikidata_snapshot | major_shareholder_of": 3,
+    "wikidata_snapshot | subsidiary_of": 15
+  },
+  "counts_by_confidence": {
+    "extracted": 4770,
+    "statistical": 3904,
+    "hypothesis": 656,
+    "verified": 177
+  },
+  "pit_safe": {
+    "True": 9132,
+    "False": 375
+  },
+  "nodes_by_type": {
+    "unlisted_company": 2061,
+    "group": 31,
+    "listed_company": 17,
+    "person": 17,
+    "project_theme": 10,
+    "sector": 10,
+    "commodity_macro": 5
+  }
+}

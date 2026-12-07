@@ -1,0 +1,79 @@
+{
+ "ticker_ticker": {
+  "nam_pairs": [
+   "FPT-FRT",
+   "HDB-VJC",
+   "LPB-STB",
+   "MBB-VCB",
+   "MSN-TCB",
+   "VHM-VIC",
+   "VIC-VRE"
+  ],
+  "mine_pairs_ge5pct_pitsafe": [
+   "FPT-FRT",
+   "MSN-TCB",
+   "VHM-VIC",
+   "VIC-VRE"
+  ],
+  "mine_pairs_any_pct": [
+   "FPT-FRT",
+   "MBB-VCB",
+   "MSN-TCB",
+   "VHM-VIC",
+   "VIC-VRE"
+  ],
+  "both_ge5": [
+   "FPT-FRT",
+   "MSN-TCB",
+   "VHM-VIC",
+   "VIC-VRE"
+  ],
+  "only_nam_vs_ge5": [
+   "HDB-VJC",
+   "LPB-STB",
+   "MBB-VCB"
+  ],
+  "only_mine_ge5": [],
+  "both_any": [
+   "FPT-FRT",
+   "MBB-VCB",
+   "MSN-TCB",
+   "VHM-VIC",
+   "VIC-VRE"
+  ],
+  "only_nam_vs_any": [
+   "HDB-VJC",
+   "LPB-STB"
+  ],
+  "share_nam_found_ge5": 0.571,
+  "share_mine_in_nam_ge5": 1.0,
+  "share_nam_found_any": 0.714
+ },
+ "ticker_unlisted": {
+  "nam_ticker_unlisted_pairs": 127,
+  "found_in_mine": 97,
+  "share_found": 0.764,
+  "by_level": {
+   "exact": 92,
+   "brand": 4,
+   "fuzzy": 1
+  },
+  "nam_pairs_where_ticker_has_my_list": 127,
+  "share_found_there": 0.764,
+  "nam_holder_or_person_pairs": 22,
+  "nam_subsidiary_like_pairs": 105,
+  "found_correct_subsidiary_like": 91,
+  "share_found_correct_subsidiary_like": 0.867,
+  "non_exact_matches_hand_ok": "3/5",
+  "holders_found_correct": 4,
+  "holders_found_correct_list": [
+   "DCM | Tập đoàn Dầu khí Việt Nam",
+   "DPM | Tập đoàn Dầu Khí Việt Nam (PVN)",
+   "DPM | Tập đoàn Dầu khí Việt Nam",
+   "POW | Tập đoàn Dầu khí Việt Nam"
+  ],
+  "my_ticker_unlisted_entities": 1840,
+  "tickers_nam_without_my_list": []
+ },
+ "method": "khớp trong cùng mã: exact (agree.key + bỏ dấu + bỏ từ pháp lý; hoặc bỏ dấu cách; hoặc cùng tập từ; có tên ngắn trong ngoặc kép) > brand (1 từ >= 5 ký tự) > difflib ratio >= 0.90 (cả hai >= 12 ký tự)"
+}

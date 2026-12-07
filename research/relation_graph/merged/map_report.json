@@ -1,0 +1,35 @@
+{
+ "bctc_edges_pit_safe": 4211,
+ "edges_skipped": {
+  "invests_in không có %": 198,
+  "invests_in < 5%": 47
+ },
+ "edges_by_type": {
+  "associate_of->own": 575,
+  "invests_in->own": 106,
+  "related_party_txn->other": 497,
+  "subsidiary_of->own": 2788
+ },
+ "rows": 17129,
+ "rows_existing": 15726,
+ "rows_ended": 1403,
+ "rows_by_type_src": {
+  "other/bctc_rpt": 2523,
+  "own/bctc_notes": 14565,
+  "own/bctc_rpt": 41
+ },
+ "rows_in_u2": 257,
+ "pairs_48": [
+  "DCM-DPM",
+  "DCM-GAS",
+  "DCM-POW",
+  "DPM-GAS",
+  "FPT-FRT",
+  "MSN-TCB",
+  "VHM-VIC",
+  "VHM-VRE",
+  "VIC-VRE"
+ ],
+ "first": "2020-04-21",
+ "last": "2026-09-08"
+}

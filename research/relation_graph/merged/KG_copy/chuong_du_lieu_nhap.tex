@@ -1,0 +1,83 @@
+% DRAFT (02/12/2026). Not part of the thesis. Numbers: NHAT_KY_LAPTOP.md sections 47-48 and KG/data.
+% Compile-ready body for a data chapter; \input into a copy, do not edit the thesis from here.
+\section{From one ticker per article to a point-in-time relation graph}
+
+\subsection{A defect in how news was linked to stocks}
+The news crawler visits tickers in alphabetical order and then removes duplicates by URL alone, so every article
+kept exactly one ticker. In the historical stream, 0 of 39,370 URLs carry two or more tickers; in the daily stream
+(deduplicated by URL \emph{and} ticker) 130 of 905 (14.4\%) do. The two streams differ in other ways too, so this
+gap is an indication of the mismatch between training and live data, not a clean estimate of its effect.
+An LLM pass had already extracted every ticker mentioned in 39,397 articles, but no later step used it.
+
+We rebuilt the link as a many-to-many table over 40,624 articles (232,189 links; 119,621 of them to the 48 tickers,
+78,997 new relative to the assigned ticker). Articles naming at least two of the 48 tickers: 39\%.
+Alias matching puts longer names first (``FPT Shop'' is FRT, not FPT) and treats ``GAS'' and ``VND'' as names only.
+
+\subsection{Quality of the links}
+Two LLM annotators (Claude Sonnet 5.5) independently labelled 120 articles without seeing each other's output or any price.
+No human annotated, and the extractor is from the same model family, so the numbers measure agreement, not truth.
+Estimates are weighted by the inverse sampling probability (an earlier, unweighted version understated the recall of the
+old linking). The frame is the 27,667 useful articles, less 935 articles with at least seven tickers that had no chance of selection.
+``Lenient'' precision counts a link as right if either annotator has it, and lenient recall uses links both have;
+``strict'' reverses the roles.
+
+\begin{center}\begin{tabular}{lcccc}
+\hline
+Linking & P lenient & R lenient & P strict & R strict\\\hline
+One ticker per article (old) & 0.987 & 0.588 & 0.987 & 0.580\\
+Tickers from the LLM pass & 0.974 & 0.831 & 0.974 & 0.818\\
+LLM or name in text (new) & 0.939 & 0.993 & 0.932 & 0.986\\\hline
+\end{tabular}\end{center}
+Bootstrap intervals over articles: old lenient recall [0.474, 0.708], new lenient recall [0.982, 1.000].
+The annotators agree on link identity at F1 0.985 and on role at $\kappa = 0.800$. The price of recall is noise:
+66 of 283 new links in the sample are passing mentions, against 4 of 120 old ones.
+
+\subsection{Relation extraction and edges}
+Relations come from news and from 283 annual reports (267 with a verified publication date). Each carries a verbatim evidence sentence
+that code checks against the source, a type (ownership, common control, credit, trade, cooperation, deal, competition, legal, input),
+a status, and the session from which it is knowable. Open extraction came first and the ten types were fixed afterwards, on data without prices.
+The frozen graph has 1,228 evidence rows (635 news, 593 reports) over 202 ticker pairs (99 only in news, 58 only in reports, 45 in both):
+credit 452, ownership 115, cooperation 98, common control 74, trade 63, deal 40, competition 31, other 17, legal 2.
+Active pairs on 30 June: 43 (2021), 88, 101, 94, 106 (2025). Edges expire 24 months after their latest evidence.
+
+Two blind annotators judged 155 edges: 90.3\% judged correct by both ($\kappa = 0.673$; reports 0.89, news 0.91, credit 0.85).
+On 40 fabricated edges mixed with 40 real ones, a third annotator caught 37 and rejected 3 real ones. Re-extraction of 60 articles with names masked
+matched the original pairs at F1 0.907 and types for 33 of 34; sign agreed for 19 of 34, all differences being credit or trade edges, where sign is a convention rather than something read from text.
+Masking is imperfect, and neither it nor a frozen extraction rules out the model's knowledge of past events.
+
+\subsection{From edges to features}
+At each session $t$ a ticker receives averages over its neighbours (returns, flows, volume ratio, news and tone counts, a return gap), separately for ownership/control and for
+credit/trade/other edges, plus a signed tone term and an oil term. Degree, centrality and neighbour identity are excluded, because they act as a proxy for the ticker.
+Point-in-time correctness is checked by rebuilding features from data cut at $t$ (three sessions for the graph features, twenty for the new link features).
+All design choices and pass rules were written in the experiment log before any price result was opened.
+
+
+\subsection{Does the graph help prediction? A pre-registered test}
+Rules fixed before results were opened: the graph variant must beat the baseline MHc by at least 0.005 mean AUC over three development folds,
+in at least two folds, and beat degree-preserving rewired (mean of five seeds), same-sector and 60-session correlation graphs. A second, separate rule covers
+news features built on the new links. The test split was not read. A run with no added columns reproduced MHc exactly.
+
+\begin{center}\begin{tabular}{lcccc}
+\hline
+Variant & F2023 & F2024 & Fval & Mean\\\hline
+MHc (baseline) & 0.5713 & 0.5320 & 0.5772 & 0.5602\\
+Relation graph (MHK) & 0.5715 & 0.5264 & 0.5755 & 0.5578\\
+Rewired, mean of 5 seeds & 0.5688 & 0.5285 & 0.5756 & 0.5576\\
+Same sector & 0.5744 & 0.5376 & 0.5735 & 0.5618\\
+Correlation, 60 sessions & 0.5698 & 0.5287 & 0.5764 & 0.5583\\
+Co-mention (descriptive) & 0.5730 & 0.5317 & 0.5830 & 0.5626\\
+New links as features & 0.5691 & 0.5320 & 0.5752 & 0.5588\\
+Old links as features & 0.5701 & 0.5320 & 0.5727 & 0.5583\\\hline
+\end{tabular}\end{center}
+
+Both rules failed. The graph variant was lower than the baseline by 0.0023 (one fold positive) and below the same-sector and correlation graphs;
+paired-bootstrap intervals contain zero in every fold. The new-link features were lower by 0.0014. The same-sector and co-mention rows are above the baseline
+but under the threshold, and were not adopted after the fact. On rows with no own news in five sessions (31--39\% of evaluation rows) the graph variant was not better either.
+An event study of 307 events before 8 September 2022 (news of tone $-2$ on a stock $A$) gave a five-session excess of 0.02 points for linked stocks
+[$-0.69$, $0.76$] against 0.67 [0.55, 0.80] for unlinked stocks on the same days, but correlation links gave a similar 0.09 [$-1.27$, $1.49$].
+We do not claim spillover.
+
+\subsection{Limitations}
+No human annotation; the same model family extracts and grades. Articles with seven or more tickers are barely sampled.
+Unlisted subsidiaries and most commodities are absent. Annual reports may restate old relations with new dates. Edges before 2022 are sparse.
+Several variants were compared on the same development data, whose last fold was already used for earlier decisions.

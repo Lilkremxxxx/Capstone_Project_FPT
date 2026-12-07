@@ -1,0 +1,208 @@
+{
+ "events_nam": 1228,
+ "events_mine": 17100,
+ "events_merged": 18328,
+ "by_src": {
+  "bctc_notes": 14536,
+  "bctc_rpt": 2564,
+  "news": 635,
+  "bctn": 593
+ },
+ "by_type_48": {
+  "credit": 452,
+  "own": 223,
+  "other": 163,
+  "coop": 98,
+  "co": 74,
+  "trade": 63,
+  "deal": 40,
+  "compete": 31,
+  "legal": 2
+ },
+ "pairs_48_any_time": 202,
+ "pairs_48_any_time_nam": 202,
+ "nam_report_reproduced": true,
+ "bctc_ended_dropped_by_precedence": 29,
+ "bctc_ended_dropped_list": [
+  "FPT | quản lý đầu tư fpt | own",
+  "GAS | khí nhiên liệu giao thông vận tải pvgazprom | own",
+  "GAS | kinh doanh khí miền nam | own",
+  "MSN | TCB | own",
+  "MSN | masanconsumerholdings | own",
+  "PLX | xăng dầu petrolimex | own",
+  "VCB | bảo hiểm nhân thọ vietcombank cardif | own",
+  "VCB | liên doanh hữu hạn vietcombank bonday | own",
+  "VCB | liên doanh quản lý đầu tư chứng khoán vietcombank | own",
+  "VCB | liên doanh vietcombank bonday bến thành | own",
+  "VIC | cape wickham golf links | own",
+  "VIC | cp thương mại và đầu tư phát triển nguyên phú | own",
+  "VIC | kinh doanh dịch vụ smart solution | own",
+  "VIC | làng hoa thụy khuê | own",
+  "VIC | one mount distribution | own",
+  "VIC | vinfast engineering australia | own",
+  "VIC | vinfast germany | own",
+  "VIC | vinpearl australia | own",
+  "VIC | vinpearl travel | own",
+  "VIC | việt nam grand prix | own",
+  "VIC | đầu tư và phát triển newco | own",
+  "VRE | bất động sản vincom nct | own",
+  "VRE | đầu tư và phát triển đô thị suối hoa | own"
+ ],
+ "edges@2021-06-30": {
+  "pairs": 43,
+  "no_bridge": 43,
+  "nodes": 32,
+  "types": {
+   "compete": 2,
+   "credit": 19,
+   "other": 5,
+   "own": 6,
+   "coop": 5,
+   "trade": 10,
+   "co": 5,
+   "deal": 2
+  }
+ },
+ "edges@2022-06-30": {
+  "pairs": 88,
+  "no_bridge": 88,
+  "nodes": 40,
+  "types": {
+   "other": 8,
+   "own": 6,
+   "coop": 13,
+   "credit": 46,
+   "trade": 14,
+   "co": 16,
+   "compete": 7,
+   "deal": 2
+  }
+ },
+ "edges@2023-06-30": {
+  "pairs": 101,
+  "no_bridge": 101,
+  "nodes": 41,
+  "types": {
+   "compete": 9,
+   "other": 9,
+   "co": 17,
+   "trade": 14,
+   "credit": 53,
+   "coop": 14,
+   "own": 5,
+   "deal": 2
+  }
+ },
+ "edges@2024-06-30": {
+  "pairs": 96,
+  "no_bridge": 95,
+  "nodes": 45,
+  "types": {
+   "coop": 12,
+   "credit": 65,
+   "trade": 13,
+   "compete": 3,
+   "legal": 2,
+   "other": 11,
+   "co": 9,
+   "own": 6,
+   "deal": 4
+  }
+ },
+ "edges@2025-06-30": {
+  "pairs": 108,
+  "no_bridge": 106,
+  "nodes": 45,
+  "types": {
+   "credit": 70,
+   "coop": 18,
+   "other": 12,
+   "co": 10,
+   "deal": 5,
+   "legal": 2,
+   "trade": 10,
+   "own": 5,
+   "compete": 4
+  }
+ },
+ "vs_nam": {
+  "2021-06-30_no_bridge": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2021-06-30": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2022-06-30_no_bridge": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2022-06-30": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2023-06-30_no_bridge": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2023-06-30": {
+   "new_pairs": {},
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2024-06-30_no_bridge": {
+   "new_pairs": {
+    "DCM-GAS": [
+     "other"
+    ],
+    "DCM-POW": [
+     "other"
+    ]
+   },
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2024-06-30": {
+   "new_pairs": {
+    "DCM-GAS": [
+     "other"
+    ],
+    "DCM-POW": [
+     "other"
+    ]
+   },
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2025-06-30_no_bridge": {
+   "new_pairs": {
+    "DCM-GAS": [
+     "other"
+    ],
+    "DCM-POW": [
+     "other"
+    ]
+   },
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  },
+  "2025-06-30": {
+   "new_pairs": {
+    "DCM-GAS": [
+     "other"
+    ],
+    "DCM-POW": [
+     "other"
+    ]
+   },
+   "lost_pairs": {},
+   "lost_types_on_kept_pairs": {}
+  }
+ }
+}

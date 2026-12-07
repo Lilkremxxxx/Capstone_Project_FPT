@@ -1,0 +1,63 @@
+﻿id,name,reason,n_edges
+co:anh_huong_do_mua_them_ty_le_so_huu_tai_con,Ảnh hưởng do mua thêm tỷ lệ sở hữu tại công ty con,tiêu đề/khoản mục bảng,1
+co:bao_hiem_that_nghiep,Bảo hiểm thất nghiệp,tiêu đề/khoản mục bảng,2
+co:bao_hiem_xa_hoi,Bảo hiểm xã hội,tiêu đề/khoản mục bảng,2
+co:bao_hiem_y_te,Bảo hiểm y tế,tiêu đề/khoản mục bảng,1
+co:chi_nop_phi_bao_hiem_bao_toan_tien_gui_cua_khach_hang,"Chi nộp phí bảo hiểm, bảo toàn tiền gửi của khách hàng",tiêu đề/khoản mục bảng,1
+co:chi_phi_ban_chung_khoan_tk_34,Chi phí bán chứng khoán tk 34,tiêu đề/khoản mục bảng,1
+co:chi_phi_du_phong_dau_tu,Chi phí dự phòng đầu tư (không tính chi phí dự phòng rủi ro tín dụng nội và ngoại bảng; chi phí dự phòng giảm giá chứng khoán),tiêu đề/khoản mục bảng,1
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_do_doanh_nghiep_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"(g) Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá do doanh nghiệp có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành;",tiêu đề/khoản mục bảng,3
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_do_doanh_nghiep_khong_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá do doanh nghiệp không có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành",tiêu đề/khoản mục bảng,2
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_tru_cac_khoan_quy_dinh_tai_diem_do_tctd_khac_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"(f) Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá, trừ các khoản quy định tại điểm (c), do TCTD khác có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành;",tiêu đề/khoản mục bảng,1
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_tru_cac_khoan_quy_dinh_tai_diem_do_tctd_khac_khong_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá, trừ các khoản quy định tại điểm (c), do TCTD khác không có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành",tiêu đề/khoản mục bảng,1
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_tru_cac_khoan_quy_dinh_tai_diem_khoan_nay_do_to_chuc_tin_dung_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"(f) Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá, trừ các khoản quy định tại điểm (c) khoản này, do tổ chức tín dụng có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành",tiêu đề/khoản mục bảng,1
+co:chung_khoan_chua_duoc_niem_yet_tren_so_giao_dich_chung_khoan_giay_to_co_gia_tru_cac_khoan_quy_dinh_tai_diem_khoan_nay_do_to_chuc_tin_dung_khong_co_dang_ky_niem_yet_chung_khoan_tren_so_giao_dich_chung_khoan_phat_hanh,"Chứng khoán chưa được niêm yết trên Sở giao dịch chứng khoán, giấy tờ có giá, trừ các khoản quy định tại điểm (c) khoản này, do tổ chức tín dụng không có đăng ký niêm yết chứng khoán trên Sở giao dịch chứng khoán phát hành",tiêu đề/khoản mục bảng,1
+co:chung_khoan_do_cac_tctd_khac_phat_hanh_duoc_niem_yet_tren_so_giao_dich_chung_khoan,(d) Chứng khoán do các TCTD khác phát hành được niêm yết trên Sở giao dịch chứng khoán,tiêu đề/khoản mục bảng,1
+co:chung_khoan_do_cac_to_chuc_tin_dung_khac_phat_hanh_duoc_niem_yet_tren_so_giao_dich_chung_khoan,(d) Chứng khoán do các tổ chức tín dụng khác phát hành được niêm yết trên Sở giao dịch chứng khoán,tiêu đề/khoản mục bảng,1
+co:chung_khoan_do_doanh_nghiep_khac_phat_hanh_duoc_niem_yet_tren_so_giao_dich_chung_khoan,(e) Chứng khoán do doanh nghiệp khác phát hành được niêm yết trên Sở giao dịch chứng khoán,tiêu đề/khoản mục bảng,1
+co:chung_khoan_do_doanh_nghiep_phat_hanh_duoc_niem_yet_tren_so_giao_dich_chung_khoan,(e) Chứng khoán do doanh nghiệp (trừ TCTD) phát hành được niêm yết trên Sở giao dịch chứng khoán,tiêu đề/khoản mục bảng,2
+co:co_phieu_quy,Cổ phiếu quỹ (),nhãn bảng,2
+co:co_tuc_tu_chung_khoan_von_kinh_doanh_da_nhan,Cổ tức từ chứng khoán vốn kinh doanh đã nhận,tiêu đề/khoản mục bảng,2
+co:con,Công ty con,nhãn bảng,3
+co:con_so_huu_gian_tiep_thong_qua_chan_nuoi_viet_nhat,Công ty con sở hữu gián tiếp thông qua Công ty TNHH Chăn nuôi Việt Nhật,tiêu đề/khoản mục bảng,1
+co:con_truc_tiep,Công ty con trực tiếp,nhãn bảng,1
+co:dau_tu_gian_tiep_qua_cac_con,Đầu tư gián tiếp qua các Công ty con,tiêu đề/khoản mục bảng,7
+co:dau_tu_gian_tiep_thong_qua_dich_vu_ha_tang_cii_br_strong_con_strong,Công ty đầu tư gián tiếp thông qua Công ty TNHH MTV Dịch vụ Hạ tầng CII<br><strong>Công ty con</strong>,nhãn bảng,1
+co:dau_tu_vao_cac_lien_doanh_lien_ket,"Đầu tư vào các công ty liên doanh, liên kết",tiêu đề/khoản mục bảng,1
+co:dau_tu_vao_cac_lien_ket,Đầu tư vào các công ty liên kết,tiêu đề/khoản mục bảng,1
+co:dau_tu_vao_lien_doanh_lien_ket,"Đầu tư vào công ty liên doanh, liên kết (2)",tiêu đề/khoản mục bảng,2
+co:du_phong_giam_gia_chung_khoan_kinh_doanh,Dự phòng giảm giá chứng khoán kinh doanh,tiêu đề/khoản mục bảng,1
+co:gop_von_bcc_voi_van_tai_bien_an_bien_khai_thac_tau_an_bien_bay,Góp vốn BCC với Công ty Cổ phần Vận tải biển An Biên - Khai thác tàu An Biên Bay,tiêu đề/khoản mục bảng,1
+co:kinh_doanh_va_dau_tu_chung_khoan,Kinh doanh và đầu tư chứng khoán,tiêu đề/khoản mục bảng,1
+co:lien_ket,Công ty liên kết,nhãn bảng,6
+co:lien_ket_dau_tu_gian_tiep_thong_qua_dau_tu_nam_bay_bay,Công ty liên kết đầu tư gián tiếp thông qua Công ty Cổ phần Đầu tư Năm Bảy Bảy,tiêu đề/khoản mục bảng,1
+co:lien_ket_so_huu_gian_tiep,Công ty liên kết sở hữu gián tiếp,tiêu đề/khoản mục bảng,2
+co:loi_nhuan_sau_thue_cua_me,Lợi nhuận sau thuế của Công ty mẹ,tiêu đề/khoản mục bảng,1
+co:no_qua_han_tren_360_ngay_hoac_br_no_co_cau_lai_thoi_han_tra_no_lan_dau_qua_han_tu_90_ngay_tro_len_theo_thoi_han_tra_no_duoc_co_cau_lai_lan_dau_hoac_br_no_co_cau_lai_thoi_han_tra_no_lan_thu_hai_va_qua_han_theo_thoi_han_tra_no_duoc_co_cau_lai_lan_thu_hai_hoac_br_no_co_cau_lai_thoi_han_tra_no_lan_thu_ba_tro_len_ke_ca_chua_bi_qua_han_hoac_da_qua_han_hoac_br_khoan_no_quy_dinh_tai_diem_cua_no_nhom_3_chua_thu_hoi_duoc_trong_thoi_gian_tren_60_ngay_ke_tu_ngay_co_quyet_dinh_thu_hoi_hoac_br_no_phai_thu_hoi_theo_ket_luan_thanh_tra_nhung_qua_thoi_han_thu_hoi_theo_ket_luan_thanh_tra_tren_60_ngay_ma_van_chua_thu_hoi_duoc_hoac_br_no_cua_khach_hang_la_to_chuc_tin_dung_duoc_nhnnvn_cong_bo_dat_vao_tinh_trang_kiem_soat_dac_biet_hoac_chi_nhanh_ngan_hang_nuoc_ngoai_bi_phong_toa_von_va_tai_san,"(a) Nợ quá hạn trên 360 ngày; hoặc<br>(b) Nợ cơ cấu lại thời hạn trả nợ lần đầu quá hạn từ 90 ngày trở lên theo thời hạn trả nợ được cơ cấu lại lần đầu; hoặc<br>(c) Nợ cơ cấu lại thời hạn trả nợ lần thứ hai và quá hạn theo thời hạn trả nợ được cơ cấu lại lần thứ hai; hoặc<br>(d) Nợ cơ cấu lại thời hạn trả nợ lần thứ ba trở lên, kể cả chưa bị quá hạn hoặc đã quá hạn; hoặc<br>(e) Khoản nợ quy định tại điểm (d) của nợ Nhóm 3 chưa thu hồi được trong thời gian trên 60 ngày kể từ ngày có quyết định thu hồi; hoặc<br>(f) Nợ phải thu hồi theo kết luận thanh tra nhưng quá thời hạn thu hồi theo kết luận thanh tra trên 60 ngày mà vẫn chưa thu hồi được; hoặc<br>(g) Nợ của khách hàng là tổ chức tín dụng được NHNNVN công bố đặt vào tình trạng kiểm soát đặc biệt, hoặc chi nhánh ngân hàng nước ngoài bị phong tỏa vốn và tài sản.",tiêu đề/khoản mục bảng,1
+co:phai_tra_nha_dau_tu_nuoc_ngoai_ve_tien_gui_giao_dich_chung_khoan_theo_phuong_thuc_ctck_quan_ly,Phải trả Nhà đầu tư nước ngoài về tiền gửi giao dịch chứng khoán theo phương thức CTCK quản lý,tiêu đề/khoản mục bảng,1
+co:phai_tra_nha_dau_tu_trong_nuoc_ve_tien_gui_giao_dich_chung_khoan_theo_phuong_thuc_ctck_quan_ly,Phải trả Nhà đầu tư trong nước về tiền gửi giao dịch chứng khoán theo phương thức CTCK quản lý,tiêu đề/khoản mục bảng,1
+co:phai_tra_nha_dau_tu_ve_tien_gui_giao_dich_chung_khoan_theo_phuong_thuc_ctck_quan_ly,Phải trả Nhà đầu tư về tiền gửi giao dịch chứng khoán theo phương thức CTCK quản lý,tiêu đề/khoản mục bảng,1
+co:phan_lai_hoac_lo_trong_lien_doanh_lien_ket,Phản lãi hoặc lỗ trong công ty liên doanh liên kết,tiêu đề/khoản mục bảng,1
+co:phan_lai_hoac_lo_trong_lien_ket_lien_doanh,"Phản lại hoặc lỗ trong công ty liên kết, liên doanh",tiêu đề/khoản mục bảng,1
+co:phan_loi_nhuan_tu_lien_ket,Phản (lỗ)/lợi nhuận từ công ty liên kết,tiêu đề/khoản mục bảng,1
+co:phan_von_gop_cua_tong,Phần vốn góp của Tổng Công ty,tiêu đề/khoản mục bảng,2
+co:san_xuat_thuong_mai_bao_bi_thanh_thanh_cong_xuat_nhap_khau_ben_tre_dau_tu_thanh_thanh_cong_cac_ben_lien_quan_khac,Công ty Cổ phần Sản xuất-Thương mại Bao bì Thành Thành Công Công ty Cổ phần Xuất Nhập Khẩu Bến Tre Công ty Cổ phần Đầu tư Thành Thành Công Các bên liên quan khác,nhiều tên dính nhau,2
+co:so_du_tien_gui_chung_chi_tien_gui_cua_khach_hang_bang_dong_viet_nam_tai_chinh_ngan_hang,"(a) Số dư tiền gửi, chứng chỉ tiền gửi của khách hàng bằng Đồng Việt Nam tại chính Ngân hàng",tiêu đề/khoản mục bảng,1
+co:tap_doan,Tập đoàn,nhãn bảng,5
+co:tap_doan_vingroup_va_con,Tập đoàn Vingroup - Công ty CP và công ty con,OCR dính 2 dòng,2
+co:tap_doan_vingroup_vefac,Tập đoàn Vingroup - Công ty CP Vefac,OCR dính 2 dòng,2
+co:tap_doan_vingroup_vinschool,Tập đoàn Vingroup - Công ty CP VinSchool,OCR dính 2 dòng,2
+co:tien_chi_tra_co_tuc_cua_cac_con_chia_cho_co_dong_khong_kiem_soat,Tiền chi trả cổ tức của các công ty con chia cho cổ đông không kiểm soát,tiêu đề/khoản mục bảng,1
+co:tien_gui_bu_tru_va_thanh_toan_giao_dich_chung_khoan_cua_nha_dau_tu_nuoc_ngoai,Tiền gửi bù trừ và thanh toán giao dịch chứng khoán của Nhà đầu tư nước ngoài,tiêu đề/khoản mục bảng,1
+co:tien_gui_bu_tru_va_thanh_toan_giao_dich_chung_khoan_cua_nha_dau_tu_trong_nuoc,Tiền gửi bù trừ và thanh toán giao dịch chứng khoán của Nhà đầu tư trong nước,tiêu đề/khoản mục bảng,1
+co:tien_gui_cua_nha_dau_tu_ve_giao_dich_chung_khoan_theo_phuong_thuc_ctck_quan_ly,Tiền gửi của Nhà đầu tư về giao dịch chứng khoán theo phương thức CTCK quản lý,tiêu đề/khoản mục bảng,1
+co:tien_gui_cua_to_chuc_phat_hanh_chung_khoan,Tiền gửi của Tổ chức phát hành chứng khoán,tiêu đề/khoản mục bảng,1
+co:tien_gui_ngan_hang_co_ky_han,Tiền gửi ngân hàng có kỳ hạn,tiêu đề/khoản mục bảng,1
+co:tien_gui_tong_hop_giao_dich_chung_khoan_cho_khach_hang,Tiền gửi tổng hợp giao dịch chứng khoán cho khách hàng,tiêu đề/khoản mục bảng,1
+co:tien_hoan_tra_von_gop_cho_co_dong_khong_kiem_soat_cua_con_da_giai_the,Tiền hoàn trả vốn góp cho cổ đông không kiểm soát của công ty con đã giải thể,tiêu đề/khoản mục bảng,1
+co:tien_nhan_gop_von_cua_co_dong_khong_kiem_soat_vao_mot_con,Tiền nhận góp vốn của cổ đông không kiểm soát vào một công ty con,tiêu đề/khoản mục bảng,1
+co:trai_phieu_chinh_phu_vang_mieng_theo_quy_dinh_cua_phap_luat_ve_hoat_dong_kinh_doanh_vang_so_du_tien_gui_chung_chi_tien_gui_cua_khach_hang_bang_ngoai_te_tai_chinh_ngan_hang,"(b) Trái phiếu Chính phủ, vàng miếng theo quy định của pháp luật về hoạt động kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi của khách hàng bằng ngoại tệ tại chính Ngân hàng",tiêu đề/khoản mục bảng,1
+co:trai_phieu_chinh_quyen_dia_phuong_trai_phieu_duoc_chinh_phu_bao_lanh_cong_cu_chuyen_nhuong_ky_phieu_tin_phieu_trai_phieu_do_chinh_ngan_hang_phat_hanh_so_du_tien_gui_chung_chi_tien_gui_ky_phieu_tin_phieu_do_tctd_chi_nhanh_ngan_hang_nuoc_ngoai_khac_phat_hanh,"(c) Trái phiếu chính quyền địa phương, trái phiếu được Chính phủ bảo lãnh; công cụ chuyển nhượng, kỳ phiếu, tín phiếu, trái phiếu do chính Ngân hàng phát hành; số dư tiền gửi, chứng chỉ tiền gửi, kỳ phiếu, tín phiếu do TCTD, chi nhánh ngân hàng nước ngoài khác phát hành:",tiêu đề/khoản mục bảng,1
+co:trai_phieu_chinh_quyen_dia_phuong_trai_phieu_duoc_chinh_phu_bao_lanh_cong_cu_chuyen_nhuong_ky_phieu_tin_phieu_trai_phieu_do_chinh_to_chuc_tin_dung_phat_hanh_so_du_tien_gui_chung_chi_tien_gui_ky_phieu_tin_phieu_do_to_chuc_tin_dung_chi_nhanh_ngan_hang_nuoc_ngoai_khac_phat_hanh,"(c) Trái phiếu chính quyền địa phương, trái phiếu được Chính phủ bảo lãnh; công cụ chuyển nhượng, kỳ phiếu, tín phiếu, trái phiếu do chính tổ chức tín dụng phát hành; số dư tiền gửi, chứng chỉ tiền gửi, kỳ phiếu, tín phiếu do tổ chức tín dụng, chi nhánh ngân hàng nước ngoài khác phát hành:",tiêu đề/khoản mục bảng,1
+co:tu_chung_khoan_von_dau_tu,Từ chứng khoán Vốn đầu tư (hạch toán trên TK 15),tiêu đề/khoản mục bảng,5
+co:tu_chung_khoan_von_kinh_doanh,Từ chứng khoán Vốn kinh doanh (hạch toán trên TK 14),tiêu đề/khoản mục bảng,1
