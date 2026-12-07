@@ -1,0 +1,7 @@
+D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py:42: RuntimeWarning: Mean of empty slice
+  dm = lambda a: a - np.nanmean(a, axis=1, keepdims=True)
+C3 độ phủ TB cột kg: 0.541
+C3 F2023 xong
+C3 F2024 xong
+C3 Fval xong
+exit 0 secs 173

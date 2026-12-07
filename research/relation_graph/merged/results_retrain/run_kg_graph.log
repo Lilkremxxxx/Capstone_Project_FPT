@@ -1,0 +1,42 @@
+D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py:42: RuntimeWarning: Mean of empty slice
+  dm = lambda a: a - np.nanmean(a, axis=1, keepdims=True)
+real độ phủ TB cột kg: 0.491
+real F2023 xong
+real F2024 xong
+real Fval xong
+C1:1 độ phủ TB cột kg: 0.548
+C1:1 F2023 xong
+C1:1 F2024 xong
+C1:1 Fval xong
+C1:2 độ phủ TB cột kg: 0.563
+C1:2 F2023 xong
+C1:2 F2024 xong
+C1:2 Fval xong
+C1:3 độ phủ TB cột kg: 0.556
+C1:3 F2023 xong
+C1:3 F2024 xong
+C1:3 Fval xong
+C1:4 độ phủ TB cột kg: 0.546
+C1:4 F2023 xong
+C1:4 F2024 xong
+C1:4 Fval xong
+C1:5 độ phủ TB cột kg: 0.568
+C1:5 F2023 xong
+C1:5 F2024 xong
+C1:5 Fval xong
+C2 độ phủ TB cột kg: 0.95
+C2 F2023 xong
+C2 F2024 xong
+C2 Fval xong
+Traceback (most recent call last):
+  File "D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\run_kg.py", line 24, in <module>
+    S = K.block(E, graph)
+        ^^^^^^^^^^^^^^^^^
+  File "D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py", line 164, in block
+    W = adj(E, t, graph, cache)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py", line 122, in adj
+    c[np.eye(n, dtype=bool) | np.isnan(c)] = -2
+    ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: assignment destination is read-only
+exit 1 secs 1427

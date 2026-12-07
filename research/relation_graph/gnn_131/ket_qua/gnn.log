@@ -1,0 +1,72 @@
+  GNN_G F2023 seed 0: dừng epoch 9, inner CE 1.0939
+  GNN_G F2023 seed 1: dừng epoch 8, inner CE 1.0930
+  GNN_G F2023 seed 2: dừng epoch 8, inner CE 1.0961
+GNN_G F2023 7s
+  GNN_G F2024 seed 0: dừng epoch 10, inner CE 1.0896
+  GNN_G F2024 seed 1: dừng epoch 12, inner CE 1.0875
+  GNN_G F2024 seed 2: dừng epoch 10, inner CE 1.0894
+GNN_G F2024 9s
+  GNN_G Fval seed 0: dừng epoch 13, inner CE 1.0940
+  GNN_G Fval seed 1: dừng epoch 12, inner CE 1.0917
+  GNN_G Fval seed 2: dừng epoch 9, inner CE 1.0938
+GNN_G Fval 11s
+  GNN_C1_0 F2023 seed 0: dừng epoch 9, inner CE 1.0939
+  GNN_C1_0 F2023 seed 1: dừng epoch 8, inner CE 1.0930
+  GNN_C1_0 F2023 seed 2: dừng epoch 8, inner CE 1.0965
+GNN_C1_0 F2023 7s
+  GNN_C1_0 F2024 seed 0: dừng epoch 10, inner CE 1.0898
+  GNN_C1_0 F2024 seed 1: dừng epoch 13, inner CE 1.0879
+  GNN_C1_0 F2024 seed 2: dừng epoch 14, inner CE 1.0892
+GNN_C1_0 F2024 10s
+  GNN_C1_0 Fval seed 0: dừng epoch 15, inner CE 1.0942
+  GNN_C1_0 Fval seed 1: dừng epoch 13, inner CE 1.0914
+  GNN_C1_0 Fval seed 2: dừng epoch 9, inner CE 1.0938
+GNN_C1_0 Fval 13s
+  GNN_C1_1 F2023 seed 0: dừng epoch 9, inner CE 1.0941
+  GNN_C1_1 F2023 seed 1: dừng epoch 8, inner CE 1.0932
+  GNN_C1_1 F2023 seed 2: dừng epoch 8, inner CE 1.0967
+GNN_C1_1 F2023 8s
+  GNN_C1_1 F2024 seed 0: dừng epoch 14, inner CE 1.0891
+  GNN_C1_1 F2024 seed 1: dừng epoch 18, inner CE 1.0865
+  GNN_C1_1 F2024 seed 2: dừng epoch 14, inner CE 1.0891
+GNN_C1_1 F2024 13s
+  GNN_C1_1 Fval seed 0: dừng epoch 12, inner CE 1.0944
+  GNN_C1_1 Fval seed 1: dừng epoch 13, inner CE 1.0916
+  GNN_C1_1 Fval seed 2: dừng epoch 9, inner CE 1.0936
+GNN_C1_1 Fval 12s
+  GNN_C1_2 F2023 seed 0: dừng epoch 9, inner CE 1.0936
+  GNN_C1_2 F2023 seed 1: dừng epoch 8, inner CE 1.0928
+  GNN_C1_2 F2023 seed 2: dừng epoch 8, inner CE 1.0964
+GNN_C1_2 F2023 7s
+  GNN_C1_2 F2024 seed 0: dừng epoch 10, inner CE 1.0900
+  GNN_C1_2 F2024 seed 1: dừng epoch 15, inner CE 1.0877
+  GNN_C1_2 F2024 seed 2: dừng epoch 14, inner CE 1.0893
+GNN_C1_2 F2024 12s
+  GNN_C1_2 Fval seed 0: dừng epoch 15, inner CE 1.0939
+  GNN_C1_2 Fval seed 1: dừng epoch 12, inner CE 1.0921
+  GNN_C1_2 Fval seed 2: dừng epoch 9, inner CE 1.0938
+GNN_C1_2 Fval 13s
+  GNN_C2 F2023 seed 0: dừng epoch 9, inner CE 1.0934
+  GNN_C2 F2023 seed 1: dừng epoch 8, inner CE 1.0924
+  GNN_C2 F2023 seed 2: dừng epoch 8, inner CE 1.0972
+GNN_C2 F2023 7s
+  GNN_C2 F2024 seed 0: dừng epoch 10, inner CE 1.0894
+  GNN_C2 F2024 seed 1: dừng epoch 12, inner CE 1.0866
+  GNN_C2 F2024 seed 2: dừng epoch 10, inner CE 1.0886
+GNN_C2 F2024 10s
+  GNN_C2 Fval seed 0: dừng epoch 9, inner CE 1.0951
+  GNN_C2 Fval seed 1: dừng epoch 10, inner CE 1.0934
+  GNN_C2 Fval seed 2: dừng epoch 9, inner CE 1.0939
+GNN_C2 Fval 11s
+  GNN_C3 F2023 seed 0: dừng epoch 9, inner CE 1.0934
+  GNN_C3 F2023 seed 1: dừng epoch 8, inner CE 1.0930
+  GNN_C3 F2023 seed 2: dừng epoch 8, inner CE 1.0961
+GNN_C3 F2023 7s
+  GNN_C3 F2024 seed 0: dừng epoch 10, inner CE 1.0892
+  GNN_C3 F2024 seed 1: dừng epoch 12, inner CE 1.0869
+  GNN_C3 F2024 seed 2: dừng epoch 10, inner CE 1.0889
+GNN_C3 F2024 9s
+  GNN_C3 Fval seed 0: dừng epoch 9, inner CE 1.0949
+  GNN_C3 Fval seed 1: dừng epoch 10, inner CE 1.0930
+  GNN_C3 Fval seed 2: dừng epoch 9, inner CE 1.0938
+GNN_C3 Fval 10s

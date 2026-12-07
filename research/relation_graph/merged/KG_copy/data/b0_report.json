@@ -1,0 +1,11 @@
+{
+ "articles": 40624,
+ "links": 232189,
+ "links_universe_new": 78997,
+ "new_by_both": 65616,
+ "new_llm_only": 2802,
+ "new_text_only": 10579,
+ "urls_ge2_entities": 0.488,
+ "assigned_not_in_text": 2587,
+ "by_llm_grounded_in_text": 0.959
+}

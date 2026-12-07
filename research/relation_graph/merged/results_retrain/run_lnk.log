@@ -1,0 +1,9 @@
+D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py:42: RuntimeWarning: Mean of empty slice
+  dm = lambda a: a - np.nanmean(a, axis=1, keepdims=True)
+new F2023 xong
+new F2024 xong
+new Fval xong
+alias F2023 xong
+alias F2024 xong
+alias Fval xong
+exit 0 secs 285

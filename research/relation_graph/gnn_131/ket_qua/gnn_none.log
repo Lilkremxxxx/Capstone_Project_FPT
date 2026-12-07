@@ -1,0 +1,12 @@
+  GNN_none F2023 seed 0: dừng epoch 9, inner CE 1.0924
+  GNN_none F2023 seed 1: dừng epoch 8, inner CE 1.0925
+  GNN_none F2023 seed 2: dừng epoch 8, inner CE 1.0956
+GNN_none F2023 5s
+  GNN_none F2024 seed 0: dừng epoch 10, inner CE 1.0883
+  GNN_none F2024 seed 1: dừng epoch 12, inner CE 1.0869
+  GNN_none F2024 seed 2: dừng epoch 14, inner CE 1.0879
+GNN_none F2024 7s
+  GNN_none Fval seed 0: dừng epoch 9, inner CE 1.0944
+  GNN_none Fval seed 1: dừng epoch 12, inner CE 1.0922
+  GNN_none Fval seed 2: dừng epoch 9, inner CE 1.0936
+GNN_none Fval 7s

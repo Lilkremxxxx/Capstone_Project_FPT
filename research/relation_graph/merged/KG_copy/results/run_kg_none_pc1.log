@@ -1,0 +1,7 @@
+D:\Learning\FPT\Semester 9\AI Capstone\Final_Capstone\04_report\Research_Entity_Graph\merged\KG_copy\kg_features.py:42: RuntimeWarning: Mean of empty slice
+  dm = lambda a: a - np.nanmean(a, axis=1, keepdims=True)
+CẢNH BÁO: thiếu D:\Learning\FPT\Semester 9\AI Capstone\New_method_training\Seperate_task\data\news_tone\tone_gemini.parquet -> neg5/pos5 = NaN; chỉ chạy được none
+none độ phủ TB cột kg: 0
+none F2023 xong
+none F2024 xong
+none Fval xong

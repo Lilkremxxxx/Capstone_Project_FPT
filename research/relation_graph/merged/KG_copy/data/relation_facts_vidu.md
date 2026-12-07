@@ -1,0 +1,11 @@
+# Ví dụ dữ kiện quan hệ (tự động, chưa người soát)
+
+- **HAG, phiên 2023-03-27:** STB có quan hệ tín dụng với HAG (HAGL bảo lãnh nợ công ty con tại Sacombank; nguồn tin hiệu lực 2022-09-06). Tin xấu về STB trong 5 phiên: "Khách hàng mất gần 47 tỷ ở Sacombank, ngân hàng có phải đền bù thiệt hại?".
+- **VRE, phiên 2023-09-27:** VIC có quan hệ sở hữu với VRE (Vincom Retail là công ty con, tỷ lệ lợi ích 60,33%; nguồn báo cáo thường niên hiệu lực 2023-04-10). Tin xấu về VIC trong 5 phiên: "Cổ phiếu VIC về dưới 50.000 đồng, vốn hóa của Vingroup giảm 4,6 tỷ USD sau hơn 1 tháng".
+- **TCB, phiên 2022-10-27:** MSN có quan hệ sở hữu với TCB (Techcombank là công ty liên kết của Masan; nguồn tin hiệu lực 2022-08-01). Tin xấu về MSN trong 5 phiên: "Masan muốn phát hành 4.000 tỷ đồng trái phiếu lãi suất cao".
+- **DPM, phiên 2024-05-03:** DCM có quan hệ mua bán với DPM (hợp đồng mua bán Amoniac, urê UFC-85; nguồn báo cáo thường niên hiệu lực 2024-04-10). Tin xấu về DCM trong 5 phiên: "Phân bón Cà Mau (DCM) "cài số lùi" kế hoạch kinh doanh năm 2024, dự kiến chia cổ tức năm 2023 tỷ lệ 20%".
+- **VHM, phiên 2023-09-27:** VIC có quan hệ sở hữu với VHM (Vingroup là công ty mẹ của VHM; nguồn báo cáo thường niên hiệu lực 2023-04-21). Tin xấu về VIC trong 5 phiên: "Cổ phiếu VIC về dưới 50.000 đồng, vốn hóa của Vingroup giảm 4,6 tỷ USD sau hơn 1 tháng".
+- **CII, phiên 2024-01-31:** VCB có quan hệ tín dụng với CII (tài trợ 6.942 tỷ dự án BOT của CII; nguồn tin hiệu lực 2023-12-11). Tin xấu về VCB trong 5 phiên: "Hoàn nhập dự phòng, Vietcombank vẫn giảm 6% lợi nhuận quý 4, nợ xấu tăng 60%".
+- **NVL, phiên 2024-03-27:** CTG có quan hệ tín dụng với NVL (VietinBank cho Novaland vay 1.523 tỷ; nguồn tin hiệu lực 2023-11-07). Tin xấu về CTG trong 5 phiên: "Vụ Xuyên Việt Oil: Bắt giám đốc chi nhánh ngân hàng Vietinbank".
+- **FRT, phiên 2021-03-19:** FPT có quan hệ sở hữu với FRT (FPT thoái bớt vốn tại FRT cho quỹ ngoại; nguồn tin hiệu lực 2021-03-15). Tin xấu về FPT trong 5 phiên: "FPT xử lý nghẽn lệnh HOSE: Lo nghẽn chuyện kinh phí".
+- **VND, phiên 2025-02-11:** BID có quan hệ tín dụng với VND (BIDV cho VNDirect vay hơn 2.153 tỷ; nguồn tin hiệu lực 2024-05-30). Tin xấu về BID trong 5 phiên: ""Ông lớn" BIDV bất ngờ giảm hơn 1.000 nhân viên trong năm qua".
