@@ -88,7 +88,13 @@ def ssi_day(sym, day):
     req = urllib.request.Request(f"{SSI_URL}?{q}", headers=SSI_HEADERS)
     data = json.load(urllib.request.urlopen(req, timeout=20)).get("data") or []
     r = next((x for x in data if x.get("tradingDate") == f"{day:%d/%m/%Y}"), None)
-    return None if r is None else {k: float(r[f] or 0) for k, f in SSI_FIELDS.items()}
+    if r is None:
+        return None
+    else:
+        values = {}
+        for k, f in SSI_FIELDS.items():
+            values[k] = float(r[f] or 0)
+        return values
 
 
 def live_session_rows(p, day, tickers, wait_s=180):
@@ -220,7 +226,13 @@ def main():
             us = dict(zip(accs, ex.map(agy.usage, accs)))
         ok = [x for x in accs if us[x]]
         accs = [x for x in ok if us[x][0] > 0] or ok
-        print("accounts:", {x: us[x][0] if us[x] else None for x in us}, "->", accs)
+        quota_left = {}
+        for x in us:
+            if us[x]:
+                quota_left[x] = us[x][0]
+            else:
+                quota_left[x] = None
+        print("accounts:", quota_left, "->", accs)
     out = os.path.join(lib.HERE, "predictions_test" if a.test else "predictions", f"{t:%Y-%m-%d}")
     os.makedirs(out, exist_ok=True)
     started_at = pd.Timestamp.now(tz="Asia/Ho_Chi_Minh").isoformat(timespec="seconds")
@@ -307,8 +319,14 @@ def main():
     json.dump({"system": f"gemini ({a.model}, agy, web" + (f", nguồn trước {a.cutoff} ngày t)" if a.cutoff else ")"),
                "session": f"{t:%Y-%m-%d}", "predictions": good, "n_expected": len(uni), "wall_s": wall,
                "started_at": started_at, **({"news_cutoff": f"{t:%Y-%m-%d} {a.cutoff}"} if a.cutoff else {})}, open(os.path.join(out, "gemini.json"), "w"), ensure_ascii=False, indent=1)
-    print(f"gemini: {len(good)}/{len(uni)} valid predictions in {wall} s;",
-          pd.Series([g["label"] for g in good]).value_counts().to_dict() if good else "NONE (see gemini_raw.json)")
+    if good:
+        labels = []
+        for g in good:
+            labels.append(g["label"])
+        label_counts = pd.Series(labels).value_counts().to_dict()
+    else:
+        label_counts = "NONE (see gemini_raw.json)"
+    print(f"gemini: {len(good)}/{len(uni)} valid predictions in {wall} s;", label_counts)
 
 
 if __name__ == "__main__":

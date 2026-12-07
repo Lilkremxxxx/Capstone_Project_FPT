@@ -110,8 +110,16 @@ def main(out_dirs, req_dirs, tag):
     ex_lines = ["# Ví dụ lời giải thích tầng 2 (chạy thử)", "", "Mỗi ví dụ: 6 ý đầu vào (do bộ chọn chọn) → lời giải thích LLM viết → kết quả kiểm duyệt.", ""]
     for r in pick.itertuples():
         q = reqs[r.sample_id]
+        if r.ok:
+            verdict = '**ĐẠT**'
+        else:
+            failed_checks = []
+            for c in checks:
+                if not getattr(r, c):
+                    failed_checks.append(c)
+            verdict = '**TRƯỢT** (' + ', '.join(failed_checks) + (f'; số lạ: {r.extra_numbers}' if r.extra_numbers else '') + ')'
         ex_lines += [f"## {q['ma']}, phiên {q['phien']}: kịch bản {q['kich_ban']}", "",
-                     f"Kiểm duyệt: {'**ĐẠT**' if r.ok else '**TRƯỢT** (' + ', '.join(c for c in checks if not getattr(r, c)) + (f'; số lạ: {r.extra_numbers}' if r.extra_numbers else '') + ')'}"
+                     f"Kiểm duyệt: {verdict}"
                      + (" · đa số dữ kiện ngược nhãn" if r.facts_against_label else ""), "", "**Đầu vào:**", ""]
         ex_lines += [f"- [{f['goc_nhin']}, {f['chieu']}] {f['du_kien']}" for f in q["du_kien"]]
         ex_lines += ["", "**Lời giải thích:**", "", "> " + r.giai_thich.replace("\n", "\n> "), ""]

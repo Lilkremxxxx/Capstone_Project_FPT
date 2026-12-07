@@ -161,7 +161,15 @@ def family(metric, value=None, phrase=""):
     """Map a raw metric name to a key of CLAUSES."""
     if metric.startswith(("hist_prec_", "precedent_", "hist_reaction_")):
         m = PREC_N.search(phrase)
-        n = int(next(g for g in m.groups() if g)) if m else None
+        if m:
+            for g in m.groups():
+                if g:
+                    n = int(g)
+                    break
+            else:
+                raise StopIteration  # same as the former next() when no group matched
+        else:
+            n = None
         return "precedent_thin" if n is not None and n < MIN_PRECEDENTS else "precedent"
     if metric.endswith(("_vnd_adj", "_pct_adj", "_vnd", "_dividend_pct", "shares_volume", "ownership_pct_target",
                         "ownership_pct_change")) and metric not in CLAUSES:

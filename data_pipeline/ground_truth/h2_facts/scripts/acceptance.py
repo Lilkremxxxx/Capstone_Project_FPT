@@ -47,8 +47,12 @@ def main():
         for m in ["ohlcv", "market", "news", "bctc", "sector", "esg", "memory"]:
             h = pd.read_parquet(os.path.join(HIST, f"feat_{m}.parquet"), columns=["sample_id", f"facts_{m}"]).set_index("sample_id")
             n = work(f"feat_{m}").set_index("sample_id").loc[h.index, f"facts_{m}"]
-            same = [json.loads(a) == json.loads(b) if isinstance(a, str) and isinstance(b, str) else a == b
-                    for a, b in zip(h[f"facts_{m}"], n)]
+            same = []
+            for a, b in zip(h[f"facts_{m}"], n):
+                if isinstance(a, str) and isinstance(b, str):
+                    same.append(json.loads(a) == json.loads(b))
+                else:
+                    same.append(a == b)
             rep[f"feat_{m}_equal_hist"] = round(sum(same) / len(same), 6)
             print(f"feat_{m} vs historical work_news_v2_3: {rep[f'feat_{m}_equal_hist']:.6f}")
     rep["mismatch_ids"] = list(bad)

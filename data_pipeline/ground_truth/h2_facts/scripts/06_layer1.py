@@ -185,7 +185,12 @@ def main():
     for m, (heading, empty) in MODULES.items():
         f = work(f"feat_{m}")[["sample_id", f"facts_{m}"]]
         f = sk.merge(f, on="sample_id", how="left", validate="one_to_one")
-        facts = [json.loads(s) if isinstance(s, str) else [] for s in f[f"facts_{m}"]]
+        facts = []
+        for s in f[f"facts_{m}"]:
+            if isinstance(s, str):
+                facts.append(json.loads(s))
+            else:
+                facts.append([])
         if m == "esg":  # BCTN quotes come from the cleaned contexts (esg_extras), not from the raw corpus
             facts = [[x for x in fs if not x["metric"].startswith("quote_")] for fs in facts]
         train_sal = np.sort([x["salience"] for fs, sp in zip(facts, f["split"]) if sp == "train"

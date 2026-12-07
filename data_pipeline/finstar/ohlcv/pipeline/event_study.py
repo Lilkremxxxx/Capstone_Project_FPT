@@ -46,11 +46,17 @@ class EventStudy:
         i = self.calendar.index_of(ev)
         days = self.calendar.sessions[max(i + a, 0): i + b + 1]
         ar = g["ar"].reindex(days)
+        ar_by_day = {}
+        for d, v in ar.items():
+            if pd.isna(v):
+                ar_by_day[d.date().isoformat()] = None
+            else:
+                ar_by_day[d.date().isoformat()] = float(v)
         return {"stock_id": stock_id, "event_time": str(event_time), "event_session": ev.date(),
                 "window": [a, b], "start": days[0].date() if len(days) else None,
                 "end": days[-1].date() if len(days) else None, "n_sessions": int(len(days)),
                 "n_missing": int(ar.isna().sum()), "car": float(ar.sum(min_count=1)),
-                "ar": {d.date().isoformat(): (None if pd.isna(v) else float(v)) for d, v in ar.items()}}
+                "ar": ar_by_day}
 
     def abn_vol(self, stock_id, session):
         v = self.data[stock_id]["abn_vol"].get(pd.Timestamp(session), np.nan)

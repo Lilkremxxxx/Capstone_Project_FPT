@@ -133,7 +133,13 @@ def main():
     rows = []
     for r in new.itertuples():
         line, pil = texts(r)
-        payload = json.dumps({k: (None if pd.isna(getattr(r, k)) else float(getattr(r, k))) for k in FACT_COLS}, sort_keys=True)
+        payload_values = {}
+        for k in FACT_COLS:
+            if pd.isna(getattr(r, k)):
+                payload_values[k] = None
+            else:
+                payload_values[k] = float(getattr(r, k))
+        payload = json.dumps(payload_values, sort_keys=True)
         rows.append({"ticker": r.ticker, "filing_id": r.filing_id, "year": int(r.year), "quarter": r.quarter,
                      "published_date": r.published_date, "published_precision": "date", "publication_status": "PROVIDER_API",
                      "payload_sha256": hashlib.sha256(payload.encode()).hexdigest(), "bctc_line": line, "pillar2": pil,

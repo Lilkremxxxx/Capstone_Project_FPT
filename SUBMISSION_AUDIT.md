@@ -203,6 +203,13 @@ No weights, predictions, ledgers, manifests or results changed. **Open action fo
 
 `report/` was added on top of `f3d96d5`: the final thesis LaTeX sources with `FinSTAR_Thesis.pdf` (54 pages; rebuilt from this folder with Tectonic 0.15.0, also 54 pages) and the defense slides. Code, weights, results and ledgers are unchanged, so §9 and §10 still apply. From this commit, `main` differs from the `code` branch only by `report/` and this note.
 
+## 12. Relation-graph code and readability pass (7 December 2026)
+
+- `research/relation_graph/` adds the code and frozen outputs behind the "Relation graph" paragraphs of thesis Ch3 and Ch5 (see its README). The released models do not use it. Raw OCR text, LLM request/response files and news titles are left out per `DATA_ACCESS.md`.
+- Readability pass, no behaviour change intended: 98 one-line expressions that mixed a list/set/dict/generator comprehension with `a if c else b` were rewritten as explicit `if`/`else` and `for` statements, in 69 files across `data_pipeline/`, `model/`, `tools/` and `research/`. One site inside a `lambda` (`data_pipeline/ground_truth/h2_facts/scripts/extend_skeleton.py`) was left as it is.
+- Re-run after the pass, same results as before it: `python main.py test` (48 passed, 9 skipped), `python main.py` (47/47 match the sealed 30/10/2026 file, label and three probabilities), `tools/verify_weights.py` (ALL OK), `tools/verify_ledger.py` (output identical to the previous code: 30 sessions, 150 sealed files, 0 failures), `data_pipeline/finstar/ohlcv/tests`, `data_pipeline/finstar/macro/tests` and `data_pipeline/Script_auto_crawl/tests` (same pass/skip counts and the same 4 failures as before the pass: `statsmodels` missing and 3 crawl tests that already failed). Scripts that need restricted data were checked by compiling and code review only.
+- No weights, predictions, ledgers, manifests or result files changed.
+
 ## Verdict
 
 **READY WITH DOCUMENTED LIMITATIONS.**

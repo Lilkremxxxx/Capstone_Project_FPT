@@ -47,8 +47,14 @@ def petrol_events(petrol: pd.DataFrame | None, T: pd.DatetimeIndex) -> pd.DataFr
         prev = (p["value"] - p["delta_stated"]).where(p["delta_stated"].notna(), prev)
     chg = np.log(p["value"] / prev)
     pos = T.searchsorted(p["obs_date"].values, side="right")
-    rows = [{"date": T[k], "x5": float(c), "thr": 0.0, "direction": "up" if c > 0 else "down", "period": o}
-            for o, c, k in zip(p["obs_date"], chg, pos) if pd.notna(c) and c != 0 and k < len(T)]
+    rows = []
+    for o, c, k in zip(p["obs_date"], chg, pos):
+        if pd.notna(c) and c != 0 and k < len(T):
+            if c > 0:
+                direction = "up"
+            else:
+                direction = "down"
+            rows.append({"date": T[k], "x5": float(c), "thr": 0.0, "direction": direction, "period": o})
     return pd.DataFrame(rows)
 
 
@@ -136,7 +142,13 @@ def event_table_at(p: int, T: pd.DatetimeIndex, R: pd.DataFrame, r_m: pd.Series,
         pos = T.get_indexer(pd.DatetimeIndex(E["anchor"]))
         keep = (pos >= 0) & (pos + H <= p)
         E, pos = E[keep], pos[keep]
-        V_all = np.concatenate([Y[k][pos] for k in keys], axis=1) if len(pos) else np.empty((0, len(base)))
+        if len(pos):
+            y_parts = []
+            for bw in keys:
+                y_parts.append(Y[bw][pos])
+            V_all = np.concatenate(y_parts, axis=1)
+        else:
+            V_all = np.empty((0, len(base)))
         rstate = reg.iloc[pos] if len(pos) else reg.iloc[:0]
         for dirn in ("up", "down"):
             m_dir = (E["direction"] == dirn).to_numpy()
@@ -148,9 +160,15 @@ def event_table_at(p: int, T: pd.DatetimeIndex, R: pd.DataFrame, r_m: pd.Series,
                 for j, (b, w) in enumerate(keys):
                     for k, s in enumerate(sectors):
                         c = j * len(sectors) + k
+                        st_values = {}
+                        for key, v in st.items():
+                            if hasattr(v[c], "item"):
+                                st_values[key] = v[c].item()
+                            else:
+                                st_values[key] = v[c]
                         rows.append({"as_of_date": as_of, "entity_type": "sector", "entity": s, "driver": d, "direction": dirn,
                                      "basis": b, "regime": rname, "window": w,
-                                     **{key: (v[c].item() if hasattr(v[c], "item") else v[c]) for key, v in st.items()},
+                                     **st_values,
                                      "data_from": first, "n_episodes_total_dir": int(m_dir.sum())})
     df = pd.DataFrame(rows)
     if df.empty:

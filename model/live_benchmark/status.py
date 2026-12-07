@@ -56,7 +56,13 @@ def main():
     accs = pg.profiles()
     with cf.ThreadPoolExecutor(len(accs) or 1) as ex:
         us = dict(zip(accs, ex.map(pg.agy.usage, accs)))
-    print("Quota tuần còn lại (%):", {a: (u[0] if u else "không đọc được (chưa đăng nhập?)") for a, u in us.items()})
+    quota_left = {}
+    for a, u in us.items():
+        if u:
+            quota_left[a] = u[0]
+        else:
+            quota_left[a] = "không đọc được (chưa đăng nhập?)"
+    print("Quota tuần còn lại (%):", quota_left)
     loose = [a for a in accs if not pg.web_only(a)]
     if loose:
         print(f"!!! SỰ CỐ: settings.json của {loose} không còn chặn lệnh/đọc/ghi file: predict_gemini bỏ qua các tài khoản này")

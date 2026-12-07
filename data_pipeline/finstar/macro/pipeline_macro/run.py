@@ -426,7 +426,13 @@ def main(argv=None):
         ctx["market_cmp"] = json.loads(mcp.read_text(encoding="utf-8")) | {"_path": "ohlcv/out_vnindex/market_compare.json"}
     ctx["T0"], ctx["T1"] = str(T[0].date()), str(T[-1].date())
     clog = out / "raw" / "moit" / "_crawl_log.jsonl"
-    ctx["moit_crawl_log"] = [json.loads(x) for x in clog.read_text(encoding="utf-8").splitlines()] if clog.exists() else []
+    if clog.exists():
+        moit_log = []
+        for x in clog.read_text(encoding="utf-8").splitlines():
+            moit_log.append(json.loads(x))
+        ctx["moit_crawl_log"] = moit_log
+    else:
+        ctx["moit_crawl_log"] = []
     ctx["cfg"] = cfg
     _write_text(out / "acceptance_report.md", report.acceptance(ctx))
     _write_text(out / "DECISIONS.md", report.decisions(ctx, cfg))

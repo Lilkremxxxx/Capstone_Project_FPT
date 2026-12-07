@@ -72,6 +72,17 @@ LLM_COLS = (["primary_subject_entity", "target_entity_role", "growth_direction",
             + ["sum_event_vi", "sum_context_vi", "sum_transmission_vi", "sum_event_en", "sum_context_en",
                "sum_transmission_en", "grounded_evidence", "financial_mechanism"])
 
+LLM_KINDS = {}
+for col in LLM_COLS:
+    if col == "is_useful":
+        LLM_KINDS[col] = "bool"
+    elif col in FEAT_COLS:
+        LLM_KINDS[col] = "float"
+    elif col in ("record_date", "ex_rights_date"):
+        LLM_KINDS[col] = "date"
+    else:
+        LLM_KINDS[col] = "str"
+
 # column -> kind; kinds: str, int, float, bool, ts_vn, ts_utc, date. Postgres types in PG_TYPES.
 SCHEMA = {
     "url": "str", "ticker": "str", "article_id": "int", "source": "str", "title": "str", "sapo": "str",
@@ -81,8 +92,7 @@ SCHEMA = {
     "crawled_at": "ts_utc", "stage_status": "str", "filter_reason": "str",
     "llm_model": "str", "llm_at": "ts_utc", "llm_attempts": "int", "llm_error": "str", "llm_worker": "str",
     "llm_raw_json": "str",
-    **{c: ("bool" if c == "is_useful" else "float" if c in FEAT_COLS else "date" if c in ("record_date", "ex_rights_date")
-           else "str") for c in LLM_COLS},
+    **LLM_KINDS,
     "adj_status": "str", "adj_attempts": "int", "adj_at": "ts_utc", "adj_error": "str", "adj_raw_json": "str",
     "updated_at": "ts_utc",
 }
@@ -229,7 +239,16 @@ def pg_query_text(sql):
                     cur.copy_expert(sql, buf)
                     return buf.getvalue()
                 cur.execute(sql)
-                return "\n".join("|".join("" if v is None else str(v) for v in r) for r in cur.fetchall())
+                row_lines = []
+                for r in cur.fetchall():
+                    cells = []
+                    for v in r:
+                        if v is None:
+                            cells.append("")
+                        else:
+                            cells.append(str(v))
+                    row_lines.append("|".join(cells))
+                return "\n".join(row_lines)
             finally:
                 con.close()
     if not PG_SH.exists():
@@ -673,8 +692,13 @@ def llm_steps(df, client, budget, workers=1, model=MODEL, save=None, dry_run_dir
 
 # ----------------------------------------------------------------------------------------------- DB (write, optional)
 def ddl():
-    cols = ",\n  ".join(f"{c} {PG_TYPES[k]}" + (" NOT NULL" if c in KEYS + ["article_id", "stage_status"] else "")
-                        for c, k in SCHEMA.items())
+    col_defs = []
+    for c, k in SCHEMA.items():
+        col_def = f"{c} {PG_TYPES[k]}"
+        if c in KEYS + ["article_id", "stage_status"]:
+            col_def = col_def + " NOT NULL"
+        col_defs.append(col_def)
+    cols = ",\n  ".join(col_defs)
     return f"CREATE TABLE IF NOT EXISTS news.news_daily_stage (\n  {cols},\n  PRIMARY KEY (url, ticker)\n);"
 
 
@@ -688,9 +712,17 @@ def upsert_sql():
 def db_values(df):
     out = []
     for r in coerce(df)[list(SCHEMA)].itertuples(index=False):
-        out.append(tuple(None if (v is pd.NA or v is pd.NaT or (isinstance(v, float) and np.isnan(v)))
-                         else (v.to_pydatetime() if isinstance(v, pd.Timestamp) else
-                               v.item() if isinstance(v, np.generic) else v) for v in r))
+        vals = []
+        for v in r:
+            if v is pd.NA or v is pd.NaT or (isinstance(v, float) and np.isnan(v)):
+                vals.append(None)
+            elif isinstance(v, pd.Timestamp):
+                vals.append(v.to_pydatetime())
+            elif isinstance(v, np.generic):
+                vals.append(v.item())
+            else:
+                vals.append(v)
+        out.append(tuple(vals))
     return out
 
 

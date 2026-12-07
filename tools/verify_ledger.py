@@ -96,7 +96,16 @@ def verify(lb=LB):
     for s, es in sorted(in_force.items()):
         last = es[-1]
         folder = os.path.join(lb, "predictions", s)
-        live = [e for e in es[es.index(next(x for x in reversed(es) if x.get("void")) ) + 1:]] if any(x.get("void") for x in es) else es
+        # entries sealed after the last void of this session (all entries if it was never voided)
+        last_void = None
+        for x in reversed(es):
+            if x.get("void"):
+                last_void = x
+                break
+        if last_void is not None:
+            live = es[es.index(last_void) + 1:]
+        else:
+            live = es
         first_seen = {}
         for e in live:
             for f, h in e.get("files", {}).items():

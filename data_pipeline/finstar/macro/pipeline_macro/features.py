@@ -128,4 +128,11 @@ def compute_features(inp: dict, T, max_age: dict, ext: bool = False) -> pd.DataF
 
 
 def feature_columns(ext: bool = False) -> list[str]:
-    return FEATURES + ([f for fs in EXT_GROUP_FEATURES.values() for f in fs] if ext else [])
+    if ext:
+        ext_features = []
+        for fs in EXT_GROUP_FEATURES.values():
+            for f in fs:
+                ext_features.append(f)
+        return FEATURES + ext_features
+    else:
+        return FEATURES + []

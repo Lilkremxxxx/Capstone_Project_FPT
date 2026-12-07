@@ -111,8 +111,20 @@ def main():
             for k in names_of(raw):
                 mine.setdefault(t, {}).setdefault(k, name[x])
     nu = nam[nam.in_u == 1].copy()
-    nu["T"] = [a if a in U else b_ for a, b_ in zip(nu.a, nu.b)]
-    nu["ext"] = [b_ if a in U else a for a, b_ in zip(nu.a, nu.b)]
+    t_list = []
+    for a, b_ in zip(nu.a, nu.b):
+        if a in U:
+            t_list.append(a)
+        else:
+            t_list.append(b_)
+    nu["T"] = t_list
+    ext_list = []
+    for a, b_ in zip(nu.a, nu.b):
+        if a in U:
+            ext_list.append(b_)
+        else:
+            ext_list.append(a)
+    nu["ext"] = ext_list
     pairs = nu.drop_duplicates(["T", "ext"])[["T", "ext", "valid_from", "mech", "src"]]
     rows = []
     for r in pairs.itertuples():

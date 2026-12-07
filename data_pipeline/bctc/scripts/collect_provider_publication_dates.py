@@ -113,7 +113,13 @@ def collect(root=ROOT, tickers=None, delay=0.6):
     session.headers.update({"User-Agent": UA, "Accept": "application/json, text/html, */*",
                             "Origin": "https://trading.vietcap.com.vn", "Referer": "https://trading.vietcap.com.vn/"})
     filings = filings_from_manifest(root)
-    wanted = sorted({t for t, _, _ in filings.values()} if not tickers else set(tickers))
+    if not tickers:
+        wanted_set = set()
+        for t, _, _ in filings.values():
+            wanted_set.add(t)
+    else:
+        wanted_set = set(tickers)
+    wanted = sorted(wanted_set)
     fetched_at = datetime.now(timezone.utc).isoformat()
     out = []
     for n, ticker in enumerate(wanted, 1):

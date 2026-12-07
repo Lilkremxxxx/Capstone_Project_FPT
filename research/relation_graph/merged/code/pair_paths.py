@@ -50,8 +50,20 @@ def table(t):
     R = runs(EV, t)
     d = R[R.in_u == 2]
     h = R[(R.in_u == 1) & (R.type != "input")].copy()
-    h["T"] = [x if x in U else y for x, y in zip(h.x, h.y)]
-    h["X"] = [y if x in U else x for x, y in zip(h.x, h.y)]
+    t_list = []
+    for x, y in zip(h.x, h.y):
+        if x in U:
+            t_list.append(x)
+        else:
+            t_list.append(y)
+    h["T"] = t_list
+    x_list = []
+    for x, y in zip(h.x, h.y):
+        if x in U:
+            x_list.append(y)
+        else:
+            x_list.append(x)
+    h["X"] = x_list
     deg = h.groupby("X").T.nunique()
     paths = []
     for X, g in h.groupby("X"):
@@ -66,14 +78,31 @@ def table(t):
         q = d[(d.x == a) & (d.y == b)]
         p = P[(P.A == a) & (P.B == b)] if len(P) else P
         pn = p[~p.hub] if len(p) else p
+        if len(pn):
+            via_parts = []
+            for r in pn.sort_values("since").head(5).itertuples():
+                via_parts.append(f"{r.X_name} ({r.hop_A.split(':')[0]}/{r.hop_B.split(':')[0]}, từ {r.since})")
+            via = " | ".join(via_parts)
+        else:
+            via = ""
+        if len(pn):
+            path_srcs = set()
+            for c in ("src_A", "src_B"):
+                for x in pn[c]:
+                    for s in x.split(","):
+                        if s:
+                            path_srcs.add(s)
+            path_sources = ",".join(sorted(path_srcs))
+        else:
+            path_sources = ""
         rows.append({"date": t, "A": a, "B": b,
                      "direct_types": ",".join(sorted(q.type)), "direct_n_evidence": int(q.n_ev.sum()),
                      "direct_sources": ",".join(sorted({s for x in q.srcs for s in x.split(",") if s})),
                      "direct_since": q.since.min() if len(q) else None,
                      "direct_detail": " | ".join(f"{r.type}: {r.mech[:70]} [{r.ev[:40]}]" for r in q.sort_values("type", key=lambda c: c != "own").itertuples()),
                      "n_paths_2hop": len(pn), "n_paths_2hop_via_hub": int(len(p) - len(pn)),
-                     "via": " | ".join(f"{r.X_name} ({r.hop_A.split(':')[0]}/{r.hop_B.split(':')[0]}, từ {r.since})" for r in pn.sort_values("since").head(5).itertuples()) if len(pn) else "",
-                     "path_sources": ",".join(sorted({s for c in ("src_A", "src_B") for x in pn[c] for s in x.split(",") if s})) if len(pn) else "",
+                     "via": via,
+                     "path_sources": path_sources,
                      "path_since": pn.since.min() if len(pn) else None})
     T = pd.DataFrame(rows)
     T.to_parquet(M / f"pair_paths_{t}.parquet", index=False)
@@ -96,7 +125,13 @@ def vic_md(res):
          "\"Số bằng chứng\" = số dòng bằng chứng của các loại cạnh đang hiệu lực trong 24 tháng trước ngày xem.", ""]
     for t, (T, P) in res.items():
         v = T[(T.A == "VIC") | (T.B == "VIC")].copy()
-        v["Mã"] = [b if a == "VIC" else a for a, b in zip(v.A, v.B)]
+        ma_list = []
+        for a, b in zip(v.A, v.B):
+            if a == "VIC":
+                ma_list.append(b)
+            else:
+                ma_list.append(a)
+        v["Mã"] = ma_list
         L += [f"## Ngày xem {t}", "", f"VIC nối tới **{len(v)} mã**: {', '.join(sorted(v['Mã']))}.", "",
               "| Mã | Cạnh trực tiếp (loại) | Số bằng chứng | Nguồn | Từ ngày | Chi tiết (bằng chứng mới nhất) | Đường 2 bước (không hub) | Qua thực thể (5 đầu) |",
               "|---|---|---:|---|---|---|---:|---|"]

@@ -41,8 +41,15 @@ def plan(e):
     b.loc[small & b.value.isna(), "skip"] = "invests_in không có %"
     b.loc[small & b.value.notna(), "skip"] = "invests_in < 5%"
     b["src_n"] = b.source.map({"bctc_notes": "bctc_notes", "bctc_related_party": "bctc_rpt"})
-    b["cls"] = [{"subsidiary_of": ("sub",), "associate_of": ("assoc",), "invests_in": ("other", "assoc")}[r] if s == "bctc_notes"
-                else (("parent",) if r == "subsidiary_of" else ("related",)) for r, s in zip(b.rel_type, b.source)]
+    cls_list = []
+    for r, s in zip(b.rel_type, b.source):
+        if s == "bctc_notes":
+            cls_list.append({"subsidiary_of": ("sub",), "associate_of": ("assoc",), "invests_in": ("other", "assoc")}[r])
+        elif r == "subsidiary_of":
+            cls_list.append(("parent",))
+        else:
+            cls_list.append(("related",))
+    b["cls"] = cls_list
     # chiều của Nam: own a = chủ sở hữu, b = công ty được sở hữu; other a = bên báo cáo
     b["A"] = b.dst.where(b.ntype == "own", b.src)
     b["B"] = b.src.where(b.ntype == "own", b.dst)

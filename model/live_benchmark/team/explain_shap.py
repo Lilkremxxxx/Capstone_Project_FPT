@@ -116,7 +116,13 @@ def session_rows(day, man, bs, sector, pol, uni):
     team = json.loads((LB / "predictions" / day / "team.json").read_text(encoding="utf-8"))
     fp = FEATS / f"live_feats_{day}.parquet"
     fps = [fp] if fp.exists() else sorted(LIVE.glob("live_feats_*.parquet"))  # 22–26/10: file gộp back-fill
-    X = pd.concat([pd.read_parquet(f) for f in fps]) if fps else pd.DataFrame(columns=["ticker", "date"])
+    if fps:
+        frames = []
+        for f in fps:
+            frames.append(pd.read_parquet(f))
+        X = pd.concat(frames)
+    else:
+        X = pd.DataFrame(columns=["ticker", "date"])
     X = X[X.ticker.isin(uni) & (X.date == pd.Timestamp(day))].copy()
     for c, v in pol.items():
         X[c] = v

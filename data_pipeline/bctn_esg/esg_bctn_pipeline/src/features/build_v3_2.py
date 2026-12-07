@@ -158,6 +158,18 @@ def main():
         d = {k: daily[daily["sample_id"].isin(v)] for k, v in ids.items()}
         prep = fit_fold_preprocessor(d["train"], feats)
         train_reports = sorted(d["train"].loc[d["train"]["report_available"] == 1, "report_id"].unique())
+        strict_esg_pct = {}
+        for k, v in d.items():
+            if len(v):
+                strict_esg_pct[k] = round(float(v["report_available"].mean() * 100), 1)
+            else:
+                strict_esg_pct[k] = None
+        date_ranges = {}
+        for k, v in d.items():
+            if len(v):
+                date_ranges[k] = [str(v["prediction_date"].min()), str(v["prediction_date"].max())]
+            else:
+                date_ranges[k] = None
         info = {
             "fold": fold.split_id, "train_end": str(fold.train_end_date), "val_end": str(fold.val_end_date),
             "test_end": str(fold.test_end_date),
@@ -166,8 +178,8 @@ def main():
             "embargo_windows": {"after_train": [str(fold.train_end_date), str(splitter.embargo_end(fold.train_end_date))],
                                 "after_val": [str(fold.val_end_date), str(splitter.embargo_end(fold.val_end_date))]},
             "counts": {k: len(v) for k, v in ids.items()},
-            "strict_esg_available_pct": {k: round(float(v["report_available"].mean() * 100), 1) if len(v) else None for k, v in d.items()},
-            "date_ranges": {k: [str(v["prediction_date"].min()), str(v["prediction_date"].max())] if len(v) else None for k, v in d.items()},
+            "strict_esg_available_pct": strict_esg_pct,
+            "date_ranges": date_ranges,
             "n_train_reports_for_fit": len(train_reports),
             "unfitted_features": [c for c in CONTINUOUS if c not in prep.stats],
         }

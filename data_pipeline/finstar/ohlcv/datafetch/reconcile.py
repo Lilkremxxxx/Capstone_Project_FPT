@@ -87,7 +87,13 @@ def band_from_ref(ref, band, rc):
 def infer_band(c, f, ref, rc):
     b = (c - f) / (2 * ref)
     bands = rc["bands"]
-    return np.select([b < thr for thr, _ in bands], [np.nan if v is None else v for _, v in bands], np.nan)
+    choices = []
+    for _, v in bands:
+        if v is None:
+            choices.append(np.nan)
+        else:
+            choices.append(v)
+    return np.select([b < thr for thr, _ in bands], choices, np.nan)
 
 
 def pick(m, cols, use_ssi, src_name, mask_both):

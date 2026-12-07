@@ -61,7 +61,15 @@ def main(kind, s1, s2):
         p = [(r1[k][0][0][f], r2[k][0][0][f]) for k in m]
         print(f, "trên", len(p), "cặp chung: trùng %.3f kappa %.3f" % kappa(p))
     flip = {"a->b": "b->a", "b->a": "a->b", "both": "both"}
-    d = [tuple(x[0]["direction"] if x[2] else flip[x[0]["direction"]] for x in (r1[k][0], r2[k][0])) for k in m]
+    d = []
+    for k in m:
+        dirs = []
+        for x in (r1[k][0], r2[k][0]):
+            if x[2]:
+                dirs.append(x[0]["direction"])
+            else:
+                dirs.append(flip[x[0]["direction"]])
+        d.append(tuple(dirs))
     print("direction trên", len(d), "trùng %.3f kappa %.3f" % kappa(d))
     for tag, r, s in ((s1, r1, set(r1) - set(r2)), (s2, r2, set(r2) - set(r1))):
         print("--- chỉ", tag, len(s))

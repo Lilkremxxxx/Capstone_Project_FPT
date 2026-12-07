@@ -231,6 +231,13 @@ def main():
     logging.info(f"🎉 Đã xuất thành công Train-Ready Dataset: {OUTPUT_TRAIN_READY} ({len(df_train):,} bài, {len(df_train.columns)} cột)")
 
     # 8. Xuất báo cáo tổng kết định lượng JSON
+    spans_coverage = {}
+    for feat_col, _ in target_spans:
+        if feat_col.startswith("feat_"):
+            span_col = feat_col
+        else:
+            span_col = f"feat_{feat_col}"
+        spans_coverage[span_col] = int((df[span_col] != 0).sum())
     report = {
         "timestamp": datetime.now().isoformat(),
         "input_dataset": input_file.name,
@@ -239,9 +246,7 @@ def main():
         "train_ready_ratio_pct": round(float(len(df_train) / len(df) * 100), 2),
         "columns_count": int(len(df.columns)),
         "market_session_regime_distribution": {k: int(v) for k, v in df["market_session_regime"].value_counts().items()},
-        "numerical_spans_coverage": {
-            (feat_col if feat_col.startswith("feat_") else f"feat_{feat_col}"): int((df[(feat_col if feat_col.startswith("feat_") else f"feat_{feat_col}")] != 0).sum()) for feat_col, _ in target_spans
-        },
+        "numerical_spans_coverage": spans_coverage,
         "entity_alignment_pass_count": int(sum(entity_flags)),
         "entity_alignment_pass_pct": round(float(sum(entity_flags) / len(df) * 100), 2)
     }

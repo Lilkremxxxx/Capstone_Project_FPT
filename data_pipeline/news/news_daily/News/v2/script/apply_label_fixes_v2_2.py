@@ -189,7 +189,12 @@ def update_catalyst_group(
         set(df_can["catalyst_type_fixed"].dropna().unique()) |
         set(df_train["catalyst_type_fixed"].dropna().unique())
     ))
-    mapping = {c: (c if c in major_catalysts else "other_event") for c in all_types}
+    mapping = {}
+    for c in all_types:
+        if c in major_catalysts:
+            mapping[c] = c
+        else:
+            mapping[c] = "other_event"
 
     df_train["catalyst_group"] = df_train["catalyst_type_fixed"].map(mapping).fillna("other_event").astype("string")
     df_can["catalyst_group"] = df_can["catalyst_type_fixed"].map(mapping).fillna("other_event").astype("string")

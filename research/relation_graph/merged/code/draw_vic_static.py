@@ -56,7 +56,13 @@ for t, (_, kind, _, _) in listed.items():
 for t in unlisted:
     node(t, "#f2f2f2", "#7f7f7f", 0.5, 7.5, bold=False)
 
-handles = [plt.Line2D([], [], color=COL[k], lw=3, ls="--" if k == "rp" else "-", label=LABEL[k]) for k in COL]
+handles = []
+for k in COL:
+    if k == "rp":
+        line_style = "--"
+    else:
+        line_style = "-"
+    handles.append(plt.Line2D([], [], color=COL[k], lw=3, ls=line_style, label=LABEL[k]))
 handles += [plt.Line2D([], [], marker="o", ls="", mfc="white", mec="black", ms=9, label="Listed stock in the 48"),
             plt.Line2D([], [], marker="o", ls="", mfc="#f2f2f2", mec="#7f7f7f", ms=9, label="Unlisted company")]
 ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9.5, columnspacing=1.0, handlelength=1.6)

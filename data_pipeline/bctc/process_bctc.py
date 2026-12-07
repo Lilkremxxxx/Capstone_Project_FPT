@@ -245,7 +245,13 @@ def clean_and_balance_markdown_tables(text: str) -> str:
                         cells.pop()
                     row_cells.append(cells)
 
-                max_cols = max(len(c) for c in row_cells) if row_cells else 0
+                if row_cells:
+                    col_counts = []
+                    for c in row_cells:
+                        col_counts.append(len(c))
+                    max_cols = max(col_counts)
+                else:
+                    max_cols = 0
                 if max_cols > 0:
                     balanced_block = []
                     for idx, (raw_row, cells) in enumerate(zip(table_block, row_cells)):
@@ -980,7 +986,13 @@ def main():
 
     args = parser.parse_args()
 
-    force_pages_list = [int(x.strip()) for x in args.force_pages.split(",") if x.strip().isdigit()] if args.force_pages else None
+    if args.force_pages:
+        force_pages_list = []
+        for x in args.force_pages.split(","):
+            if x.strip().isdigit():
+                force_pages_list.append(int(x.strip()))
+    else:
+        force_pages_list = None
 
     if args.batch_dir:
         pdf_files = []

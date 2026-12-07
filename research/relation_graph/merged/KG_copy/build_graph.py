@@ -68,8 +68,20 @@ def events():
     clique = side & [n.get((i, t), 0) >= 3 for i, t in zip(e.id, e.type)]
     rep = {"relations_raw": len(e), "no_date": int(lost.sum()), "clique_dropped": int(clique.sum()), "planned": int((e.status == "planned").sum())}
     e = e[~lost & ~clique & (e.status != "planned")].copy()
-    e["ka"] = [x if x in U else key(x, None) for x in e.a]
-    e["kb"] = [x if x in U else key(x, None) for x in e.b]
+    ka_list = []
+    for x in e.a:
+        if x in U:
+            ka_list.append(x)
+        else:
+            ka_list.append(key(x, None))
+    e["ka"] = ka_list
+    kb_list = []
+    for x in e.b:
+        if x in U:
+            kb_list.append(x)
+        else:
+            kb_list.append(key(x, None))
+    e["kb"] = kb_list
     e = e[e.ka != e.kb]
     e["x"], e["y"] = [min(p) for p in zip(e.ka, e.kb)], [max(p) for p in zip(e.ka, e.kb)]
     rep |= {"events": len(e), "by_src": e.src.value_counts().to_dict(), "by_type_48": e[e.in_u == 2].type.value_counts().to_dict(),

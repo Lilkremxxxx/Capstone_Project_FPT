@@ -36,13 +36,25 @@ def snapshot():
         try:
             rows, _ = vietcap.fetch_range(sv, cfg, sym, today, today)
             r = next((x for x in rows if str(x.get("tradingDate", ""))[:10] == f"{today}"), None)
-            out["vietcap"][sym] = {v: r.get(k) for k, v in FIELDS_VC.items()} if r else None
+            if r:
+                vc_row = {}
+                for k, v in FIELDS_VC.items():
+                    vc_row[v] = r.get(k)
+                out["vietcap"][sym] = vc_row
+            else:
+                out["vietcap"][sym] = None
         except Exception as e:  # noqa: BLE001 - a probe records every failure
             out["vietcap"][sym] = f"error: {e}"[:200]
         try:
             df = ssi.fetch_range(ss, cfg, sym, today, today)
             df = df[df["tradingDate"] == f"{today:%d/%m/%Y}"]
-            out["ssi"][sym] = {v: float(df.iloc[-1][k]) for k, v in FIELDS_SSI.items()} if len(df) else None
+            if len(df):
+                ssi_row = {}
+                for k, v in FIELDS_SSI.items():
+                    ssi_row[v] = float(df.iloc[-1][k])
+                out["ssi"][sym] = ssi_row
+            else:
+                out["ssi"][sym] = None
         except Exception as e:  # noqa: BLE001
             out["ssi"][sym] = f"error: {e}"[:200]
         for res, key in (("1D", "dnse_1d"), ("1", "dnse_1m_last")):  # DNSE/Entrade chart API (intraday/README.md)

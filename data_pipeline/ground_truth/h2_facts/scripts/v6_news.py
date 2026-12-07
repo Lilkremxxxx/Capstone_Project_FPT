@@ -291,7 +291,12 @@ def build_news_by_sample():
     m_atc = media[media["decision_regime"] == "intraday_atc"].copy()
     m_atc["date"] = pd.to_datetime(m_atc["trade_date"])
 
-    media_renames = {c: (c if c.startswith("media_") else f"media_{c}") for c in NUMERIC_MEDIA_COLS}
+    media_renames = {}
+    for c in NUMERIC_MEDIA_COLS:
+        if c.startswith("media_"):
+            media_renames[c] = c
+        else:
+            media_renames[c] = f"media_{c}"
     m_atc = m_atc.rename(columns=media_renames)
     renamed_media_cols = list(media_renames.values())
 

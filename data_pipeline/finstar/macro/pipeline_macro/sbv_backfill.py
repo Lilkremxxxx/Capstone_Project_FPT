@@ -85,10 +85,17 @@ def probe(cache: RawCache, api: str) -> list[dict]:
             out.append({"key": key, "error": repr(e)[:200]})
             continue
         its = j.get("items", [])
-        out.append({"key": key, "totalCount": j.get("totalCount"), "n": len(its),
-                    "items": [(i.get("title"), str(_eff_date(i).date()) if _eff_date(i) is not None else None,
+        items_list = []
+        for i in its[:12]:
+            if _eff_date(i) is not None:
+                eff = str(_eff_date(i).date())
+            else:
+                eff = None
+            items_list.append((i.get("title"), eff,
                                (i.get("datePublished") or "")[:19], (i.get("dateCreated") or "")[:19],
-                               _fields(i).get("SoVanBan"), _fields(i).get("TyGiaSo")) for i in its[:12]]})
+                               _fields(i).get("SoVanBan"), _fields(i).get("TyGiaSo")))
+        out.append({"key": key, "totalCount": j.get("totalCount"), "n": len(its),
+                    "items": items_list})
     return out
 
 

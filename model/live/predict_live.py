@@ -24,7 +24,13 @@ LABEL = {"p_down": "DOWN", "p_flat": "FLAT", "p_up": "UP"}
 def frozen_context():
     """ticker -> sector_id và 2 cột chính sách (không có trong macro_daily) lấy từ phiên train cuối."""
     ctx = json.loads(CONTEXT.read_text(encoding="utf-8"))
-    return ctx["sector"], {k: (np.nan if v is None else v) for k, v in ctx["policy"].items()}
+    policy = {}
+    for k, v in ctx["policy"].items():
+        if v is None:
+            policy[k] = np.nan
+        else:
+            policy[k] = v
+    return ctx["sector"], policy
 
 
 def probs(score, calib):

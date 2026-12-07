@@ -191,9 +191,14 @@ def missing_periods(s: pd.DataFrame, fill_log: list[dict], end: pd.Timestamp) ->
         r = log.get(str(d.date()))
         # kỳ lệch ngày (lễ, điều hành linh hoạt) có thể đã có ở ngày khác trong cùng tuần
         near = [x for x in have if abs((x - d).days) <= 3]
+        if near:
+            reason = "có kỳ trong cùng tuần ở ngày " + ", ".join(str(x.date()) for x in near)
+        elif r:
+            reason = r["status"]
+        else:
+            reason = "chưa thử (hết hạn mức yêu cầu)"
         rows.append({"period": d.date(), "kind": "thứ Năm kỳ tuần",
-                     "reason": ("có kỳ trong cùng tuần ở ngày " + ", ".join(str(x.date()) for x in near)) if near else
-                     (r["status"] if r else "chưa thử (hết hạn mức yêu cầu)"),
+                     "reason": reason,
                      "tried_urls": len(r["tried"]) if r else 0})
     old = classify_mismatches(s)
     old = old[old["obs_date"] < WEEKLY_START]

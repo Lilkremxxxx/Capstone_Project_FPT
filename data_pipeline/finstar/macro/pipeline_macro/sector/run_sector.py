@@ -31,7 +31,12 @@ def build_inputs(ohlcv: pd.DataFrame, series: dict, T: pd.DatetimeIndex, cal: pd
         ev[d]["date"] = ev[d].index
     # Luôn giữ driver petrol (kể cả khi chưa có sự kiện) để tập ô của bảng không phụ thuộc lượng dữ liệu đến as_of
     ev["petrol"] = petrol_events(series.get("e5ron92_retail"), T)
-    eps = {d: episodes(e, cal if d != "petrol" else T) for d, e in ev.items()}
+    eps = {}
+    for d, e in ev.items():
+        if d != "petrol":
+            eps[d] = episodes(e, cal)
+        else:
+            eps[d] = episodes(e, T)
     return {"R": R, "r_m": r_m, "sh": sh, "sh_ext": sh_ext, "reg": reg, "ev": ev, "eps": eps, "smap": smap}
 
 
@@ -152,7 +157,13 @@ def crosscheck(inp: dict, T: pd.DatetimeIndex, sens: pd.DataFrame, ev: pd.DataFr
         if r["horizon"] == "R0":
             x, y, lags = inp["sh"][r["driver"]]["x1"].to_numpy()[a: b + 1], Y[a: b + 1], 1
         else:
-            F = np.array([np.sum(Y[t + 1: t + 6]) if t + 5 <= p else np.nan for t in range(a, b + 1)])
+            F_list = []
+            for t in range(a, b + 1):
+                if t + 5 <= p:
+                    F_list.append(np.sum(Y[t + 1: t + 6]))
+                else:
+                    F_list.append(np.nan)
+            F = np.array(F_list)
             x, y, lags = inp["sh"][r["driver"]]["x5"].to_numpy()[a: b + 1], F, 5
         ok = np.isfinite(x) & np.isfinite(y)
         fit = sm.OLS(y[ok], sm.add_constant(x[ok])).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
@@ -189,7 +200,15 @@ def _event_cell_v2(inp: dict, T: pd.DatetimeIndex, r, seed: int) -> float:
         if r["window"] == "R0":
             return y_at(t)
         vals = [y_at(t + k) for k in range(1, 6)]
-        return np.nan if any(not np.isfinite(x) for x in vals) else sum(vals)
+        any_not_finite = False
+        for x in vals:
+            if not np.isfinite(x):
+                any_not_finite = True
+                break
+        if any_not_finite:
+            return np.nan
+        else:
+            return sum(vals)
 
     base_vals = [metric(t) for t in range(0, p - 5 + 1)]
     base_vals = [x for x in base_vals if np.isfinite(x)]
@@ -354,7 +373,12 @@ def durability(inp: dict, T: pd.DatetimeIndex, ev: pd.DataFrame, sens: pd.DataFr
         if ok.sum() >= 60:
             cont.append({"driver": r.driver, "same": np.sign(r.beta) == np.sign(np.polyfit(x[ok], y[ok], 1)[0])})
     cdf = pd.DataFrame(cont)
-    cont_by = {d: _binom(int(g["same"].sum()), int(len(g))) for d, g in cdf.groupby("driver")} if len(cdf) else {}
+    if len(cdf):
+        cont_by = {}
+        for driver, g in cdf.groupby("driver"):
+            cont_by[driver] = _binom(int(g["same"].sum()), int(len(g)))
+    else:
+        cont_by = {}
     k1 = int((np.sign(m1["mean_F5"]) == np.sign(m1["realized_mean_F5"])).sum())
     k2 = int((np.sign(m2["beta5f"]) == np.sign(m2["realized_beta5f"])).sum())
     return {"binom_mean": _binom(k1, len(m1)), "binom_beta": _binom(k2, len(m2)), "continuous_beta_by_driver": cont_by,

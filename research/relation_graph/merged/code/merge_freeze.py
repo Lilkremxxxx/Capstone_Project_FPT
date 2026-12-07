@@ -65,7 +65,16 @@ def main():
     for t in DATES:
         for br in (False, True):
             gn, gm = G.edges48(nam, t, bridge=br), G.edges48(ev, t, bridge=br)
-            new = {f"{a}-{b}": sorted({f"{x[0]}{'(cầu nối)' if x[2] < 1 else ''}" for x in gm[(a, b)]}) for a, b in sorted(set(gm) - set(gn))}
+            new = {}
+            for a, b in sorted(set(gm) - set(gn)):
+                kinds = set()
+                for x in gm[(a, b)]:
+                    if x[2] < 1:
+                        suffix = "(cầu nối)"
+                    else:
+                        suffix = ""
+                    kinds.add(f"{x[0]}{suffix}")
+                new[f"{a}-{b}"] = sorted(kinds)
             lost = {f"{a}-{b}": sorted({x[0] for x in gn[(a, b)]}) for a, b in sorted(set(gn) - set(gm))}
             # cặp vẫn còn nhưng mất một loại cạnh của Nam (ví dụ own bị dòng ended của tôi đóng)
             lost_t = {f"{a}-{b}": sorted({x[0] for x in gn[(a, b)]} - {x[0] for x in gm[(a, b)]})

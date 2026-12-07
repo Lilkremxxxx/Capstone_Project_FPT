@@ -84,7 +84,16 @@ def hand(c, sym, date, p):
     out["ma50gap"] = A[i] / ma_l - 1
     ew = p["explain_window"]
     re, ve = w("r", ew), w("volume", ew)
-    out["obv20"] = sum((1 if x > 0 else -1 if x < 0 else 0) * v for x, v in zip(re, ve)) / sum(ve)
+    obv_terms = []
+    for x, v in zip(re, ve):
+        if x > 0:
+            sign = 1
+        elif x < 0:
+            sign = -1
+        else:
+            sign = 0
+        obv_terms.append(sign * v)
+    out["obv20"] = sum(obv_terms) / sum(ve)
     out["fnet20"] = (sum(w("foreign_buy_vol", ew)) - sum(w("foreign_sell_vol", ew))) / sum(ve)
     out["rng20"] = _mean([math.log(h / lo) for h, lo in zip(w("high", ew), w("low", ew))])
     out["downvol20"] = math.sqrt(_mean([min(x, 0) ** 2 for x in re]))

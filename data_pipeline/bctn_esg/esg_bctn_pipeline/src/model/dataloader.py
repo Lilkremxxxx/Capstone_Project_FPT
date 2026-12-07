@@ -68,7 +68,13 @@ def collate_finstar_multimodal(batch_samples: List[Dict[str, Any]]) -> Multimoda
     esg_s = torch.stack([s["esg_s"] for s in batch_samples], dim=0)
     esg_g = torch.stack([s["esg_g"] for s in batch_samples], dim=0)
     esg_meta = torch.stack([s["esg_meta"] for s in batch_samples], dim=0)
-    esg_available = torch.tensor([1.0 if s.get("esg_available", False) else 0.0 for s in batch_samples], dtype=torch.float32)
+    esg_available_values = []
+    for s in batch_samples:
+        if s.get("esg_available", False):
+            esg_available_values.append(1.0)
+        else:
+            esg_available_values.append(0.0)
+    esg_available = torch.tensor(esg_available_values, dtype=torch.float32)
 
     targets = torch.stack([s["target"] for s in batch_samples], dim=0)
 

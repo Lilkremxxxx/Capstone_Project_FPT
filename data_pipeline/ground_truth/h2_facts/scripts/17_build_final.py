@@ -46,7 +46,13 @@ def v6_columns(g):
     esg = [c for c in g.columns if c.startswith("esg_") and c not in ("esg_pillar_vi", "esg_prompt_vi", "esg_facts_json")]
     out = g[V6_KEYS + MODEL_ARRAYS + bctc + raw + news + esg + V6_JSON].copy()
     out["date"] = pd.to_datetime(out["date"]).dt.date
-    out["esg_effective_session"] = [d.date() if pd.notna(d) else None for d in pd.to_datetime(out["esg_effective_session"])]
+    esg_sessions = []
+    for d in pd.to_datetime(out["esg_effective_session"]):
+        if pd.notna(d):
+            esg_sessions.append(d.date())
+        else:
+            esg_sessions.append(None)
+    out["esg_effective_session"] = esg_sessions
     return out
 
 
@@ -81,7 +87,13 @@ def build(v6_path, l2_path):
 def _obj(v):
     """Storage-neutral value: JSON text and arrays -> python lists, NaN/None -> None."""
     if isinstance(v, np.ndarray):
-        v = [_obj(x) for x in v.tolist()] if v.dtype == object else v.tolist()
+        if v.dtype == object:
+            obj_list = []
+            for x in v.tolist():
+                obj_list.append(_obj(x))
+            v = obj_list
+        else:
+            v = v.tolist()
     if isinstance(v, str) and v[:1] in "[{":
         try:
             v = json.loads(v)

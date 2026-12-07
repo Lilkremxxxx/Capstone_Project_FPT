@@ -126,7 +126,16 @@ def main():
         os.makedirs(d, exist_ok=True)
         cols = ["sample_id", "ma", "phien", "kich_ban", "nguoc_kich_ban", "du_kien"]
         for i in range(0, len(bad), 10):
-            json.dump([{c: reqs[s][c] if c != "sample_id" else s for c in cols} for s in bad[i:i + 10]],
+            batch = []
+            for s in bad[i:i + 10]:
+                item = {}
+                for c in cols:
+                    if c != "sample_id":
+                        item[c] = reqs[s][c]
+                    else:
+                        item[c] = s
+                batch.append(item)
+            json.dump(batch,
                       open(os.path.join(d, f"batch_{i // 10:04d}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(f"{len(bad)} samples to rerun ({sum(s not in first for s in reqs)} never written) -> {d}")
         return

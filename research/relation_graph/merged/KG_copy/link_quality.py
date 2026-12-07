@@ -19,7 +19,19 @@ n = us.groupby("i").ticker.nunique()
 tx = set(us[~us.by_llm & us.by_text & ~us.is_assigned].i)
 multi, one = n.between(2, 6), n == 1
 pm, pt, po = 150 / multi.sum(), 50 / len(tx), 100 / one.sum()
-pi = pd.Series({i: po if one[i] else (1 - (1 - pm) * (1 - pt) if multi[i] and i in tx else pm if multi[i] else pt if i in tx else 0) for i in n.index})
+pi_dict = {}
+for i in n.index:
+    if one[i]:
+        pi_dict[i] = po
+    elif multi[i] and i in tx:
+        pi_dict[i] = 1 - (1 - pm) * (1 - pt)
+    elif multi[i]:
+        pi_dict[i] = pm
+    elif i in tx:
+        pi_dict[i] = pt
+    else:
+        pi_dict[i] = 0
+pi = pd.Series(pi_dict)
 g = e[e.i.isin(A)]
 w = 1 / pi[sorted(A)]
 gold = {k: {(i, t) for i in X for t in X[i] if t in U} for k, X in (("a", A), ("b", B))}

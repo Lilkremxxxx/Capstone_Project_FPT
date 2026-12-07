@@ -329,7 +329,13 @@ def _cluster(df: pd.DataFrame, emb: np.ndarray, history: History) -> pd.DataFram
     for ticker, part in pd.concat([x for x in (hist, new) if len(x)], ignore_index=True).groupby("ticker", sort=True):
         tl = part.sort_values(["_dt", "_grp", "_key"], kind="mergesort")
         rows_idx = tl["_emb_row"].values
-        embs = np.stack([emb[r] if r >= 0 else history.emb[-1 - r] for r in rows_idx])
+        emb_list = []
+        for r in rows_idx:
+            if r >= 0:
+                emb_list.append(emb[r])
+            else:
+                emb_list.append(history.emb[-1 - r])
+        embs = np.stack(emb_list)
         res = S.cluster_ticker_with_history(tl, ticker, embs)
         res["_emb_row"] = tl.loc[res.index, "_emb_row"].values
         results.append(res)
@@ -497,7 +503,13 @@ def _db_rows(df: pd.DataFrame, cols: List[str]) -> List[tuple]:
     for c in DATE_COLUMNS:
         if c in df.columns:
             d = pd.to_datetime(df[c], errors="coerce", format="mixed")
-            df[c] = [x.date() if pd.notna(x) else None for x in d]
+            dates = []
+            for x in d:
+                if pd.notna(x):
+                    dates.append(x.date())
+                else:
+                    dates.append(None)
+            df[c] = dates
     return [tuple(_py(v) for v in row) for row in df.itertuples(index=False, name=None)]
 
 

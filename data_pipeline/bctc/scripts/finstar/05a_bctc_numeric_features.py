@@ -78,8 +78,12 @@ def clean_scale(df):
     # 0. LLM extraction hallucinates digit runs (e.g. 4.555.555.555.555 triệu). Five equal non-zero digits in a
     # row is ~0.1% likely for a real figure; zero runs are excluded because rounded figures are common.
     for col in [TA, *RATIO_BANDS]:
-        run = [bool(re.search(r"([1-9])\1{4,}", f"{abs(v):.2f}".replace(".", ""))) if pd.notna(v) else False
-               for v in df[col]]
+        run = []
+        for v in df[col]:
+            if pd.notna(v):
+                run.append(bool(re.search(r"([1-9])\1{4,}", f"{abs(v):.2f}".replace(".", ""))))
+            else:
+                run.append(False)
         stats.setdefault("digit_run_nulled", {})[col] = int(sum(run))
         df[col] = df[col].mask(np.array(run))
     # 1. Total assets: shift into TA_RANGE, then snap to the ticker's typical size.

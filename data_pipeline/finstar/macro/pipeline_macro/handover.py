@@ -134,11 +134,17 @@ def build(out: Path, ho: Path, src_root: Path):
     code = sorted((src_root / "pipeline_macro").rglob("*.py"))
     code_hash = hashlib_concat(code, src_root)
     files = sorted(p for p in ho.iterdir() if p.is_file() and p.name != "MANIFEST.json")
+    files_info = {}
+    for p in files:
+        entry = {"bytes": p.stat().st_size, "sha256": sha256(p)}
+        if (out / p.name).exists():
+            entry["source_modified"] = (pd.Timestamp((out / p.name).stat().st_mtime, unit="s", tz="UTC")
+                                        .tz_convert("Asia/Ho_Chi_Minh").strftime("%Y-%m-%d"))
+        else:
+            entry["source_modified"] = None
+        files_info[p.name] = entry
     man = {"VERSION": VERSION, "source_code_sha256": code_hash, "n_source_files": len(code),
-           "files": {p.name: {"bytes": p.stat().st_size, "sha256": sha256(p),
-                              "source_modified": pd.Timestamp((out / p.name).stat().st_mtime, unit="s", tz="UTC")
-                              .tz_convert("Asia/Ho_Chi_Minh").strftime("%Y-%m-%d") if (out / p.name).exists() else None}
-                     for p in files}}
+           "files": files_info}
     (ho / "MANIFEST.json").write_text(json.dumps(man, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     return man, sec
 

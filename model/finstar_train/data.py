@@ -83,7 +83,13 @@ def select_rows(part, columns=(), fold=None):
 
 def array(df, col):
     """Giải mã cột mảng (chuỗi JSON ở v1, mảng numpy ở v2) thành np.float32 [N, *shape]."""
-    out = np.asarray([json.loads(s) if isinstance(s, str) else np.stack(s) for s in df[col]], dtype=np.float32)
+    rows = []
+    for s in df[col]:
+        if isinstance(s, str):
+            rows.append(json.loads(s))
+        else:
+            rows.append(np.stack(s))
+    out = np.asarray(rows, dtype=np.float32)
     assert out.shape[1:] == ARRAY_SHAPES[col], (col, out.shape)
     return np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
 

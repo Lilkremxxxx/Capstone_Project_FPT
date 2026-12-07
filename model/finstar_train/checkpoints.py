@@ -49,7 +49,14 @@ def check_out_dir(out_dir, ckpt):
 
 
 def released():
-    return sorted(n for n in os.listdir(WEIGHTS) if os.path.isdir(os.path.join(WEIGHTS, n))) if os.path.isdir(WEIGHTS) else []
+    if os.path.isdir(WEIGHTS):
+        names = []
+        for n in os.listdir(WEIGHTS):
+            if os.path.isdir(os.path.join(WEIGHTS, n)):
+                names.append(n)
+        return sorted(names)
+    else:
+        return []
 
 
 def sha256(path):

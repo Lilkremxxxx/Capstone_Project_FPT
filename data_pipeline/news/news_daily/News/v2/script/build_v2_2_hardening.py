@@ -274,7 +274,12 @@ def step_f6_catalyst_group(df_train: pd.DataFrame, df_can: pd.DataFrame) -> Tupl
     major_catalysts = set(counts[counts >= 100].index)
 
     all_types = sorted(list(set(df_can["catalyst_type"].dropna().unique()) | set(df_train["catalyst_type"].dropna().unique())))
-    mapping = {c: (c if c in major_catalysts else "other_event") for c in all_types}
+    mapping = {}
+    for c in all_types:
+        if c in major_catalysts:
+            mapping[c] = c
+        else:
+            mapping[c] = "other_event"
 
     train_group = df_train["catalyst_type"].map(mapping).fillna("other_event").astype("string")
     can_group = df_can["catalyst_type"].map(mapping).fillna("other_event").astype("string")

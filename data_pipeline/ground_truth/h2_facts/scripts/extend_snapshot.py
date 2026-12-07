@@ -53,9 +53,21 @@ def conv(df, ref):
         elif r.dtype == object:
             kind = type(r.dropna().iloc[0]) if r.notna().any() else str
             if kind is dt.date:
-                out[c] = pd.Series([None if pd.isna(x) else dt.date.fromisoformat(x[:10]) for x in s], index=s.index, dtype=object)
+                dates = []
+                for x in s:
+                    if pd.isna(x):
+                        dates.append(None)
+                    else:
+                        dates.append(dt.date.fromisoformat(x[:10]))
+                out[c] = pd.Series(dates, index=s.index, dtype=object)
             else:
-                out[c] = pd.Series([None if pd.isna(x) else str(x) for x in s], index=s.index, dtype=object)
+                texts = []
+                for x in s:
+                    if pd.isna(x):
+                        texts.append(None)
+                    else:
+                        texts.append(str(x))
+                out[c] = pd.Series(texts, index=s.index, dtype=object)
         else:
             v = pd.to_numeric(s)
             if r.dtype.kind == "i" and v.isna().any():

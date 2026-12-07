@@ -57,8 +57,14 @@ def main():
     json.dump({"system": f"claude ({a.model}, web)", "session": f"{t:%Y-%m-%d}", "predictions": good,
                "n_expected": len(uni), "wall_s": raw["wall_s"], "cost_usd": raw.get("total_cost_usd")},
               open(os.path.join(out, "claude.json"), "w"), ensure_ascii=False, indent=1)
-    print(f"claude: {len(good)}/{len(uni)} valid predictions in {raw['wall_s']} s;",
-          pd.Series([g["label"] for g in good]).value_counts().to_dict() if good else "NONE (see claude_raw.json)")
+    if good:
+        labels = []
+        for g in good:
+            labels.append(g["label"])
+        label_counts = pd.Series(labels).value_counts().to_dict()
+    else:
+        label_counts = "NONE (see claude_raw.json)"
+    print(f"claude: {len(good)}/{len(uni)} valid predictions in {raw['wall_s']} s;", label_counts)
 
 
 if __name__ == "__main__":

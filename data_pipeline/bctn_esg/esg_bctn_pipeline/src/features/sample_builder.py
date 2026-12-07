@@ -20,7 +20,15 @@ FEATURE_COLS = [c for t in TOKENS.values() for c in t if c not in ("report_avail
 
 
 def missing_report_values() -> Dict[str, float]:
-    return {c: (1 if c.startswith("mask_") else -1 if c.startswith("state_") else np.nan) for c in FEATURE_COLS}
+    values = {}
+    for c in FEATURE_COLS:
+        if c.startswith("mask_"):
+            values[c] = 1
+        elif c.startswith("state_"):
+            values[c] = -1
+        else:
+            values[c] = np.nan
+    return values
 
 
 def build_daily(samples: pd.DataFrame, features: pd.DataFrame, registry_path, allow_estimated: bool = False) -> pd.DataFrame:

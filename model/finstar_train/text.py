@@ -13,12 +13,27 @@ def encode(tok, fact_sheets, kich_bans=None, explanations=None):
     head 1 vẫn học, head 2 bỏ qua. Khi sinh: truyền kịch bản theo nhãn dự báo, explanations=None.
     """
     def clean(xs):
-        return [x if isinstance(x, str) else None for x in xs] if xs is not None else [None] * len(fact_sheets)
+        if xs is not None:
+            cleaned = []
+            for x in xs:
+                if isinstance(x, str):
+                    cleaned.append(x)
+                else:
+                    cleaned.append(None)
+            return cleaned
+        else:
+            return [None] * len(fact_sheets)
 
     dec, eos = tok.convert_tokens_to_ids(DECISION), tok.eos_token_id
     kbs, exps = clean(kich_bans), clean(explanations)
     pre = tok([f + "\n" for f in fact_sheets], add_special_tokens=False)["input_ids"]
-    kb_ids = tok([kich_ban_line(k) if k else "" for k in kbs], add_special_tokens=False)["input_ids"]
+    kb_lines = []
+    for k in kbs:
+        if k:
+            kb_lines.append(kich_ban_line(k))
+        else:
+            kb_lines.append("")
+    kb_ids = tok(kb_lines, add_special_tokens=False)["input_ids"]
     tgt = tok([e or "" for e in exps], add_special_tokens=False)["input_ids"]
     out = []
     for p, k, e, t in zip(pre, kb_ids, exps, tgt):

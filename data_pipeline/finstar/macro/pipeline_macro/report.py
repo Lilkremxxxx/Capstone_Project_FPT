@@ -299,8 +299,15 @@ def acceptance(ctx: dict) -> str:
           f"{cc['usdvnd_sbv']['ratio_max']:.4f}] → **{st(cc['usdvnd_sbv']['pass_plausibility'])}** (độ hợp lý)",
           "- E5RON92/DO 0,05S: chuỗi lấy thẳng từ thông báo gốc MOIT, `single_source` (không có nguồn thứ hai). Kiểm tra nhất quán nội tại: "
           f"{ctx['audit'].get('moit_series_e5ron92_retail', {}).get('n_consistent')}/{ctx['audit'].get('moit_series_e5ron92_retail', {}).get('n_checkable')} kỳ khớp.", ""]
-    rr = pd.DataFrame([{"kiểm tra": r["check"], "giá trị": r["value"],
-                        "kết quả": (NA if r["value"] == "không có dữ liệu" else st(r["pass"]))} for r in refs])
+    ref_rows = []
+    for r in refs:
+        row = {"kiểm tra": r["check"], "giá trị": r["value"]}
+        if r["value"] == "không có dữ liệu":
+            row["kết quả"] = NA
+        else:
+            row["kết quả"] = st(r["pass"])
+        ref_rows.append(row)
+    rr = pd.DataFrame(ref_rows)
     L += ["## 6. Số tham chiếu", "", _md_table(rr), ""]
     on = ctx["overnight"]
     L += ["## 7. Chẩn đoán thời điểm (thông tin, không phải feature)", "",
@@ -453,7 +460,14 @@ def _pre_post_text(ctx: dict) -> str:
 
 def _integration_lines(ctx: dict) -> list[str]:
     oc = ctx["ohlcv_contract"]
-    files = ", ".join(f"`{k}` {'có' if v else 'THIẾU'}" for k, v in oc.items())
+    file_parts = []
+    for k, v in oc.items():
+        if v:
+            status_text = "có"
+        else:
+            status_text = "THIẾU"
+        file_parts.append(f"`{k}` {status_text}")
+    files = ", ".join(file_parts)
     if not all(oc.values()) or not ctx.get("join"):
         return [f"- Đầu vào OHLCV: {files} → **{NA}**. Dừng bước này, không tự dựng bản thay thế."]
     j = ctx["join"]
@@ -565,6 +579,20 @@ def data_dictionary(cfg: dict) -> str:
 # ----------------------------------------------------------------------------------------------------------------
 def decisions(ctx: dict, cfg: dict) -> str:
     sbv = ctx["audit"]["sbv"]
+    split_rule_ohlcv = False
+    for x in (ctx.get("split_diff") or []):
+        if "OHLCV" in x:
+            split_rule_ohlcv = True
+            break
+    if split_rule_ohlcv:
+        split_rule_text = (
+            "Dùng đúng quy tắc gán của OHLCV (pipeline/splits.py): mẫu thuộc tập khi cả t và label_end_date nằm trong tập, val/test bỏ 5 "
+            "phiên đầu; fold năm Y: train = label_end_date < (Y−1)-12-20, test = t và label_end_date trong năm Y. Khác biệt so với mốc cũ: "
+            + "; ".join(ctx.get("split_diff") or []) + ".")
+    else:
+        split_rule_text = (
+            "Loại khỏi train/val các ngày có nhãn 5 phiên chạm embargo 5 phiên trước tập kế tiếp; train fold = mọi phiên trước năm test "
+            "trừ (embargo + horizon) phiên cuối.")
     D = [
         ("Nguồn tỷ giá trung tâm SBV",
          "Dùng API công khai Liferay headless-delivery của sbv.gov.vn (content-structure 137473) — endpoint mà trang biểu đồ tỷ giá "
@@ -621,13 +649,7 @@ def decisions(ctx: dict, cfg: dict) -> str:
         ("Chuẩn hóa khi MAD = 0", "Dùng độ lệch chuẩn của dữ liệu đã cắt đuôi (`scale_kind = std_fallback`).",
          "Tránh chia cho 0; ghi rõ trong macro_scaler.json.", "Để NaN."),
         ("Mốc chia tập", f"Nguồn mốc: {ctx['split_origin']}. Train ≤ 31/12/2024, val 01/01–30/06/2025, test từ 01/07/2025, embargo 5 phiên, "
-         "4 fold walk-forward test 2023/2024/2025/2026. " + (
-             "Dùng đúng quy tắc gán của OHLCV (pipeline/splits.py): mẫu thuộc tập khi cả t và label_end_date nằm trong tập, val/test bỏ 5 "
-             "phiên đầu; fold năm Y: train = label_end_date < (Y−1)-12-20, test = t và label_end_date trong năm Y. Khác biệt so với mốc cũ: "
-             + "; ".join(ctx.get("split_diff") or []) + "."
-             if any("OHLCV" in x for x in (ctx.get("split_diff") or [])) else
-             "Loại khỏi train/val các ngày có nhãn 5 phiên chạm embargo 5 phiên trước tập kế tiếp; train fold = mọi phiên trước năm test "
-             "trừ (embargo + horizon) phiên cuối."),
+         "4 fold walk-forward test 2023/2024/2025/2026. " + split_rule_text,
          "Prompt vòng 3 mục 5.2 / FINAL mục 7.3: dùng mốc trong `splits.json`, báo mọi khác biệt.", "Giữ quy tắc theo vị trí cũ."),
         ("Ghép mẫu", ctx["samples_note"], "Prompt FINAL mục 7.5.", "Tự sinh chỉ mục mẫu (không làm để tránh lệch thứ tự với pipeline OHLCV)."),
         ("Đánh giá: mô hình (b) chỉ OHLCV và (c) OHLCV + vĩ mô",
@@ -835,13 +857,20 @@ def interpretation_notes(ctx: dict) -> dict:
     wf = ev.get("wf")
     if wf:
         pct = [fr["placebo"]["real_percentile"] for fr in wf["folds"]]
+        any_above_95 = False
+        for x in pct:
+            if x > 95:
+                any_above_95 = True
+                break
+        if any_above_95:
+            above_95_text = (f"{sum(x > 95 for x in pct)}/{len(pct)} fold vượt phân vị 95 ("
+                             + ", ".join(fr["name"] for fr in wf["folds"] if fr["placebo"]["real_percentile"] > 95)
+                             + "; xem điều tra ở 8d); các fold còn lại không phân biệt được với mô hình học trên feature đã xáo trộn ngày. ")
+        else:
+            above_95_text = "Không fold nào vượt phân vị 95, tức mô hình chỉ vĩ mô không phân biệt được với mô hình học trên feature đã xáo trộn ngày. "
         out["placebo_note"] = (
             f"Phân vị của AUC thật trong phân phối placebo theo fold: {pct}. "
-            + (f"{sum(x > 95 for x in pct)}/{len(pct)} fold vượt phân vị 95 ("
-               + ", ".join(fr["name"] for fr in wf["folds"] if fr["placebo"]["real_percentile"] > 95)
-               + "; xem điều tra ở 8d); các fold còn lại không phân biệt được với mô hình học trên feature đã xáo trộn ngày. "
-               if any(x > 95 for x in pct) else
-               "Không fold nào vượt phân vị 95, tức mô hình chỉ vĩ mô không phân biệt được với mô hình học trên feature đã xáo trộn ngày. ")
+            + above_95_text
             + "AUC placebo một lần của vòng 1 (0,462) là một rút "
             f"thăm từ phân phối có độ lệch chuẩn ≈ {np.mean([fr['placebo']['auc_sd'] for fr in wf['folds']]):.3f}/fold, cộng với việc "
             "gộp điểm 4 fold có tỷ lệ tăng khác nhau; trung bình 50 lần nay ≈ 0,5.")
@@ -1145,8 +1174,15 @@ def _round3(ctx: dict) -> list[str]:
               f"({st(j['pass_scaler_train_only'])}); cắt cụt trên đầu ra cuối {j['trunc_n_samples']} mẫu, {j['trunc_n_mismatch']} lệch. "
               f"`--market vnindex`: {'đã làm, xem mục 9' if ctx.get('market_cmp') else 'chưa có kết quả'}. Chi tiết: mục 9.", ""]
     else:
+        file_parts = []
+        for k, v in oc.items():
+            if v:
+                status_text = "có"
+            else:
+                status_text = "THIẾU"
+            file_parts.append(f"`{k}` {status_text}")
         L += [f"**R3-5. Ghép với pipeline OHLCV → {NA}.** Chưa ghép được vì thiếu đầu vào: "
-              + ", ".join(f"`{k}` {'có' if v else 'THIẾU'}" for k, v in oc.items()) + ". Không dựng bản thay thế.", ""]
+              + ", ".join(file_parts) + ". Không dựng bản thay thế.", ""]
     L += [f"**R3-6. Không gọi VietDataverse:** số yêu cầu tới `vietdataverse.online` trong mọi nhật ký cache (`raw/**/*.meta.json`): "
           f"**{ctx.get('vdv_request_count', 'chưa đếm')}**; mã không còn đọc khóa API của dịch vụ này → **{st(ctx.get('vdv_request_count') == 0)}**.", ""]
     return L

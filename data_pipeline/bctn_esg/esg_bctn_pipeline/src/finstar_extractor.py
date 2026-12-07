@@ -433,11 +433,17 @@ class FinSTARExtractor:
             sentences = [s.strip() for s in re.split(r'[\.\n]', txt_sec) if len(s.strip()) > 30]
             stat = sentences[0] if sentences else txt_sec[:150]
 
+            direction = "neutral"
+            for w in ["tăng", "phát triển", "mở rộng", "hiệu quả", "đạt"]:
+                if w in stat.lower():
+                    direction = "positive"
+                    break
+
             unit = {
                 "topic": sec_topic,
                 "statement": stat,
                 "entity_scope": "consolidated",
-                "direction": "positive" if any(w in stat.lower() for w in ["tăng", "phát triển", "mở rộng", "hiệu quả", "đạt"]) else "neutral",
+                "direction": direction,
                 "time_horizon": "1-year" if "202" in stat else "multi-year",
                 "quantitative_value": None,
                 "management_target": "kế hoạch" in stat.lower() or "mục tiêu" in stat.lower(),

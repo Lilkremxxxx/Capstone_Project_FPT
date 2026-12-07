@@ -105,7 +105,12 @@ class AblationSuite:
         if not config.use_raw_numeric and not config.use_scores:
             esg_avail = torch.zeros_like(esg_avail)
 
-        text_ctx = batch.text_contexts if config.use_text_context else ["" for _ in batch.text_contexts]
+        if config.use_text_context:
+            text_ctx = batch.text_contexts
+        else:
+            text_ctx = []
+            for _ in batch.text_contexts:
+                text_ctx.append("")
 
         return MultimodalBatch(
             stock_ids=batch.stock_ids,

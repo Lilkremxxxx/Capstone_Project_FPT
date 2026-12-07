@@ -153,7 +153,13 @@ def parse_file(path):
             cls = "invest"
         else:
             cls = "sub"
-        labels = last_own[1] if cont else [h.lower() for h in header if OWN_HDR.search(h)]
+        if cont:
+            labels = last_own[1]
+        else:
+            labels = []
+            for h in header:
+                if OWN_HDR.search(h):
+                    labels.append(h.lower())
         last_own = (cls, labels, i)
         pending, prev_named = None, None      # OCR row-shift repair: an unnamed row's % belong to the next named row
         for r in body:

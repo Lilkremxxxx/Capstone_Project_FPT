@@ -47,9 +47,20 @@ def calendar_split(out: Path, ohlcv_out: Path, cfg: dict, n_placebo: int, reps: 
     # Tập dòng: đúng như vòng 3 (mọi nhóm không bị chặn có m_g = 0) để c1 trùng (c) vòng 3
     ok_dates = raw.index[(raw[[f"m_{g}" for g in ("fx", "usd", "brent", "petrol", "spx", "vni")]] == 0).all(axis=1)]
     variants = {"b": ocols, "c0": ocols + READY, "c1": ocols + FEATURES, "c2": ocols + READY + AGE_MASK}
+    c1_flags = {}
+    for c in FEATURES:
+        if c.startswith("fx"):
+            c1_flags[c] = "fx"
+        elif c.startswith("petrol"):
+            c1_flags[c] = "xăng"
+        elif "age" in c:
+            c1_flags[c] = "age"
+        elif c.startswith("m_"):
+            c1_flags[c] = "mask"
+        else:
+            c1_flags[c] = "giá trị"
     res = {"columns": {k: v for k, v in variants.items()},
-           "c1_flags": {c: ("fx" if c.startswith("fx") else "xăng" if c.startswith("petrol") else "age" if "age" in c else
-                            "mask" if c.startswith("m_") else "giá trị") for c in FEATURES},
+           "c1_flags": c1_flags,
            "row_rule": "mẫu samples_index ∩ ngày mọi nhóm vĩ mô có m_g = 0 (giống vòng 3)", "n_placebo": n_placebo,
            "placebo_rule": "hoán vị ngẫu nhiên các NGÀY của 12 feature ready (cả train và test của fold, giữ cùng-ngày-cùng-giá-trị "
                            "giữa các mã), huấn luyện lại c0, tính ΔAUC(c0 giả − b)", "folds": []}

@@ -130,8 +130,15 @@ def main(spec_path):
             t["source"] = os.path.expanduser(t["source"])
             parts = frames(t)
             df = next(parts)
-            types = {c: t.get("types", {}).get(c) or (f'vector({t.get("vector_dim", 768)})' if t.get("npz_vector") and c == "emb"
-                                                      else infer_type(df[c])) for c in df.columns}
+            types = {}
+            for c in df.columns:
+                col_type = t.get("types", {}).get(c)
+                if not col_type:
+                    if t.get("npz_vector") and c == "emb":
+                        col_type = f'vector({t.get("vector_dim", 768)})'
+                    else:
+                        col_type = infer_type(df[c])
+                types[c] = col_type
             fq = f'"{schema}"."{t["table"]}"'
             cols = ", ".join(f'"{c}" {ty}' for c, ty in types.items())
             pk = t.get("primary_key")

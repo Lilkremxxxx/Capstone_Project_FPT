@@ -31,8 +31,14 @@ def main():
     assert lib.labels_for(lib.prices(60), t) is None, "outcome already known: a sealed session can no longer be voided"
     cutoff = (t + pd.offsets.BDay(1)).normalize() + pd.Timedelta(hours=9)
     assert pd.Timestamp.now() < cutoff, f"after {cutoff}: too late to replace {day}"
-    k = 1 + sum(x.startswith(day + "_v") for x in os.listdir(os.path.join(lib.HERE, "predictions_void"))) \
-        if os.path.isdir(os.path.join(lib.HERE, "predictions_void")) else 1
+    if os.path.isdir(os.path.join(lib.HERE, "predictions_void")):
+        n_voided = 0
+        for x in os.listdir(os.path.join(lib.HERE, "predictions_void")):
+            if x.startswith(day + "_v"):
+                n_voided += 1
+        k = 1 + n_voided
+    else:
+        k = 1
     dst = f"predictions_void/{day}_v{k}"
     os.makedirs(os.path.join(lib.HERE, "predictions_void"), exist_ok=True)
     subprocess.run(["git", "mv", f"live_benchmark/predictions/{day}", f"live_benchmark/{dst}"], cwd=CAP, check=True)

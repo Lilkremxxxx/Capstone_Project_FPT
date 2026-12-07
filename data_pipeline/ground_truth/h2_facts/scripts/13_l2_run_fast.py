@@ -36,7 +36,13 @@ CALL_DIR = tempfile.mkdtemp(prefix="l2_agy_")
 
 def build_prompt(batch_text):
     rules = open(os.path.join(ROOT, "worker_prompts", "l2_writer.md"), encoding="utf-8").read()
-    rules = "\n".join(STDOUT_RULE if ln.startswith("Output: write ONLY the file") else ln for ln in rules.splitlines())
+    rule_lines = []
+    for ln in rules.splitlines():
+        if ln.startswith("Output: write ONLY the file"):
+            rule_lines.append(STDOUT_RULE)
+        else:
+            rule_lines.append(ln)
+    rules = "\n".join(rule_lines)
     return f"{rules}\n\nINPUT JSON:\n{batch_text}"
 
 

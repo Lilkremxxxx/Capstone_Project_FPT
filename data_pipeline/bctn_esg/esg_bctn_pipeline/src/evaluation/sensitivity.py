@@ -39,8 +39,15 @@ class RubricSensitivityAnalyzer:
                 "kendall_tau": round(float(kendall_corr), 4)
             })
 
-        min_rho = min(r["spearman_rho"] for r in results) if results else 1.0
-        avg_rho = np.mean([r["spearman_rho"] for r in results]) if results else 1.0
+        if results:
+            rho_values = []
+            for r in results:
+                rho_values.append(r["spearman_rho"])
+            min_rho = min(rho_values)
+            avg_rho = np.mean(rho_values)
+        else:
+            min_rho = 1.0
+            avg_rho = 1.0
 
         return {
             "perturbation_count": len(results),

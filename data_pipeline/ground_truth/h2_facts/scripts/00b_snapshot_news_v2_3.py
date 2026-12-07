@@ -39,9 +39,21 @@ def to_snapshot_format(df: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
             out[c] = pd.to_datetime(s, format="ISO8601", utc=True).astype(r.dtype)
         elif r.dtype == object and len(sample) and isinstance(sample.iloc[0], dt.date):
             d = pd.to_datetime(s, errors="coerce")
-            out[c] = pd.Series([x.date() if pd.notna(x) else None for x in d], index=s.index, dtype=object)
+            dates = []
+            for x in d:
+                if pd.notna(x):
+                    dates.append(x.date())
+                else:
+                    dates.append(None)
+            out[c] = pd.Series(dates, index=s.index, dtype=object)
         elif r.dtype == object:
-            out[c] = pd.Series([None if pd.isna(x) else str(x) for x in s], index=s.index, dtype=object)
+            texts = []
+            for x in s:
+                if pd.isna(x):
+                    texts.append(None)
+                else:
+                    texts.append(str(x))
+            out[c] = pd.Series(texts, index=s.index, dtype=object)
         else:
             out[c] = s.astype(r.dtype)
     return pd.DataFrame(out, index=df.index)

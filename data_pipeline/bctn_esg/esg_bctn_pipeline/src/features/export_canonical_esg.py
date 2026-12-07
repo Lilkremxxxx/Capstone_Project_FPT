@@ -270,7 +270,14 @@ def esg_sample(engine, features_by_key: Dict[Tuple[str, int], Dict[str, Any]], s
     No available report: report_available=False, features None, masks 1."""
     joined = engine.join_sample_esg(stock_id, prediction_date, features_by_key)
     feats = joined.pop("esg_features") or {}
-    return {**joined, **{c: feats.get(c, 1 if c.startswith("mask_") else None) for c in MODEL_FEATURES + MASK_FEATURES}}
+    feature_values = {}
+    for c in MODEL_FEATURES + MASK_FEATURES:
+        if c.startswith("mask_"):
+            default_value = 1
+        else:
+            default_value = None
+        feature_values[c] = feats.get(c, default_value)
+    return {**joined, **feature_values}
 
 
 # --- Export ---------------------------------------------------------------------------------------

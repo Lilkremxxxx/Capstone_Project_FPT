@@ -368,7 +368,13 @@ def compute(inputs: dict) -> pd.DataFrame:
     sk_sub["date"] = pd.to_datetime(sk_sub["date"])
     sk_cal_idx = sk_sub["date"].map(cal_map)
     sk_known_idx = sk_cal_idx + LABEL_KNOWN_AFTER
-    sk_sub["known_date"] = [cal[k] if pd.notna(k) and k < cal_len else pd.NaT for k in sk_known_idx]
+    known_dates = []
+    for k in sk_known_idx:
+        if pd.notna(k) and k < cal_len:
+            known_dates.append(cal[k])
+        else:
+            known_dates.append(pd.NaT)
+    sk_sub["known_date"] = known_dates
     sk_sub = sk_sub.dropna(subset=["known_date"])
     sk_sub = sk_sub.rename(columns={"ticker": "stock_id"})
 

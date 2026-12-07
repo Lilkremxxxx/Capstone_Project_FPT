@@ -345,7 +345,24 @@ def feature_status(full: pd.DataFrame, ctx: dict, start: str = "2020-01-02", rea
                     "trust": trust, "trust_reason": trust_why}
     for g in GROUPS:
         sts = [feats[c]["status"] for c in FEATURES if FEATURE_GROUP[c] == g]
-        groups[g] = {"status": "blocked" if all(s == "blocked" for s in sts) else ("ready" if all(s == "ready" for s in sts) else "degraded"),
+        all_blocked = True
+        for s in sts:
+            if not s == "blocked":
+                all_blocked = False
+                break
+        if all_blocked:
+            group_status = "blocked"
+        else:
+            all_ready = True
+            for s in sts:
+                if not s == "ready":
+                    all_ready = False
+                    break
+            if all_ready:
+                group_status = "ready"
+            else:
+                group_status = "degraded"
+        groups[g] = {"status": group_status,
                      "trust": SOURCE_TRUST[g][0] if not (g == "petrol" and petrol_verified) else "verified"}
     return {"coverage_from": start, "ready_threshold_pct": ready_min, "features": feats, "groups": groups}
 

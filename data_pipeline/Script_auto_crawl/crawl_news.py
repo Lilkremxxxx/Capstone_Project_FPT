@@ -91,8 +91,13 @@ def mark_known(df, known, in_db):
     article_id: id cũ nếu đã có (id 0 là hợp lệ), không thì hash url. Sửa df tại chỗ."""
     df["in_db"] = df["url"].isin(in_db)
     df["in_v2"] = df["url"].isin(known.keys())
-    df["article_id"] = pd.Series([known[u] if u in known else article_id(u) for u in df["url"]],
-                                 index=df.index, dtype="int64")
+    article_ids = []
+    for u in df["url"]:
+        if u in known:
+            article_ids.append(known[u])
+        else:
+            article_ids.append(article_id(u))
+    df["article_id"] = pd.Series(article_ids, index=df.index, dtype="int64")
 
 
 def crawl_links(codes, a):

@@ -110,7 +110,13 @@ def main():
 
     nc = n.copy()
     nc["name_raw"] = nc.name
-    nc["name"] = [verdict[i][0] if i in verdict and verdict[i][0] else nm for i, nm in zip(nc.id, nc.name)]
+    name_list = []
+    for i, nm in zip(nc.id, nc.name):
+        if i in verdict and verdict[i][0]:
+            name_list.append(verdict[i][0])
+        else:
+            name_list.append(nm)
+    nc["name"] = name_list
     nc = nc[~nc.id.isin(junk)]
     ec.to_parquet(M / "edges_clean.parquet", index=False)
     nc.to_parquet(M / "nodes_clean.parquet", index=False)

@@ -674,7 +674,12 @@ def main():
                 num_fail += 1
                 print(f"[{idx}/{total_to_process} | Shard {len(completed_ids)}/{total_shard_articles} | {speed:.1f} art/min] ❌ #{art_id} ({ticker}) FAILED ({err_msg}) - {dur:.2f}s", flush=True)
 
-    rows_data = [r.to_dict() if hasattr(r, "to_dict") else dict(r) for r in pending_rows]
+    rows_data = []
+    for r in pending_rows:
+        if hasattr(r, "to_dict"):
+            rows_data.append(r.to_dict())
+        else:
+            rows_data.append(dict(r))
 
     if args.concurrency <= 1:
         for r in rows_data:

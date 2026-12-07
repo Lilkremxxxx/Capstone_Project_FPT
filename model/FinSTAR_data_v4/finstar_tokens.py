@@ -45,8 +45,14 @@ class TokenFeatures:
         ix = torch.from_numpy(self.lists["news_idx"][i].astype(np.int64))
         item.update({f"news_{k}": v[ix] for k, v in self.news.items()})
         item["news_age"] = torch.from_numpy(self.lists["news_age"][i].astype(np.int64))
-        item.update({c: torch.from_numpy(self.lists[c][i].astype(np.float32 if c in ("fact_value", "fact_sal") else np.int64))
-                     for c in FACT_COLS})
+        fact_tensors = {}
+        for c in FACT_COLS:
+            if c in ("fact_value", "fact_sal"):
+                fact_dtype = np.float32
+            else:
+                fact_dtype = np.int64
+            fact_tensors[c] = torch.from_numpy(self.lists[c][i].astype(fact_dtype))
+        item.update(fact_tensors)
         return item
 
 

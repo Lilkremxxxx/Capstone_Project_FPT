@@ -98,7 +98,14 @@ def copy_frame(cur, table: str, df: pd.DataFrame, types: dict):
     w = csv.writer(buf, lineterminator="\n")
     cols = list(df.columns)
     for row in df.itertuples(index=False, name=None):
-        w.writerow(["\\N" if (c := _cell(v, types[col])) is None else c for v, col in zip(row, cols)])
+        csv_row = []
+        for v, col in zip(row, cols):
+            c = _cell(v, types[col])
+            if c is None:
+                csv_row.append("\\N")
+            else:
+                csv_row.append(c)
+        w.writerow(csv_row)
     buf.seek(0)
     col_sql = ", ".join(f'"{c}"' for c in cols)
     cur.copy_expert(f"COPY {SCHEMA}.{table} ({col_sql}) FROM STDIN WITH (FORMAT csv, NULL '\\N')", buf)

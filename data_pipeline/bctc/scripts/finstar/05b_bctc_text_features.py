@@ -115,7 +115,12 @@ def embed(texts, batch_size=32):
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     tokenizer = AutoTokenizer.from_pretrained(EMBED_MODEL)
     model = AutoModel.from_pretrained(EMBED_MODEL).to(device).eval()
-    segmented = [word_tokenize(t, format="text") if t else "" for t in texts]
+    segmented = []
+    for t in texts:
+        if t:
+            segmented.append(word_tokenize(t, format="text"))
+        else:
+            segmented.append("")
     out = []
     for i in range(0, len(segmented), batch_size):
         batch = tokenizer(segmented[i:i + batch_size], padding=True, truncation=True, max_length=256,
