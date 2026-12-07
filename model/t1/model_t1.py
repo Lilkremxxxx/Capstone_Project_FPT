@@ -15,7 +15,7 @@ GROUPS = {"tab": 6, "macro": 23, "tech": 22, "trade": 6}  # tabular_safe + token
 N_TICKER, N_SECTOR = 49, 8  # token_spec.json vocab
 N_SOFT = 6 + len(GROUPS) + 1  # 6 patch OHLCV (10 phiên × 5) + các nhóm + 1 token mã/ngành; +1 nếu có token đặc trưng
 N_FEAT = 15  # features.ohlcv_features
-LM_CHUNK = 1024
+LM_CHUNK = 1024 #Số target token tối đa được xử lý trong 1 chunk
 
 
 class NumEncoder(nn.Module):
