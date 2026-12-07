@@ -1,0 +1,80 @@
+\chapter{Supplementary Details}
+\label{app:details}
+
+This appendix lists the stock universe of Section~\ref{sec:c3_description}, reconciles the feature-group counts of Tables~\ref{tab:c3_features} and~\ref{tab:c5_logo}, and defines the three ground-truth filters of the stricter checker of Section~\ref{sec:c5_h2_quant}.
+
+\section{Research Universe}
+\label{app:universe}
+
+Table~\ref{tab:app_universe} lists the 48 stocks by group. The last group is a survivorship-bias control of former large caps that later declined. ITA trades on UPCoM and has not traded since 26/09/2024; the other 47 stocks trade on HOSE.
+
+\begin{table}[!htbp]
+\centering
+\caption{Research Universe of 48 Stocks in Ten Groups.}
+\label{tab:app_universe}
+\small
+\begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{4.6cm} c L}
+\toprule
+\textbf{Group} & \textbf{Stocks} & \textbf{Tickers} \\
+\midrule
+Banks & 12 & VCB, BID, CTG, TCB, MBB, ACB, VPB, HDB, STB, VIB, SHB, LPB \\
+Real estate and construction & 7 & VHM, VIC, VRE, KDH, PDR, DXG, KBC \\
+Steel and basic materials & 3 & HPG, HSG, NKG \\
+Technology and retail & 4 & FPT, MWG, FRT, PNJ \\
+Consumer goods and food & 3 & VNM, MSN, SAB \\
+Energy, oil and gas & 4 & GAS, PLX, POW, PVD \\
+Chemicals and fertilisers & 3 & DGC, DCM, DPM \\
+Shipping and aviation & 3 & GMD, HAH, VJC \\
+Securities & 3 & SSI, VND, VCI \\
+Survivorship-bias control & 6 & NVL, HAG, BVH, SBT, CII, ITA \\
+\midrule
+\textbf{Total} & \textbf{48} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Feature Groups}
+\label{app:features}
+
+Table~\ref{tab:c3_features} groups the 79 numeric columns by source, whereas the ablation of Table~\ref{tab:c5_logo} groups them by the signal they carry. Table~\ref{tab:app_features} maps one grouping onto the other. The 14 columns missing from MHQc\_live are the 8 legacy macro columns and the 6 extracted values. The multi-task Transformer reads the same sources as 11 soft tokens: six price-window patches, four feature-group tokens and one ticker-and-sector token (Section~\ref{sec:c4_mtt}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Mapping of Feature Groups to Ablation Groups.}
+\label{tab:app_features}
+\small
+\begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{3.4cm} c c L}
+\toprule
+\textbf{Group (Table~\ref{tab:c3_features})} & \textbf{Columns} & \textbf{Live} & \textbf{Ablation group (Table~\ref{tab:c5_logo})} \\
+\midrule
+Price and trading & 28 & 28 & Price (20) and order flow lagged one session (8) \\
+News & 18 & 18 & News (18) \\
+Macro & 23 & 15 & Macro (23) \\
+Calendar and sector & 4 & 4 & Calendar (3) and sector (1) \\
+Extracted values & 6 & 0 & Price (daily return, 1) and news (5 extracted numbers) \\
+\midrule
+\textbf{Total} & \textbf{79} & \textbf{65} & Price 21, order flow 8, macro 23, calendar 3, news 23, sector 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ground-Truth Filters of the Stricter Checker}
+\label{app:checks}
+
+The stricter checker applies the checks C1--C7 of Table~\ref{tab:c3_checks} and three further filters, C8--C10, which the reference explanations also pass. They were added to the ground-truth pipeline to catch explanations that skipped legal-risk news, sounded over-assertive or invented a market mechanism. Table~\ref{tab:app_checks} gives their pass conditions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Ground-Truth Filters C8--C10.}
+\label{tab:app_checks}
+\small
+\begin{tabularx}{\linewidth}{>{\RaggedRight\arraybackslash}p{1.1cm} >{\RaggedRight\arraybackslash}p{3.0cm} L}
+\toprule
+\textbf{Code} & \textbf{Name} & \textbf{Pass condition} \\
+\midrule
+C8 & Risk & A fact with a risk tag must be mentioned \\
+C9 & Style & None of 8 over-assertive patterns (causal, deterministic, ``record'', \ldots) \\
+C10 & Invented mechanism & No words such as ``thoái vốn'' (divestment) or ``chốt lời'' (profit taking) unless they appear in the facts \\
+\bottomrule
+\end{tabularx}
+\end{table}

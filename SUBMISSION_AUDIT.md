@@ -199,6 +199,10 @@ Content present: `data_pipeline/`, `model/` (46 weight files + `SHA256SUMS`), `r
 
 No weights, predictions, ledgers, manifests or results changed. **Open action for the authors:** confirm that the historical database credential (F18) has been rotated or revoked.
 
+## 11. Report added (7 December 2026)
+
+`report/` was added on top of `f3d96d5`: the final thesis LaTeX sources with `FinSTAR_Thesis.pdf` (54 pages; rebuilt from this folder with Tectonic 0.15.0, also 54 pages) and the defense slides. Code, weights, results and ledgers are unchanged, so §9 and §10 still apply. From this commit, `main` differs from the `code` branch only by `report/` and this note.
+
 ## Verdict
 
 **READY WITH DOCUMENTED LIMITATIONS.**

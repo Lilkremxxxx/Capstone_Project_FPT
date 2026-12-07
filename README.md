@@ -182,6 +182,7 @@ model/
   weights/       released checkpoints + SHA256SUMS
 results/         frozen result files for thesis Chapter 5 (+ MANIFEST.tsv)
 tools/           verify_weights.py, verify_ledger.py (read-only checks)
+report/          final thesis (LaTeX sources, FinSTAR_Thesis.pdf; build with thesis/build.bat or tectonic) and defense slides
 main.py          offline demo entry point
 ```
 

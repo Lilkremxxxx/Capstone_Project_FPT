@@ -1,0 +1,11 @@
+\chapter*{Abstract}
+\normalsize
+
+Forecasting stock returns is a low signal-to-noise problem, and for Vietnamese stocks no public dataset was found that records when each input was published or pairs forecasts with Vietnamese-language explanations. This thesis tests whether a multi-task Transformer, Qwen2.5-1.5B with low-rank adaptation, can predict whether each of 48 Ho Chi Minh City Stock Exchange stocks will outperform the market over the next five sessions. The same model must explain each forecast in Vietnamese, and both tasks may use only information published before 14:45. The main contribution is a point-in-time dataset built from five sources: prices, macroeconomic series, financial statements, annual reports and news. Its 79,676 stock-days carry a label relative to the same-day market median, and 79,187 carry a checked explanation; every value is joined by its recorded publication time.
+
+The second contribution is the multi-task architecture, in which one backbone feeds a forecast head and an explanation head, evaluated with purged time-ordered folds and a test split scored once. As a forecaster, the multi-task Transformer underperforms a gradient-boosted tree (LightGBM) baseline on validation, with a Matthews correlation coefficient of 0.059 against 0.107. On test it does not demonstrate forecasting skill: its area under the receiver operating characteristic curve (AUC) is 0.489, with a three-seed mean of 0.504. As a text-only explainer, the same backbone passes seven automatic checks on 97.4\% of 1,000 test samples. On a stricter checker that adds three ground-truth filters, its pass rate exceeds that of a fixed template by 4.0 points.
+
+The delivered prototype is a decoupled variant that pairs a LightGBM forecaster with this text-only explainer in a sealed live benchmark. The walk-forward version of this forecaster, scored on test, reaches an AUC of 0.520 with an interval that includes 0.5, so forecasting skill is not demonstrated. Within this setting, the results suggest that this Transformer backbone suits explanation better than forecasting on this weak signal.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} multi-task Transformer; stock trend prediction; Vietnamese stock market; point-in-time data; explanation generation.
