@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("REQUIRE_MFA_FOR_ADMINS", "false")  # the 2FA tests switch it on explicitly
-os.environ.setdefault("MLOPS_INGEST", "true")  # the MLOps flow tests push runs like the Tailscale instance does
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -27,12 +26,6 @@ get_settings.cache_clear()
 subprocess.run(["alembic", "upgrade", "head"], cwd=PROJECT_ROOT, check=True, capture_output=True)
 
 from app.core.rate_limit import _hits  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _ingest_flag_off_at_runtime(monkeypatch) -> None:
-    """Writer routes are mounted at import (MLOPS_INGEST=true above); the passkey guard reads the flag per request."""
-    monkeypatch.setattr(get_settings(), "mlops_ingest", False)
 
 
 @pytest.fixture(autouse=True)

@@ -15,8 +15,19 @@ from app.core.config import get_settings
 from app.db.fincap import fincap_engine
 from app.db.session import SessionLocal
 from app.main import app
+from app.modules.mlops.router import writer_router
 from app.workers.mlops import process_one
 from tests.integration.conftest import _client
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _writer_routes():
+    """The test app is the public instance, which has no writer routes: mount them for this module only."""
+    before = list(app.router.routes)
+    app.include_router(writer_router, prefix="/api/v1/mlops")
+    yield
+    app.router.routes[:] = before
+
 
 pytestmark = pytest.mark.skipif(not get_settings().fincap_database_url, reason="FINCAP_DATABASE_URL not set")
 

@@ -113,17 +113,39 @@ def test_writer_routes_are_absent_from_a_fresh_app_with_ingest_off() -> None:
     assert WRITER_PATHS <= _writer_posts("true")  # the same probe sees them when the switch is on
 
 
-def _passkey_status(ingest: str) -> int:
+def _status(ingest: str, method: str, path: str, **extra_env: str) -> int:
     code = (
         "from starlette.testclient import TestClient; from app.main import app; "
-        "print(TestClient(app).post('/api/v1/auth/passkeys/login/options').status_code)"
+        f"print(TestClient(app).request({method!r}, {path!r}).status_code)"
     )
-    env = os.environ | {"MLOPS_INGEST": ingest}
+    env = os.environ | {"MLOPS_INGEST": ingest} | extra_env
     root = Path(__file__).resolve().parents[2]
     out = subprocess.run([sys.executable, "-c", code], env=env, cwd=root, capture_output=True, text=True, check=True)
     return int(out.stdout.strip().splitlines()[-1])
 
 
-def test_passkeys_are_not_served_by_the_ingest_instance() -> None:
-    assert _passkey_status("true") == 404
-    assert _passkey_status("false") == 200  # the same probe sees them on the public instance
+def test_the_ingest_instance_serves_only_health_and_mlops() -> None:
+    api = "/api/v1"
+    assert _status("true", "GET", f"{api}/health/live") == 200
+    assert _status("true", "POST", f"{api}/mlops/machines/heartbeat") == 401  # writer route, token required
+    for method, path in (
+        ("POST", "/auth/login"),
+        ("POST", "/auth/passkeys/login/options"),
+        ("GET", "/market/overview"),
+        ("GET", "/admin/users"),
+        ("GET", "/data/databases"),
+        ("GET", "/users/me"),
+    ):
+        assert _status("true", method, api + path) in (404, 405), path  # not mounted at all
+    # the public instance is the mirror image
+    assert _status("false", "POST", f"{api}/auth/passkeys/login/options") == 200
+    assert _status("false", "POST", f"{api}/auth/login") == 422  # mounted: rejects the empty body
+    assert _status("false", "POST", f"{api}/mlops/machines/heartbeat") in (404, 405)
+
+
+def test_the_ingest_instance_does_not_serve_the_ui(tmp_path) -> None:
+    (tmp_path / "index.html").write_text("<html></html>")
+    ui = {"FRONTEND_DIST": str(tmp_path)}
+    assert _status("false", "GET", "/", **ui) == 200  # the public instance serves the built UI
+    assert _status("true", "GET", "/", **ui) == 404
+    assert _status("true", "GET", "/app", **ui) == 404

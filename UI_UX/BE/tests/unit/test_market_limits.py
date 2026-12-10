@@ -39,3 +39,47 @@ def test_market_routes_are_rate_limited() -> None:
     limited = {r.path for r in market_router.router.routes if r.dependencies}
     assert {"/overview", "/quotes", "/ohlcv/{symbol}", "/stocks/{symbol}", "/news/{article_id}/similar"} <= limited
     assert {"/fundamentals/{symbol}", "/valuation-history/{symbol}"} <= limited
+
+
+async def test_market_limit_is_per_user_not_per_ip() -> None:
+    from types import SimpleNamespace
+
+    import pytest
+
+    from app.core.exceptions import AppError
+    from app.core.rate_limit import _hits
+
+    _hits.clear()
+    check = market_router.per_user("t", limit=2, window_seconds=60)
+    alice, bob = SimpleNamespace(user=SimpleNamespace(id="alice")), SimpleNamespace(user=SimpleNamespace(id="bob"))
+    await check(alice)
+    await check(alice)
+    with pytest.raises(AppError) as exc:
+        await check(alice)
+    assert exc.value.status_code == 429
+    await check(bob)  # same office, own bucket
+    await check(bob)
+
+
+async def test_many_users_behind_one_ip_hit_the_ip_backstop() -> None:
+    from types import SimpleNamespace
+
+    import pytest
+    from fastapi import Request
+
+    from app.core.exceptions import AppError
+    from app.core.rate_limit import _hits, rate_limit
+
+    _hits.clear()
+    per_user = market_router.per_user("t2", limit=5, window_seconds=60)
+    backstop = rate_limit("t2_ip", limit=3, window_seconds=60)
+    request = Request({"type": "http", "headers": [], "client": ("203.0.113.7", 1)})
+    for i in range(3):  # three different users, each far below its own limit
+        await per_user(SimpleNamespace(user=SimpleNamespace(id=f"u{i}")))
+        await backstop(request)
+    await per_user(SimpleNamespace(user=SimpleNamespace(id="u3")))
+    with pytest.raises(AppError) as exc:
+        await backstop(request)
+    assert exc.value.status_code == 429
+    # and the real routes carry both buckets
+    assert len(market_router.limit_market) == 2 and len(market_router.limit_fundamentals) == 2

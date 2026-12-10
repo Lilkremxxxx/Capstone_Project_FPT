@@ -56,7 +56,8 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
-    mount_spa(app, settings.frontend_dist)  # last, so its catch-all never shadows an API route
+    if not settings.mlops_ingest:  # the Tailscale instance serves health and MLOps only, no UI
+        mount_spa(app, settings.frontend_dist)  # last, so its catch-all never shadows an API route
     return app
 
 

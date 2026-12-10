@@ -9,6 +9,7 @@ import { ForecastCard } from "@/modules/benchmark/components/ForecastCard";
 import { useOverview } from "@/modules/market/api";
 import { CandleChart, type Marker } from "@/modules/market/components/CandleChart";
 import { pct, toneClass } from "@/modules/market/format";
+import { patchParams } from "@/modules/predictions/params";
 import { confusion, GROUPS, labelText, labelTone, useGroundTruth, useGtDates, useRunPredictions, useRuns, useWindow } from "@/modules/predictions/api";
 
 const ret = (v: number | null | undefined) => (v == null ? "–" : pct(v)); // ground truth returns are already in %
@@ -83,7 +84,7 @@ export function PredictionsPage() {
   const view = params.get("view") === "val" ? "val" : "live";
   const dates = useGtDates(ticker, unlock ? undefined : "val");
   const latestVal = dates.data?.[0]?.date ?? "";
-  const set = (k: string, v: string) => setParams((p) => { if (v) p.set(k, v); else p.delete(k); return p; }, { replace: true });
+  const set = (k: string, v: string) => patchParams(setParams, { [k]: v });
   useEffect(() => { if (!params.get("run") && runs.data?.[0]) set("run", runs.data[0].id); }, [runs.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const preds = useRunPredictions(runId, ticker, unlock);
@@ -107,7 +108,7 @@ export function PredictionsPage() {
       <PageHeader eyebrow="Dự báo" title="Dự báo & giải thích" description="Mã so với thị trường trong 5 phiên tới (MẠNH HƠN / YẾU HƠN / NGANG, so với trung vị các mã HOSE, không phải giá tuyệt đối)." />
       {/* Live: dự báo hằng ngày từ 26/10/2026 tới phiên mới nhất. Val: tập kiểm định có ground truth (tới 30/06/2025; test bị khoá). */}
       <div className="flex flex-wrap items-end gap-3">
-        <SimpleSelect aria-label="Mã" value={ticker} onChange={(v) => { set("ticker", v); set("date", ""); set("session", ""); }} options={stocks.map((s) => ({ value: s.symbol, label: s.symbol }))} className="w-28" />
+        <SimpleSelect aria-label="Mã" value={ticker} onChange={(v) => patchParams(setParams, { ticker: v, date: "", session: "" })} options={stocks.map((s) => ({ value: s.symbol, label: s.symbol }))} className="w-28" />
         <div role="tablist" aria-label="Nguồn dự báo" className="flex gap-1">
           {([["live", "Live (tới phiên mới nhất)"], ["val", "Kiểm định val (09/01–30/06/2025)"]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={view === k} onClick={() => set("view", k === "live" ? "" : k)} className={`rounded-full px-3 py-1 text-xs ${view === k ? "bg-foreground/15 font-semibold" : "text-muted-foreground hover:bg-foreground/5"}`}>{l}</button>
@@ -119,7 +120,7 @@ export function PredictionsPage() {
       <div className="flex flex-wrap items-end gap-3">
         <SimpleSelect aria-label="Run" value={runId} placeholder="Ground truth" onChange={(v) => set("run", v)} options={(runs.data ?? []).map((r) => ({ value: r.id, label: `${r.name}${r.val?.mcc != null ? ` · MCC ${r.val.mcc.toFixed(3)}` : ""}` }))} className="w-64" />
         <SimpleSelect aria-label="Ngày" value={date} onChange={(v) => set("date", v)} options={(dates.data ?? []).map((d) => ({ value: d.date, label: `${d.date} · ${d.split}` }))} className="w-48" />
-        {user?.is_superuser ? <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={unlock} onChange={(e) => { set("unlock", e.target.checked ? "1" : ""); set("date", ""); }} /> Mở khoá split test</label> : null}
+        {user?.is_superuser ? <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={unlock} onChange={(e) => patchParams(setParams, { unlock: e.target.checked ? "1" : "", date: "" })} /> Mở khoá split test</label> : null}
       </div>
 
       <section className="grid gap-3 lg:grid-cols-[2fr_3fr]">

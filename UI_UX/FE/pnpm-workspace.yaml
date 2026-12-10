@@ -8,7 +8,10 @@ overrides:
   three-render-objects: 1.45.0
   d3-force-3d: 3.0.6
   float-tooltip: 1.8.0
-  # security advisories (2026-12-10): same-major patch releases only
+  # security advisories (2026-12-10): same-major patch releases, except the minimatch line below
   postcss-selector-parser: ">=6.1.5 <7"
   ws: ">=8.23.0 <9"
   cross-spawn: ">=7.1.1 <8"
+  # Deliberate MAJOR override (10 -> 11, dev-only: typescript-estree under eslint). 11.0.8 fixes the moderate advisories
+  # and is over two weeks old; 11.0.10 (2026-11-30) also fixes a low one and may be taken after 2026-12-14.
+  minimatch@^10.2.2: 11.0.8
