@@ -26,6 +26,7 @@ async def test_register_is_active_with_normal_role_and_can_login() -> None:
             assert login.json()["user"]["account_status"] == "active"
             # a fresh sign-up is a viewer only: no team (ops:read) or admin permission
             assert not {"ops:read", "admin:read", "admin:users"} & set(login.json()["permissions"])
+            assert "graph:read" in login.json()["permissions"]
 
             dup = await client.post("/api/v1/auth/register", json=body)
             assert dup.status_code == 409

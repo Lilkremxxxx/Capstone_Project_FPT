@@ -4,6 +4,7 @@ from app.modules.admin.router import router as admin_router
 from app.modules.auth.passkeys import router as passkeys_router
 from app.modules.auth.router import router as auth_router
 from app.modules.benchmark.router import router as benchmark_router
+from app.modules.data.router import kg_router
 from app.modules.data.router import router as data_router
 from app.modules.health.router import router as health_router
 from app.modules.legal.router import router as legal_router
@@ -22,6 +23,7 @@ api_router.include_router(users_router, prefix="/users", tags=["users"])
 api_router.include_router(legal_router, prefix="/legal", tags=["legal"])
 api_router.include_router(market_router, prefix="/market", tags=["market"])
 api_router.include_router(benchmark_router, prefix="/benchmark", tags=["benchmark"])
+api_router.include_router(kg_router, prefix="/data", tags=["data"])
 api_router.include_router(data_router, prefix="/data", tags=["data"])
 api_router.include_router(mlops_router, prefix="/mlops", tags=["mlops"])
 api_router.include_router(pipeline_router, prefix="/pipeline", tags=["pipeline"])

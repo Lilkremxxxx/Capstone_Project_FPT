@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/app/benchmark", label: "Benchmark", icon: Scale },
   { to: "/app/mlops", label: "MLOps", icon: Cpu, permission: INTERNAL_PERMISSION },
   { to: "/app/data", label: "Dữ liệu", icon: Database, permission: INTERNAL_PERMISSION },
-  { to: "/app/graph", label: "Đồ thị quan hệ", icon: Orbit, permission: INTERNAL_PERMISSION },
+  { to: "/app/graph", label: "Đồ thị quan hệ", icon: Orbit, permission: "graph:read" },
   { to: "/app/pipeline", label: "Pipeline", icon: Workflow, permission: INTERNAL_PERMISSION },
   { to: "/app/admin", label: "Quản trị", icon: ShieldCheck, permission: "admin:read" },
   { to: "/app/security", label: "Bảo mật", icon: KeyRound },

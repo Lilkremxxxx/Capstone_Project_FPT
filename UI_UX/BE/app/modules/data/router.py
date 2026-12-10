@@ -47,12 +47,16 @@ async def console(payload: ConsoleRequest, principal=Depends(get_current_princip
     return await explorer.run_console(payload.database, payload.sql)
 
 
-# Relation graph (DB explorer tab "Đồ thị quan hệ"). Plain def: the first read of a changed file runs in the threadpool.
-@router.get("/kg/graph")
+# Relation graph page (/app/graph): open to every signed-in user (graph:read, migration 0005), unlike the DB explorer.
+# Plain def: the first read of a changed file runs in the threadpool.
+kg_router = APIRouter(dependencies=[Depends(require_permissions("graph:read"))])
+
+
+@kg_router.get("/kg/graph")
 def kg_graph(request: Request) -> Response:
     return kg.graph(request)
 
 
-@router.get("/kg/edges/{edge_id}/evidence")
+@kg_router.get("/kg/edges/{edge_id}/evidence")
 def kg_evidence(request: Request, edge_id: str = PathParam(pattern=r"^[0-9a-f]{12}$")) -> Response:
     return kg.evidence(request, edge_id)

@@ -34,7 +34,6 @@ const INTERNAL_PAGES = [
   { path: "predictions", Page: PredictionsPage },
   { path: "mlops", Page: MlopsPage },
   { path: "data", Page: DataPage },
-  { path: "graph", Page: GraphPage },
   { path: "pipeline", Page: PipelinePage },
 ];
 
@@ -88,6 +87,16 @@ export function AppRouter() {
                   }
                 />
               ))}
+            </Route>
+            <Route element={<ProtectedRoute permission="graph:read" />}>
+              <Route
+                path="graph"
+                element={
+                  <Suspense fallback={null}>
+                    <GraphPage />
+                  </Suspense>
+                }
+              />
             </Route>
             <Route element={<ProtectedRoute permission="admin:read" />}>
               <Route

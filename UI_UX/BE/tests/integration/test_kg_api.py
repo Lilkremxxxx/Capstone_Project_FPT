@@ -53,9 +53,11 @@ async def test_guard_and_missing_files(people, tmp_path, monkeypatch) -> None:
     r = await owner.get("/api/v1/data/kg/graph")
     assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
 
-    viewer = await _make_user("viewer", "normal")  # role "Người dùng": no ops:read
+    viewer = await _make_user("viewer", "normal")  # role "Người dùng": graph:read but no ops:read
     try:
-        assert (await (await _client(viewer)).get("/api/v1/data/kg/graph")).status_code == 403
+        vc = await _client(viewer)
+        assert (await vc.get("/api/v1/data/kg/graph")).status_code == 404  # past the guard; the files are missing here
+        assert (await vc.get("/api/v1/data/databases")).status_code == 403  # the DB explorer stays team-only
     finally:
         async with SessionLocal() as session:
             await session.execute(text("DELETE FROM app.users WHERE id = :id"), {"id": str(viewer.id)})
