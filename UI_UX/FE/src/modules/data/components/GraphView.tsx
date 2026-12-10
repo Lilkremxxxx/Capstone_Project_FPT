@@ -11,6 +11,7 @@ import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { useMediaQuery } from "@/design/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { errorText } from "@/modules/admin/components/UsersTab";
+import { safeUrl } from "@/lib/utils";
 import { dataApi } from "@/modules/data/api";
 import { type DrawEdge, type DrawNode, GraphCanvas, type Scene } from "@/modules/data/components/GraphCanvas";
 import { graded } from "@/modules/data/kg/galaxy";
@@ -737,12 +738,14 @@ function EvidenceItem({ e, t }: { e: Evidence; t: string }) {
       <p>{e.mech}</p>
       <p className="text-xs text-muted-foreground">
         {r.kind === "news" ? (
-          r.url ? (
-            <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 underline-offset-2 hover:underline">
+          safeUrl(r.url) ? (
+            <a href={safeUrl(r.url)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 underline-offset-2 hover:underline">
               <ExternalLink aria-hidden className="mt-0.5 size-3 shrink-0" />
               <span>{r.title ?? r.url}{r.site ? ` (${r.site})` : ""}</span>
             </a>
-          ) : `Bài ${r.article}`
+          ) : (
+            `${r.title ?? `Bài ${r.article}`}`
+          )
         ) : r.kind === "bctn" ? (
           `Báo cáo thường niên ${r.report}${r.page ? ` · trang ${r.page}` : ""}`
         ) : (

@@ -9,6 +9,8 @@ ExecStart=%h/FPT_Capstone/UI_UX/BE/.venv/bin/uvicorn app.main:app --host 127.0.0
 Restart=on-failure
 RestartSec=5
 MemoryMax=700M
+NoNewPrivileges=yes
+LockPersonality=yes
 
 [Install]
 WantedBy=default.target

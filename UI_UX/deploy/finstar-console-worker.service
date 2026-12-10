@@ -9,6 +9,8 @@ ExecStart=%h/FPT_Capstone/UI_UX/BE/.venv/bin/python -m app.workers.intraday
 Restart=always
 RestartSec=30
 MemoryMax=600M
+NoNewPrivileges=yes
+LockPersonality=yes
 
 [Install]
 WantedBy=default.target

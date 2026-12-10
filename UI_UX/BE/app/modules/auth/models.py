@@ -47,6 +47,8 @@ class RefreshSession(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     expires_at: Mapped[datetime] = mapped_column(nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    replaced_at: Mapped[datetime | None] = mapped_column(nullable=True)  # set only when a refresh rotated it out
+    auth_time: Mapped[datetime | None] = mapped_column(nullable=True)  # last real sign-in; refresh copies it
     user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
     ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
 

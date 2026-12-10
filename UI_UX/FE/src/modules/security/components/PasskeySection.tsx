@@ -10,17 +10,19 @@ import { authApi } from "@/modules/auth/api";
 import { authErrorMessage } from "@/modules/auth/authMessages";
 import { isCancelled, passkeysApi } from "@/modules/auth/passkeys";
 import { relativeTime } from "@/lib/utils";
+import { isReauthCancelled, useReauth } from "@/modules/security/useReauth";
 
 /** Passkeys: sign in with this device's PIN / fingerprint / face. Each one also counts as two-factor. */
 export function PasskeySection() {
   const queryClient = useQueryClient();
-  const { markMfaDone } = useAuth();
+  const { markMfaDone, logout } = useAuth();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const list = useQuery({ queryKey: ["passkeys"], queryFn: passkeysApi.list });
   const mfa = useQuery({ queryKey: ["mfa", "status"], queryFn: authApi.mfaStatus });
   const needsCode = Boolean(mfa.data?.enabled);
+  const reauth = useReauth(Boolean(list.data?.length), () => void logout());
 
   const changed = async () => {
     setError(null);
@@ -28,22 +30,23 @@ export function PasskeySection() {
     await markMfaDone(); // a first passkey satisfies the admin 2FA rule; removing the last one may undo that
   };
   const add = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const typed = code.trim();
       const second = needsCode ? (/^\d{6}$/.test(typed) ? { code: typed } : { recovery_code: typed }) : {};
-      return passkeysApi.enrol(name.trim() || "Passkey", second);
+      const prepared = await reauth.run((proof) => passkeysApi.prepare(proof));
+      return passkeysApi.register(prepared, name.trim() || "Passkey", second);
     },
     onSuccess: async () => {
       setName("");
       setCode("");
       await changed();
     },
-    onError: (err) => setError(isCancelled(err) ? null : authErrorMessage(err, "Không thêm được passkey.")),
+    onError: (err) => setError(isCancelled(err) || isReauthCancelled(err) ? null : authErrorMessage(err, "Không thêm được passkey.")),
   });
   const remove = useMutation({
-    mutationFn: passkeysApi.remove,
+    mutationFn: (id: string) => reauth.run((proof) => passkeysApi.remove(id, proof)),
     onSuccess: changed,
-    onError: (err) => setError(authErrorMessage(err, "Không xoá được passkey.")),
+    onError: (err) => setError(isReauthCancelled(err) ? null : authErrorMessage(err, "Không xoá được passkey.")),
   });
 
   if (!passkeysApi.supported()) {
@@ -91,6 +94,8 @@ export function PasskeySection() {
       ) : list.data ? (
         <p className="text-sm text-muted-foreground">Chưa có passkey nào.</p>
       ) : null}
+
+      {reauth.prompt}
 
       <form onSubmit={submit} className="space-y-3">
         <div className="space-y-1.5">

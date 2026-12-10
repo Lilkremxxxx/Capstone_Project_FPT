@@ -10,6 +10,7 @@ if [ ! -e "$envfile" ]; then
   chmod 600 "$envfile"
   echo "wrote $envfile"
 fi
+if [ -e "$root/BE/.env" ]; then chmod 600 "$root/BE/.env"; fi
 mkdir -p "$HOME/.config/systemd/user"
 for u in finstar-console finstar-console-worker finstar-console-mlops finstar-console-backup finstar-console-cloudflared finstar-console-tailscale; do
   cp "$root/deploy/$u.service" "$HOME/.config/systemd/user/"

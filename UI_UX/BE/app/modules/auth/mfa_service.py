@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -15,8 +16,8 @@ from app.core.security import decode_mfa_token, utcnow, verify_password
 from app.modules.admin.repository import create_audit_log
 from app.modules.auth import mfa, repository
 from app.modules.auth.models import Passkey, RecoveryCode
-from app.modules.auth.schemas import AuthResponse, MfaSetupResponse, MfaStatusResponse
-from app.modules.auth.service import _issue_tokens, needs_mfa_setup
+from app.modules.auth.schemas import AuthResponse, MfaSetupResponse, MfaStatusResponse, ReauthIn
+from app.modules.auth.service import Principal, _issue_tokens, needs_mfa_setup
 from app.modules.users.models import User
 
 ATTEMPTS = 8
@@ -67,6 +68,30 @@ async def check_second_factor(
         )
         return
     raise _denied("Enter the 6-digit code or a recovery code.")
+
+
+FRESH_SECONDS = 300  # how recently the user must have signed in (not refreshed)
+
+
+async def require_reauth(session: AsyncSession, principal: Principal, proof: ReauthIn | None) -> None:
+    """Planting a lasting way in (passkey, TOTP) needs a fresh sign-in, the password, or a passkey check: a stolen
+    access token alone is not enough."""
+    if principal.session_live and time.time() - principal.auth_time <= FRESH_SECONDS:  # signed in, not just refreshed
+        return
+    user = principal.user
+    if not (proof and (proof.password or proof.passkey)):  # a bare probe must not spend the attempt budget
+        raise AppError(code="reauth_required", message="Confirm your password or passkey to continue.", status_code=403)
+    hit(f"reauth:{user.id}", limit=ATTEMPTS, window_seconds=WINDOW_SECONDS)
+    if proof.password and verify_password(proof.password, user.password_hash):
+        return
+    if proof.passkey:
+        from app.modules.auth import passkeys  # passkeys imports this module
+
+        await passkeys.verify_reauth(
+            session, user.id, str(proof.passkey.get("state") or ""), proof.passkey.get("credential") or {}
+        )
+        return
+    raise AppError(code="reauth_required", message="Confirm your password or passkey to continue.", status_code=403)
 
 
 async def login_with_mfa(

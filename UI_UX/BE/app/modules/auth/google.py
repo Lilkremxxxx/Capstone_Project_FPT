@@ -18,13 +18,15 @@ from urllib.parse import urlencode
 import httpx
 import jwt
 from jwt import PyJWTError as JWTError
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.core.security import hash_password
 from app.modules.admin.repository import create_audit_log
-from app.modules.auth import repository
+from app.modules.auth import mfa_service, repository
+from app.modules.auth.models import Passkey
 from app.modules.users.models import User
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -147,9 +149,12 @@ async def resolve_user(session: AsyncSession, identity: Identity) -> User:
         raise GoogleLoginError("google_failed")  # this email is linked to a different Google account
     elif user.google_sub is None and not user.email_verified:
         # Someone registered this address with a password but never proved they own it. Google just did, so the
-        # rightful owner takes over: the squatter's password and sessions die.
+        # rightful owner takes over: everything the squatter could sign in with or set up dies (password, sessions,
+        # passkeys, TOTP and recovery codes), and the name is the Google one.
         user.password_hash = hash_password(secrets.token_urlsafe(48))
-        await repository.revoke_all_refresh_sessions_for_user(session, user_id=user.id, revoked_at=datetime.now(UTC))
+        user.full_name = identity.name
+        await session.execute(delete(Passkey).where(Passkey.user_id == user.id))
+        await mfa_service._clear(session, user)  # also revokes every refresh session
     user.google_sub, user.email_verified = identity.sub, True
     await create_audit_log(
         session,

@@ -16,7 +16,7 @@ class RegisterRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=1, max_length=128)  # length rules apply when choosing a password, not here
 
 
 class RegisterResponse(BaseModel):
@@ -63,6 +63,17 @@ class MfaSetupResponse(BaseModel):
 
 class MfaCodeRequest(BaseModel):
     code: str = Field(min_length=6, max_length=12)
+
+
+class ReauthIn(BaseModel):
+    """Proof for actions that plant a lasting way in: the password, or a passkey assertion {state, credential}."""
+
+    password: str | None = Field(default=None, max_length=128)
+    passkey: dict[str, Any] | None = None
+
+
+class MfaEnableRequest(MfaCodeRequest, ReauthIn):
+    pass
 
 
 class MfaDisableRequest(BaseModel):

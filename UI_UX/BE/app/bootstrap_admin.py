@@ -30,6 +30,8 @@ async def main() -> None:
             await session.flush()
             created = True
         else:
+            if not user.is_superuser:  # open sign-up lets anyone pre-register this address: check by hand
+                raise SystemExit(f"{email} already exists and is not the owner; refusing to promote it.")
             created = False
         # Re-running never resets an existing password; it only restores owner flags.
         user.is_superuser = True

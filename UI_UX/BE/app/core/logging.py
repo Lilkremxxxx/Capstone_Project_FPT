@@ -26,4 +26,6 @@ def configure_logging(settings: Settings) -> None:
         cache_logger_on_first_use=True,
     )
     logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+    for noisy in ("httpx", "httpcore"):  # the Telegram bot token is part of the request URL httpx logs at INFO
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     logging.getLogger(__name__).info("logging_configured env=%s", settings.app_env)

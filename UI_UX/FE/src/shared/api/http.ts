@@ -31,7 +31,7 @@ export class ApiError extends Error {
 let refreshing: Promise<AuthResponse> | null = null;
 
 export function refreshSession(): Promise<AuthResponse> {
-  refreshing ??= send<AuthResponse>("/auth/refresh", { method: "POST" }, false)
+  refreshing ??= sendRefresh()
     .then((response) => {
       setAccessToken(response.access_token);
       return response;
@@ -40,6 +40,17 @@ export function refreshSession(): Promise<AuthResponse> {
       refreshing = null;
     });
   return refreshing;
+}
+
+// Another tab may have just rotated the cookie this request carried: wait a moment and read the new one.
+async function sendRefresh(): Promise<AuthResponse> {
+  try {
+    return await send<AuthResponse>("/auth/refresh", { method: "POST" }, false);
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 401)) throw err;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return send<AuthResponse>("/auth/refresh", { method: "POST" }, false);
+  }
 }
 
 export function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {

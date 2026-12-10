@@ -96,6 +96,8 @@ async def save_artifact(session: AsyncSession, run_id: UUID, kind: str, file: Up
     """Stream the upload to disk in 1 MB chunks (the API process never holds the file), queue it for the worker."""
     await get_run(session, run_id)
     name = _FILENAME.sub("_", file.filename or "artifact")[:200]
+    if not name.strip("."):  # "." / ".." would resolve to the directory itself
+        raise AppError(code="bad_artifact", message="Tên file không hợp lệ.", status_code=422)
     if kind == "preds" and not name.endswith(".parquet"):
         raise AppError(code="bad_artifact", message="preds phải là file .parquet", status_code=422)
     d = artifact_dir() / str(run_id)

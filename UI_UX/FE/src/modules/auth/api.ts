@@ -13,6 +13,9 @@ export type RegisterPayload = {
   full_name: string;
 };
 
+/** Proof the server asks for (`reauth_required`) before it plants a passkey or a TOTP secret. */
+export type ReauthProof = { password?: string; passkey?: { state: string; credential: unknown } };
+
 export type MfaLoginPayload = {
   mfa_token: string;
   code?: string;
@@ -39,11 +42,14 @@ export const authApi = {
   mfaStatus() {
     return apiRequest<MfaStatus>("/auth/mfa");
   },
-  mfaSetup() {
-    return apiRequest<MfaSetup>("/auth/mfa/setup", { method: "POST" });
+  mfaSetup(proof?: ReauthProof) {
+    return apiRequest<MfaSetup>("/auth/mfa/setup", { method: "POST", body: proof ? JSON.stringify(proof) : undefined });
   },
-  mfaEnable(code: string) {
-    return apiRequest<{ recovery_codes: string[] }>("/auth/mfa/enable", { method: "POST", body: JSON.stringify({ code }) });
+  mfaEnable(code: string, proof?: ReauthProof) {
+    return apiRequest<{ recovery_codes: string[] }>("/auth/mfa/enable", {
+      method: "POST",
+      body: JSON.stringify({ code, ...proof }),
+    });
   },
   mfaRecoveryCodes(code: string) {
     return apiRequest<{ recovery_codes: string[] }>("/auth/mfa/recovery-codes", {

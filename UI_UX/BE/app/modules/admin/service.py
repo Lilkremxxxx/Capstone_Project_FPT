@@ -12,6 +12,7 @@ from app.modules.admin.models import Grant
 from app.modules.admin.policy import (
     Actor,
     ensure_can_assign_role,
+    ensure_can_grant_access,
     ensure_can_manage,
     ensure_can_set_destructive,
     normalize_resource_ref,
@@ -89,6 +90,7 @@ async def update_user(session: AsyncSession, *, actor_user: User, user_id: UUID,
         ensure_can_assign_role(actor, patch.role)
         await repository.set_user_role(session, user_id=target.id, role_slug=patch.role)
         changes["role"] = {"from": target_role, "to": patch.role}
+        await auth_repository.revoke_all_refresh_sessions_for_user(session, user_id=target.id, revoked_at=utcnow())
         target_role = patch.role
     if patch.account_status is not None and patch.account_status != target.account_status:
         changes["account_status"] = {"from": target.account_status, "to": patch.account_status}
@@ -109,8 +111,10 @@ async def update_user(session: AsyncSession, *, actor_user: User, user_id: UUID,
     return _user_out(target, target_role)
 
 
-async def list_user_grants(session: AsyncSession, user_id: UUID) -> list[Grant]:
-    await _load_target(session, user_id)
+async def list_user_grants(session: AsyncSession, *, actor_user: User, user_id: UUID) -> list[Grant]:
+    actor = await _actor_for(session, actor_user)
+    target, target_role = await _load_target(session, user_id)
+    ensure_can_manage(actor, Actor(is_superuser=target.is_superuser, role=target_role))
     return await repository.list_grants(session, user_id)
 
 
@@ -128,6 +132,7 @@ async def create_grant(session: AsyncSession, *, actor_user: User, user_id: UUID
     target, target_role = await _load_target(session, user_id)
     ensure_can_manage(actor, Actor(is_superuser=target.is_superuser, role=target_role))
     ensure_can_set_destructive(actor, payload.allow_destructive)
+    ensure_can_grant_access(actor, payload.access)
     ref = normalize_resource_ref(payload.resource_type, payload.resource_ref)
     expires_at = _check_expiry(payload.expires_at)
 
@@ -180,6 +185,7 @@ async def update_grant(session: AsyncSession, *, actor_user: User, grant_id: UUI
         changes["allow_destructive"] = patch.allow_destructive
         grant.allow_destructive = patch.allow_destructive
     if patch.access is not None and patch.access != grant.access:
+        ensure_can_grant_access(actor, patch.access)
         changes["access"] = patch.access
         grant.access = patch.access
     if patch.clear_expiry:

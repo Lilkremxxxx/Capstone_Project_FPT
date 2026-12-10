@@ -19,7 +19,7 @@ RESOURCE_TYPES = ("folder", "database", "schema", "container", "unit", "script",
 ACCESS_LEVELS = ("read", "write", "operate")
 ACCOUNT_STATUSES = ("pending", "active", "disabled")
 
-_NAME = re.compile(r"^[A-Za-z0-9_.:@/-]{1,200}\Z")
+_NAME = re.compile(r"^(?!.*\.\.)[A-Za-z0-9_.:@/-]{1,200}\Z")  # no ".." in any resource type
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +52,12 @@ def ensure_can_set_destructive(actor: Actor, allow_destructive: bool) -> None:
     # The destructive column is the owner's call alone, whatever the actor's role.
     if allow_destructive and not actor.is_superuser:
         raise _deny("Only the owner can allow destructive actions.")
+
+
+def ensure_can_grant_access(actor: Actor, access: str) -> None:
+    # write / operate let a user change or run things on the host: the owner decides, a co-admin may only hand out read.
+    if access in ("write", "operate") and not actor.is_superuser:
+        raise _deny("Only the owner can grant write or operate access.")
 
 
 def normalize_resource_ref(resource_type: str, resource_ref: str) -> str:

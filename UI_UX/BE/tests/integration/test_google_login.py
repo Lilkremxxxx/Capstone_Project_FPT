@@ -142,8 +142,11 @@ async def test_disabled_and_totp_users(cfg, monkeypatch) -> None:
     assert (await run_flow(monkeypatch, gone))[2].headers["location"] == "/login?error=google_disabled"
 
     secured = email()
-    await make_user(
-        secured, totp_enabled_at=__import__("datetime").datetime.now(__import__("datetime").UTC), totp_secret_enc="x"
+    await make_user(  # email already verified: this is the real owner, so the second step stays
+        secured,
+        email_verified=True,
+        totp_enabled_at=__import__("datetime").datetime.now(__import__("datetime").UTC),
+        totp_secret_enc="x",
     )
     location = (await run_flow(monkeypatch, secured, sub="sub-2"))[2].headers["location"]
     assert location.startswith("/login#mfa=") and "refresh_token" not in location
@@ -180,3 +183,40 @@ async def test_linking_google_takes_over_an_unverified_squatter_account(cfg, mon
         for addr, expect_same in ((squatted, False), (verified, True)):
             user = await session.scalar(select(User).where(User.email == addr))
             assert verify_password("Sup3r-secret-pass", user.password_hash) is expect_same
+
+
+async def test_takeover_also_wipes_the_squatters_passkeys_totp_and_name(cfg, monkeypatch) -> None:
+    from datetime import UTC, datetime
+
+    from sqlalchemy import func
+
+    from app.modules.auth.models import Passkey, RecoveryCode
+
+    addr = email()
+    user = await make_user(addr, totp_enabled_at=datetime.now(UTC), totp_secret_enc="x")
+    async with SessionLocal() as session:
+        cred = b"squat-" + uuid.uuid4().bytes
+        session.add(Passkey(user_id=user.id, credential_id=cred, public_key=b"k", name="evil"))
+        session.add(RecoveryCode(user_id=user.id, code_hash=uuid.uuid4().hex))
+        await session.commit()
+    _, _, cb = await run_flow(monkeypatch, addr, sub="sub-real-owner")
+    assert cb.headers["location"] == "/app#signed_in"  # nothing left to ask a second step for
+    async with SessionLocal() as session:
+        fresh = await session.scalar(select(User).where(User.email == addr))
+        assert fresh.full_name == "Goog Person" and fresh.email_verified and not fresh.totp_enabled
+        for model in (Passkey, RecoveryCode):
+            assert await session.scalar(select(func.count()).select_from(model).where(model.user_id == user.id)) == 0
+
+
+async def test_takeover_ends_the_squatters_access_token_immediately(cfg, monkeypatch) -> None:
+    addr = email()
+    await make_user(addr)  # the squatter registered the owner address with a password
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as squatter:
+        login = await squatter.post("/api/v1/auth/login", json={"email": addr, "password": "Sup3r-secret-pass"})
+        squatter.headers["authorization"] = f"Bearer {login.json()['access_token']}"
+        assert (await squatter.get("/api/v1/auth/me")).status_code == 200
+        _, _, cb = await run_flow(monkeypatch, addr, sub="sub-real-owner-2")  # the real owner signs in with Google
+        assert cb.headers["location"] == "/app#signed_in"
+        assert (await squatter.get("/api/v1/auth/me")).status_code == 401
+        assert (await squatter.post("/api/v1/auth/passkeys/register/options")).status_code == 401
+        assert (await squatter.post("/api/v1/auth/refresh")).status_code == 401

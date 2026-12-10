@@ -4,3 +4,5 @@ Description=FinSTAR Console database backup
 [Service]
 Type=oneshot
 ExecStart=/bin/sh %h/FPT_Capstone/UI_UX/deploy/backup.sh
+NoNewPrivileges=yes
+LockPersonality=yes

@@ -63,3 +63,21 @@ def test_folder_refs_are_normalised_and_names_validated() -> None:
         normalize_resource_ref("database", "fin_cap; drop table x")
     with pytest.raises(AppError):
         normalize_resource_ref("galaxy", "x")
+
+
+def test_only_the_owner_grants_write_or_operate() -> None:
+    from app.modules.admin.policy import ensure_can_grant_access
+
+    for level in ("write", "operate"):
+        ensure_can_grant_access(OWNER, level)
+        with pytest.raises(AppError):
+            ensure_can_grant_access(CO_ADMIN, level)
+    ensure_can_grant_access(CO_ADMIN, "read")
+
+
+@pytest.mark.parametrize("kind", ["database", "script", "ssh", "container"])
+def test_dot_dot_is_refused_in_every_resource_name(kind: str) -> None:
+    for bad in ("..", "a/../b", "../x", "x.."):
+        with pytest.raises(AppError):
+            normalize_resource_ref(kind, bad)
+    assert normalize_resource_ref(kind, "fin_cap.v2") == "fin_cap.v2"

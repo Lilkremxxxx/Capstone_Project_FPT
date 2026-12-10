@@ -12,6 +12,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.db.session import SessionLocal, get_session
 from app.modules.auth.permissions import get_current_principal, require_permissions
@@ -20,7 +21,7 @@ from app.modules.mlops.auth import Writer, get_writer, hash_token, new_token
 from app.modules.mlops.models import ApiToken, Prediction
 from app.modules.mlops.schemas import EventIn, ExperimentIn, FinishIn, HeartbeatIn, RunIn, TokenIn
 
-router = APIRouter()
+writer_router = APIRouter()  # machine pushes (get_writer); mounted only where MLOPS_INGEST=true, see the end of file
 internal_router = APIRouter(dependencies=[Depends(require_permissions("ops:read"))])
 PING_SECONDS = 20  # Cloudflare drops idle HTTP connections at ~100 s
 
@@ -32,7 +33,7 @@ def _unlock(principal, unlock: bool) -> bool:
 # --- writers: GPU machines (token) or the owner -----------------------------------------------------------------
 
 
-@router.post("/machines/heartbeat")
+@writer_router.post("/machines/heartbeat")
 async def heartbeat(
     body: HeartbeatIn, _: Writer = Depends(get_writer), session: AsyncSession = Depends(get_session)
 ) -> dict:
@@ -40,7 +41,7 @@ async def heartbeat(
     return {"name": m.name, "status": m.status}
 
 
-@router.post("/experiments")
+@writer_router.post("/experiments")
 async def create_experiment(
     body: ExperimentIn, _: Writer = Depends(get_writer), session: AsyncSession = Depends(get_session)
 ) -> dict:
@@ -48,7 +49,7 @@ async def create_experiment(
     return {"id": str(e.id), "name": e.name}
 
 
-@router.post("/runs", status_code=201)
+@writer_router.post("/runs", status_code=201)
 async def create_run(
     body: RunIn, _: Writer = Depends(get_writer), session: AsyncSession = Depends(get_session)
 ) -> dict:
@@ -56,7 +57,7 @@ async def create_run(
     return {"id": str(run.id), "name": run.name, "status": run.status}
 
 
-@router.post("/runs/{run_id}/events", status_code=201)
+@writer_router.post("/runs/{run_id}/events", status_code=201)
 async def add_event(
     run_id: UUID, body: EventIn, _: Writer = Depends(get_writer), session: AsyncSession = Depends(get_session)
 ) -> dict:
@@ -64,7 +65,7 @@ async def add_event(
     return {"id": ev.id}
 
 
-@router.post("/runs/{run_id}/finish")
+@writer_router.post("/runs/{run_id}/finish")
 async def finish_run(
     run_id: UUID, body: FinishIn, _: Writer = Depends(get_writer), session: AsyncSession = Depends(get_session)
 ) -> dict:
@@ -72,7 +73,7 @@ async def finish_run(
     return {"id": str(run.id), "status": run.status}
 
 
-@router.post("/runs/{run_id}/artifacts", status_code=201)
+@writer_router.post("/runs/{run_id}/artifacts", status_code=201)
 async def upload_artifact(
     run_id: UUID,
     file: UploadFile = File(...),
@@ -236,4 +237,9 @@ async def revoke_token(token_id: UUID, _=Depends(_owner), session: AsyncSession 
     await session.commit()
 
 
+router = APIRouter()
 router.include_router(internal_router)
+# GPU PCs push runs over Tailscale (port 8945, MLOPS_INGEST=true); the public tunnel instance never serves writers,
+# so an anonymous upload cannot even reach the token check.
+if get_settings().mlops_ingest:
+    router.include_router(writer_router)

@@ -63,7 +63,9 @@ async def test_development_has_no_ui_and_production_has_no_api_docs(monkeypatch,
         assert (await c.get("/")).status_code == 404  # API only: the Vite dev server serves the UI
         assert (await c.get("/api/v1/docs")).status_code == 200
         assert "strict-transport-security" not in (await c.get("/api/v1/docs")).headers  # plain http in development
-    async with client(monkeypatch, frontend_dist=str(dist), app_env="production", secret_key="x" * 40) as c:
+    async with client(
+        monkeypatch, frontend_dist=str(dist), app_env="production", secret_key="x" * 40, cookie_secure=True
+    ) as c:
         assert (await c.get("/api/v1/docs")).status_code == 404
         assert (await c.get("/api/v1/openapi.json")).status_code == 404
         assert "max-age=31536000" in (await c.get("/")).headers["strict-transport-security"]

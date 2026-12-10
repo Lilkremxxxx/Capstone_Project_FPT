@@ -20,9 +20,11 @@ from app.modules.auth.schemas import (
     MfaChallengeResponse,
     MfaCodeRequest,
     MfaDisableRequest,
+    MfaEnableRequest,
     MfaLoginRequest,
     MfaSetupResponse,
     MfaStatusResponse,
+    ReauthIn,
     RecoveryCodesResponse,
     RegisterRequest,
     RegisterResponse,
@@ -105,7 +107,11 @@ async def login(
     return auth_response
 
 
-@router.post("/refresh", response_model=AuthResponse)
+@router.post(
+    "/refresh",
+    response_model=AuthResponse,
+    dependencies=[Depends(rate_limit("auth_refresh", limit=30, window_seconds=60))],
+)
 async def refresh_session(
     request: Request,
     response: Response,
@@ -201,8 +207,11 @@ async def mfa_status(
     dependencies=[Depends(rate_limit("auth_mfa_setup", limit=10, window_seconds=60))],
 )
 async def mfa_setup(
-    principal=Depends(get_current_principal), session: AsyncSession = Depends(get_session)
+    proof: ReauthIn | None = None,
+    principal=Depends(get_current_principal),
+    session: AsyncSession = Depends(get_session),
 ) -> MfaSetupResponse:
+    await mfa_service.require_reauth(session, principal, proof)
     return await mfa_service.begin_setup(session, principal.user)
 
 
@@ -212,10 +221,11 @@ async def mfa_setup(
     dependencies=[Depends(rate_limit("auth_mfa", limit=12, window_seconds=60))],
 )
 async def mfa_enable(
-    payload: MfaCodeRequest,
+    payload: MfaEnableRequest,
     principal=Depends(get_current_principal),
     session: AsyncSession = Depends(get_session),
 ) -> RecoveryCodesResponse:
+    await mfa_service.require_reauth(session, principal, payload)
     return RecoveryCodesResponse(recovery_codes=await mfa_service.enable(session, principal.user, code=payload.code))
 
 

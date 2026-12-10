@@ -8,3 +8,7 @@ overrides:
   three-render-objects: 1.45.0
   d3-force-3d: 3.0.6
   float-tooltip: 1.8.0
+  # security advisories (2026-12-10): same-major patch releases only
+  postcss-selector-parser: ">=6.1.5 <7"
+  ws: ">=8.23.0 <9"
+  cross-spawn: ">=7.1.1 <8"

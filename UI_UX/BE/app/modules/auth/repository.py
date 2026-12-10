@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.auth.models import Permission, RefreshSession, Role, RolePermission, UserRole
@@ -67,11 +67,13 @@ async def create_refresh_session(
     expires_at: datetime,
     user_agent: str | None,
     ip_address: str | None,
+    auth_time: datetime | None = None,
 ) -> RefreshSession:
     refresh_session = RefreshSession(
         user_id=user_id,
         token_hash=token_hash,
         expires_at=expires_at,
+        auth_time=auth_time,
         user_agent=user_agent,
         ip_address=ip_address,
     )
@@ -80,16 +82,31 @@ async def create_refresh_session(
     return refresh_session
 
 
-async def get_refresh_session_by_token_hash(session: AsyncSession, token_hash: str) -> RefreshSession | None:
-    return await session.scalar(select(RefreshSession).where(RefreshSession.token_hash == token_hash))
+async def get_refresh_session_by_token_hash(
+    session: AsyncSession, token_hash: str, *, lock: bool = True
+) -> RefreshSession | None:
+    query = select(RefreshSession).where(RefreshSession.token_hash == token_hash)
+    if lock:  # populate_existing: a row read unlocked a moment ago may have changed meanwhile
+        query = query.with_for_update().execution_options(populate_existing=True)
+    return await session.scalar(query)
 
 
-async def revoke_refresh_session(session: AsyncSession, refresh_session: RefreshSession, revoked_at: datetime) -> None:
+async def revoke_refresh_session(
+    session: AsyncSession, refresh_session: RefreshSession, revoked_at: datetime, *, replaced: bool = False
+) -> None:
     refresh_session.revoked_at = revoked_at
+    if replaced:  # only the refresh rotation says so; logout and the like leave it empty
+        refresh_session.replaced_at = revoked_at
     await session.flush()
 
 
+async def lock_user(session: AsyncSession, user_id: UUID) -> None:
+    """Serialise session changes per user: a refresh racing a takeover cannot slip a surviving session in."""
+    await session.execute(select(User.id).where(User.id == user_id).with_for_update())
+
+
 async def revoke_all_refresh_sessions_for_user(session: AsyncSession, *, user_id: UUID, revoked_at: datetime) -> None:
+    await lock_user(session, user_id)
     sessions = await session.scalars(
         select(RefreshSession).where(
             RefreshSession.user_id == user_id,
@@ -98,4 +115,15 @@ async def revoke_all_refresh_sessions_for_user(session: AsyncSession, *, user_id
     )
     for refresh_session in sessions.all():
         refresh_session.revoked_at = revoked_at
+    # A revocation beats any earlier rotation: access tokens of rotated sessions die too, and replaying their
+    # refresh cookie is a plain 401, not a theft alarm that would fire again at every later sign-in.
+    await session.execute(
+        update(RefreshSession)
+        .where(RefreshSession.user_id == user_id, RefreshSession.replaced_at.is_not(None))
+        .values(replaced_at=None)
+    )
     await session.flush()
+
+
+async def get_refresh_session(session: AsyncSession, session_id: UUID) -> RefreshSession | None:
+    return await session.get(RefreshSession, session_id)

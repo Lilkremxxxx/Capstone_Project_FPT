@@ -41,6 +41,23 @@ describe("apiRequest token renewal", () => {
     expect(refreshes.n).toBe(1);
   });
 
+  it("retries a refresh that lost a race with another tab once, then succeeds", async () => {
+    setAccessToken("expired");
+    let calls = 0;
+    server.use(
+      http.post(`${BASE}/auth/refresh`, () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ error: { code: "refresh_invalid", message: "rotated" } }, { status: 401 })
+          : HttpResponse.json({ access_token: "new-token", token_type: "bearer", user: {}, permissions: [] });
+      }),
+      needsNewToken,
+    );
+
+    await expect(apiRequest("/things")).resolves.toEqual({ ok: true });
+    expect(calls).toBe(2);
+  });
+
   it("reports the original 401 when the refresh fails", async () => {
     setAccessToken("expired");
     server.use(

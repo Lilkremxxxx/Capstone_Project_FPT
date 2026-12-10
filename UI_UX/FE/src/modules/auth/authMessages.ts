@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   passkey_invalid: "Passkey này chưa được đăng ký ở đây hoặc không xác minh được.",
   passkey_state_invalid: "Bước passkey đã hết hạn. Thử lại.",
   passkey_limit: "Tài khoản đã có quá nhiều passkey. Xoá bớt rồi thử lại.",
+  reauth_required: "Cần xác nhận lại: nhập mật khẩu, dùng passkey, hoặc đăng nhập lại (tài khoản đăng nhập bằng Google không có mật khẩu).",
   rate_limited: "Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại.",
 };
 

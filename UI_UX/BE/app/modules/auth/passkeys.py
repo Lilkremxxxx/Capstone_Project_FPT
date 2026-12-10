@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 import jwt
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Body, Depends, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,11 +45,11 @@ from app.core.security import decode_mfa_token, utcnow
 from app.db.session import get_session
 from app.modules.admin.repository import create_audit_log
 from app.modules.auth import repository
-from app.modules.auth.mfa_service import check_second_factor
+from app.modules.auth.mfa_service import check_second_factor, require_reauth
 from app.modules.auth.models import Passkey
 from app.modules.auth.permissions import get_current_principal
 from app.modules.auth.router import _set_refresh_cookie
-from app.modules.auth.schemas import AuthResponse
+from app.modules.auth.schemas import AuthResponse, ReauthIn
 from app.modules.auth.service import Principal, _issue_tokens
 
 router = APIRouter()
@@ -68,7 +68,7 @@ def _expired() -> AppError:
     return AppError(code="passkey_state_invalid", message="The passkey step expired. Try again.", status_code=400)
 
 
-def _sign_state(purpose: str, challenge: bytes, user_id: UUID | None = None) -> str:
+def _sign_state(purpose: str, challenge: bytes, user_id: UUID | None = None, *, reauthed: bool = False) -> str:
     claims: dict[str, Any] = {
         "typ": f"webauthn-{purpose}",
         "ch": bytes_to_base64url(challenge),
@@ -77,11 +77,13 @@ def _sign_state(purpose: str, challenge: bytes, user_id: UUID | None = None) -> 
     }
     if user_id is not None:
         claims["sub"] = str(user_id)
+    if reauthed:  # the user passed re-auth when this ceremony began; /register need not ask again
+        claims["ra"] = True
     return jwt.encode(claims, get_settings().secret_key, algorithm="HS256")
 
 
-def _take_state(token: str, purpose: str, user_id: UUID | None = None) -> bytes:
-    """Decode and spend a ceremony token: right purpose, right user, not used before."""
+def _state_claims(token: str, purpose: str, user_id: UUID | None = None) -> dict[str, Any]:
+    """Decode a ceremony token without spending it: right purpose, right user, not used before."""
     try:
         claims = jwt.decode(token, get_settings().secret_key, algorithms=["HS256"])
     except jwt.PyJWTError as exc:
@@ -94,6 +96,12 @@ def _take_state(token: str, purpose: str, user_id: UUID | None = None) -> bytes:
         raise _expired()
     if user_id is not None and claims.get("sub") != str(user_id):
         raise _expired()
+    return claims
+
+
+def _take_state(token: str, purpose: str, user_id: UUID | None = None) -> bytes:
+    """Decode and spend a ceremony token."""
+    claims = _state_claims(token, purpose, user_id)
     _used_states[claims["jti"]] = float(claims["exp"])
     return base64url_to_bytes(claims["ch"])
 
@@ -115,7 +123,7 @@ class OptionsOut(BaseModel):
     options: dict[str, Any]
 
 
-class RegisterIn(BaseModel):
+class RegisterIn(ReauthIn):
     state: str = Field(max_length=2048)
     credential: dict[str, Any]
     name: str = Field(default="Passkey", min_length=1, max_length=60)
@@ -157,9 +165,12 @@ async def list_passkeys(
 
 @router.post("/register/options", response_model=OptionsOut)
 async def register_options(
-    principal: Principal = Depends(get_current_principal), session: AsyncSession = Depends(get_session)
+    proof: ReauthIn | None = None,
+    principal: Principal = Depends(get_current_principal),
+    session: AsyncSession = Depends(get_session),
 ) -> OptionsOut:
     user = principal.user
+    await require_reauth(session, principal, proof)  # before the device ceremony, so no orphan passkey is made
     existing = await _mine(session, user.id)
     if len(existing) >= MAX_PASSKEYS:
         raise AppError(code="passkey_limit", message="Too many passkeys on this account.", status_code=409)
@@ -178,7 +189,7 @@ async def register_options(
             PublicKeyCredentialDescriptor(id=p.credential_id, transports=_transports(p.transports)) for p in existing
         ],
     )
-    state = _sign_state("register", options.challenge, user.id)
+    state = _sign_state("register", options.challenge, user.id, reauthed=True)
     return OptionsOut(state=state, options=json.loads(options_to_json(options)))
 
 
@@ -189,6 +200,8 @@ async def register(
     session: AsyncSession = Depends(get_session),
 ) -> PasskeyOut:
     user = principal.user
+    if not _state_claims(payload.state, "register", user.id).get("ra"):
+        await require_reauth(session, principal, payload)
     challenge = _take_state(payload.state, "register", user.id)
     if user.totp_enabled:  # a stolen session alone must not be able to plant a lasting way in
         await check_second_factor(session, user, code=payload.code, recovery_code=payload.recovery_code)
@@ -241,9 +254,11 @@ async def rename(
 @router.delete("/{passkey_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete(
     passkey_id: UUID,
+    proof: ReauthIn | None = Body(default=None),
     principal: Principal = Depends(get_current_principal),
     session: AsyncSession = Depends(get_session),
 ) -> Response:
+    await require_reauth(session, principal, proof)
     passkey = await _own(session, principal, passkey_id)
     await session.delete(passkey)
     await create_audit_log(

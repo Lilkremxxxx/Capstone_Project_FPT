@@ -2,6 +2,7 @@ import { browserSupportsWebAuthn, startAuthentication, startRegistration } from 
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
 
 import { apiRequest } from "@/shared/api/http";
+import type { ReauthProof } from "@/modules/auth/api";
 import type { AuthResponse } from "@/shared/types/api";
 
 export type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };
@@ -15,14 +16,17 @@ export const passkeysApi = {
   list() {
     return apiRequest<Passkey[]>("/auth/passkeys");
   },
-  remove(id: string) {
-    return apiRequest<void>(`/auth/passkeys/${id}`, { method: "DELETE" });
+  remove(id: string, proof?: ReauthProof) {
+    return apiRequest<void>(`/auth/passkeys/${id}`, { method: "DELETE", body: proof ? JSON.stringify(proof) : undefined });
   },
-  /** The browser asks for the device PIN / fingerprint, then the server stores the new public key. */
-  async enrol(name: string, second: { code?: string; recovery_code?: string }) {
-    const begun = await post<Options<PublicKeyCredentialCreationOptionsJSON>>("/register/options");
-    const credential = await startRegistration({ optionsJSON: begun.options });
-    return post<Passkey>("/register", { state: begun.state, credential, name, ...second });
+  /** Re-auth is checked here, before the device PIN / fingerprint prompt, so a refused request leaves no passkey behind. */
+  async prepare(proof?: ReauthProof) {
+    const begun = await post<Options<PublicKeyCredentialCreationOptionsJSON>>("/register/options", proof);
+    return { state: begun.state, credential: await startRegistration({ optionsJSON: begun.options }) };
+  },
+  /** The server stores the new public key. The ceremony state is single-use: it is spent as soon as the server reads it. */
+  register(prepared: { state: string; credential: unknown }, name: string, second: { code?: string; recovery_code?: string }) {
+    return post<Passkey>("/register", { ...prepared, name, ...second });
   },
   /** Re-confirm a destructive action: one of this account's passkeys, PIN / biometric required. */
   async reauth() {

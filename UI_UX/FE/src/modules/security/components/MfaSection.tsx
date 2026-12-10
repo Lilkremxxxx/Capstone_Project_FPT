@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authApi } from "@/modules/auth/api";
 import { authErrorMessage } from "@/modules/auth/authMessages";
+import { passkeysApi } from "@/modules/auth/passkeys";
+import { isReauthCancelled, useReauth } from "@/modules/security/useReauth";
 import type { MfaSetup } from "@/shared/types/api";
 
 const qrSource = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -77,7 +79,9 @@ export function MfaSection() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const fail = (err: unknown) => setError(authErrorMessage(err, "Có lỗi xảy ra."));
+  const passkeys = useQuery({ queryKey: ["passkeys"], queryFn: passkeysApi.list });
+  const reauth = useReauth(Boolean(passkeys.data?.length), () => void logout());
+  const fail = (err: unknown) => setError(isReauthCancelled(err) ? null : authErrorMessage(err, "Có lỗi xảy ra."));
   const reset = () => {
     setCode("");
     setPassword("");
@@ -86,7 +90,7 @@ export function MfaSection() {
   };
 
   const start = useMutation({
-    mutationFn: authApi.mfaSetup,
+    mutationFn: () => reauth.run((proof) => authApi.mfaSetup(proof)),
     onSuccess: (data) => {
       setError(null);
       setSetup(data);
@@ -94,7 +98,7 @@ export function MfaSection() {
     onError: fail,
   });
   const enable = useMutation({
-    mutationFn: () => authApi.mfaEnable(code),
+    mutationFn: () => reauth.run((proof) => authApi.mfaEnable(code, proof)),
     onSuccess: (data) => {
       setSetup(null);
       setCodes(data.recovery_codes);
@@ -164,6 +168,7 @@ export function MfaSection() {
             onChange={(e) => setCode(e.target.value)}
           />
         </div>
+        {reauth.prompt}
         <ErrorText message={error} />
         <div className="flex gap-2">
           <Button type="submit" className="h-11 flex-1 rounded-xl" disabled={enable.isPending}>
@@ -202,6 +207,7 @@ export function MfaSection() {
             </p>
           </div>
         </div>
+        {reauth.prompt}
         <ErrorText message={error} />
         <Button className="h-11 rounded-xl" onClick={() => start.mutate()} disabled={start.isPending}>
           Bắt đầu thiết lập

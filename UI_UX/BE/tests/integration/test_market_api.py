@@ -54,3 +54,34 @@ async def test_market_requires_login() -> None:
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         r = await client.get("/api/v1/market/overview")
         assert r.status_code == 401
+
+
+async def test_chart_length_is_capped_for_users_without_ops_read(people, monkeypatch) -> None:
+    from sqlalchemy import text
+
+    from app.db.session import SessionLocal
+    from app.modules.market import service
+    from tests.integration.conftest import _make_user
+
+    seen: dict[str, int] = {}
+
+    async def fake(session, fincap, symbol, interval, limit, with_index):
+        seen[interval] = limit
+        return {"symbol": symbol, "interval": interval, "bars": []}
+
+    monkeypatch.setattr(service, "ohlcv", fake)
+    normal_user = await _make_user("plain", "normal")
+    try:
+        normal = await _client(normal_user)
+        await normal.get("/api/v1/market/ohlcv/FPT?interval=1D&limit=2000")
+        await normal.get("/api/v1/market/ohlcv/FPT?interval=1W&limit=2000")
+        assert seen == {"1D": 500, "1W": 260}
+        await normal.aclose()
+        member = await _client(people["member"])  # teammate has ops:read: not capped
+        await member.get("/api/v1/market/ohlcv/FPT?interval=1D&limit=2000")
+        assert seen["1D"] == 2000
+        await member.aclose()
+    finally:
+        async with SessionLocal() as session:
+            await session.execute(text("DELETE FROM app.users WHERE id = :i"), {"i": normal_user.id})
+            await session.commit()

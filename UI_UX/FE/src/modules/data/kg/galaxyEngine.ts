@@ -467,9 +467,13 @@ export function createGalaxy(wrap: HTMLDivElement, host: HTMLDivElement, labelBo
     }
     for (const n of N) if (n.t48 && n.sector) tick.set(n.sector, (tick.get(n.sector) ?? 0) + 1);
     for (const [g, el] of secEls) {
-      el.innerHTML = `<b class="block text-[11px] font-semibold text-white [text-shadow:0_0_8px_#000]"></b><span class="text-[10px] text-white/55"></span>`;
-      (el.firstChild as HTMLElement).textContent = graph.sectors[g];
-      (el.lastChild as HTMLElement).textContent = compact ? "" : `${tick.get(g) ?? 0} mã · ${(ev.get(g) ?? 0).toLocaleString("vi-VN")} bằng chứng`;
+      const name = document.createElement("b");
+      name.className = "block text-[11px] font-semibold text-white [text-shadow:0_0_8px_#000]";
+      name.textContent = graph.sectors[g];
+      const count = document.createElement("span");
+      count.className = "text-[10px] text-white/55";
+      count.textContent = compact ? "" : `${tick.get(g) ?? 0} mã · ${(ev.get(g) ?? 0).toLocaleString("vi-VN")} bằng chứng`;
+      el.replaceChildren(name, count);
       el.setAttribute("aria-label", `Xem ngành ${graph.sectors[g]}`);
     }
     // busiest sectors first: when two labels collide the smaller sector is skipped (as the 2D canvas does)

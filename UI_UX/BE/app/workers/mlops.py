@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 import pyarrow.parquet as pq
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db.fincap import fincap_engine
@@ -24,6 +24,8 @@ from app.modules.mlops.metrics import REQUIRED, block_bootstrap, confusion, pred
 from app.modules.mlops.models import Prediction, RunArtifact, RunMetric
 
 log = logging.getLogger("mlops")
+MAX_ROWS = 2_000_000
+MAX_RG_BYTES = 256 * 1024 * 1024  # a row group is decoded whole into memory
 GT_SQL = text(
     "SELECT sample_id, ticker, date, split, label_direction, excess_return_5d "
     "FROM finstar_gt.ground_truth_final WHERE sample_id = ANY(:ids)"
@@ -41,6 +43,10 @@ async def ground_truth(sample_ids: list[str]) -> dict[str, dict[str, Any]]:
 
 async def process(art: RunArtifact) -> dict[str, Any]:
     pf = pq.ParquetFile(art.path)
+    if pf.metadata.num_rows > MAX_ROWS or any(
+        pf.metadata.row_group(i).total_byte_size > MAX_RG_BYTES for i in range(pf.num_row_groups)
+    ):
+        raise ValueError("file parquet quá lớn")
     missing = [c for c in REQUIRED if c not in pf.schema_arrow.names]
     if missing:
         raise ValueError(f"thiếu cột {missing}; cần {list(REQUIRED)}")
@@ -135,6 +141,9 @@ async def process_one() -> bool:
 
 
 async def loop(once: bool) -> None:
+    async with SessionLocal() as s:  # a crash mid-run left these stuck; nothing else is processing at startup
+        await s.execute(update(RunArtifact).where(RunArtifact.status == "processing").values(status="queued"))
+        await s.commit()
     while True:
         while await process_one():
             pass

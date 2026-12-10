@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # Relation graph JSON of the DB explorer (BE/scripts/export_kg.py). Unset = UI_UX/BE/data/kg next to this code.
     kg_dir: str | None = None
 
+    # Serve the MLOps writer routes (machine pushes). Only the Tailscale unit sets it; the public instance must not.
+    mlops_ingest: bool = False
+
     # vnstock calls per minute for the intraday worker: guest tier allows 20, a free registered key 60.
     intraday_rpm: int = 18
 

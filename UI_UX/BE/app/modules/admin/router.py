@@ -69,8 +69,8 @@ async def user_grants(
     principal=Depends(require_permissions("admin:users")),
     session: AsyncSession = Depends(get_session),
 ) -> list[GrantOut]:
-    _ = principal
-    return [GrantOut.model_validate(g) for g in await service.list_user_grants(session, user_id)]
+    grants = await service.list_user_grants(session, actor_user=principal.user, user_id=user_id)
+    return [GrantOut.model_validate(g) for g in grants]
 
 
 @router.post("/users/{user_id}/grants", response_model=GrantOut, status_code=status.HTTP_201_CREATED)

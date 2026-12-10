@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from typing import NoReturn
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -9,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError
+from app.core.rate_limit import clear, hit
 from app.core.security import (
     create_access_token,
     create_mfa_token,
@@ -21,17 +23,22 @@ from app.core.security import (
 )
 from app.modules.admin.repository import create_audit_log, get_user_with_role
 from app.modules.auth import repository
-from app.modules.auth.models import Passkey
+from app.modules.auth.models import Passkey, RefreshSession
 from app.modules.auth.schemas import AuthResponse, MfaChallengeResponse, RegisterRequest, RegisterResponse
 from app.modules.notifications.service import note_failed_login, notify
 from app.modules.users.models import User
 from app.modules.users.schemas import UserOut
+
+_DUMMY_HASH = hash_password("not-a-real-password")
+REFRESH_GRACE = timedelta(seconds=30)  # a second tab may still present the cookie that was just rotated
 
 
 @dataclass(slots=True)
 class Principal:
     user: User
     permissions: set[str]
+    auth_time: float = 0.0  # when the user last really signed in (0: token predates the claim)
+    session_live: bool = False  # the token's refresh session exists and was not rotated out or revoked
 
 
 async def _build_permissions(session: AsyncSession, user: User) -> list[str]:
@@ -76,6 +83,7 @@ async def _issue_tokens(
     user_agent: str | None,
     ip_address: str | None,
     rotate_existing: bool = False,
+    auth_time: datetime | None = None,
 ) -> tuple[AuthResponse, str]:
     settings = get_settings()
     permissions = await _build_permissions(session, user)
@@ -88,15 +96,19 @@ async def _issue_tokens(
 
     raw_refresh_token = new_refresh_token()
     expires_at = utcnow() + timedelta(days=settings.refresh_token_ttl_days)
-    await repository.create_refresh_session(
+    signed_in_at = auth_time or utcnow()  # a refresh passes the original sign-in time through
+    refresh_row = await repository.create_refresh_session(
         session,
         user_id=user.id,
         token_hash=hash_refresh_token(raw_refresh_token),
         expires_at=expires_at,
         user_agent=user_agent,
         ip_address=ip_address,
+        auth_time=signed_in_at,
     )
-    access_token = create_access_token(subject=str(user.id), permissions=permissions)
+    access_token = create_access_token(
+        subject=str(user.id), permissions=permissions, sid=str(refresh_row.id), auth_time=int(signed_in_at.timestamp())
+    )
     response = AuthResponse(
         access_token=access_token,
         user=UserOut.model_validate(user),
@@ -152,10 +164,17 @@ async def login_user(
     user_agent: str | None,
     ip_address: str | None,
 ) -> tuple[AuthResponse, str] | MfaChallengeResponse:
+    # Per account, whatever the client IP. Counted before any await so parallel guesses cannot all slip through;
+    # a correct password clears the count, so only failures add up.
+    key = f"login_email:{email.lower()}"
+    hit(key, limit=8, window_seconds=900)
     user = await repository.get_user_by_email(session, email)
+    if user is None:
+        verify_password(password, _DUMMY_HASH)  # same work as a real check, so timing does not reveal the account
     if user is None or not verify_password(password, user.password_hash):
         await note_failed_login(session, email, ip_address)
         raise AppError(code="invalid_credentials", message="Email or password is invalid.", status_code=401)
+    clear(key)
     if user.account_status == "pending":
         raise AppError(code="account_pending", message="Your account is waiting for admin approval.", status_code=403)
     if not user.is_active:
@@ -188,6 +207,29 @@ async def google_login(
     return response, refresh_token
 
 
+async def _handle_refresh_reuse(session: AsyncSession, row: RefreshSession) -> NoReturn:
+    user_id = row.user_id
+    user = await repository.get_user_by_id(session, user_id)
+    row.replaced_at = None  # this replay is dealt with; the next one is a plain 401
+    await repository.revoke_all_refresh_sessions_for_user(session, user_id=user_id, revoked_at=utcnow())
+    await create_audit_log(
+        session,
+        actor_user_id=user_id,
+        event_type="auth.refresh.reuse",
+        target_type="user",
+        target_id=str(user_id),
+        payload={"email": user.email if user else None},
+    )
+    await session.commit()
+    if user is not None:
+        await notify(
+            session, kind="security.refresh_reuse", severity="warn", title=f"Phiên đăng nhập bị dùng lại: {user.email}",
+            body="Một refresh token cũ được gửi lại; mọi phiên của tài khoản đã bị thu hồi.",
+            dedupe_key=f"refresh_reuse:{user_id}", cooldown_seconds=3600, telegram_key="bruteforce",
+        )  # fmt: skip
+    raise AppError(code="refresh_invalid", message="Refresh session is invalid.", status_code=401)
+
+
 async def refresh_user_session(
     session: AsyncSession,
     *,
@@ -196,8 +238,19 @@ async def refresh_user_session(
     ip_address: str | None,
 ) -> tuple[AuthResponse, str]:
     token_hash = hash_refresh_token(raw_refresh_token)
+    probe = await repository.get_refresh_session_by_token_hash(session, token_hash, lock=False)
+    if probe is None:
+        raise AppError(code="refresh_invalid", message="Refresh session is invalid.", status_code=401)
+    await repository.lock_user(session, probe.user_id)  # same lock order as a revoke-all: user first, then the row
     refresh_session = await repository.get_refresh_session_by_token_hash(session, token_hash)
-    if refresh_session is None or refresh_session.revoked_at is not None:
+    if refresh_session is None:
+        raise AppError(code="refresh_invalid", message="Refresh session is invalid.", status_code=401)
+    if refresh_session.revoked_at is not None:
+        # Only a token that a refresh replaced, and that comes back after the grace window, looks stolen. Logout,
+        # a password change or an admin action also revoke sessions; a device holding such a cookie just signs in again.
+        replaced = refresh_session.replaced_at
+        if replaced is not None and utcnow() - replaced > REFRESH_GRACE:
+            await _handle_refresh_reuse(session, refresh_session)
         raise AppError(code="refresh_invalid", message="Refresh session is invalid.", status_code=401)
     if refresh_session.expires_at <= utcnow():
         raise AppError(code="refresh_expired", message="Refresh session has expired.", status_code=401)
@@ -206,12 +259,13 @@ async def refresh_user_session(
     if user is None or not user.is_active:
         raise AppError(code="account_inactive", message="Your account is inactive.", status_code=403)
 
-    await repository.revoke_refresh_session(session, refresh_session, utcnow())
+    await repository.revoke_refresh_session(session, refresh_session, utcnow(), replaced=True)
     response, new_refresh_token = await _issue_tokens(
         session,
         user=user,
         user_agent=user_agent,
         ip_address=ip_address,
+        auth_time=refresh_session.auth_time or datetime(1970, 1, 1, tzinfo=UTC),  # pre-migration: never fresh
     )
     await session.commit()
     return response, new_refresh_token
@@ -233,8 +287,19 @@ async def get_principal_from_access_token(session: AsyncSession, token: str) -> 
     user = await repository.get_user_by_id(session, UUID(payload["sub"]))
     if user is None or not user.is_active:
         raise AppError(code="invalid_token", message="Access token is invalid.", status_code=401)
-    permissions = set(payload.get("permissions", []))
-    return Principal(user=user, permissions=permissions)
+    # Rights come from the DB, not the token: a demotion must bite on the very next request.
+    live = False
+    if sid := payload.get("sid"):  # tokens from before the claim existed carry none and just expire
+        row = await repository.get_refresh_session(session, UUID(sid))
+        # Gone or revoked by logout / password change / takeover: the access token dies with it. A session that was
+        # only rotated out keeps working until the token expires.
+        if row is None or (row.revoked_at is not None and row.replaced_at is None):
+            raise AppError(code="invalid_token", message="Access token is invalid.", status_code=401)
+        live = row.revoked_at is None
+    permissions = set(await _build_permissions(session, user))
+    return Principal(
+        user=user, permissions=permissions, auth_time=float(payload.get("auth_time") or 0), session_live=live
+    )
 
 
 async def change_password(session: AsyncSession, *, user: User, current_password: str, new_password: str) -> None:

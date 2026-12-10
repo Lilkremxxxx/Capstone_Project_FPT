@@ -102,13 +102,19 @@ async def test_co_admin_limits(world) -> None:
     folder = "/home/nhatbang/Task_managemnt"
     destructive = await co.post(
         f"/api/v1/admin/users/{target}/grants",
-        json={"resource_type": "folder", "resource_ref": folder, "access": "write", "allow_destructive": True},
+        json={"resource_type": "folder", "resource_ref": folder, "access": "read", "allow_destructive": True},
     )
     assert destructive.status_code == 403
+    for level in ("write", "operate"):  # a co-admin may only hand out read access
+        refused = await co.post(
+            f"/api/v1/admin/users/{target}/grants",
+            json={"resource_type": "folder", "resource_ref": folder, "access": level},
+        )
+        assert refused.status_code == 403, level
 
     created = await co.post(
         f"/api/v1/admin/users/{target}/grants",
-        json={"resource_type": "folder", "resource_ref": "/home/nhatbang//Task_managemnt/", "access": "write"},
+        json={"resource_type": "folder", "resource_ref": "/home/nhatbang//Task_managemnt/", "access": "read"},
     )
     assert created.status_code == 201
     assert created.json()["resource_ref"] == folder
@@ -122,6 +128,11 @@ async def test_co_admin_limits(world) -> None:
 
     toggle = await co.patch(f"/api/v1/admin/grants/{created.json()['id']}", json={"allow_destructive": True})
     assert toggle.status_code == 403
+    upgrade = await co.patch(f"/api/v1/admin/grants/{created.json()['id']}", json={"access": "operate"})
+    assert upgrade.status_code == 403
+    assert (await co.get(f"/api/v1/admin/users/{world['owner'].id}/grants")).status_code == 403  # above the actor
+    assert (await co.get(f"/api/v1/admin/users/{world['co2'].id}/grants")).status_code == 403  # a peer
+    assert (await co.get(f"/api/v1/admin/users/{target}/grants")).status_code == 200
     await co.aclose()
 
 
@@ -134,6 +145,19 @@ async def test_owner_controls_destructive_and_validates_refs(world) -> None:
         json={"resource_type": "folder", "resource_ref": "/home/../etc", "access": "read"},
     )
     assert bad.status_code == 422
+
+    for kind in ("script", "database", "ssh"):  # ".." is refused for every resource type, not only folders
+        dots = await owner.post(
+            f"/api/v1/admin/users/{target}/grants",
+            json={"resource_type": kind, "resource_ref": "../../etc/passwd", "access": "read"},
+        )
+        assert dots.status_code == 422, kind
+    owner_write = await owner.post(  # the owner may still hand out write
+        f"/api/v1/admin/users/{target}/grants",
+        json={"resource_type": "folder", "resource_ref": "/home/nhatbang/Data", "access": "write"},
+    )
+    assert owner_write.status_code == 201
+    await owner.delete(f"/api/v1/admin/grants/{owner_write.json()['id']}")
 
     created = await owner.post(
         f"/api/v1/admin/users/{target}/grants",

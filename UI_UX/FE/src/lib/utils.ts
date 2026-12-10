@@ -5,6 +5,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** The URL if it is plain http(s), else null: data from the crawler must never become a javascript: or data: link. */
+export function safeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** "trong 2 giờ" / "3 phút trước" relative to `now`. */
 export function relativeTime(iso: string | null, now: number = Date.now()): string {
   if (!iso) return "–";

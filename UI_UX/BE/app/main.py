@@ -24,8 +24,15 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    if settings.app_env == "production" and settings.secret_key == "change-me":
-        raise RuntimeError("SECRET_KEY must be set in production.")
+    if settings.app_env not in ("development", "test"):  # fail closed: weak config must not reach a public instance
+        weak = (
+            settings.secret_key == "change-me"
+            or len(settings.secret_key) < 32
+            or "change-me" in settings.database_url
+            or not settings.cookie_secure
+        )
+        if weak:
+            raise RuntimeError("Refusing to start: set a 32+ char SECRET_KEY, a real DATABASE_URL, COOKIE_SECURE=true.")
     configure_logging(settings)
 
     docs = settings.app_env != "production"  # the API schema is a map of the attack surface: not served in production

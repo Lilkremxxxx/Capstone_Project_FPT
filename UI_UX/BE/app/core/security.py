@@ -27,10 +27,14 @@ def verify_password(password: str, password_hash_value: str) -> bool:
     return password_hash.verify(password, password_hash_value)
 
 
-def create_access_token(*, subject: str, permissions: list[str]) -> str:
+def create_access_token(
+    *, subject: str, permissions: list[str], sid: str | None = None, auth_time: int | None = None
+) -> str:
     settings = get_settings()
     expires_at = utcnow() + timedelta(minutes=settings.access_token_ttl_minutes)
-    payload = {"sub": subject, "permissions": permissions, "exp": expires_at, "typ": "access"}
+    payload = {"sub": subject, "permissions": permissions, "iat": utcnow(), "exp": expires_at, "typ": "access"}
+    if sid:  # the refresh session this token belongs to; auth_time is when the user really signed in
+        payload |= {"sid": sid, "auth_time": auth_time}
     return jwt.encode(payload, settings.secret_key, algorithm="HS256")
 
 

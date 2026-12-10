@@ -320,6 +320,24 @@ async def ohlcv(
     return out
 
 
+# Exactly the columns the stock page reads (FE StockDetailPage); a new column is opt-in, never leaked by SELECT *.
+DAILY_COLS = (
+    "date, close, open, high, low, avg_price, volume, matched_value, deal_value, adv20, foreign_buy_val, "
+    "foreign_sell_val, foreign_owned_pct, foreign_current_room, buy_order_vol, sell_order_vol, shares_outstanding, "
+    "market_cap"
+)
+FEATURE_COLS = "date, rsi14, macd_h, pctb, ma50gap, obv20, fnet20, rng20, downvol20, ret1, ret20, ret60, obc5"
+ANNUAL_COLS = (
+    "year, is_partial_year, annual_return, volatility_ann, max_drawdown, avg_matched_value, fown_change, n_traded"
+)
+ESG_COLS = (  # the page shows fiscal_year and every norm_ / state_ / log_ column
+    "fiscal_year, state_has_ghg_inventory, state_has_renewable_energy, state_has_gri_standards, "
+    "state_has_sdgs_alignment, state_has_independent_assurance, norm_female_workforce_ratio, "
+    "norm_independent_board_ratio, norm_board_attendance_rate, norm_female_board_ratio, log_total_employee_count, "
+    "log_board_size, log_board_meetings"
+)
+
+
 async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
     sym = require_symbol(symbol)
     p = {"s": sym}
@@ -327,7 +345,7 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
         (
             await fincap.execute(
                 text(
-                    "SELECT * FROM finstar.ohlcv_daily WHERE stock_id = :s AND close IS NOT NULL "
+                    f"SELECT {DAILY_COLS} FROM finstar.ohlcv_daily WHERE stock_id = :s AND close IS NOT NULL "  # noqa: S608
                     "ORDER BY date DESC LIMIT 2"
                 ),
                 p,
@@ -339,7 +357,11 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
     feats = (
         (
             await fincap.execute(
-                text("SELECT * FROM finstar.features_explain WHERE stock_id = :s ORDER BY date DESC LIMIT 1"), p
+                text(
+                    f"SELECT {FEATURE_COLS} FROM finstar.features_explain "
+                    "WHERE stock_id = :s ORDER BY date DESC LIMIT 1"
+                ),  # noqa: S608
+                p,
             )
         )
         .mappings()
@@ -348,7 +370,10 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
     annual = (
         (
             await fincap.execute(
-                text("SELECT * FROM finstar.annual_summary WHERE stock_id = :s ORDER BY year DESC LIMIT 7"), p
+                text(
+                    f"SELECT {ANNUAL_COLS} FROM finstar.annual_summary WHERE stock_id = :s ORDER BY year DESC LIMIT 7"
+                ),  # noqa: S608
+                p,
             )
         )
         .mappings()
@@ -374,7 +399,7 @@ async def stock_detail(fincap: AsyncConnection, symbol: str) -> dict[str, Any]:
         (
             await fincap.execute(
                 text(
-                    "SELECT * FROM esg.esg_features_report_level_v32 WHERE stock_id = :s "
+                    f"SELECT {ESG_COLS} FROM esg.esg_features_report_level_v32 WHERE stock_id = :s "  # noqa: S608
                     "ORDER BY fiscal_year DESC LIMIT 1"
                 ),
                 p,

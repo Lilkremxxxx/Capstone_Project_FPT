@@ -19,7 +19,22 @@ from app.core.exceptions import AppError
 
 DATABASES = ("fin_cap", "finstar_app")  # allowlist: the server hosts other databases that must never be listed
 HIDDEN_SCHEMAS = ("pg_catalog", "information_schema", "pg_toast")
-OWNER_ONLY_SCHEMAS = {("finstar_app", "app")}  # users, sessions, tokens
+OWNER_ONLY_SCHEMAS = {
+    ("finstar_app", "app"),  # users, sessions, tokens
+    ("fin_cap", "finstar_gt"),  # ground truth and train tables: labels of every split, test included
+}
+OWNER_ONLY_TABLES = {
+    ("finstar_app", "mlops", "predictions"),  # test scores
+    ("finstar_app", "mlops", "run_metrics"),
+    ("fin_cap", "bctc", "train_ready_v5"),  # labels of every split
+    ("fin_cap", "finstar", "labels"),
+}
+
+
+def owner_only(database: str, schema: str, table: str) -> bool:
+    return (database, schema) in OWNER_ONLY_SCHEMAS or (database, schema, table) in OWNER_ONLY_TABLES
+
+
 ALWAYS_MASKED = re.compile(r"pass|hash|salt|secret|private", re.IGNORECASE)
 OWNER_ONLY = re.compile(r"token|key|otp|cookie|credential|session", re.IGNORECASE)
 MAX_LIMIT = 100
@@ -36,7 +51,9 @@ _gate = asyncio.Semaphore(2)
 
 def valid_db(name: str) -> str:
     if name not in DATABASES:
-        raise AppError(code="database_not_found", message="Database không nằm trong danh sách cho phép.", status_code=404)
+        raise AppError(
+            code="database_not_found", message="Database không nằm trong danh sách cho phép.", status_code=404
+        )
     return name
 
 
@@ -79,7 +96,12 @@ def _params(database: str) -> dict[str, Any]:
     if database == "fin_cap":
         if not s.reader_pg_password:
             raise AppError(code="db_not_configured", message="Trình duyệt DB chưa cấu hình.", status_code=503)
-        return {"host": s.reader_pg_host, "port": s.reader_pg_port, "user": s.reader_pg_user, "password": s.reader_pg_password}
+        return {
+            "host": s.reader_pg_host,
+            "port": s.reader_pg_port,
+            "user": s.reader_pg_user,
+            "password": s.reader_pg_password,
+        }
     u = make_url(s.database_url)
     return {"host": u.host, "port": u.port or 5432, "user": u.username, "password": u.password}
 
@@ -140,12 +162,15 @@ async def list_tables(database: str, *, is_owner: bool) -> list[dict[str, Any]]:
             )
         finally:
             await conn.close()
-    return [dict(r) for r in rows if is_owner or (database, r["schema"]) not in OWNER_ONLY_SCHEMAS]
+    return [dict(r) for r in rows if is_owner or not owner_only(database, r["schema"], r["name"])]
 
 
 async def table_rows(database: str, schema: str, table: str, limit: int, offset: int, *, is_owner: bool) -> dict:
     valid_db(database)
-    if not is_owner and (database, schema) in OWNER_ONLY_SCHEMAS:
+    # System catalogs are closed to everyone, the owner too: pg_stats samples real values (password hashes) of any
+    # column the connected role can read, and none of its column names trip the masks below.
+    hidden = schema in HIDDEN_SCHEMAS or schema.startswith("pg_")
+    if hidden or (not is_owner and owner_only(database, schema, table)):
         raise AppError(code="table_not_found", message="Không tìm thấy bảng.", status_code=404)
     limit = max(1, min(limit, MAX_LIMIT))
     offset = max(0, min(offset, MAX_OFFSET))
