@@ -26,7 +26,7 @@ async def create_user(
     email: str,
     password_hash: str,
     full_name: str,
-    account_status: str = "pending",
+    account_status: str = "active",  # open sign-up since 10/12/2026: new accounts get the normal role right away
 ) -> User:
     user = User(
         email=email.lower().strip(),

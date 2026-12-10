@@ -98,7 +98,7 @@ async def test_signup_and_failed_logins_raise_alerts(people, monkeypatch) -> Non
             await client.post("/api/v1/auth/login", json={"email": addr, "password": "wrong-password-123"})
     owner = await _client(people["owner"])
     titles = [n["title"] for n in (await owner.get("/api/v1/notifications", params={"limit": 50})).json()["items"]]
-    assert any("Đăng ký mới chờ duyệt" in t and addr in t for t in titles)
+    assert any("Đăng ký mới:" in t and addr in t for t in titles)
     assert any("Nhiều lần đăng nhập sai" in t and addr in t for t in titles)
     async with SessionLocal() as session:
         await session.execute(text("DELETE FROM app.users WHERE email = :e"), {"e": addr})

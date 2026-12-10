@@ -138,7 +138,7 @@ async def register_user(
     await repository.assign_role(session, user_id=user.id, role_id=role.id)
     await session.commit()
     await notify(
-        session, kind="security.signup", severity="info", title=f"Đăng ký mới chờ duyệt: {payload.email}",
+        session, kind="security.signup", severity="info", title=f"Đăng ký mới: {payload.email}",
         dedupe_key=f"signup:{payload.email.lower()}", cooldown_seconds=86400, telegram_key="signup",
     )  # fmt: skip
     return RegisterResponse()

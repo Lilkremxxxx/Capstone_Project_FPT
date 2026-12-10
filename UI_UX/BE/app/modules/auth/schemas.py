@@ -20,8 +20,8 @@ class LoginRequest(BaseModel):
 
 
 class RegisterResponse(BaseModel):
-    status: str = "pending"
-    message: str = "Account created. An admin must approve it before you can sign in."
+    status: str = "active"
+    message: str = "Account created. You can sign in now."
 
 
 class ChangePasswordRequest(BaseModel):

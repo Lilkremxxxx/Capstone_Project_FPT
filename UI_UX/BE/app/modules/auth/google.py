@@ -2,7 +2,8 @@
 
 The id_token comes straight from Google's token endpoint over TLS in exchange for our client secret, so (per OIDC
 core 3.1.3.7) its signature need not be re-verified; iss, aud, exp, nonce and email_verified are still checked.
-A Google account only ever lands in a *pending* dashboard account unless the verified email already belongs to one.
+A new Google account lands in an *active* dashboard account with the normal role, unless the verified email already
+belongs to one.
 """
 
 from __future__ import annotations

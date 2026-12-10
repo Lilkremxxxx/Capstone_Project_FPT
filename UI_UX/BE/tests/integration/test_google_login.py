@@ -109,13 +109,13 @@ async def test_start_builds_a_pkce_request_and_reports_missing_config(cfg, monke
     assert r.headers["location"] == "/login?error=google_not_configured"
 
 
-async def test_new_google_user_lands_pending(cfg, monkeypatch) -> None:
+async def test_new_google_user_lands_active(cfg, monkeypatch) -> None:
     addr = email()
     _, _, cb = await run_flow(monkeypatch, addr)
-    assert cb.headers["location"] == "/login?error=google_pending"
+    assert cb.status_code == 303 and cb.headers["location"] == "/app#signed_in"
     async with SessionLocal() as session:
         user = await session.scalar(select(User).where(User.email == addr))
-    assert user.account_status == "pending" and user.google_sub == "sub-1" and user.email_verified
+    assert user.account_status == "active" and user.google_sub == "sub-1" and user.email_verified
 
 
 async def test_active_user_gets_a_session_and_is_linked_by_verified_email(cfg, monkeypatch) -> None:

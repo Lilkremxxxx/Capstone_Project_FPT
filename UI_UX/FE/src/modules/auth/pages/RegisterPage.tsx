@@ -39,13 +39,9 @@ export function RegisterPage() {
 
   if (done) {
     return (
-      <AuthLayout
-        title="Đã gửi yêu cầu"
-        subtitle="Quản trị viên sẽ duyệt tài khoản của bạn. Sau khi được duyệt, bạn có thể đăng nhập."
-        footer={login}
-      >
+      <AuthLayout title="Đã tạo tài khoản" subtitle="Bạn có thể đăng nhập ngay." footer={login}>
         <p role="status" className="surface p-4 text-sm">
-          Tài khoản <strong>{email}</strong> đang chờ duyệt.
+          Tài khoản <strong>{email}</strong> đã sẵn sàng.
         </p>
       </AuthLayout>
     );
@@ -53,8 +49,8 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Xin quyền truy cập"
-      subtitle="Trang này chỉ dành cho thành viên dự án."
+      title="Tạo tài khoản"
+      subtitle="Đăng ký để xem dự báo và benchmark của FinSTAR."
       footer={<>Đã có tài khoản? {login}</>}
     >
       <form onSubmit={onSubmit} className="space-y-4">
